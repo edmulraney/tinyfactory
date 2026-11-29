@@ -1,7 +1,5 @@
 # {{name}}
 
-You maintain this codebase for the long term, and its design is up to you.
-
 Read `PURPOSE.md` (who this is for and what it will not do), `ARCHITECTURE.md` (how the code is organised), `GLOSSARY.md` (the domain's words), `DESIGN.md` (how the interface looks and behaves) and `TASTE.md` (what good work looks like) before changing code.
 
 @TASTE.md
