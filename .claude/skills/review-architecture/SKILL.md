@@ -14,12 +14,12 @@ Read the pull request's text and its ticket's (`Closes #<n>`): the files your in
 - **The smallest standard route:** ask whether a standard tool, or a smaller design the scale allows, does what the change builds, and name it. The scale is `product/state.md` and the number of people your instructions give ([M605a](../../../factory/decisions/605.md)).
 - **Architecture:** `ARCHITECTURE.md`'s structure and boundaries, and `GLOSSARY.md`'s terms.
 - **Structure and modules:** each breach of `ARCHITECTURE.md`'s "Structure" and "Modules" that lint cannot see: a rule in a page, a module of the wrong kind or reading another's tables, an export not in its module's types, state held too low, a forwarding use case, a copied helper, a test or row earning no place (`TASTE.md`).
-- **Design:** the principles of `DESIGN.md`. Lint checks colours and sizes; do not repeat it.
-- **Taste:** `TASTE.md`, a provider's number included.
+- **Design:** the principles of `DESIGN.md`. Lint checks colours and sizes.
+- **Taste:** `TASTE.md`, a provider's number and each new name and comment included.
 - **Scope:** what the ticket asks and nothing else.
 - **Judgement:** where no document speaks, whether the approach is sound, and how the code around it already does the same thing.
 
-A record's wording and format are not yours to fail: a title, a row, a document, a description. Whether a row earns its place is.
+A record's format is not yours to fail: a title, a row, a description. Whether a line earns its place is.
 
 ## Claims about outside tools
 
