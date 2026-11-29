@@ -1,0 +1,64 @@
+{
+  "pr": 711,
+  "issue": 694,
+  "facts": {
+    "run": 46037417371,
+    "workflow": "retro",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46037417371",
+    "conclusion": "success",
+    "pr": 711,
+    "issue": 694,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.4,
+    "turns": 10,
+    "changed_by": {
+      "pr": 711,
+      "issue": 694,
+      "title": "chore: bring in shorter documents and fewer style checks",
+      "assumptions": {
+        "adam": [],
+        "ryan": [
+          {
+            "assumes": "Neon's GET …/auth/domains returns `{\"domains\": []}` for a branch that trusts no address, not a null or missing `domains`.",
+            "if_wrong": "`jq '.domains[].domain'` fails on a fresh branch. sign-in.sh then stops on every run with \"Neon would not show the addresses\", and production's address is never trusted."
+          },
+          {
+            "assumes": "Neon's POST …/auth/domains accepts `domain` as a full origin with `https://` and `auth_provider`. This matches what vercel.sh stores and the list example in Neon's docs.",
+            "if_wrong": "Neon refuses the address, or stores it in a different form. Then the read-back match fails and setup stops, so nobody can sign in on production."
+          }
+        ]
+      }
+    },
+    "changed_steps": []
+  },
+  "lesson": {
+    "summary": "Retro run 46037417371 was the first after PR #711. It used the new lesson schema, whose title description #711 shortened, and wrote a lesson that fits it, so nothing needs doing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #711 changed one line in factory/workflows/retro.yml. In LESSON_SCHEMA, it cut the `title` description to \"an imperative verb, then what changes, in 60 characters or fewer\" and dropped the separate rules about clauses, colons, commas, case and full stops. No step changed, so changed_steps is empty. Run 46037417371 passed the new schema to its retro session. That session ended with terminal_reason \"completed\" after 10 turns, in 35 seconds, for $0.40. It wrote lesson 20261127T165453Z-lesson-run46037417371.json, which is valid against the new schema. That lesson's change was `none`, so its title was empty, and this run never tested how the new description shapes a title that is not empty. The session hit one denied tool call, and the run still succeeded. Ryan's two assumptions on #711 are about Neon's auth/domains API in sign-in.sh. This run could neither confirm nor refute them.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46037417371",
+      "https://github.com/edmulraney/tinyfactory/pull/711"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing: the run succeeded, and its $0.40 and 35 seconds were the normal cost of one retro, not a fault.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: there was no fault to prevent.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
