@@ -1,5 +1,7 @@
 # {{name}}
 
+You maintain this codebase for the long term, and its design is up to you.
+
 Read `PURPOSE.md` (who this is for and what it will not do), `ARCHITECTURE.md` (how the code is organised), `GLOSSARY.md` (the domain's words), `DESIGN.md` (how the interface looks and behaves) and `TASTE.md` (what good work looks like) before changing code.
 
 @TASTE.md
@@ -35,6 +37,7 @@ Use Conventional Commits. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `te
 
 - **Ticket title:** an imperative verb, then what changes, e.g. `Export forecast as CSV`. 60 characters or fewer, which `factory/scripts/check-ticket.sh` checks.
 - **Commit and PR title:** `<type>: <imperative summary>`, e.g. `feat: export forecast as CSV`. The summary is the ticket's title in the same words, and the whole title is 72 characters or fewer. PRs are squash-merged, so the PR title becomes the commit on `main`.
+- **Commit message:** the title alone, with nothing under it. The diff and the pull request say the rest.
 - **Both say what changes, not where:** `Fix scaffold in an empty directory` could be any fix; `Fix scaffold failing lint in an empty directory` says which.
 - **Branch:** `<type>/<issue-number>-<slug>`, e.g. `feat/12-export-forecast-csv`. Work with no issue omits the number.
 - **Slug:** two to five words naming the outcome or feature a customer would recognise (`export-forecast-csv`, `not-found-page`), never the implementation (`add-util`, `refactor-table`, `fix-bug`). A ticket has one slug: the branch and its acceptance test file both use it.
@@ -60,8 +63,6 @@ Nothing is decided in passing: a written decision can be traced and understood l
 Plans and status notes are not files. A plan is an issue; a result is a commit message, a pull request or a row in the decision record. A file made to get a piece of work done is deleted in the change that finishes it. `pnpm lint` fails on a document nobody owns.
 
 The repo is the only memory. A rule, preference or lesson that should shape future work is written in this repo, never only in an assistant's private memory, local settings or a file on one person's machine.
-
-A decision record is a `decisions.md` file that holds the format and the sections, and a folder beside it where each ticket keeps its rows in its own file (`factory/decisions/<ticket>.md`), so that two pull requests never edit the same file. `factory/scripts/decisions.sh [record]` prints a whole record; `pnpm lint` checks it.
 
 A decision with no written reason is not finished. If the right place is off limits to you, write the decision and its reason in the pull request description, and file a `factory` ticket to record it where it belongs.
 

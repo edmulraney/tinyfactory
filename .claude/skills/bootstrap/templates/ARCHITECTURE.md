@@ -109,6 +109,7 @@ The version under the waitlist is the example of data a client component reads.
 - **Add or change a table.** Edit `src/db/schema.ts`, run `pnpm db:generate --name <what-changes>` in `apps/web`, and commit what it writes to `src/db/migrations`.
 - **A migration runs in the build.** `pnpm build` runs `src/db/migrate.mts` first: on the preview's database branch when a preview builds, and on production's when the merge builds. A migration that fails fails the build, and the deployment before it keeps serving. With no `DATABASE_URL` it runs nothing.
 - **A migration must suit the code already running,** which serves on the new schema until the new deployment takes over. Add a table or a column in one pull request; remove or rename one only after no deployed code reads it.
+- **Whatever is kept only for the running deployment is removed by a follow-up ticket,** which the same pull request files. A comment never stands in for that ticket.
 - **A migration merged out of order fails the build,** and the script names it. Delete its SQL, snapshot and journal entry, run `pnpm db:generate` again, and merge that. `ci.yml` resets the preview's database branch (`factory/decisions.md` [M665a](factory/decisions/665.md), [M665b](factory/decisions/665.md)).
 - **A migration is not one transaction.** One that fails partway leaves its earlier statements applied. Put right by hand what the half-run left, then build again.
 

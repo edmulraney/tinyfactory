@@ -12,10 +12,9 @@ What "good" means here. Reviewers reject work that breaks these, and nothing els
 - **Deep modules.** Small interface, substantial implementation. A wrapper that only forwards calls is noise.
 - **No dead code.** No unused exports, commented-out code, speculative options, or "for later" hooks.
 - **Solve today's problem.** No abstraction until the second real use. Three similar lines beat a premature helper.
-- **Names carry the meaning.** Use the domain language in `GLOSSARY.md`. A comment explains why, never what.
-- **A variable, function, output or file takes the standard engineering term:** the word an engineer would search for (`notified`, `failed`, `retry`), never a house word (`told`). Prose stays plain.
+- **Names carry the meaning.** A domain concept takes its `GLOSSARY.md` name; every other identifier, file or output takes the term its language or library uses (`timeout`, `ErrorBoundary`, `returns`), never a name made up here (`answerWithinMs`, `told`). One thing has one name and one definition in every layer.
+- **A comment earns its place.** Without it, would a reader misread the code or change it wrongly? If not, delete it. If so, try a clearer name first.
 - **Errors are handled where something can be done about them,** and nowhere else. Never swallow one silently.
-- **No comment that defends not doing something.** If the simple thing was done, there is nothing to explain.
 - **A provider's number is read from the provider when it is needed, or not used.** A limit, balance, price or count that GitHub, Vercel, Neon or Anthropic holds is never copied into a script, variable or rule file; a record may keep a dated measurement, which no script reads.
 
 ## Tests
@@ -35,7 +34,9 @@ What "good" means here. Reviewers reject work that breaks these, and nothing els
 
 - **A file holds what stays true until someone edits it.** A ticket's state, a date or "for now" is wrong by the next merge. What happened goes in the ticket or a decision row.
 - **A decision row stays only when it stops a rejected path being tried again, or changes how the next change is built.**
-- **A reason is given in one place.** Every other place still says the fact and names where its reason is: "The factory stores no Vercel token (decisions [M9](factory/decisions/setup.md))", never "([M9](factory/decisions/setup.md))" alone.
+- **A reason is given in one place.** Elsewhere, state the fact and link its reason, never a bare citation: "The factory stores no Vercel token (decisions [M9](factory/decisions/setup.md))".
+- **A document says only what its reader needs, at its level,** and repeats nothing the code or another document says.
+- **A change deletes or rewrites every line it makes wrong or redundant.**
 
 ## Writing
 
@@ -44,6 +45,5 @@ These rules apply to everything written, code comments and commit messages inclu
 - **The shortest text that lets the next reader act.** A list or a table before a paragraph, one line for each thing a file lists. Leave out filler and a reason given elsewhere.
 - **A written line stays only when an agent needs it to do its work well, to avoid a mistake or to save tokens.** A fact that only some tasks need goes in the document those tasks read.
 - **Say the thing itself.** Do not point at it.
-- **Name a thing by what it is, and keep that name.**
 - **One idea in each sentence, in the active voice, with its articles.**
-- **A number is written with what it measures, and with the limit it is judged against when there is one.** "A contrast ratio of 5.5:1 on the destructive button on hover, where the accessibility standard asks for at least 4.5:1", never "(5.5:1)" alone.
+- **A number is written with what it measures, and with its limit when there is one:** "a contrast ratio of 5.5:1, where the standard asks for 4.5:1", never "(5.5:1)" alone.

@@ -1,6 +1,6 @@
 # Glossary
 
-The domain language: use these names everywhere, in code, tickets and UI copy. Add a row before introducing a new concept.
+The domain language: use these names everywhere, in code, tickets and UI copy. Add a row before introducing a new concept, in the fewest words that define it. A row stays only while the product uses its term and a reader would misuse the term without it.
 
 | Term | Meaning | States | Relates to |
 |---|---|---|---|
