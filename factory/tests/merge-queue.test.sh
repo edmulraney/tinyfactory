@@ -15,6 +15,10 @@ github() {
     while IFS= read -r words; do
       case "$*" in "$words"*) echo "gh: failed: $*" >&2; exit 1 ;; esac
     done < "$T/fail"
+    if [ -e "$T/disabled" ] && [ "$*" = "workflow run merge-group.yml" ]; then
+      echo "could not create workflow dispatch event: HTTP 422: Cannot trigger a '"'"'workflow_dispatch'"'"' on a disabled workflow (https://api.github.com/repos/repo-owner/myapp/actions/workflows/1/dispatches)" >&2
+      exit 1
+    fi
     case "$*" in
       "workflow run merge-group.yml" | "pr edit "*" --add-label needs-human") ;;
       *) queue_on_github "$@" ;;
@@ -131,6 +135,41 @@ expect_no_call "Approve this pull request again"
 list
 expect_output "7 $seven"
 expect_call "gh pr edit 7 --add-label needs-human"
+
+scenario "a disabled merge-group.yml is the owner's hold: it is asked for once, a person is asked to enable it, and nothing fails"
+github
+open 7 "$seven"
+touch "$T/disabled"
+run "$scripts/merge-queue.sh" add 7 "$seven"
+expect_status 0
+expect_calls 1 "gh workflow run merge-group.yml"
+expect_no_call "sleep"
+expect_first_line "gh pr comment 7 --body" "Review this pull request, then enable the workflow on the [\`merge-group\` workflow's page](https://github.com/repo-owner/myapp/actions/workflows/merge-group.yml), where \"Run workflow\" starts it."
+expect_call "gh pr edit 7 --add-label needs-human"
+expect_no_call "gh workflow enable"
+expect_output "merge-group.yml is disabled, and a person was asked to enable and start it"
+list
+expect_output "7 $seven"
+
+scenario "fails when merge-group.yml is disabled and the pull request could not be told that a person must enable it"
+github
+open 7 "$seven"
+add 7 "$seven"
+touch "$T/disabled"
+echo "pr comment 7 --body Review this pull request" > "$T/fail"
+run "$scripts/merge-queue.sh" add 7 "$seven"
+expect_failure
+expect_output "could not be told that a person must enable and start it"
+expect_no_call "gh pr edit"
+
+scenario "fails when merge-group.yml is disabled and needs-human could not be added"
+github
+open 7 "$seven"
+touch "$T/disabled"
+echo "pr edit 7 --add-label needs-human" > "$T/fail"
+run "$scripts/merge-queue.sh" add 7 "$seven"
+expect_failure
+expect_output "needs-human could not be added to pull request #7"
 
 scenario "says so, and starts nothing, when the pull request could not be told that it waits"
 github

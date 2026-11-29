@@ -46,6 +46,10 @@ grep -qE -- '(^| )--workers=4( |$)' <<<"$command" || fail "expected the end-to-e
 # The repository the factory is published from has no app to list (decisions S420h).
 if [ -f "$root/apps/web/package.json" ]; then
   real pnpm node
+  # Read from the file by its path, so a change to the script starts this test file (decisions H713b).
+  script=$(awk '{ print $2 }' <<<"$command")
+  jq -e --arg script "$script" '.scripts[$script]' "$root/package.json" > /dev/null \
+    || fail "expected the root's package.json to hold the script $script, which ci.yml runs"
   listed=$(cd "$root" && $command --list 2>&1) || fail "expected Playwright to list the tests of: $command, got: $listed"
   total=$(cd "$root/apps/web" && pnpm exec playwright test --list 2>&1 | sed -n 's/^Total: //p')
   [ -n "$total" ] && grep -qxF "Total: $total" <<<"$listed" || fail "expected $command to run all $total, got: $(grep '^Total:' <<<"$listed")"

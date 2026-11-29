@@ -16,8 +16,18 @@ retry() {
 }
 
 # start_merge_group [try]: starts merge-group.yml, asked again when the start fails: a second run only waits behind
-# the first and finds what is left (decisions M455j).
-start_merge_group() { retry gh workflow run merge-group.yml ${1:+-f try="$1"} >/dev/null; }
+# the first and finds what is left (decisions M455j). Returns 2, and asks once, when GitHub answers that the
+# workflow is disabled (decisions M713a).
+start_merge_group() {
+  local answer attempt
+  for attempt in 1 2 3 4 5 6; do
+    answer=$(gh workflow run merge-group.yml ${1:+-f try="$1"} 2>&1 >/dev/null) && return 0
+    echo "$answer" >&2
+    case "$answer" in *"disabled workflow"*) return 2 ;; esac
+    [ "$attempt" -eq 6 ] || sleep 10
+  done
+  return 1
+}
 
 run_log() {
   [ -z "${GITHUB_RUN_ID:-}" ] || printf ' The log has what GitHub answered: %s/%s/actions/runs/%s' \
