@@ -166,10 +166,10 @@ expect_no_output "factory tests ok"
 changed() {
   local script path
   git init -q -b main .
-  mkdir -p factory/tests factory/scripts factory/workflows factory/decisions "$T/ran"
+  mkdir -p factory/tests factory/scripts factory/workflows factory/decisions .claude/skills/retro "$T/ran"
   echo "# the stand-ins" > factory/tests/helpers.sh
   echo "on: push" > factory/workflows/ci.yml
-  echo "# Retro" > SKILL.md
+  echo "# Retro" > .claude/skills/retro/SKILL.md
   echo 'echo shipping' > factory/scripts/shipping.sh
   # shellcheck disable=SC2016
   {
@@ -177,7 +177,7 @@ changed() {
     echo '  "$script_dir/ship.sh" "$pr"' > factory/scripts/approve-merge.sh
     echo '# Waits as ship.sh waits.' > factory/scripts/watch.sh
     echo 'echo again' > factory/scripts/re-ship.sh
-    echo 'grep -q lesson "$root/SKILL.md"' > factory/scripts/retro-lesson.sh
+    echo 'grep -q lesson "$root/.claude/skills/retro/SKILL.md"' > factory/scripts/retro-lesson.sh
     echo 'echo each file' > factory/scripts/test-factory.sh
     for script in shipping ship approve-merge watch re-ship retro-lesson test-factory; do
       printf '. "$(dirname "$0")/helpers.sh"\n: "$scripts/%s.sh"\ntouch "$RAN/%s"\necho "ok - %s"\n' "$script" "$script" "$script" \
@@ -241,7 +241,7 @@ changed factory/workflows/ci.yml
 RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
 expect_ran "approve-merge re-ship retro-lesson ship shipping test-factory watch"
 
-scenario "a change to one of the root's package files, or under .github/, starts every test file"
+scenario "a change to the root's pnpm-workspace.yaml, or under .github/, starts every test file"
 changed pnpm-workspace.yaml
 RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
 expect_ran "approve-merge re-ship retro-lesson ship shipping test-factory watch"
@@ -250,6 +250,66 @@ echo "# changed" > .github-file && mkdir -p .github/actions/setup && mv .github-
 git add . && git commit -q -m "a shared action"
 RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
 expect_ran "approve-merge re-ship retro-lesson ship shipping test-factory watch"
+
+# package_json <test script>: adds to the repo of `changed` a root package.json with this test script, a test file that
+# reads it and one that only writes of it, and makes that main.
+package_json() {
+  echo "{\"scripts\":{\"test\":$1}}" > package.json
+  # shellcheck disable=SC2016
+  {
+    # The path is put in by %s, so this file is not itself one that reads the root's package.json.
+    printf 'jq -r .scripts.lint "$root/%s" > /dev/null\ntouch "$RAN/reads-package"\necho "ok - reads-package"\n' package.json > factory/tests/reads-package.test.sh
+    printf '# Not "$root/%s".\necho "{}" > package.json\ntouch "$RAN/own-package"\necho "ok - own-package"\n' package.json > factory/tests/own-package.test.sh
+  }
+  git add .
+  git commit -q -m "main with a package.json"
+}
+
+scenario "a change to the root's package.json that keeps its test script starts only the test file that reads it"
+changed
+package_json '"factory/scripts/test-factory.sh && pnpm -r test"'
+echo '{"scripts":{"test":"factory/scripts/test-factory.sh && pnpm -r test","benchmark":"pnpm --filter web benchmark"}}' > package.json
+git commit -q -a -m "the change"
+RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
+expect_ran "reads-package"
+expect_output "The change since HEAD^ can affect 1 of the 9 test files, and only those run."
+
+scenario "a change to the test script of the root's package.json starts every test file"
+changed
+package_json '"factory/scripts/test-factory.sh && pnpm -r test"'
+echo '{"scripts":{"test":"pnpm -r test"}}' > package.json
+git commit -q -a -m "the change"
+RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
+expect_ran "approve-merge own-package re-ship reads-package retro-lesson ship shipping test-factory watch"
+
+scenario "a root package.json that main does not hold, or the working tree no longer holds, starts every test file"
+changed package.json
+RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
+expect_ran "approve-merge re-ship retro-lesson ship shipping test-factory watch"
+rm "$T/ran"/*
+git rm -q package.json
+git commit -q -m "no package.json"
+RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
+expect_ran "approve-merge re-ship retro-lesson ship shipping test-factory watch"
+
+scenario "a root package.json that is not JSON, on main and in the change, starts every test file: its test script cannot be read"
+changed
+package_json '"pnpm -r test'
+echo '{"scripts":' > package.json
+git commit -q -a -m "the change"
+RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
+expect_ran "approve-merge own-package re-ship reads-package retro-lesson ship shipping test-factory watch"
+
+scenario "runs every test file, and says so, when the files that read the root's package.json cannot be searched for"
+changed
+package_json '"pnpm -r test"'
+echo '{"scripts":{"test":"pnpm -r test","benchmark":"pnpm --filter web benchmark"}}' > package.json
+git commit -q -a -m "the change"
+git=$(command -v git)
+stub git "case \" \$* \" in *' grep '*) exit 2 ;; *) exec \"$git\" \"\$@\" ;; esac"
+RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
+expect_ran "approve-merge own-package re-ship reads-package retro-lesson ship shipping test-factory watch"
+expect_output "so every test file runs."
 
 scenario "a change to pnpm-lock.yaml starts no test file: no shell test installs a package"
 changed pnpm-lock.yaml
@@ -261,10 +321,34 @@ changed factory/tests/re-ship.test.sh factory/scripts/watch.sh
 RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
 expect_ran "re-ship watch"
 
-scenario "a changed document starts the test file of the script that reads it"
-changed SKILL.md
+scenario "a changed document of the factory's starts the test file of the script that reads it"
+changed .claude/skills/retro/SKILL.md
 RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
 expect_ran "retro-lesson"
+
+scenario "a changed file outside factory/ and .claude/ starts no test file, also when a shell file names it: a test names a product file as a fixture"
+changed
+# shellcheck disable=SC2016
+echo 'cat GLOSSARY.md "$root/apps/web/src/index.ts" "$root/product/SKILL.md"' >> factory/scripts/watch.sh
+git commit -q -a -m "a script that names product files"
+mkdir -p apps/web/src product
+echo "# changed" | tee GLOSSARY.md apps/web/src/index.ts product/SKILL.md > /dev/null
+git add .
+git commit -q -m "the change"
+RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
+expect_ran ""
+expect_output "The change since HEAD^ can affect 0 of the 7 test files, and only those run."
+
+scenario "a change to a product file and to a script starts the script's test files alone"
+changed
+# shellcheck disable=SC2016
+echo 'cat "$root/GLOSSARY.md"' >> factory/scripts/watch.sh
+git commit -q -a -m "a script that names a product file"
+echo "# changed" | tee GLOSSARY.md >> factory/scripts/re-ship.sh
+git add .
+git commit -q -m "the change"
+RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
+expect_ran "re-ship"
 
 scenario "a change no shell file names starts no test file, and passes"
 changed factory/decisions/429.md apps/web/page.tsx
@@ -318,18 +402,18 @@ scenario "with no commit, a file changed in the working tree counts, staged or n
 changed factory/scripts/watch.sh
 git update-ref refs/remotes/origin/main HEAD^
 echo "# changed" >> factory/scripts/re-ship.sh
-echo "# changed" >> SKILL.md
-git add SKILL.md
+echo "# changed" >> .claude/skills/retro/SKILL.md
+git add .claude/skills/retro/SKILL.md
 RAN="$T/ran" run "$scripts/test-factory.sh"
 expect_ran "re-ship retro-lesson watch"
 
 scenario "with no commit, a new file that git does not yet track counts"
 changed
 # shellcheck disable=SC2016
-echo 'cat "$root/notes.md"' >> factory/scripts/watch.sh
+echo 'cat "$root/factory/notes.md"' >> factory/scripts/watch.sh
 git commit -q -a -m "a script that reads a file"
 git update-ref refs/remotes/origin/main HEAD
-echo "# Notes" > notes.md
+echo "# Notes" > factory/notes.md
 RAN="$T/ran" run "$scripts/test-factory.sh"
 expect_ran "watch"
 

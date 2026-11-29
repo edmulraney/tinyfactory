@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Keeps the pull requests that wait to merge, which merge-group.yml tests together and merges (decisions M455a).
-# Usage: merge-queue.sh add <pr-number> <head-sha>                 it waits to merge, and merge-group.yml is started
+# Usage: merge-queue.sh add <pr-number> <head-sha>                 it waits to merge, and merge-group.yml is started;
+#                                                                  where a person disabled it, they are asked to enable it
 #        merge-queue.sh list                                       prints "<pr-number> <head-sha>" for each, in the order added
 #        merge-queue.sh remove <pr-number> <head-sha> <comment>    posts the comment, and it waits no longer
 #        merge-queue.sh removed <pr-number> <head-sha>             prints the comment that removed it at that commit, or nothing
@@ -40,7 +41,21 @@ case "$action" in
       retry gh pr comment "$pr" --body "<!-- factory:merge-queue added $head -->This pull request waits to merge at ${head:0:7}. The factory tests it with \`main\` together with every other pull request that waits, then merges it." >/dev/null \
         || not_merged "GitHub did not take the comment that makes this pull request wait to merge"
     fi
-    if ! start_merge_group; then
+    started=0
+    start_merge_group || started=$?
+    if [ "$started" -eq 2 ]; then
+      group_page=$("$script_dir/workflow-page.sh" merge-group.yml)
+      # The owner's hold, so the job passes (decisions M713a). The first line says what a person must do (decisions A371a).
+      retry gh pr comment "$pr" --body "Review this pull request, then enable the workflow on $group_page.
+
+\`merge-group.yml\` is disabled, and the factory does not enable it. This pull request waits to merge, and that run tests and merges it." >/dev/null \
+        || die "merge-group.yml is disabled, and pull request #$pr could not be told that a person must enable and start it."
+      retry gh pr edit "$pr" --add-label needs-human >/dev/null \
+        || die "merge-group.yml is disabled, and needs-human could not be added to pull request #$pr, which was told so."
+      echo "pull request #$pr waits to merge at ${head:0:7}. merge-group.yml is disabled, and a person was asked to enable and start it"
+      exit 0
+    fi
+    if [ "$started" -ne 0 ]; then
       group_page=$("$script_dir/workflow-page.sh" merge-group.yml)
       # It keeps its place. The first line says what a person must do (decisions A371a, M455j).
       body="Start the test of this pull request's group on $group_page. This pull request waits to merge, and that run tests and merges it.

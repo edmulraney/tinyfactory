@@ -22,14 +22,25 @@ fi
 
 # affected: prints the test files that the change since $main can affect (decisions H429a, H429b, H429e).
 affected() {
-  local names found boundary='A-Za-z0-9_-'
+  local names found before now boundary='A-Za-z0-9_-'
   # What every test file is run by, or reads by its folder (decisions H429c).
-  if grep -qE '^(factory/workflows/|\.github/|factory/scripts/test-factory\.sh$|package\.json$|pnpm-workspace\.yaml$)' <<<"$changed"; then
+  if grep -qE '^(factory/workflows/|\.github/|factory/scripts/test-factory\.sh$|pnpm-workspace\.yaml$)' <<<"$changed"; then
     echo "$tests"
     return 0
   fi
-  # A changed file by its name, and a changed script's own test file, which H3 names after it.
-  names=$(sed -E 's|.*/||' <<<"$changed"; sed -n -E 's|^factory/scripts/(.*)\.sh$|\1.test.sh|p' <<<"$changed")
+  # The root's package.json runs every test file by its `test` script alone, also when that cannot be read (decisions H713b).
+  if grep -qxF 'package.json' <<<"$changed" && { ! before=$(git show "$main:package.json" 2>/dev/null | jq -c '.scripts.test' 2>/dev/null) \
+    || ! now=$(jq -c '.scripts.test' package.json 2>/dev/null) || [ "$before" != "$now" ]; }; then
+    echo "$tests"
+    return 0
+  fi
+  # A changed file of the factory's by its name (decisions H713a), and a changed script's own test file, which H3 names after it.
+  names=$(sed -n -E '/^(factory|\.claude)\//s|.*/||p' <<<"$changed"; sed -n -E 's|^factory/scripts/(.*)\.sh$|\1.test.sh|p' <<<"$changed")
+  # The root's package.json by the shell files that read it, outside a comment (decisions H713b).
+  if grep -qxF 'package.json' <<<"$changed"; then
+    found=$(git -c core.quotePath=false grep -l -E -e '^[[:space:]]*([^#[:space:]].*)?\$root/package\.json' -- '*.sh') || [ $? -eq 1 ] || return 1
+    names+=$'\n'$(sed -E 's|.*/||' <<<"$found")
+  fi
   while :; do
     names=$(sort -u <<<"$names" | sed '/^$/d')
     [ -n "$names" ] || return 0
