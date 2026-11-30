@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
-# Switches Neon Auth on for production's branch, has it trust the app's address, and sets on Vercel what the app needs.
+# Gives the app its account module, switches Neon Auth on with the app's address trusted, and sets Vercel's variables.
 # Usage: sign-in.sh [name]   (name defaults to the directory name; run after vercel.sh and database-key.sh)
+#        Copies templates/accounts into the app, adds @neondatabase/auth to it, and commits both to main.
 #        Sets NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET on the Vercel project.
 #        Does nothing for a product whose PURPOSE.md says it has no accounts.
-#        Safe to re-run: a branch that has auth, an address Neon trusts, a variable Vercel lists and settings
-#        already so are left alone.
+#        Safe to re-run: an app that has @neondatabase/auth, a branch that has auth, an address Neon trusts, a
+#        variable Vercel lists and settings already so are left alone.
 set -euo pipefail
 . "$(dirname "$0")/present.sh"
 
@@ -20,6 +21,40 @@ fi
 if grep -qF -- '- **Have accounts.**' PURPOSE.md; then
   mark done "sign-in skipped: PURPOSE.md says the product has no accounts"
   exit 0
+fi
+
+# The package marks an app that was given the account module, which a project may since have moved or
+# deleted (decisions S719c). has_package <the text of a package.json>
+has_package() { [[ "$1" == *'"@neondatabase/auth"'* ]]; }
+in_commit() { has_package "$(git show "$1:apps/web/package.json" 2>/dev/null)"; }
+has_first_commit() { git rev-parse --quiet --verify HEAD >/dev/null 2>&1; }
+module=apps/web/src/domain/account
+
+# github.sh made the first commit before this step, so the module gets a commit of its own, on main
+# (decisions S719e). Before there is a commit, the first one carries it.
+if has_first_commit && ! in_commit HEAD && [ "$(git symbolic-ref --short HEAD 2>/dev/null)" != main ]; then
+  echo "the account module is committed to main, and another branch is checked out; check out main and run this script again"
+  exit 1
+fi
+# Before any outside call, so the app has the module even when a login below fails.
+if ! has_package "$(cat apps/web/package.json)"; then
+  seed="$(cd "$(dirname "$0")/../templates/accounts" && pwd)"
+  (cd "$seed" && find . -type f | sed 's|^\./||') | while IFS= read -r file; do
+    [ ! -e "$file" ] || continue
+    mkdir -p "$(dirname "$file")"
+    cp "$seed/$file" "$file"
+  done
+  echo "copied the account module to $module"
+  # The version the module was tested with (decisions S719d).
+  pnpm --filter web add "@neondatabase/auth@0.7.0-beta"
+fi
+if has_first_commit; then
+  if ! in_commit HEAD; then
+    git add -- "$module" apps/web/src/proxy.ts apps/web/package.json pnpm-lock.yaml
+    git commit -q -m "feat: add the account module" -- "$module" apps/web/src/proxy.ts apps/web/package.json pnpm-lock.yaml
+  fi
+  in_commit origin/main || git push -q origin main \
+    || { echo "cannot push the account module to main; pull what main has gained and run this script again"; exit 1; }
 fi
 
 # Read before anything is switched on, so a Vercel login that cannot see the project stops the

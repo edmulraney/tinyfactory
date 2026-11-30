@@ -14,7 +14,7 @@ Where code goes and what constrains it: a rule that spans the codebase, a limit 
 
 ```
 apps/web/src/
-  domain/<module>/     what the product knows and does. No React and no Next.js.
+  domain/<module>/     what the product knows and does. No React and no Next.js, but the account module (Accounts).
     index.ts           the module's interface: its use cases and types
     types.ts           its entity, value objects, states and events
     state.ts           pure state transitions
@@ -125,6 +125,17 @@ Every request to an external service goes through `outboundFetch` or `outboundCa
 - **An SDK that makes its own requests** is called through `outboundCall`, which gives it the same timeout.
 - **Two errors.** A request that fails throws an `OutboundError`, and one that times out throws an `OutboundTimeout`, which is an `OutboundError`. A response with an error status is returned for the caller to read.
 - **Lint fails a `fetch` anywhere else** in `src`, but one that asks the app's own route by its path (`factory/decisions.md` [S688a](factory/decisions/688.md)).
+
+## Accounts
+
+A product with accounts gets `src/domain/account` and `src/proxy.ts` at setup (`factory/decisions.md` [S719b](factory/decisions/719.md)). People sign in by an emailed link ([S342a](factory/decisions/342.md)). The sign-in page, at `/sign-in`, is the project's first accounts ticket.
+
+- **Only `src/domain/account` reads the session.** It is the one module that imports Next.js and React, because the session is read from the request.
+- **`getAccount()`** returns the `Account` or `null`, for code that accepts a signed-out visitor. A route handler answers 401 from it.
+- **`requireAccount()`** returns the `Account` or redirects to `/sign-in`, for a page or a server action that needs one. A request reads the session once.
+- **Both call `connection()` before they read the session.** Without it, a build prerenders a route that reads nothing else of the request, Neon Auth fails there, and Next.js serves that "signed out" response to every visitor ([S719a](factory/decisions/719.md)).
+- **A page that needs an account** adds its path to `matcher` in `src/proxy.ts` and calls `requireAccount()`. The proxy renews the session's cookies, which a page cannot set. With an empty `matcher` the proxy runs on no request ([S719f](factory/decisions/719.md)).
+- **With no Neon Auth,** as on a local run, nobody is signed in.
 
 ## Usage
 
