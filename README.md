@@ -58,7 +58,9 @@ Every agent starts from the purpose and from its ticket, so the engineer acts as
 
 **Skills, then workflows, then the factory.** A skill is the instructions for one job (`.claude/skills/`). A workflow runs an agent with one skill when its event arrives (`factory/workflows/`). The factory is those workflows together.
 
-**Every agent runs in a sandbox.** Each one is a Claude Code session on its own GitHub Actions runner, with only the permissions and tools its workflow grants. A reviewer can read and search; it cannot change a file or run the code it reviews.
+**Every agent runs in a sandbox.** Each one is a Claude Code session on one of GitHub's runners or in a container on your machine, with only the permissions and tools its workflow grants. A reviewer can read and search; it cannot change a file or run the code it reviews.
+
+**Builds and reviews can run on your machine.** With Docker running, `pnpm runner` runs the builds, fix rounds, reviews and retros on your machine until you stop it. GitHub bills them nothing there. Each one runs in a container that holds none of your machine's files and, where Docker can set the container's firewall, reaches neither the machine nor its network. A public repository sends no job to your machine. [Agent jobs on the owner's runner](factory/manual-steps.md#agent-jobs-on-the-owners-runner) in `factory/manual-steps.md` says what `pnpm runner` needs and does.
 
 ## How quality is kept
 
