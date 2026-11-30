@@ -20,7 +20,7 @@ problem() { echo "$1"; ok=1; }
 # An answer that never came is not read as an empty description (decisions H7).
 die() { echo "$1" >&2; exit 1; }
 
-# The title becomes the commit on main (decisions M6).
+# The title becomes the commit on main (decisions H710c).
 if ! grep -qE "^($types): .+" <<<"$title"; then
   problem "PR title \"$title\" must look like \"<type>: <summary>\" with type one of: ${types//|/, }."
 fi

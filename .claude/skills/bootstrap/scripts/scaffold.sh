@@ -190,7 +190,7 @@ text = text.replace(marker, """/* The palette is closed: Tailwind's default colo
 
 """ + marker)
 # The one change to shadcn's theme: the page is the palette's lightest grey, so white cards read
-# as raised. It is a token, not a one-off colour (decisions D7).
+# as raised. It is a token, not a one-off colour.
 page = ":root {\n  --background: oklch(1 0 0);\n"
 assert text.count(page) == 1, "shadcn's light background token was not found in globals.css"
 text = text.replace(page, ":root {\n  /* The page is the palette's lightest grey (neutral-50) so that white cards read as raised. */\n  --background: oklch(0.985 0 0);\n")
@@ -238,7 +238,7 @@ else
 fi
 
 pnpm install
-# The checks below list the project's files with `git ls-files` (decisions S34). A project that
+# The checks below list the project's files with `git ls-files`. A project that
 # already has a commit is left as it is; github.sh makes a new one's first commit later.
 git rev-parse --git-dir >/dev/null 2>&1 || git init -q -b main
 git rev-parse --quiet --verify HEAD >/dev/null 2>&1 || git add -A
