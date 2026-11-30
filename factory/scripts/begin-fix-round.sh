@@ -35,7 +35,7 @@ read -r state author head branch marked draft <<<"$pull"
 [ "$state" = OPEN ] || skip "pull request #$pr is not open"
 [ "$author" = app/claude ] || skip "pull request #$pr was not opened by the factory, and is its author's to fix"
 
-# No fix round begins while the Claude usage limit holds every agent: usage-limit.sh runs this run again (decisions A231b, A395b).
+# No fix round begins while the Claude usage limit holds every agent: usage-limit.sh runs this run again (decisions A395b).
 limit=$("$script_dir/usage-limit.sh" wait "$pr" "a fix round") \
   || die "Whether the Claude usage limit holds every agent is not known, so no fix round was begun for pull request #$pr."
 [ -z "$limit" ] || skip "$limit"

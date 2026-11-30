@@ -156,7 +156,7 @@ expect_status 1
 expect_output "could not be written, so nothing is filed"
 expect_no_output "## Change"
 
-# The workflow's schema, its steps and what the skill tells the agent are kept alike here (decisions A223a, A223b).
+# The workflow's schema, its steps and what the skill tells the agent are kept alike here.
 workflow="$root/factory/workflows/retro.yml"
 schema=$(sed -n "s/^  LESSON_SCHEMA: '\(.*\)'$/\1/p" "$workflow")
 skill="$root/.claude/skills/retro/SKILL.md"

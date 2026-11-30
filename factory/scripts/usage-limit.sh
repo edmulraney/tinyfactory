@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Holds every agent while the Claude usage limit holds its model, or starts it on a second one (decisions A231b, A663a).
+# Holds every agent while the Claude usage limit holds its model, or starts it on a second one (decisions A663a).
 # Usage: usage-limit.sh held                         prints when the limit resets, or nothing when an agent may
 #                                                    start
 #        usage-limit.sh hold <resets>                records the reset time a session's result gave, in seconds
@@ -169,7 +169,7 @@ $why If the limit was lifted sooner, start everything that waits at once on $res
     ;;
   ended)
     [ -n "${4:-}" ] || die "$usage"
-    # Only a result that names the reset time is acted on: with none, nothing says when to start again (decisions A231b).
+    # Only a result that names the reset time is acted on: with none, nothing says when to start again.
     resets=$("$script_dir/session-outcome.sh" "${2:-}" | sed -n 's/^resets=//p')
     [ -n "$resets" ] || exit 0
     "$0" hold "$resets" >/dev/null || exit 1

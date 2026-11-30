@@ -47,7 +47,7 @@ case "$kind" in
     key="pr-$number"
     missing="You have not given your result."
     finish="Do not end your turn until you have given it."
-    # A verdict the action did not give is not asked for again (decisions A199).
+    # A verdict the action did not give is not asked for again.
     OUTPUT=$("$script_dir/review-verdict.sh" "$file"); export OUTPUT
     if [ -n "$OUTPUT" ]; then
       # A verdict post-verdict.sh would refuse is sent back to its reviewer (decisions A169b).
@@ -68,7 +68,7 @@ done < <("$script_dir/session-outcome.sh" "$file")
 case "$ended" in
   none) skip "$cause, so there is no session to continue" ;;
   max_turns) skip "$cause" ;;
-  # Decisions A231a.
+  # The usage limit lasts days, so a continued session would meet it again.
   usage_limit) skip "$cause" ;;
 esac
 [ -n "$session" ] || skip "the result names no session to continue"

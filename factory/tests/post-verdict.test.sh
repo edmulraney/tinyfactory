@@ -226,7 +226,7 @@ expect_refused_for() {
   grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
 }
 
-# A verdict from before the install: either reviewer gave any of the four kinds (decisions A256e).
+# A verdict from before the install: either reviewer gave any of the four kinds.
 for reviewer in "Ryan (correctness)" "Adam (architecture and taste)"; do
   for kind in misbehaves unproven breaks-rule; do
     scenario "an old verdict is still read: one finding of ${reviewer%% *}'s that is $kind fails the review, among any number of notes"
@@ -570,7 +570,7 @@ expect_status 1
 expect_posted "The review ended without a verdict: the agent left no result that could be read."
 expect_call "gh pr edit 7 --add-label needs-human"
 
-# past_limit <verdict>: the last session finished with this verdict after more turns than its limit (decisions A199).
+# past_limit <verdict>: the last session finished with this verdict after more turns than its limit.
 past_limit() {
   a_review
   printf '[{"type":"system","subtype":"init","session_id":"c22ab626"},{"type":"result","subtype":"success","is_error":false,"terminal_reason":"completed","num_turns":56,"session_id":"c22ab626","structured_output":%s}]\n' "$1" > "$T/session.json"

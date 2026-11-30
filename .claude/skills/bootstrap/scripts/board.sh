@@ -20,7 +20,7 @@ renamed='{"In progress":"In review"}'
 template_owner="${FACTORY_BOARD_TEMPLATE_OWNER:-}"
 template_number="${FACTORY_BOARD_TEMPLATE_NUMBER:-}"
 
-# Through the API, not `gh project`, which a token with only `project` is refused (decisions U222).
+# Through the API, not `gh project`, which a token with only `project` is refused.
 account=$(gh api graphql --paginate -f owner="$owner" -f query='
   query($owner: String!, $endCursor: String) {
     user(login: $owner) { id projectsV2(first: 100, after: $endCursor) {

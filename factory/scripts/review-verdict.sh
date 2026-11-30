@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the verdict a review ended with: its last session's saved one, or else what the action gave (decisions A199).
+# Prints the verdict a review ended with: its last session's saved one, or else what the action gave.
 # Usage: OUTPUT='<json, or nothing>' review-verdict.sh <execution-file>   (the file may be missing)
 set -uo pipefail
 

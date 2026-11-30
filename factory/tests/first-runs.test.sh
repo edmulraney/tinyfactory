@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for factory/scripts/first-runs.sh, which starts a retro for each changed workflow (decisions A185a to A185c).
+# Tests for factory/scripts/first-runs.sh, which starts a retro for each changed workflow.
 . "$(dirname "$0")/helpers.sh"
 . "$(dirname "$0")/trusted-on-github.sh"
 
