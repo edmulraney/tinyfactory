@@ -144,10 +144,10 @@ github() {
   stub gh 'case "$*" in "api repos/{owner}/{repo}/collaborators/"*) permission_on_github "$@" ;; *) echo "unexpected call: gh $*" >&2; exit 1 ;; esac'
 }
 
-scenario "the workflows anyone's event can start are the nine the factory holds, eleven jobs in all"
+scenario "the workflows anyone's event can start are the nine the factory holds, thirteen jobs in all"
 [ "$(each_job | cut -d' ' -f1 | sort -u | xargs)" = "approve-merge claude close-idea implement install-workflows refine retro revert start-waiting" ] \
   || fail "expected the nine workflows, got: $(each_job | cut -d' ' -f1 | sort -u | xargs)"
-[ "$(each_job | grep -c .)" = 11 ] || fail "expected eleven jobs, got $(each_job | grep -c .)"
+[ "$(each_job | grep -c .)" = 13 ] || fail "expected thirteen jobs, got $(each_job | grep -c .)"
 
 while read -r workflow job; do
   scenario "the $job job of $workflow stops unless the account that started its run may write to the repo"
@@ -232,8 +232,11 @@ found=$(condition refine refine)
 [[ "$found" == *"github.event.comment.user.login == github.repository_owner"* ]] || fail "expected a comment to start Peta only when the owner wrote it"
 
 scenario "implement.yml needs the label to be on a trusted account's ticket or added by the owner and on no idea, and nothing for a start by number"
-[[ "$(condition implement implement)" == "if: >- github.event_name == 'workflow_dispatch' || (github.event.label.name == 'ready' && !contains(github.event.issue.labels.*.name, 'idea') && ($associated) || $bots) || $owner_asked))" ]] \
+label="github.event_name == 'workflow_dispatch' || (github.event.label.name == 'ready' && !contains(github.event.issue.labels.*.name, 'idea') && ($associated) || $bots) || $owner_asked))"
+[[ "$(condition implement implement)" == "if: >- !cancelled() && ($label)" ]] \
   || fail "expected the label to need the ticket's author or the owner, and to start no build on an idea, got: $(condition implement implement)"
+[[ "$(condition implement choose-runner)" == "if: >- github.event.repository.private && vars.AGENT_RUNNER && ($label)" ]] \
+  || fail "expected the job that chooses the runner to run for the same label, got: $(condition implement choose-runner)"
 
 scenario "revert.yml needs the label to be on a trusted account's ticket or added by the owner"
 [[ "$(condition revert revert)" == "if: >- github.event.label.name == 'revert' && ($associated) || $bots) || $owner_asked)" ]] \

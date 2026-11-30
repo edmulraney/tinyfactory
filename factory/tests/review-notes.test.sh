@@ -333,7 +333,8 @@ grep -qF 'run: factory/scripts/review-notes.sh start' "$root/factory/workflows/r
 workflow="$root/factory/workflows/implement.yml"
 grep -A3 -F 'workflow_dispatch:' "$workflow" | grep -qxF '      issue:' || fail "implement.yml takes no issue to be started with"
 grep -qF 'ISSUE: ${{ github.event.issue.number || inputs.issue }}' "$workflow" || fail "implement.yml does not build the issue it is started with"
-grep -A1 -xF '    if: >-' "$workflow" | grep -qF "      github.event_name == 'workflow_dispatch' || (github.event.label.name == 'ready' &&" \
+awk '$0 == "  implement:" { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$workflow" | grep -A1 -xF '    if: >-' \
+  | grep -qF "      !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event.label.name == 'ready' &&" \
   || fail "implement.yml's job does not run when it is started with an issue"
 # review-notes.sh starts the build with the workflow's own token, and the action refuses a bot it was not told to allow.
 steps=$(grep -cF 'uses: anthropics/claude-code-action@' "$workflow")

@@ -24,18 +24,52 @@ env:
   AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"},"hooks":{"PermissionRequest":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\" \"$RUNNER_TEMP/ticket-text.txt\""}]}]}}'
 
 jobs:
+  # Runs as `implement` does, and only in a private repository with AGENT_RUNNER set, so a project with no runner pays no
+  # minute for it (decisions A755b).
+  choose-runner:
+    if: >-
+      github.event.repository.private && vars.AGENT_RUNNER && (github.event_name == 'workflow_dispatch' || (github.event.label.name == 'ready' &&
+      !contains(github.event.issue.labels.*.name, 'idea') &&
+      (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association) ||
+      contains(fromJSON('["claude[bot]","github-actions[bot]"]'), github.event.issue.user.login) ||
+      github.event.sender.login == github.repository_owner)))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      runner: ${{ steps.runner.outputs.label }}
+    steps:
+      - uses: actions/checkout@v4
+      # The event's word is no proof that an account may write, so GitHub is asked before anything is done (decisions W563b).
+      - name: Stop unless the account that started this run may write to the repository
+        id: trusted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SENDER: ${{ github.event.sender.login }}
+        run: factory/scripts/trusted.sh "$SENDER"
+      - name: Choose the owner's runner while its heartbeat is fresh, or GitHub's
+        id: runner
+        env:
+          AGENT_RUNNER: ${{ vars.AGENT_RUNNER }}
+          AGENT_RUNNER_SEEN: ${{ vars.AGENT_RUNNER_SEEN }}
+        # Inside echo, so that a failure leaves the label empty, which is GitHub's runner.
+        run: echo "label=$(factory/scripts/agent-runner.sh)" >> "$GITHUB_OUTPUT"
+
   implement:
+    needs: choose-runner
+    # With no status function a skipped choose-runner would skip this job; a failed one leaves it on GitHub's runner.
     # For the label, the event must say a trusted account opened the ticket, or that the owner added it (decisions W563b).
     # start-build.sh then asks GitHub who opened it, and tells a ticket it refuses (decisions T563f).
     # On an idea the label starts Peta in refine.yml, and no build (decisions A611b).
     if: >-
-      github.event_name == 'workflow_dispatch' || (github.event.label.name == 'ready' &&
+      !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event.label.name == 'ready' &&
       !contains(github.event.issue.labels.*.name, 'idea') &&
       (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association) ||
       contains(fromJSON('["claude[bot]","github-actions[bot]"]'), github.event.issue.user.login) ||
-      github.event.sender.login == github.repository_owner))
-    # The owner's runner when they named one, and never in a public repository (decisions A426a, A744c).
-    runs-on: ${{ (github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
+      github.event.sender.login == github.repository_owner)))
+    # The owner's runner while it runs, and never in a public repository (decisions A426a, A744c, A755a).
+    runs-on: ${{ needs.choose-runner.outputs.runner || 'ubuntu-latest' }}
     timeout-minutes: 60
     permissions:
       contents: write
@@ -47,7 +81,7 @@ jobs:
     steps:
       # No session reads what an earlier one left in the home folder (decisions A426c).
       - name: Give the job a home folder of its own on the owner's runner
-        if: github.event.repository.private && vars.AGENT_RUNNER
+        if: runner.environment == 'self-hosted'
         run: mkdir -p "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
 

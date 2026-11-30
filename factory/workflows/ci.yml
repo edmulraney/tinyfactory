@@ -219,7 +219,14 @@ jobs:
       review: ${{ steps.reviewable.outputs.review }}   # `false` for a build's empty first commit alone (decisions A266a)
       users: ${{ steps.users.outputs.count }}   # the accounts in production's database, or nothing when they could not be counted
       attempt: ${{ github.run_attempt }}   # the attempt whose tests these are, which names their artifact (decisions P703)
+      runner: ${{ steps.runner.outputs.label }}   # the runner `review` runs on, or nothing for GitHub's (decisions A755b)
     steps:
+      # The review's heartbeat is aged as this job starts, not after its tests, and before the pull request's code
+      # runs (decisions A755d).
+      - name: Note when the job started
+        id: started
+        if: github.event.repository.private && vars.AGENT_RUNNER
+        run: echo "time=$(date +%s)" >> "$GITHUB_OUTPUT"
       # Before any checkout and in no script, as the steps of `checks` that hold the key (decisions M15). Adam judges
       # scale by the number. Here and not in `review`, which may run on the owner's machine (decisions M605a).
       - name: Count the people with an account in production's database
@@ -371,6 +378,17 @@ jobs:
         run: |
           if [ "$PASSED" = true ]; then said="passed for $HEAD_SHA"; else said="ran"; fi
           gh pr comment "$PR" --body "End-to-end tests $said against $PREVIEW. Screenshots and test results - $PROOF"
+      # It runs only when every step before it passed, as `review` does. The pull request's code has run, so `review`
+      # trusts the label only when it is the variable's (decisions M672a).
+      - name: Choose the owner's runner while its heartbeat is fresh, or GitHub's
+        id: runner
+        if: github.event.repository.private && vars.AGENT_RUNNER
+        env:
+          AGENT_RUNNER: ${{ vars.AGENT_RUNNER }}
+          AGENT_RUNNER_SEEN: ${{ vars.AGENT_RUNNER_SEEN }}
+          STARTED: ${{ steps.started.outputs.time }}
+        # Inside echo, so that a failure leaves the label empty, which is GitHub's runner.
+        run: echo "label=$(factory/scripts/agent-runner.sh "$STARTED")" >> "$GITHUB_OUTPUT"
 
   delete-preview:
     # In a job of its own and with no checkout: `e2e` has run the pull request's code by then (decisions M15, M672a).
@@ -416,8 +434,8 @@ jobs:
     needs: e2e
     # No status function, so a failed or skipped `e2e` still skips it; so does a plain `false` (decisions A266a).
     if: needs.e2e.outputs.review != 'false'
-    # The owner's runner when they named one, and never in a public repository (decisions A426a, A744c).
-    runs-on: ${{ (github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
+    # The owner's runner while it runs, and never in a public repository (decisions A426a, A744c, A755a).
+    runs-on: ${{ (needs.e2e.outputs.runner == vars.AGENT_RUNNER && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 20
     # The job posts each verdict itself, so its token writes, and no session can read it (decisions A427f, A541d).
     permissions:
@@ -430,7 +448,7 @@ jobs:
     steps:
       # No session reads what an earlier one left in the home folder (decisions A426c).
       - name: Give the job a home folder of its own on the owner's runner
-        if: github.event.repository.private && vars.AGENT_RUNNER
+        if: runner.environment == 'self-hosted'
         run: mkdir -p "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
       # The base's files, and none of the pull request's: a session starts here (decisions A427e).
       - uses: actions/checkout@v4

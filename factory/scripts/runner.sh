@@ -2,7 +2,8 @@
 # Runs the repository's agent jobs on this machine until stopped, each in a new container that holds nothing of it.
 # Usage: runner.sh [count]   (count: the jobs that may run at once, 2 unless given)
 #        Needs Docker running and a gh login that administers the repository.
-#        While it runs, the repository variable AGENT_RUNNER sends those jobs here (decisions A744a, A744d).
+#        While it runs, the repository variable AGENT_RUNNER sends those jobs here (decisions A744a, A744d), and
+#        AGENT_RUNNER_SEEN holds the time it last wrote, which keeps them coming (decisions A755a).
 #        Refuses a repository that is not private: there a stranger's pull request could name the runner (A744c).
 set -euo pipefail
 
@@ -34,11 +35,15 @@ stop() {
   echo "Stopping: agent jobs go back to GitHub's runner"
   # shellcheck disable=SC2086
   [ -z "$pids" ] || kill $pids 2>/dev/null
-  # The variable first, so a job queued from now on is not left waiting for a runner that has gone.
-  # It stays while another machine's runner is online.
+  # The variables first, so a job queued from now on is not left waiting for a runner that has gone.
+  # They stay while another machine's runner is online.
   others=$(runners "[.runners[] | select(.status == \"online\" and ($own | not) and any(.labels[]; .name == \"$label\"))] | length")
-  [ "${others:-0}" -gt 0 ] || gh variable delete AGENT_RUNNER --repo "$repo" 2>/dev/null \
-    || echo "AGENT_RUNNER could not be deleted. If $repo still has it, agent jobs wait for a runner: delete it in the repository's settings." >&2
+  if [ "${others:-0}" -eq 0 ]; then
+    # Left behind, it is never read once AGENT_RUNNER is gone.
+    gh variable delete AGENT_RUNNER_SEEN --repo "$repo" 2>/dev/null
+    gh variable delete AGENT_RUNNER --repo "$repo" 2>/dev/null \
+      || echo "AGENT_RUNNER could not be deleted: agent jobs go to GitHub's runner once this machine's last heartbeat is 3 minutes old." >&2
+  fi
   containers=$(docker ps --quiet --filter "label=$image=$repo")
   # shellcheck disable=SC2086
   [ -z "$containers" ] || docker kill $containers >/dev/null
@@ -71,10 +76,26 @@ for number in $(seq 1 "$count"); do
   slot "$number" &
   pids="$pids $!"
 done
+# heartbeat: writes the time, which an agent job reads to choose this machine's runners over GitHub's, while GitHub
+# lists one of them online (decisions A755c).
+heartbeat() {
+  local online
+  online=$(runners ".runners[] | select(($own) and .status == \"online\") | .id") || {
+    echo "This machine's runners could not be read from GitHub, so the heartbeat was not written." >&2
+    return 0
+  }
+  if [ -z "$online" ]; then
+    echo "GitHub lists no runner of this machine online, so the heartbeat was not written: agent jobs go to GitHub's runner once it is 3 minutes old." >&2
+    return 0
+  fi
+  gh variable set AGENT_RUNNER_SEEN --repo "$repo" --body "$(date +%s)" \
+    || echo "The heartbeat could not be written: agent jobs go to GitHub's runner once it is 3 minutes old." >&2
+}
 gh variable set AGENT_RUNNER --repo "$repo" --body "$label"
 echo "$count runner(s) take the agent jobs of $repo. Stop with Ctrl-C."
 
 # Waited for in the background: bash runs a trap only once the command in front of it ends.
 while sleep 60 & wait $!; do
   [ "$(private)" != false ] || { echo "$repo is no longer private" >&2; exit 1; }
+  heartbeat
 done

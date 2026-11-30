@@ -57,12 +57,12 @@ What it does:
 
 1. It builds an image from GitHub's runner image (`factory/runner/Dockerfile`; decisions [A744b](decisions/744.md)).
 1. It registers two runners, or as many as `pnpm runner <count>` names. Each runs in a container that holds none of the machine's files and takes one job. When the job ends the container is gone, and a new one registers in its place.
-1. It sets `AGENT_RUNNER`, so the four jobs come to the machine (decisions [A744d](decisions/744.md)).
+1. It sets `AGENT_RUNNER`, so the four jobs come to the machine (decisions [A744d](decisions/744.md)), and writes the time to the variable `AGENT_RUNNER_SEEN` each minute that GitHub lists one of its runners online.
 1. It stops by itself when GitHub says the repository is public.
 
-Ctrl-C stops it. It then deletes `AGENT_RUNNER`, unless another machine's runner is online, kills its containers and removes its runners from GitHub, so the next agent job runs on GitHub's runner.
+Ctrl-C stops it. It then deletes `AGENT_RUNNER` and `AGENT_RUNNER_SEEN`, unless another machine's runner is online, kills its containers and removes its runners from GitHub, so the next agent job runs on GitHub's runner.
 
-A job queued for the runner while the machine sleeps waits, unbilled, and GitHub cancels it after 24 hours. Checks and tests stay on GitHub's runner (decisions [A426b](decisions/426.md)). `factory/scripts/minutes.sh <day> <day>` shows what the four jobs were billed on a day.
+An agent job goes to the machine only while `AGENT_RUNNER_SEEN` is under 3 minutes old (decisions [A755a](decisions/755.md)). So when the machine sleeps, loses its network or dies, or Docker ends, the agent jobs started 3 minutes later run on GitHub's runner. Every agent job sent to the machine and not yet taken when it goes waits, unbilled, until it is back, or until GitHub cancels it after 24 hours (ticket #766). A job run again alone, as a review held by the Claude usage limit is, can wait the same way: it keeps the runner its run chose first. Checks and tests stay on GitHub's runner (decisions [A426b](decisions/426.md)). `factory/scripts/minutes.sh <day> <day>` shows what the four jobs were billed on a day.
 
 ## Gotchas (each one cost us time)
 
