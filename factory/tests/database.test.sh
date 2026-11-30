@@ -5,9 +5,12 @@
 database="$root/.claude/skills/bootstrap/scripts/database.sh"
 
 # vercel_holds: Vercel has the project shop, with previews kept one day, and the links to Neon's terms. It has the
-# database, connected with a branch per preview, once $T/created is there; $T/fail holds a word of the call to fail.
+# database once $T/created is there, connected with $T/deployments, which starts with a branch per preview and
+# changes with each PATCH Vercel takes; $T/fail holds a word of the call to fail.
+on='{"required":true,"actions":[{"slug":"Neon","environments":["preview"]}]}'
 vercel_holds() {
   echo none > "$T/fail"
+  echo "$on" > "$T/deployments"
   stub npx '
     if grep -qF -- "$(cat "$T/fail")" <<<"$*"; then echo "Error: could not reach Vercel" >&2; exit 1; fi
     shift 2
@@ -22,7 +25,8 @@ vercel_holds() {
       "integration add neon "*) touch "$T/created" ;;
       "api /v9/projects/shop/env --raw") echo "{\"envs\":[{\"key\":\"DATABASE_URL\"}]}" ;;
       "api /v1/storage/stores/store_1 --raw")
-        echo "{\"store\":{\"projectsMetadata\":[{\"id\":\"connection_1\",\"name\":\"shop\",\"deployments\":{\"required\":true,\"actions\":[{\"slug\":\"Neon\",\"environments\":[\"preview\"]}]}}]}}" ;;
+        jq -c "{store: {projectsMetadata: [{id: \"connection_1\", name: \"shop\", deployments: .}]}}" "$T/deployments" ;;
+      "api /v1/storage/stores/store_1/connections/connection_1 -X PATCH --input - --raw") jq -c .deployments > "$T/deployments" ;;
       "api /v9/projects/shop --raw") echo "{\"deploymentExpiration\":{\"expirationDays\":1,\"expirationDaysCanceled\":1,\"expirationDaysErrored\":1}}" ;;
       *) echo "unexpected call: vercel $*" >&2; exit 1 ;;
     esac'
@@ -110,3 +114,58 @@ run at_terminal y "$database" shop
 expect_status 1
 expect_no_call "integration add"
 expect_output "Vercel did not accept Neon's terms, so no database was created"
+
+# The two settings without which a preview builds on production's database (#718).
+required="Require Active Resource Before Deploy"
+branch="Create Database Branch For Deployment: Preview"
+patch="api /v1/storage/stores/store_1/connections/connection_1 -X PATCH"
+
+scenario "changes nothing on a connection with both settings on"
+vercel_holds
+touch "$T/created"
+run "$database" shop </dev/null
+expect_status 0
+expect_no_call "$patch"
+expect_output "previews already get their own database branch"
+
+for setting in required branch both; do
+  case "$setting" in
+    required) off='{"required":false,"actions":[{"slug":"Neon","environments":["preview"]}]}' ;;
+    branch) off='{"required":true,"actions":[]}' ;;
+    both) off='{}' ;;
+  esac
+
+  scenario "switches on a connection with $setting off"
+  vercel_holds
+  touch "$T/created"
+  echo "$off" > "$T/deployments"
+  run "$database" shop </dev/null
+  expect_status 0
+  expect_calls 1 "$patch"
+  expect_output "previews now get their own database branch"
+
+  scenario "fails, naming each setting still off, when Vercel keeps $setting off"
+  vercel_holds
+  touch "$T/created"
+  echo "$off" > "$T/deployments"
+  echo "-X PATCH" > "$T/fail"
+  run "$database" shop </dev/null
+  expect_status 1
+  expect_output "previews would build on production's database"
+  case "$setting" in
+    required) expect_output "  - $required"; expect_no_output "$branch" ;;
+    branch) expect_output "  - $branch"; expect_no_output "$required" ;;
+    both) expect_output "  - $required"; expect_output "  - $branch" ;;
+  esac
+  expect_no_output "database ok"
+done
+
+scenario "stops, saying so, when the connection cannot be read"
+vercel_holds
+touch "$T/created"
+echo "/v1/storage/stores/store_1 " > "$T/fail"
+run "$database" shop </dev/null
+expect_status 1
+expect_output "could not read the database's connection to the Vercel project 'shop'"
+expect_no_call "$patch"
+expect_no_output "database ok"
