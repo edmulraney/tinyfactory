@@ -467,7 +467,7 @@ change_something_else
 checks_checkout
 eval "$install_arrives"
 git=$(command -v git)
-# A reader that stops at the commit it wanted closes the pipe on a list still being written (decisions W187).
+# A reader that stops at the commit it wanted closes the pipe on a list still being written.
 stub git 'case "$1" in rev-list) "'"$git"'" "$@" | while IFS= read -r commit; do echo "$commit"; sleep 0.2; done; exit ;; esac; exec "'"$git"'" "$@"'
 run "$scripts/check-inventory.sh"
 expect_status 0

@@ -2,7 +2,7 @@
 # Shared by the scripts that ship a pull request: asks GitHub again, and says when one was not merged.
 # Usage: . shipping.sh   (sourced by merge-gate.sh, approve-merge.sh and merge-queue.sh, which set $pr first; revert.sh, first-runs.sh and minutes.sh take only retry; begin-fix-round.sh takes retry and run_log, and ship.sh start_merge_group too)
 
-# retry <command> [args]: for a call safe to make twice, never the merge, nor a workflow start that a second would repeat (decisions M26).
+# retry <command> [args]: for a call safe to make twice, never the merge, nor a workflow start that a second would repeat.
 retry() {
   local out try
   for try in 1 2 3 4 5 6; do
@@ -47,7 +47,7 @@ Not merged: $1.$(run_log)"
   return "$failed"
 }
 
-# not_merged <why>: stops the script as failed, having said why (decisions M30).
+# not_merged <why>: stops the script as failed, having said why.
 not_merged() {
   notify_not_merged "$1" || true
   exit 1

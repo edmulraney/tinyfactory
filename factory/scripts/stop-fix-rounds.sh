@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stops a pull request that has used its three fix rounds (decisions A5): flags it and its ticket, and starts a retro.
+# Stops a pull request that has used its three fix rounds: flags it and its ticket, and starts a retro.
 # Usage: stop-fix-rounds.sh <pr-number>
 #        Needs GH_TOKEN (pull-requests, issues and actions: write) and flag-ticket.sh.
 #        A call to GitHub that fails stops it with a message and exit 1.
@@ -13,7 +13,7 @@ die() { echo "$1" >&2; exit 1; }
 # Both places that find the rounds used stop it here, so that neither stops it in silence.
 gh pr edit "$pr" --add-label needs-human >/dev/null \
   || die "Pull request #$pr has used its three fix rounds, and needs-human could not be added to it."
-# The ticket waits with its pull request (decisions A48e).
+# The ticket waits with its pull request.
 "$script_dir/flag-ticket.sh" "$pr" || die "Pull request #$pr has used its three fix rounds, and the ticket it closes could not be flagged."
 # The first line says what a person must do (decisions A371a).
 gh pr comment "$pr" --body "Submit a \"Request changes\" review saying what to change, or close this pull request: a review starts a fix round that is not one of the three.

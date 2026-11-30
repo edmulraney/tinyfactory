@@ -11,7 +11,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 die() { echo "$1" >&2; exit 1; }
 
-# A draft gets no round, the owner's included: its engineer is still building it (decisions A50b).
+# A draft gets no round, the owner's included: its engineer is still building it.
 pull=$(gh pr view "$pr" --json isDraft,labels --jq '"\(.isDraft) \([.labels[].name] | index("waits-for-main") != null)"') \
   || die "No fix round was started for pull request #$pr: GitHub did not say whether it is a draft."
 read -r draft marked <<<"$pull"
@@ -20,7 +20,7 @@ if [ "$draft" = true ]; then
   exit 0
 fi
 
-# The owner's round is not counted: the three stop agents looping, and the owner asking is a decision (decisions A48a).
+# The owner's round is not counted: the three stop agents looping, and the owner asking is a decision.
 if [ -n "$owner" ]; then
   requested=$("$script_dir/owner-review.sh" "$pr" "$owner") \
     || die "No fix round was started for pull request #$pr: whether $owner sent it back could not be read."
@@ -72,7 +72,7 @@ else
   whose="a fix round"
 fi
 
-# Started once and never retried: a start that failed may have happened (decisions M26).
+# Started once and never retried: a start that failed may have happened.
 gh workflow run fix.yml -f pr="$pr" >/dev/null \
   || die "The fix round for pull request #$pr could not be started: GitHub did not start fix.yml."
 echo "$whose was started for pull request #$pr"

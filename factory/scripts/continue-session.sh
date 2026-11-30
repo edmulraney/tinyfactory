@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Decides whether an agent's session, which has just ended, is continued in the same job (decisions A69a).
+# Decides whether an agent's session, which has just ended, is continued in the same job.
 # Usage: continue-session.sh build  <execution-file> <wait-seconds> <role> <issue-number>
 #        continue-session.sh fix    <execution-file> <wait-seconds> <role> <pr-number> <head-before> [again]
 #        OUTPUT='<json>' continue-session.sh answer <execution-file> <wait-seconds> <role> <pr-number>
@@ -47,7 +47,7 @@ case "$kind" in
     key="pr-$number"
     missing="You have not given your result."
     finish="Do not end your turn until you have given it."
-    # A verdict the action did not give is not asked for again (decisions A199).
+    # A verdict the action did not give is not asked for again.
     OUTPUT=$("$script_dir/review-verdict.sh" "$file"); export OUTPUT
     if [ -n "$OUTPUT" ]; then
       # A verdict post-verdict.sh would refuse is sent back to its reviewer.
@@ -64,15 +64,14 @@ while IFS='=' read -r name value; do
   case "$name" in ended) ended=$value ;; session) session=$value ;; cause) cause=$value ;; esac
 done < <("$script_dir/session-outcome.sh" "$file")
 
-# Decisions A69c.
+# The turn limit is what bounds a stuck session's cost, so one out of turns is not continued.
 case "$ended" in
   none) skip "$cause, so there is no session to continue" ;;
   max_turns) skip "$cause" ;;
-  # Decisions A231a.
+  # The usage limit lasts days, so a continued session would meet it again.
   usage_limit) skip "$cause" ;;
 esac
 [ -n "$session" ] || skip "the result names no session to continue"
-# Decisions A69g.
 if [ "$kind" = fix ] && [ "$retried" = again ] && [ "$ended" = completed ]; then
   skip "the engineer was told nothing had been pushed, and ended the session again without pushing: nothing is taken to need pushing"
 fi
@@ -85,7 +84,6 @@ if [ -n "${RUNNER_TEMP:-}" ]; then
   cp "$file" "$RUNNER_TEMP/cut-short-sessions/$(date -u +%Y%m%dT%H%M%SZ)-$role.json"
 fi
 
-# Decisions A69b.
 if [ "$ended" = api_error ]; then
   echo "waiting $wait seconds before continuing: $cause"
   sleep "$wait"

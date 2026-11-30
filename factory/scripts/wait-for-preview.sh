@@ -40,7 +40,7 @@ found=$(jq -rs "last // {} | (.body // \"\" | $url), .node_id // \"\"" <<<"$comm
 earlier=$(gh pr view "$pr" --json commits --jq '.commits | map(.oid) | .[:(index("'"$sha"'") // 0)] | reverse | join(" ")') \
   || die "Could not read pull request #$pr from GitHub, so there is no preview URL"
 
-# Vercel calls a commit it did not build "Skipped", with the state still `success` (decisions M33).
+# Vercel calls a commit it did not build "Skipped", with the state still `success`.
 shopt -s nocasematch
 if [[ "$description" == skipped* ]]; then
   skipped="skipped: Vercel did not deploy $sha (\"$description\")"

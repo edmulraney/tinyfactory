@@ -31,7 +31,7 @@ git cat-file -e "$reviewed^{commit}" 2>/dev/null || whole "the commit of its lat
 git merge-base --is-ancestor "$reviewed" "$head" 2>/dev/null \
   || whole "the head ${head:0:7} does not descend from ${reviewed:0:7}, the commit of its latest verdict"
 
-# A fail posts its assumptions only in its hidden last line, so they are shown here as a pass shows them (decisions A253).
+# A fail posts its assumptions only in its hidden last line, so they are shown here as a pass shows them.
 assumed=""
 if [ "$(sed -n 1p <<<"$latest")" = "**$reviewer: FAIL**" ]; then
   assumed=$(jq -Rrs '[split("\n")[] | select(. != "")] | last

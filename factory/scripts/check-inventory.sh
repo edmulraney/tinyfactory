@@ -15,7 +15,7 @@ unlisted() {
 factory_files=$(git ls-files factory) || unlisted "files in factory/"
 documents=$(git ls-files '*.md') || unlisted "Markdown files"
 
-# A factory file the manifest lists, and a root document that is a seed (decisions H1).
+# A factory file the manifest lists, and a root document that is a seed.
 strays=""
 while IFS= read -r file; do
   [ -n "$file" ] || continue
@@ -73,7 +73,7 @@ if [ "${#copied[@]}" -gt 0 ]; then
   fi
 fi
 
-# A source edited while its installed copy is left alone is a change waiting for the owner (decisions W7).
+# A source edited while its installed copy is left alone is a change waiting for the owner.
 sources="factory/workflows"
 installed=".github/workflows"
 differing=$({ [ ! -d "$sources" ] || (cd "$sources" && find . -type f); [ ! -d "$installed" ] || (cd "$installed" && find . -type f); } \
@@ -124,7 +124,7 @@ if [ -n "$differing" ]; then
           "$installed/$1" "$branch" "$recent" "$branch"
         exit 1
       fi
-      # Asked of git, not searched for in a list of main's commits (decisions W187).
+      # Asked of git, not searched for in a list of main's commits.
       git merge-base --is-ancestor "$made_with" "$tip" 2>/dev/null || made_with=none
     fi
     [ "$made_with" != none ] || return 1

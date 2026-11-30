@@ -23,13 +23,13 @@ not_passed() {
   exit 0
 }
 
-# The run that judges the commit is never one that was skipped (decisions M205).
+# The run that judges the commit is never one that was skipped.
 run=$(retry "$script_dir/ci-run.sh" "$head" databaseId,conclusion) \
   || not_merged "GitHub did not return the checks for ${head:0:7}, so nothing shows they passed"
 id="${run%% *}"; checks="${run#* }"
 
 # No ci run of the commit ran its jobs, so a second approval would find none either (decisions M543a).
-# A draft is still being built (decisions A50b), and a fix round runs only for a pull request the factory opened.
+# A draft is still being built, and a fix round runs only for a pull request the factory opened.
 if [ -z "$run" ] && [ "$(jq -r '"\(.isDraft) \(.author.login)"' <<<"$view")" = "false app/claude" ]; then
   unrun="no ci run of ${head:0:7} ran its jobs"
   started=$(retry "$script_dir/fix-rounds.sh" "$pr" start-checks "$head") \
@@ -45,7 +45,7 @@ if [ -z "$run" ] && [ "$(jq -r '"\(.isDraft) \(.author.login)"' <<<"$view")" = "
 
 No ci run of ${head:0:7} ran its jobs. A fix round that is not one of the three marks this pull request ready for review again, which starts them." >/dev/null \
     || not_merged "GitHub did not take the comment that says the checks for ${head:0:7} are being started, so they were not started"
-  # Never asked twice: a start that failed may have happened (decisions M26).
+  # Never asked twice: a start that failed may have happened.
   if ! gh workflow run fix.yml -f pr="$pr" >/dev/null; then
     page=$("$script_dir/workflow-page.sh" fix.yml pr="$pr")
     notify_not_merged "$unrun, and GitHub did not start \`fix.yml\`, the fix round that starts them" \
@@ -59,7 +59,7 @@ fi
 case "$checks" in
   success) ;;
   failure)
-    # A failed merge fails the ci run it was a job of, and approving again must be able to retry it (decisions M31).
+    # A failed merge fails the ci run it was a job of, and approving again must be able to retry it.
     jobs=$(retry gh api "repos/{owner}/{repo}/actions/runs/$id/jobs" --paginate --jq '.jobs[] | "\(.name) \(.conclusion)"') \
       || not_merged "GitHub did not return the jobs of the checks for ${head:0:7}, so nothing shows which of them failed"
     others=$(grep -v '^merge ' <<<"$jobs" | grep -vE ' (success|skipped)$' | sed 's/ [^ ]*$//' | paste -sd, - | sed 's/,/, /g' || true)

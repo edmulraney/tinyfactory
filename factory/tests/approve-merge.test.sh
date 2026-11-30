@@ -119,7 +119,7 @@ expect_status 0
 expect_call "have not passed (ci: cancelled)"
 expect_no_call "gh workflow run"
 
-# A push that is also marked ready starts two runs, and the later one can be all skipped (decisions M205).
+# A push that is also marked ready starts two runs, and the later one can be all skipped.
 scenario "adds to those that wait to merge when a passed ci run has a later, skipped one for the same commit"
 ready_to_ship
 echo '[{"databaseId":901,"status":"completed","conclusion":"skipped"},{"databaseId":900,"status":"completed","conclusion":"success"}]' > "$T/runs/$head"

@@ -42,4 +42,4 @@ Return findings and `assumptions` in the required structured format only. A scri
 - `bug`: an input or state for which the code does the wrong thing; the problem names both. So is a criterion not built, or a test that passes without its behaviour.
 - `out-of-scope`: a real problem this pull request should not fix: it was there before, or it is another ticket's. Never a preference.
 
-Each finding names its file, line and fix. Each field holds 40 words at most. Write plain words: "I did not run this". Post no comments and change no files.
+Each finding names its file, line and fix. Each field holds 40 words at most. Post no comments and change no files.

@@ -36,7 +36,7 @@ read -r state author head branch marked draft <<<"$pull"
 # The engineer pushes to the branch and runs its code with the factory's credentials.
 [ "$author" = app/claude ] || skip "pull request #$pr was not opened by the factory, and is its author's to fix"
 
-# No fix round begins while the Claude usage limit holds every agent: usage-limit.sh runs this run again (decisions A231b, A395b).
+# No fix round begins while the Claude usage limit holds every agent: usage-limit.sh runs this run again (decisions A395b).
 limit=$("$script_dir/usage-limit.sh" wait "$pr" "a fix round") \
   || die "Whether the Claude usage limit holds every agent is not known, so no fix round was begun for pull request #$pr."
 [ -z "$limit" ] || skip "$limit"
@@ -59,7 +59,7 @@ if [ -n "$requested" ]; then
     || die "The owner's fix rounds of pull request #$pr could not be counted, so no fix round was begun."
   [ "$answered" -eq 0 ] || skip "the owner's fix round already ran for what $owner asked for on pull request #$pr, and pushed nothing: it waits for its owner"
 fi
-# Nothing failed where no ci run of the head ran its jobs, and the round starts them (decisions A543a); a draft is still being built (decisions A50b).
+# Nothing failed where no ci run of the head ran its jobs, and the round starts them (decisions A543a); a draft is still being built.
 unchecked=false
 if [ ! -s "$failures" ] && [ "$draft" != true ]; then
   run=$(retry "$script_dir/ci-run.sh" "$head" databaseId) \
@@ -108,7 +108,7 @@ if [ -z "$requested" ] && [ "$retest" = false ] && [ -z "$workflow" ] && [ "$unc
   fi
 fi
 
-# Whoever built it fixes it, Rosa with the tools her build had (decisions A33a, A33b).
+# Whoever built it fixes it, Rosa with the tools her build had.
 issue=$("$script_dir/linked-issue.sh" "$pr") \
   || die "The ticket pull request #$pr closes could not be read, so who built it is not known."
 type=""

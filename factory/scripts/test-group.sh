@@ -34,7 +34,7 @@ for pull in "$@"; do
   group+="$pr $head"$'\n'
 done
 
-# apply <pr> <head>: adds it to the checkout as one squashed commit, as its merge would (decisions M6), or sets
+# apply <pr> <head>: adds it to the checkout as one squashed commit, as its merge would, or sets
 # $detail and leaves the checkout as it was.
 apply() {
   local settled code=0

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs again, once and oldest first, the jobs GitHub refused to start for billing (decisions H220a, H220e).
+# Runs again, once and oldest first, the jobs GitHub refused to start for billing.
 # Usage: rerun-refused.sh   (by flag-idle.yml on its schedule, by start-waiting.yml and ship.sh before they start a
 #        waiting ticket, and by the driver once jobs start again)
 #        Needs GH_TOKEN (actions: write, checks: read) and GH_REPO, or a checkout gh can read.
@@ -9,7 +9,7 @@ die() { echo "$1, so nothing was run again." >&2; exit 1; }
 refusal="The job was not started because recent account payments have failed or your spending limit needs to be increased"
 
 # Each answer is read on a line of its own (decisions H7). GitHub lists the newest run first.
-# Runs of the last day, those still in progress among them (decisions H220d, H220f).
+# Runs of the last day, those still in progress among them.
 # jq works the time out: GNU and BSD date disagree on how to ask for a day ago.
 since=$(jq -rn 'now - 86400 | todate') || die "The time a day ago could not be worked out"
 runs=$(gh api --method GET "repos/{owner}/{repo}/actions/runs" -f "created=>=$since" -f per_page=100 \
@@ -23,7 +23,7 @@ while read -r id conclusion attempt title; do
   if [ "$attempt" = 1 ] && [ "$conclusion" != failure ]; then
     [ "$conclusion" = success ] || continue
   else
-    # The first attempt is read: a run already run again still marks its outage (decisions H220d).
+    # The first attempt is read: a run already run again still marks its outage.
     steps=$(gh api "repos/{owner}/{repo}/actions/runs/$id/attempts/1/jobs?per_page=100" --paginate \
       --jq '.jobs[] | "\(.id) \(.conclusion) \(.steps // [] | length)"') \
       || die "The jobs of run $id ($title) could not be read from GitHub"
@@ -35,9 +35,9 @@ while read -r id conclusion attempt title; do
       [[ "$annotations" == *"$refusal"* ]] || continue
       was_refused=1
       found=1
-      # A run already run again is left, whatever came of it (decisions H220b).
+      # A run already run again is left, whatever came of it.
       # Each newer line goes below, which leaves the oldest first.
-      # The look that calls this is never run again beside itself (decisions T271g).
+      # The look that calls this is never run again beside itself.
       [ "$attempt" != 1 ] || [[ "$title" == "flag-idle: "* ]] || refused="$id $title"$'\n'"$refused"
       break
     done
@@ -45,7 +45,7 @@ while read -r id conclusion attempt title; do
     [ -z "$was_refused" ] || continue
     grep -qv ' 0$' <<<"$steps" || continue
   fi
-  # A run that started ahead of the refusals found ends the search (decisions H220c).
+  # A run that started ahead of the refusals found ends the search.
   [ -z "$found" ] || break
 done <<<"$runs"
 
@@ -57,7 +57,7 @@ fi
 status=0
 while read -r id title; do
   [ -n "$id" ] || continue
-  # Asked once: a call that failed may still have started it (decisions M26).
+  # Asked once: a call that failed may still have started it.
   if gh run rerun "$id" --failed >/dev/null </dev/null; then
     echo "running again: $id $title"
   else

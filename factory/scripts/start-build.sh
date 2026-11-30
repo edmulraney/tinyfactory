@@ -9,7 +9,7 @@ issue="${1:?Usage: start-build.sh <issue-number>}"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 outputs="${GITHUB_OUTPUT:-/dev/null}"
 
-# A refusal exits 0: the workflow runs no later step and ends green, so it starts no retro (decisions T64f).
+# A refusal exits 0: the workflow runs no later step and ends green, so it starts no retro.
 refuse() { echo "start=false" >> "$outputs"; echo "not started: $1"; exit 0; }
 die() { echo "start=false" >> "$outputs"; echo "$1" >&2; exit 1; }
 
@@ -25,7 +25,7 @@ no_place() { { grep -v "^$issue " <<<"$1" || true; } | "$script_dir/in-flight.sh
 # full <what no_place printed> <note>: tells the ticket what is at its limit, and what holds each place.
 full() {
   local body
-  # A ticket the waiting were started from was told when it was labelled (decisions T64c).
+  # A ticket the waiting were started from was told when it was labelled.
   [ "${GITHUB_EVENT_NAME:-}" != workflow_dispatch ] || return 0
   body="Waiting: $(sed -n 1p <<<"$1"), and that is the most the factory allows at once.
 
@@ -35,7 +35,7 @@ This ticket keeps the \`ready\` label, and its build starts when $(sed -n 2p <<<
   gh issue comment "$issue" --body "$body" >/dev/null
 }
 
-# A run whose ticket no longer carries ready was overtaken by another start of it (decisions T269b).
+# A run whose ticket no longer carries ready was overtaken by another start of it.
 labels=$(gh issue view "$issue" --json labels --jq '[.labels[].name] | join(" ")') \
   || die "Issue #$issue was not started: its labels could not be read from GitHub. It keeps the ready label; take it off and add it again to start the build."
 case " $labels " in
@@ -65,9 +65,9 @@ fi
 in_flight=$("$script_dir/in-flight.sh") \
   || die "Issue #$issue was not started: what is in flight could not be read from GitHub. It keeps the ready label; take it off and add it again to start the build."
 
-# A draft left unfinished is the work this build carries on from (decisions T64h).
+# A draft left unfinished is the work this build carries on from.
 if grep "^$issue " <<<"$in_flight" | grep -qv "left unfinished)$"; then
-  # The label may be one no build holds, so the ticket is told how to free it (decisions T64e).
+  # The label may be one no build holds, so the ticket is told how to free it.
   if grep -q "^$issue .*(being built" <<<"$in_flight"; then
     gh issue comment "$issue" --body "Not started again: this ticket is labelled \`in-progress\`, so a build of it is running, or one ended without giving its place back. If no build of it is running, take \`in-progress\` off and add the \`ready\` label again." >/dev/null \
       || die "Issue #$issue is already in flight and was not started again, but it could not be told so. It keeps the ready label."
@@ -77,7 +77,7 @@ if grep "^$issue " <<<"$in_flight" | grep -qv "left unfinished)$"; then
   refuse "issue #$issue is already in flight: $(grep "^$issue " <<<"$in_flight" | cut -d' ' -f2-)"
 fi
 
-# ready stays on, and start-waiting.sh starts the ticket when a place frees (decisions T64c, T269a).
+# ready stays on, and start-waiting.sh starts the ticket when a place frees.
 taken=$(no_place "$in_flight")
 if [ -n "$taken" ]; then
   why=$(sed -n 1p <<<"$taken")
@@ -86,7 +86,7 @@ if [ -n "$taken" ]; then
   refuse "$why, so issue #$issue waits with ready until a place frees"
 fi
 
-# No build starts while the Claude usage limit holds every agent: ready stays on, and usage-limit.sh starts the ticket (decisions A231b).
+# No build starts while the Claude usage limit holds every agent: ready stays on, and usage-limit.sh starts the ticket.
 limit=$("$script_dir/usage-limit.sh" held) \
   || die "Issue #$issue was not started: whether the Claude usage limit holds every agent could not be read from GitHub. It keeps the ready label; take it off and add it again to start the build."
 if [ -n "$limit" ]; then
@@ -118,7 +118,7 @@ fi
 accepted=() unaccepted=()
 [[ " $labels " != *" proposal "* ]] || { accepted=(--remove-label proposal); unaccepted=(--add-label proposal); }
 
-# needs-human comes off, so that after the engineer's step it means this build stopped on purpose (decisions A69h).
+# needs-human comes off, so that after the engineer's step it means this build stopped on purpose.
 gh issue edit "$issue" --remove-label ready --remove-label needs-human ${accepted[@]+"${accepted[@]}"} --add-label in-progress >/dev/null \
   || die "Issue #$issue was not started: it could not be labelled in-progress."
 
@@ -128,14 +128,14 @@ give_back() {
     || die "Issue #$issue was not started ($1), and in-progress could not be taken off it: it holds a place with no build until the label is removed by hand."
 }
 
-# Tickets labelled at the same moment each now see the other (decisions T64d).
+# Tickets labelled at the same moment each now see the other.
 in_flight_now=$("$script_dir/in-flight.sh") || {
   give_back "what is in flight could not be read from GitHub a second time"
   die "Issue #$issue was not started: what is in flight could not be read from GitHub a second time. Its place was given back; add the ready label again to start the build."
 }
 taken=$(no_place "$in_flight_now")
 if [ -n "$taken" ]; then
-  # GitHub lists the newest first: a ticket labelled in-progress after this one steps back before it does (decisions T64d).
+  # GitHub lists the newest first: a ticket labelled in-progress after this one steps back before it does.
   later=$(gh api "repos/{owner}/{repo}/issues/events?per_page=100" \
       --jq "[.[] | select(.event == \"labeled\" and .label.name == \"in-progress\") | .issue.number] | index($issue) as \$mine | if \$mine == null then empty else .[:\$mine][] end") || {
     give_back "which ticket took its place first could not be read from GitHub"

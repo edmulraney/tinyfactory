@@ -841,14 +841,14 @@ expect_no_call "gh "
 scenario "implement.yml runs it first, and every step after it is skipped for a ticket refused a place"
 workflow="$root/factory/workflows/implement.yml"
 grep -qF 'run: factory/scripts/start-build.sh "$ISSUE"' "$workflow" || fail "implement.yml does not run start-build.sh"
-# A step with no condition would run for a refused ticket, and one that fails would turn the run red (decisions T64f).
+# A step with no condition would run for a refused ticket, and one that fails would turn the run red.
 unguarded() {
   awk -v needs="steps.place.outputs.start == 'true'" '
     function check() { if (after && step != "" && !guarded) print step }
     /^      - / { check(); if (placed) after = 1; step = $0; sub(/^      - (name: )?/, "", step); guarded = 0 }
     /^        id: place$/ { placed = 1 }
     /^        if: / && index($0, needs) { guarded = 1 }
-    # The run of a refused build is green, so a step for a failed or cancelled job does not run in it (decisions A20).
+    # The run of a refused build is green, so a step for a failed or cancelled job does not run in it.
     /^        if: (cancelled\(\)$|steps\.trusted\.outcome != \047failure\047 && \(failure\(\) \|\| \(cancelled\(\) && )/ { guarded = 1 }
     END { check(); if (!after) print "(no step follows the one with id: place)" }' "$1"
 }

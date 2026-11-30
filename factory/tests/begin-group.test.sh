@@ -35,7 +35,7 @@ waits() {
   done
   : > "$T/calls"
 }
-# checks_passed_with <number> <commit of main>: its ci run left the record of that commit (decisions M19).
+# checks_passed_with <number> <commit of main>: its ci run left the record of that commit.
 checks_passed_with() {
   echo '[{"databaseId":900,"status":"completed","conclusion":"success"}]' > "$T/runs/$(head_of "$1")"
   echo "{\"artifacts\":[{\"name\":\"playwright-x\"},{\"name\":\"tested-with-main-$2\"}]}" > "$T/artifacts/900"

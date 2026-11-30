@@ -5,7 +5,7 @@ set -euo pipefail
 
 [ $# -gt 0 ] || set -- factory/decisions.md product/decisions.md architecture/decisions.md
 
-# The header every record carries under its title, word for word (decisions H11).
+# The header every record carries under its title, word for word.
 header='- One row per decision that `CLAUDE.md` says to record, and nothing else: no paragraph, list or note. This file holds only the sections; `factory/scripts/decisions.sh <this file>` prints the whole record.
 - **File:** a ticket'"'"'s rows go in `decisions/<ticket>.md` beside this file (`setup.md` for a Source of `setup`), as tables with a section'"'"'s columns and no heading. A pull request adds its own file and edits no shared one.
 - **ID:** the section'"'"'s letter and the number of the ticket adding the row (`T62`), with a letter after it when the ticket adds several to one section (`A69a`, `A69b`); never renumbered or reused. Rows numbered in order (`T4`) came first and keep their IDs. Everything cites a decision by its ID.
@@ -65,7 +65,7 @@ for record in "$@"; do
       | awk -F'|' '{ gsub(/[ \t\r]/, "", $2); print $2 }' || true)
   fi
   status=0
-  # A record keeps one format, and each cell its word limit (decisions H10, H12).
+  # A record keeps one format, and each cell its word limit.
   report=$(HEADER="$header" ON_MAIN="$on_main" awk -v record="$record" -v folder="$folder" -v compare="${tip:+1}" '
     function problem(text) { print FILENAME ":" FNR ": " text; bad = 1 }
     function trim(text) { gsub(/^[ \t]+|[ \t]+$/, "", text); return text }

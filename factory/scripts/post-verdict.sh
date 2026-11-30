@@ -7,9 +7,9 @@ set -euo pipefail
 
 reviewer="$1"; pr="$2"; file="${3:-}"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
-# The action gives no verdict for a session it counts past `--max-turns` (decisions A199).
+# The action gives no verdict for a session it counts past `--max-turns`.
 OUTPUT=$("$script_dir/review-verdict.sh" "$file"); export OUTPUT
-# A reviewer gives its own kinds, or those from before the install (decisions A256a, A256e).
+# A reviewer gives its own kinds, or those from before the install.
 case "$reviewer" in
   Ryan*) own=bug ;;
   Adam*) own=design ;;
@@ -19,7 +19,7 @@ case "$reviewer" in
     echo "post-verdict.sh: the reviewer is Ryan or Adam, and \"$reviewer\" is neither, so its kinds of finding are not known. Nothing was posted." >&2
     exit 1 ;;
 esac
-# These kinds never fail (decisions A256d).
+# These kinds never fail.
 passing='.kind == "out-of-scope" or .kind == "note"'
 # A kind that is not the reviewer's is its own text, so it is never printed.
 state=$(jq -r --arg own "$own" '
@@ -36,7 +36,7 @@ case "$state" in
   pass|fail) verdict=$state; long=$("$script_dir/long-fields.sh") ;;
   "unkind "*) unkind=${state#unkind } ;;
 esac
-# No verdict, or one refused for being over a limit, has not failed the pull request (decisions A69e, A224a).
+# No verdict, or one refused for being over a limit, has not failed the pull request.
 if [ -z "$verdict" ] || [ -n "$long" ]; then
   # Asked before anything is written; not for a refused verdict, whose reviewer ran so had its token.
   behind=""
@@ -76,7 +76,7 @@ $message"
   exit 1
 fi
 
-# A run whose workflow is from before the install still returns `unverified`, in its three parts (decisions A224b).
+# A run whose workflow is from before the install still returns `unverified`, in its three parts.
 assumptions=$(jq -c '.assumptions // [(.unverified // [])[] | {assumes: .claim, if_wrong: .risk}]' <<<"$OUTPUT")
 
 # The findings $1 chooses, numbered from 1, each blocking one led by its kind.
@@ -100,7 +100,7 @@ notes=$(findings "$passing")
     echo
     echo "$notes"
   fi
-  # What the pull request rests on unchecked (decisions A55b). A fail does not print it.
+  # What the pull request rests on unchecked. A fail does not print it.
   if [ "$verdict" = pass ] && [ "$(jq 'length' <<<"$assumptions")" -gt 0 ]; then
     echo
     echo "**Assumptions**"
@@ -110,12 +110,12 @@ notes=$(findings "$passing")
   # For carry-review.sh: without this line the verdict is never carried.
   echo
   [[ ! "${HEAD_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || echo "<!-- factory:reviewed $HEAD_SHA -->"
-  # Always the last line, for merge-gate.sh and run-facts.sh (decisions A55c); `>` is escaped so no claim ends it early.
+  # Always the last line, for merge-gate.sh and run-facts.sh; `>` is escaped so no claim ends it early.
   jq -r 'tojson | gsub(">"; "\\u003e") | "<!-- factory:assumptions \(.) -->"' <<<"$assumptions"
 } | sed 's/@claude/claude/g' > "${RUNNER_TEMP:-/tmp}/verdict.md"   # a stray mention would start another agent run
 
 gh pr comment "$pr" --body-file "${RUNNER_TEMP:-/tmp}/verdict.md"
-# Nothing else acts on these, and ones that could not be kept fail no review (decisions A241a).
+# Nothing else acts on these, and ones that could not be kept fail no review.
 [ -z "$notes" ] || "$script_dir/review-notes.sh" keep "$reviewer" "$pr" <<<"$notes" \
   || echo "$reviewer: the review stands; its notes are only in its comment on pull request #$pr."
 [ "$verdict" = pass ]

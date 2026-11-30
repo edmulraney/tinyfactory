@@ -13,13 +13,13 @@ for script in $scripts; do
   bash -n "$script" || failed=1
 done
 if command -v shellcheck >/dev/null; then
-  # Errors only: style findings are not worth a red build (decisions H20).
+  # Errors only: style findings are not worth a red build.
   # shellcheck disable=SC2086
   shellcheck --severity=error $scripts || failed=1
 else
   echo "shellcheck is not installed; only syntax was checked"
 fi
-# A Mac's bash 3.2 reads this ${name/old/new} differently (decisions H22).
+# A Mac's bash 3.2 reads this ${name/old/new} differently.
 for script in $scripts; do
   if found=$(grep -nE '\$\{[A-Za-z_0-9]+//?[^}]*(["'"'"']|$)' "$script"); then
     echo "$script: a \${name/old/new} substitution holds a quote or spans lines, which the bash 3.2 of a Mac reads differently from bash 5. Put the old and new text in variables, or use replace_first from factory/tests/helpers.sh:"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for rerun-refused.sh: the runs GitHub refused to start for billing are run again (decisions H220a to H220f).
+# Tests for rerun-refused.sh: the runs GitHub refused to start for billing are run again.
 . "$(dirname "$0")/helpers.sh"
 
 refusal="The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings"
