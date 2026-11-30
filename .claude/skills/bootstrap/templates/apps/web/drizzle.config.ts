@@ -1,5 +1,5 @@
 import { defineConfig } from "drizzle-kit";
 
-// For `pnpm db:generate`, which writes a migration from a change to the schema and connects to
-// nothing. Migrations are run by `src/db/migrate.mts` (ARCHITECTURE.md, "Database").
+// Only `pnpm db:generate` reads this, and it connects to nothing. `src/db/migrate.mts` runs the
+// migrations (ARCHITECTURE.md, "Database").
 export default defineConfig({ dialect: "postgresql", schema: "./src/db/schema.ts", out: "./src/db/migrations" });

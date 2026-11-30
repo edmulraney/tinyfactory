@@ -8,8 +8,7 @@ export default defineConfig({
   testDir: "./e2e",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  // The JSON report is what factory/scripts/post-screenshots.sh reads: each test's title, and
-  // where its screenshot is (decisions P19).
+  // factory/scripts/post-screenshots.sh reads each test's title and screenshot path from the JSON report (decisions P19).
   reporter: [["list"], ["html", { open: "never" }], ["json", { outputFile: "test-results/results.json" }]],
   use: {
     baseURL,
@@ -18,7 +17,7 @@ export default defineConfig({
     trace: bypass ? "off" : "retain-on-failure",
     extraHTTPHeaders: bypass ? { "x-vercel-protection-bypass": bypass } : undefined,
   },
-  // Every test runs at both screens the app supports (DESIGN.md, "Supported screens").
+  // The two screen sizes the app supports (DESIGN.md, "Supported screens").
   projects: [
     { name: "mobile", use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 812 } } },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
