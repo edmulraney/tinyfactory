@@ -13,7 +13,7 @@ Write the shortest text that lets the next reader act. These rules apply to ever
 A document is one kind. When it needs two, split it and link one to the other.
 
 - **How-to:** the steps to one goal, for a reader who knows the basics. It holds only actions, each condition before the step it guards. A skill is a how-to.
-- **Reference:** facts to look up, such as a record, a glossary or a list of files. It describes and never argues, and it follows the shape of the thing it describes.
+- **Reference:** facts to look up, such as a glossary, a list of files or a script's usage. It describes and never argues, and it follows the shape of the thing it describes.
 - **Explanation:** why one bounded thing is as it is: the constraint, the decision, what was tried. Opinion goes here and nowhere else.
 
 ## Patterns to cut
@@ -26,7 +26,7 @@ A review cites a pattern by its number. A pattern keeps its number, and a delete
 4. Give one thing one name, the name of what it is, and keep it.
 5. Use a list or a table where it does a paragraph's job, with one line for each thing a file lists.
 6. Say the thing itself, and never point at it: no "see below", "as follows" or "the steps above".
-7. Write one idea in each sentence, in the active voice, with its articles and verbs. Spell out an arrow or an abbreviation.
+7. Write one idea in each sentence, in the active voice, with its articles and verbs. Write words, not an arrow, "w/" or "e.g.".
 8. Write a number with what it measures, and with its limit when there is one: "a contrast ratio of 5.5:1, where the standard asks for 4.5:1", never "(5.5:1)" alone.
 9. Name the failure, the mechanism or the number, not a vague effect: "a renamed column fails the build", not "schema changes can cause issues".
 10. Cut filler: write "to" for "in order to", and cut "it is important to note that", "note that", "simply" and "please".
