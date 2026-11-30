@@ -1,0 +1,56 @@
+{
+  "pr": 725,
+  "issue": 721,
+  "facts": {
+    "run": 46440751305,
+    "workflow": "fix",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46440751305",
+    "conclusion": "success",
+    "pr": 725,
+    "issue": 721,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.29,
+    "turns": 10,
+    "changed_by": {
+      "pr": 685,
+      "issue": 681,
+      "title": "chore: bring in the second model and the public repo skill",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": []
+  },
+  "lesson": {
+    "summary": "The fix workflow's first run after #685 did what the change claimed: AGENT_MODEL_FALLBACK resolved to claude-opus-5-5 and the round finished. Nothing needs changing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "In fix.yml, #685 changed only one line, the `AGENT_MODEL_FALLBACK` env line. It now falls back to 'claude-opus-5-5' when the repository variable is unset. Because the change touched no steps, `changed_steps` is empty. Run 46440751305's log shows every step with AGENT_MODEL_FALLBACK set to claude-opus-5-5. Fred's fix session on #725 ran on claude-opus-5-5 and completed: 10 turns, 52 seconds, $0.29, no API errors. The vars set AGENT_MODEL to claude-opus-5-5 too, so the job never had to switch to the fallback because of a usage limit. That switching was not exercised, but the value the change adds is in place. Neither reviewer of #685 recorded an assumption.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46440751305",
+      "https://github.com/edmulraney/tinyfactory/pull/685",
+      "https://github.com/edmulraney/tinyfactory/pull/725"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "No fault: the round cost $0.29 and 52 seconds and did its work.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the run had no fault to save.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
