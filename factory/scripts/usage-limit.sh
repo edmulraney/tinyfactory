@@ -38,7 +38,7 @@ die() { echo "$1" >&2; exit 1; }
 [ "${AGENT_MODEL_FALLBACK:-}" != "${AGENT_MODEL:-}" ] || AGENT_MODEL_FALLBACK=""
 
 # The hold is the file `usage-limit` on the sessions branch: the reset time and the model it holds, none naming every
-# model, then a line for each run that waits (decisions A395a, A395b).
+# model, then a line for each run that waits. The workflow's token can write that branch, and no variable.
 record() {
   local answer
   if answer=$(gh api "repos/{owner}/{repo}/contents/usage-limit?ref=sessions" -H "Accept: application/vnd.github.raw" 2>&1); then
@@ -158,7 +158,7 @@ case "${1:-}" in
     why="The limit covers the whole account, so no agent starts before then."
     [ -z "$held_model" ] || [ -z "${AGENT_MODEL_FALLBACK:-}" ] || why="The limit holds \`$held_model\`, which this run began on, and the runs that begin meanwhile run on the second model."
     resume_page=$("$script_dir/workflow-page.sh" resume.yml)
-    # The first line says what a person must do (decisions A371a).
+    # The first line says what a person must do.
     [ -z "$number" ] || gh issue comment "$number" --body "Nothing to do: $what starts after the Claude usage limit resets on $when.
 
 $why If the limit was lifted sooner, start everything that waits at once on $resume_page." >/dev/null \

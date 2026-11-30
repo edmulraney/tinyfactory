@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for check-reference-feature.sh: each file the "Reference feature" section names is in the repo (H572a).
+# Tests for check-reference-feature.sh: each file the "Reference feature" section names is in the repo.
 . "$(dirname "$0")/helpers.sh"
 
 # project: a project whose section names a page, a domain's folder and a test, all of which it holds.

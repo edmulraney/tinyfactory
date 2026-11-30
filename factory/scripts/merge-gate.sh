@@ -9,9 +9,9 @@ pr="$1"; head="$2"; owner="$3"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 . "$script_dir/shipping.sh"
 
-# What the pull request changes is read from git, as the installer reads it (decisions M373).
+# What the pull request changes is read from git: GitHub refuses the whole diff of a very large pull request.
 # GitHub keeps the pull request's last commit at this ref.
-# A run that a ci.yml from before M373 started checks out main's last commit alone, so the rest is fetched too.
+# A run that an older ci.yml started checks out main's last commit alone, so the rest is fetched too.
 whole=()
 [ "$(git rev-parse --is-shallow-repository)" = false ] || whole=(--unshallow)
 retry git fetch --quiet ${whole[@]+"${whole[@]}"} origin "refs/pull/$pr/head" \
@@ -34,7 +34,7 @@ reviews=$(retry gh pr view "$pr" --json reviews) \
 # The commit the owner's latest review approved, if it approves. The gate runs again for a commit already approved.
 approved=$(jq -r --arg owner "$owner" \
   '[.reviews[] | select(.author.login == $owner)] | last | select(.state == "APPROVED") | .commit.oid // ""' <<<"$reviews")
-# An approval stands over commits that only merge main (decisions M456a), unless an older installer runs (M456b).
+# An approval stands over commits that only merge main, unless an older installer runs.
 # stale: why an approval of an older commit does not stand, for the owner who is asked again.
 stale=""
 if [ -n "$approved" ] && [ "$approved" != "$head" ] && [ "$behind" = false ]; then
@@ -57,13 +57,13 @@ sent_back=$(jq -r --arg owner "$owner" \
 issue=$(retry "$script_dir/linked-issue.sh" "$pr") \
   || not_merged "GitHub did not return this pull request's description, so the ticket it closes is not known"
 # undoes_button_merge: whether the pull request only puts back what main held before a merge the owner made with
-# GitHub's merge button, which needs no approval (decisions M439f). The installer makes the same test.
+# GitHub's merge button, which needs no approval. The installer makes the same test.
 undoes_button_merge() {
   local ticket taken merge commit paths path
   [ -n "$issue" ] || return 1
   ticket=$(retry gh issue view "$issue" --json title,author) \
     || not_merged "GitHub did not return ticket #$issue, so whether this pull request takes back a merge made with the merge button is not known"
-  # Only a workflow files a ticket as `app/github-actions`, and revert.sh titles it so (decisions M439d).
+  # Only a workflow files a ticket as `app/github-actions`, and revert.sh titles it so.
   [ "$(jq -r .author.login <<<"$ticket")" = app/github-actions ] || return 1
   [[ "$(jq -r .title <<<"$ticket")" =~ ^"Take back the button merge of pull request #"([0-9]+)$ ]] || return 1
   taken="${BASH_REMATCH[1]}"
@@ -153,7 +153,7 @@ assumptions=$(jq -rs '
   | "- **\($reviewer):** Assumes: \(.assumes // .claim)\n  If wrong: \(.if_wrong // .risk)"' <<<"$verdicts") \
   || not_merged "The reviewers' assumptions could not be read from their verdicts, so the owner cannot be shown them"
 [ -z "$assumptions" ] || assumptions="**Before you approve, what the reviewers could not check:**"$'\n\n'"$assumptions"$'\n\n'
-# The first line says what a person must do (decisions A371a).
+# The first line says what a person must do.
 if [ -n "$hold" ]; then
   # The request says an approval was of an older commit (decisions M629a).
   older=""
@@ -168,7 +168,7 @@ retry gh pr comment "$pr" --body "$body" >/dev/null
 retry gh pr edit "$pr" --add-label needs-human >/dev/null
 # The build is over; what is left is a person's decision, so the ticket is no longer in progress.
 [ -z "$issue" ] || retry gh issue edit "$issue" --remove-label in-progress --add-label needs-human >/dev/null
-# It holds no place among the tickets being built now, so a ticket that waits takes it (decisions T361c).
+# It holds no place among the tickets being built now, so a ticket that waits takes it.
 "$script_dir/start-waiting.sh" || {
   echo "Pull request #$pr waits for the owner, and the tickets that wait with ready were not all started; each is started when a place next frees." >&2
   exit 1

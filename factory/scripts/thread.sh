@@ -3,7 +3,7 @@
 # Usage: thread.sh <number>
 #        Prints the title and description, then each comment, review and review comment in the order written, each
 #        headed by who wrote it and when. One by an account trusted.sh refuses is left out and counted in the last
-#        line; a title and description by one are withheld, and a line says so (decisions A563i, A563j).
+#        line; a title and description by one are withheld, and a line says so.
 #        Needs GH_TOKEN (issues and pull-requests: read, and what trusted.sh needs). A call that fails stops it with
 #        a message and exit 1, and nothing of the text is printed.
 set -euo pipefail

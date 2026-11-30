@@ -16,7 +16,7 @@ retry() {
 }
 
 # start_merge_group [try]: starts merge-group.yml, asked again when the start fails: a second run only waits behind
-# the first and finds what is left (decisions M455j). Returns 2, and asks once, when GitHub answers that the
+# the first and finds what is left. Returns 2, and asks once, when GitHub answers that the
 # workflow is disabled.
 start_merge_group() {
   local answer attempt
@@ -37,7 +37,7 @@ run_log() {
 # notify_not_merged <why> [what a person must do]: tells the pull request and flags it for the owner; fails when either could not be done.
 notify_not_merged() {
   local body failed=0
-  # The first line says what a person must do (decisions A371a).
+  # The first line says what a person must do.
   body="${2:-Approve this pull request again: the merge is tried again then.}
 
 Not merged: $1.$(run_log)"

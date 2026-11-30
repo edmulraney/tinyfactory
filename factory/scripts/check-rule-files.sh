@@ -21,7 +21,7 @@ unlisted() {
 }
 skills=""; scripts=""
 if [ "$only_over" = false ]; then
-  # A new file is listed before it is added (decisions H464).
+  # A new file is listed before it is added: unlisted, it passed lint locally (#464).
   skills=$(git ls-files --cached --others --exclude-standard '.claude/skills/*/SKILL.md') || unlisted "skills"
   # The tests' own files are left out: their comments describe made-up tickets.
   scripts=$(git ls-files --cached --others --exclude-standard 'factory/scripts/*.sh' '.claude/skills/bootstrap/scripts/*.sh') || unlisted "scripts"
@@ -44,7 +44,7 @@ while IFS= read -r line || [ -n "$line" ]; do
       ;;
   esac
   if [ ! -f "$file" ]; then
-    # A private repository has no SECURITY.md, and one with no interface no DESIGN.md (decisions U563r, H501a).
+    # A private repository has no SECURITY.md, and one with no interface no DESIGN.md.
     case "$file" in SECURITY.md | DESIGN.md) continue ;; esac
     echo "$list:$number: $file is not a file: take the line out, or correct its path"
     failed=1
@@ -55,7 +55,7 @@ while IFS= read -r line || [ -n "$line" ]; do
   [ "$words" -gt "$budget" ] || continue
   if [ "$only_over" = true ]; then
     echo "$words $budget $file"
-  # More than a fifth over fails; less merges, and a ticket cuts the file afterwards (decisions H476a).
+  # More than a fifth over fails; less merges, and a ticket cuts the file afterwards.
   elif [ $((words * 5)) -gt $((budget * 6)) ]; then
     echo "$file: it holds $words words and its budget is $budget, and lint fails a file more than a fifth over its budget. Cut it: a line stays only when an agent needs it to do its work well, to avoid a mistake or to save tokens (the write skill, pattern 1)"
     failed=1

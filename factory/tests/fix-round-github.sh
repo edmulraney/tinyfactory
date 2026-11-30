@@ -94,12 +94,12 @@ reviews_behind() {
 ci_yml=cccccccccccccccccccccccccccccccccccccccc
 fresh_run_round() { echo "{\"id\":3,\"user\":{\"login\":\"github-actions[bot]\"},\"body\":\"<!-- factory:fresh-run-round ${1:-$ci_yml} -->The fix round for a fresh run\"}"; }
 in_conflict() { echo CONFLICTING > "$T/mergeable"; }
-# left_out <comment>: merge-queue.sh removed it from those that wait to merge, at its head, with that comment (decisions M455d).
+# left_out <comment>: merge-queue.sh removed it from those that wait to merge, at its head, with that comment.
 left_out() {
   jq --arg body "<!-- factory:merge-queue removed $head -->$1" '. + [{id: 90, user: {login: "github-actions[bot]"}, body: $body}]' "$T/comments.json" > "$T/comments.new"
   mv "$T/comments.new" "$T/comments.json"
 }
-# Its engineer found that what failed lies outside it, and labelled it (decisions A368a).
+# Its engineer found that what failed lies outside it, and labelled it.
 waits_for_main() { jq '.labels = [{name: "needs-human"}, {name: "waits-for-main"}]' "$T/pull" > "$T/pull.new" && mv "$T/pull.new" "$T/pull"; }
 nothing_failed() { echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"},{"id":31,"name":"e2e","conclusion":"success"}]}' > "$T/jobs"; }
 # GitHub started no ci run for the head: it was pushed while it conflicted.

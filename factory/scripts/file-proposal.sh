@@ -8,10 +8,10 @@
 #        Prints the sentence for the run's ticket, or nothing for a lesson below the bar.
 #        A proposal `check-ticket.sh` refuses is not filed: the step's outputs `rewrite=true`, `session` and `prompt`
 #        have retro.yml ask the session to rewrite it. With `--rewritten`, or with no session to ask, a refused
-#        proposal is filed with `needs-human` and what was refused, and no build is started (decisions A394a).
+#        proposal is filed with `needs-human` and what was refused, and no build is started.
 #        A filed proposal whose lesson counts minutes of cost and cites an earlier lesson, one the folder holds from
 #        another pull request, ticket and run, is labelled `ready` and its build started; one that cites neither, or
-#        whose build cannot be started, waits for a person (decisions A369a, A369d).
+#        whose build cannot be started, waits for a person.
 #        Needs GH_TOKEN (issues: write; to start a build, actions: write). A call to GitHub that fails stops it with a
 #        message and exit 1, but for a build that cannot be started: the proposal is filed, and the message says it waits.
 set -euo pipefail
@@ -28,7 +28,7 @@ die() { echo "$1" >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# Only the words the template checks are taken from the rewrite, so it cannot take the lesson below the bar (decisions A394b).
+# Only the words the template checks are taken from the rewrite, so it cannot take the lesson below the bar.
 lesson="$saved"
 if [ "$rewritten" = true ] && rewrite=$("$script_dir/retro-lesson.sh" "$transcript" 2>/dev/null); then
   jq --argjson new "$rewrite" '.lesson.change.kind as $kind
@@ -62,11 +62,11 @@ if [ "$held" -gt 0 ]; then
   echo "the lesson names issue #$held, which the open tickets in $tickets do not show: the proposal is filed" >&2
 fi
 
-# A fault seen before that cost time (decisions A369a).
+# The owner's rule: a fault seen before that cost time starts its build unasked.
 accepted=$(jq -r '.lesson.cost.minutes | type == "number" and . > 0' "$lesson") \
   && cited=$(jq -r '.lesson.repeats // [] | .[] | tostring | split("\n")[0] // ""' "$lesson") \
   || die "Whether the lesson in $saved repeats an earlier one could not be read, so nothing is filed."
-# Only a cited lesson from another pull request, ticket and run counts (decisions A369d).
+# Only a cited lesson from another pull request, ticket and run counts: a pull request retroed twice cites its own.
 seen_before=false
 while IFS= read -r name; do
   [ -n "$name" ] || continue
@@ -83,7 +83,7 @@ done <<<"$cited"
 # Only an empty title is replaced, so no finding is lost; GitHub refuses one over 256.
 title=$(jq -r '.lesson.title // "" | split("\n")[0] // "" | gsub("^\\s+|\\s+$"; "")' "$lesson" | cut -c1-256)
 [ -n "$title" ] || title=$(jq -r '.lesson.summary | split("\n")[0]' "$lesson" | cut -c1-60)
-# A proposal the template refuses would have its build refused, so it is checked as the gate checks it (decisions A394a).
+# A proposal the template refuses would have its build refused, so it is checked as the gate checks it (#394).
 printf '%s\n' "$body" > "$work/body.md"
 refused=""
 check=0
@@ -121,7 +121,7 @@ fi
 
 # `retro` stays for good. Until setup has made the labels GitHub refuses them.
 labels=(--label factory --label proposal --label retro)
-# A ticket flagged for a person says first what they must do (decisions A371a), and no build of it is started here.
+# A ticket flagged for a person says first what they must do, and no build of it is started here.
 flagged="Add the \`ready\` label to have this proposal built, or close it: nothing is built until then.
 
 $body"
@@ -138,11 +138,11 @@ url=$(gh issue create --title "$title" "${labels[@]}" --body "$body") \
 
 number=${url##*/}
 if [ "$accepted" = true ] && [[ "$number" =~ ^[0-9]+$ ]]; then
-  # ready, then the build by its number (decisions A369b).
+  # ready, then the build by its number: a label this job's token adds starts no workflow.
   if ! gh issue edit "$number" --add-label ready >/dev/null; then
     echo "Issue #$number, a proposal for a repeated fault, could not be labelled ready: it waits for a person to add the label." >&2
   elif gh workflow run implement.yml -f issue="$number" >/dev/null; then
-    gh issue comment "$number" --body "Started without asking: this proposal cites an earlier lesson and a cost in minutes, and the owner's rule accepts and starts a proposal for a fault that has happened before and cost time (\`factory/decisions.md\` A369a). Its build starts once a place is free." >/dev/null \
+    gh issue comment "$number" --body "Started without asking: this proposal cites an earlier lesson and a cost in minutes, and the owner's rule accepts and starts a proposal for a fault that has happened before and cost time. Its build starts once a place is free." >/dev/null \
       || echo "The build of issue #$number was started, and the issue could not be told which rule started it." >&2
     echo "It proposes a change to the factory, and started its build, as the owner's rule for a repeated fault allows: $url"
     exit 0

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that a Markdown file links each decision and free-tier entry it cites to its file (decisions H531a).
+# Checks that a Markdown file links each decision and free-tier entry it cites to its file.
 # Usage: check-citations.sh         (from the repo root)
 #        check-citations.sh --fix   writes each missing or wrong link, and fails nothing it could write
 set -euo pipefail
@@ -7,7 +7,7 @@ set -euo pipefail
 fix=0
 [ "${1:-}" != --fix ] || fix=1
 
-# A listing that failed is not a repo with no document in it. A new file is listed before it is added (decisions H464).
+# A listing that failed is not a repo with no document in it. A new file is listed before it is added: unlisted, it passed lint locally (#464).
 # git lists a file in conflict three times, and --fix would write it while reading it again.
 if ! documents=$(git -c core.quotePath=false ls-files --cached --others --exclude-standard '*.md' | sort -u); then
   echo "check-citations.sh must be run inside a git repository: it could not list the Markdown files with git ls-files, so nothing was checked."
@@ -130,7 +130,7 @@ entries=$(grep -E '^factory/free-tier/[^/]+\.md$' <<<"$present" || true)
     current = FILENAME
     fence = 0
     files++
-    # A seed is linked from the place scaffold.sh copies it to (decisions H531c).
+    # A seed is linked from the place scaffold.sh copies it to, the copy a project reads and lints.
     place = FILENAME
     sub(/^\.claude\/skills\/bootstrap\/templates\//, "", place)
     holds_rows = place ~ /^(factory|product|architecture)\/decisions\/[^\/]+\.md$/
@@ -156,7 +156,8 @@ entries=$(grep -E '^factory/free-tier/[^/]+\.md$' <<<"$present" || true)
     close_file()
     if (fix && found) print "check-citations.sh linked " found " citations in " written " files"
     else if (found) {
-      print "A decision or a free-tier entry cited in a Markdown file is a link to the file that holds it (decisions H531a). `factory/scripts/check-citations.sh --fix` writes each link. A word that only reads like one (\"S3\", the store) goes in a code span."
+      # A bare ID sent a reader searching 187 files for its row (#531).
+      print "A decision or a free-tier entry cited in a Markdown file is a link to the file that holds it. `factory/scripts/check-citations.sh --fix` writes each link. A word that only reads like one (\"S3\", the store) goes in a code span."
       bad = 1
     }
     if (!bad) print "citations ok: " (links + (fix ? found : 0)) " links in " (files + 0) " Markdown files"

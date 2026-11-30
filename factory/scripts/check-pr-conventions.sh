@@ -46,7 +46,8 @@ elif [ -f "$what" ]; then
 else
   die "\"$what\" is neither a pull request number nor a description file."
 fi
-# Only at hand-over, and once for each edit: the engineer can still read the ticket again (decisions T325a, T325b).
+# Only at hand-over, and once for each edit: the engineer can still read the ticket again. On #317 an edit to the
+# ticket after the branch began went unread (#325).
 if [ -f "$what" ] && [[ "$branch" =~ ^[a-z]+/([0-9]+)- ]]; then
   ticket="${BASH_REMATCH[1]}"
   reported="${TMPDIR:-/tmp}/check-pr-conventions-reported"

@@ -58,7 +58,7 @@ if [ -z "$verdict" ] || [ -n "$long" ]; then
   else
     outcome=$("$script_dir/session-outcome.sh" "$file")
     cause=$(sed -n 's/^cause=//p' <<<"$outcome")
-    # A review the usage limit ended waits for the reset and not for a person; held, the call exits 1 (decisions A395c).
+    # A review the usage limit ended waits for the reset and not for a person; held, the call exits 1.
     resets=$(sed -n 's/^resets=//p' <<<"$outcome")
     if [ -n "$resets" ] && "$script_dir/usage-limit.sh" hold "$resets" >/dev/null; then
       "$script_dir/usage-limit.sh" wait "$pr" "${reviewer%% *}'s review" failed || exit 1
@@ -67,7 +67,7 @@ if [ -z "$verdict" ] || [ -n "$long" ]; then
   fi
   run_link=""
   [ -z "${GITHUB_RUN_ID:-}" ] || run_link=" in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-  # The first line says what a person must do, after the name a reviewer's comment is found by (decisions A371a, A371c).
+  # The first line says what a person must do, after the name a reviewer's comment is found by.
   gh pr comment "$pr" --body "**$reviewer: review not finished.** Run the failed jobs again$run_link: the reviewer then reviews this pull request.
 
 $message"

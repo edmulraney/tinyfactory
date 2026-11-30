@@ -40,7 +40,7 @@ scenario "Dara's other tools only read, and the session's mode denies what the l
 rest=$(tools "Dara designs the screens" | grep -v -E '^(Edit|Bash)\(' | sort | tr '\n' ' ')
 [ "$rest" = "Glob Grep Read " ] || fail "expected Read, Glob and Grep beside them, got: $rest"
 step "Dara designs the screens" | grep -q -- '--permission-mode default' \
-  || fail "expected Dara's session to run with --permission-mode default (decisions A353e)"
+  || fail "expected Dara's session to run with --permission-mode default"
 
 scenario "a session of Dara's that ends well and showed no design fails the run, so the idea is told"
 check=$(step "Fail the run if Dara showed no design")

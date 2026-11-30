@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the whole free-tier log: its own file, with each file of the folder beside it (decisions H483).
+# Prints the whole free-tier log: its own file, with each file of the folder beside it.
 # Usage: free-tier.sh [file]   (from the repo root; default: factory/free-tier.md)
 set -euo pipefail
 

@@ -54,7 +54,7 @@ case "$kind" in
     esac
     if [ -n "$stopped" ]; then
       echo "the engineer stopped on purpose and $stopped"
-      # The place it gave back goes to a ticket that waits (decisions T297a).
+      # The place it gave back goes to a ticket that waits.
       "$script_dir/start-waiting.sh" \
         || die "Issue #$number gave its place back, and the tickets that wait with ready were not all started; each is started when a place next frees."
       exit 0
@@ -66,7 +66,7 @@ case "$kind" in
       || die "Pull request #$number could not be read from GitHub, so it is not known whether a fix was pushed."
     read -r head marked <<<"$pull"
     if [ "$head" != "$before" ]; then echo "handed over: a fix was pushed to pull request #$number"; exit 0; fi
-    # A round to start the checks pushes nothing: it hands over a ci run of the head that runs its jobs (decisions A543b).
+    # A round to start the checks pushes nothing: it hands over a ci run of the head that runs its jobs.
     if [ "$counted" = start-checks ]; then
       run=$("$script_dir/ci-run.sh" "$head" databaseId) \
         || die "The ci runs for ${head:0:7}, the head of pull request #$number, could not be listed, so it is not known whether its checks were started."
@@ -96,21 +96,21 @@ fi
 run_link=""
 [ -z "${GITHUB_RUN_ID:-}" ] || run_link=" See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
 lost="What the engineer had could not be pushed, and is lost with the runner."
-# A build or round the usage limit ended waits for the reset and not for a person (decisions A395c).
+# A build or round the usage limit ended waits for the reset and not for a person.
 # A time that could not be recorded holds nothing, so a person is asked as for any other ending.
 until=""
 [ -z "$resets" ] || until=$("$script_dir/usage-limit.sh" hold "$resets") || until=""
 
-# Each comment's first line says what a person must do (decisions A371a).
+# Each comment's first line says what a person must do.
 if [ "$kind" = build ]; then
-  # With ready the ticket waits as one refused a place does, and usage-limit.sh starts it (decisions A395c).
+  # With ready the ticket waits as one refused a place does, and usage-limit.sh starts it.
   again="Add the \`ready\` label again:"; label=needs-human
   [ -z "$until" ] || { again="Nothing to do: after the Claude usage limit resets on $until,"; label=ready; }
-  # A build stopped at its time limit starts again with nobody asked; the second in a row asks (decisions A467a, A467b).
+  # A build stopped at its time limit starts again with nobody asked; the second in a row asks to split the ticket.
   marker=""; split=""
   if [ "$at_limit" = true ] && [ -z "$until" ]; then
     cause="the job reached its time limit"; marker="<!-- factory:time-limit -->"
-    # The timeline holds each such ending's comment and each build's start, in order (decisions A467c).
+    # The timeline holds each such ending's comment and each build's start, in order.
     # The marker counts only in the factory's own comment, named in full (decisions U563l).
     earlier=$(gh api "repos/{owner}/{repo}/issues/$number/timeline?per_page=100" --paginate \
         --jq ".[] | if .event == \"commented\" and .user.login == \"github-actions[bot]\" and ((.body // \"\") | contains(\"$marker\")) then \"limit\"
@@ -140,8 +140,8 @@ The build ended with no pull request ready for review: $cause. $message$run_link
   gh issue edit "$number" --add-label "$label" --remove-label in-progress >/dev/null \
     || die "Could not add $label to issue #$number."
   echo "the build ended with no pull request ready for review: $cause"
-  # The place goes to a ticket that waits, when the ending was this ticket's own (decisions T297a, T297b).
-  # A build that starts again is started here, as any ticket that waits with ready is (decisions A467a).
+  # The place goes to a ticket that waits, when the ending was this ticket's own.
+  # A build that starts again is started here, as any ticket that waits with ready is.
   [ -z "$marker" ] || ended=time_limit
   case "$ended" in
     completed|max_turns|time_limit)
@@ -157,7 +157,7 @@ fi
 fix_page=$("$script_dir/workflow-page.sh" fix.yml pr="$number")
 # Work kept on the branch has no failed check for a round to begin from, so that ending still asks for a person.
 if [ -n "$until" ] && [ "$kept" != branch ]; then
-  # It tells the pull request, and exits 0 only if the limit no longer holds (decisions A395c).
+  # It tells the pull request, and exits 0 only if the limit no longer holds.
   waits=$("$script_dir/usage-limit.sh" wait "$number" "a new fix round") \
     || die "The fix round on pull request #$number pushed nothing ($cause), and its place could not be kept: after $until, start a new fix round on $fix_page."
   if [ -n "$waits" ]; then
@@ -179,16 +179,16 @@ case "$kept" in
     message="The fix round ended without handing over a fix: $cause. $lost" ;;
   nothing)
     if [ "$ended" = completed ] && [ "$marked" = true ]; then
-      # Flagged all the same, so that it holds no place while it waits (decisions A368b).
+      # Flagged all the same, so that it holds no place while it waits.
       todo="Nothing to do: the next merge to \`main\` tests this pull request again."
       message="The fix round pushed nothing: the engineer labelled this pull request \`waits-for-main\`, as what failed lies outside it, and the comment above says what it waits for."
       asks_person=false
     elif [ "$ended" = completed ] && [ "$counted" = start-checks ]; then
-      # The answer this round's engineer is told to give says the checks are running, and none is (decisions A543b).
+      # The answer this round's engineer is told to give says the checks are running, and none is.
       todo="Convert this pull request to a draft, then mark it ready for review: that starts its checks."
       message="The fix round to start the checks started none: no ci run of ${head:0:7}, the last commit of this pull request, ran its jobs."
     elif [ "$ended" = completed ]; then
-      # The engineer stopped on purpose, so its answer says what it needs (decisions A371b).
+      # The engineer stopped on purpose, so its answer says what it needs.
       todo=${answer:-"Read the engineer's comment above, then submit a \"Request changes\" review saying what to change: that starts a fix round that is not one of the three."}
       message="The fix round pushed nothing: the engineer ended the session with no change to the pull request, which is as the checks and reviews last saw it. If the findings were rebutted, the reasons are in the comments above."
     else
@@ -206,7 +206,7 @@ gh pr edit "$number" --add-label needs-human >/dev/null \
 [ "$counted" != false ] || "$script_dir/flag-ticket.sh" "$number" || exit 1
 echo "the fix round pushed nothing: $cause"
 # The engineer's own stop for a person fails no job, so no failed job starts its retro; the owner's round gets its
-# retro at the merge (decisions A430b).
+# retro at the merge.
 if [ "$ended" = completed ] && [ "$kept" != lost ] && [ "$asks_person" = true ] && [ "$counted" != false ]; then
   gh workflow run retro.yml -f pr="$number" >/dev/null \
     || die "The fix round on pull request #$number pushed nothing and a person was asked, but the retro could not be started."

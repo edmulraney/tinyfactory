@@ -43,7 +43,7 @@ while read -r pr head; do
       -f event=pull_request_review -f head_sha="$head" -f "created=>=$submitted" --jq '.total_count') \
     || { missed "$pr" "whether GitHub ran approve-merge.yml for review $id could not be read"; continue; }
   [ "$ran" = 0 ] || continue
-  # Acted on once: by this look, which records it first, or, for a request, by a round that ran for it (decisions A396b).
+  # Acted on once: by this look, which records it first, or, for a request, by a round that ran for it.
   started_before=$("$script_dir/fix-rounds.sh" "$pr" review-started "$id") \
     || { missed "$pr" "whether review $id was acted on before could not be read"; continue; }
   [ "$started_before" -eq 0 ] || continue
@@ -63,7 +63,7 @@ GitHub runs no workflow for a review of a pull request in conflict with \`main\`
     started=$((started + 1))
   else
     page=$("$script_dir/workflow-page.sh" "$workflow" pr="$pr")
-    # The first line says what a person must do (decisions A371a).
+    # The first line says what a person must do.
     gh api "repos/{owner}/{repo}/issues/$pr/comments" -f body="Start $what on $page.
 
 GitHub did not start it, though the comment before this one says the factory was starting it." >/dev/null \

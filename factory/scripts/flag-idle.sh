@@ -9,7 +9,7 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1, so nothing was flagged." >&2; exit 1; }
 
-# While the usage limit holds every agent nothing works on a ticket, and what this look starts again has no run yet (decisions A395e).
+# While the usage limit holds every agent nothing works on a ticket, and what this look starts again has no run yet.
 limit=$("$script_dir/usage-limit.sh" resume) || die "What the Claude usage limit held could not all be started again"
 if [ -n "$limit" ]; then
   echo "$limit"
@@ -47,7 +47,7 @@ while IFS= read -r line; do
     echo "left: $what"
     continue
   fi
-  # A ticket that waits with ready for a place is started by start-waiting.sh (decisions T505a).
+  # A ticket that waits with ready for a place is started by start-waiting.sh.
   if [[ "$what" == "#$ticket (waiting with ready; "* ]]; then
     echo "left: #$ticket waits with ready for a place"
     continue
@@ -151,7 +151,7 @@ Pull request #$pr conflicts with \`main\`, and nothing had happened on this tick
     continue
   fi
   flagged=yes
-  # The first line says what a person must do (decisions A371a).
+  # The first line says what a person must do.
   if gh issue comment "$ticket" --body "$todo
 
 Nothing is working on this ticket. It is in flight ($about), no run is going or queued for it, and nothing has happened on it since $touched, $minutes minutes ago. $next$run_link" >/dev/null; then
@@ -161,7 +161,7 @@ Nothing is working on this ticket. It is in flight ($about), no run is going or 
     status=1
   fi
 done <<<"$to_flag"
-# A ticket flagged with no pull request gave its place back, and it goes to a ticket that waits (decisions T297a).
+# A ticket flagged with no pull request gave its place back, and it goes to a ticket that waits.
 if [ -n "$flagged" ] && ! "$script_dir/start-waiting.sh"; then
   echo "Tickets were flagged, and the tickets that wait with ready were not all started; each is started when a place next frees." >&2
   status=1

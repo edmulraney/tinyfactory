@@ -32,7 +32,7 @@ if [ "$mergeable" = CONFLICTING ]; then
     echo
   } >> "$out"
 fi
-# The test of a group ran in merge-group.yml, not in this pull request's ci run (decisions M455d).
+# The test of a group ran in merge-group.yml, not in this pull request's ci run.
 left_out=$("$(dirname "$0")/merge-queue.sh" removed "$pr" "$head") \
   || die "Could not read whether a merge left pull request #$pr out, so what there is to fix on it is not known."
 if [ -n "$left_out" ]; then
@@ -57,7 +57,7 @@ while IFS=$'\t' read -r id name steps; do
     # GitHub takes a while to serve a job's log after the job ends.
     log=""
     for _ in 1 2 3 4 5 6; do
-      # gh refuses to print a log that holds a colour code unless asked (decisions A284).
+      # gh refuses to print a log that holds a colour code unless asked.
       log=$(gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$id/logs" --allow-escape-sequences 2>"$error_file") && [ -n "$log" ] && break
       log=""; sleep 10
     done

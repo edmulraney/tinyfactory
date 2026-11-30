@@ -579,7 +579,7 @@ expect_status 0
 expect_no_round
 expect_output "nothing is there to fix on pull request #7"
 
-# GitHub started a ci run for the head only while it took the pull request for a draft (decisions A543a).
+# GitHub started a ci run for the head only while it took the pull request for a draft.
 only_skipped_run() { echo '[{"databaseId":901,"conclusion":"skipped"}]' > "$T/runs"; }
 
 scenario "a pull request whose head has only a skipped ci run gets a round to start the checks: not counted, and only marking it ready again to do"

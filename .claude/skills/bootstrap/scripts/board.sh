@@ -2,7 +2,7 @@
 # Creates the project's kanban board, links it to the repo, sets its columns and views, and checks its automations.
 # Usage: board.sh [name]   (name defaults to the directory name)
 #        FACTORY_BOARD_TEMPLATE_OWNER and FACTORY_BOARD_TEMPLATE_NUMBER name a board to copy, such as one whose
-#        automations are already on. With neither set, the board is built from nothing (decisions S283a).
+#        automations are already on. With neither set, the board is built from nothing.
 #        Safe to re-run. Runs at setup with the owner's gh login, which needs the account-wide `project` permission,
 #        and from apply-setup.sh with BOARD_TOKEN, which can see no repo: nothing but the link may need repo access.
 set -euo pipefail
@@ -16,7 +16,7 @@ owner=$(gh api user --jq .login)
 columns='["Backlog","In progress","Deployed"]'
 # A column that had another name keeps its id under the new one.
 renamed='{"In progress":"In review"}'
-# A new board is a copy of the template board these two name, when both are set (decisions S283a).
+# A new board is a copy of the template board these two name, when both are set: a copy keeps automations no API switches on.
 template_owner="${FACTORY_BOARD_TEMPLATE_OWNER:-}"
 template_number="${FACTORY_BOARD_TEMPLATE_NUMBER:-}"
 
@@ -33,7 +33,7 @@ number=$(jq -rs --arg name "$name" \
 if [ -z "$number" ]; then
   template=""
   if [ -n "$template_owner" ] && [ -n "$template_number" ]; then
-    # Only an answer that the template is hidden builds from nothing; any other failure stops (decisions S283b).
+    # Only an answer that the template is hidden builds from nothing; any other failure stops, so a dropped connection costs no automation.
     template=$(gh api graphql -f owner="$template_owner" -F number="$template_number" -f query='
       query($owner: String!, $number: Int!) {
         user(login: $owner) { template: projectV2(number: $number) { id } }
@@ -179,7 +179,7 @@ LIST
 # GitHub's API can read whether each is on
 # but cannot switch one on or say what it is set to, so this is a step left for the human; the
 # script prints the clicks and confirms on its next run. A copied board lacks only the first.
-# GitHub fills in the first one's filter with a text that leaves most tickets out (decisions S563q).
+# GitHub fills in the first one's filter with a text that leaves most tickets out.
 off=""
 while IFS='|' read -r workflow setting; do
   if [ "$(jq -r --arg n "$workflow" '[.workflows.nodes[] | select(.name == $n) | .enabled] | any' <<<"$board")" != true ]; then

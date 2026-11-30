@@ -33,7 +33,7 @@ Public posts are written by real people who did not agree to be studied.
 4. **Search and read** what "What to read" names, until further pages repeat what you have.
 5. **Write the findings** to the files "Output" names, in `product/research/` unless it says otherwise, each with the lines "Checks" asks for. A research file holds 500 words at most, in this order: `## Findings`, a table of claim and source; `## Not answered`, what the sources do not answer; `## Sources`.
 6. **Sort each finding** as step 3 of the `intake` skill says, with your files as the research summary. Evidence you add to `product/signals.md` is marked synthetic. Synthetic evidence is enough to watch a problem and never enough to build on: no finding becomes a ticket.
-7. **Verify it.** Open each cited page again and check every sentence that cites it: the page itself says it, and a fact marked as the provider's own is on the provider's page, not only in a write-up or a search summary ([A410](../../../factory/decisions/410.md)). Then `pnpm lint`, commit as `docs: <what>`, push, then `factory/scripts/check-research.sh <n> <pr>`. Fix what it reports.
+7. **Verify it.** Open each cited page again and check every sentence that cites it: the page itself says it, and a fact marked as the provider's own is on the provider's page, not only in a write-up or a search summary. Then `pnpm lint`, commit as `docs: <what>`, push, then `factory/scripts/check-research.sh <n> <pr>`. Fix what it reports.
 8. **Hand the pull request over.** The description's first sentence says what changed and stands alone, in this shape and nothing else, a line with nothing to say left out:
 
    ```
@@ -53,4 +53,4 @@ You are given a pull request number because a check or a review failed, or the r
 ## Always
 
 - Work only on your branch. Never push to `main`.
-- If you cannot finish, say so in a comment on the issue or pull request and add `needs-human`. A comment that leaves work to a person starts with one line: what they must do, or "Nothing to do", then what the factory does next and when ([A371a](../../../factory/decisions/371.md)).
+- If you cannot finish, say so in a comment on the issue or pull request and add `needs-human`. A comment that leaves work to a person starts with one line: what they must do, or "Nothing to do", then what the factory does next and when.

@@ -10,7 +10,7 @@ set -euo pipefail
 usage="Usage: open-issues.sh [<label>] | open-issues.sh --search <words>"
 die() { echo "$1" >&2; exit 1; }
 
-# The owner, and the factory's two bots by full login and type, which no person's account can be (decisions A653a, U563a).
+# The owner, and the factory's two bots by full login and type, which no person's account can be (decisions A653a).
 # An organisation's member or a collaborator may write, which only GitHub can say: each such author is asked once below.
 ours='select(.author_association == "OWNER" or .author_association == "MEMBER" or .author_association == "COLLABORATOR"
     or (.user.type == "Bot" and (.user.login == "github-actions[bot]" or .user.login == "claude[bot]")))
@@ -35,7 +35,7 @@ else
       --jq ".[] | select(.pull_request == null) | $ours") \
     || die "Could not list the open issues${1:+ labelled $1} on GitHub."
 fi
-# Kept only when trusted.sh says the author may write; a GitHub that would not say stops the list (decisions W563b).
+# Kept only when trusted.sh says the author may write; a GitHub that would not say stops the list.
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 allowed=()
 for login in $(jq -r 'select(.check != null) | .check' <<<"$found" | sort -u); do

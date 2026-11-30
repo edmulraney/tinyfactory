@@ -35,7 +35,7 @@ passed_on_same_app() {
   emit false "Pull request #$pr's end-to-end tests passed for ${passed:0:7}, and no app file has changed since, so they passed on the app this commit holds."
 }
 
-# The folder is looked for beside the script, so the caller's folder changes nothing (decisions M501).
+# The folder is looked for beside the script, so the caller's folder changes nothing.
 [ -d "$(dirname "$0")/../../apps" ] \
   || emit false "This repository holds no apps folder, so it has no end-to-end tests to run for pull request #$pr."
 

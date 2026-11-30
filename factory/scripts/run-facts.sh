@@ -16,7 +16,7 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
-# Holds what gh says when a log does not come (decisions A370).
+# Holds what gh says when a log does not come.
 error_file=$(mktemp) || die "Could not make a temporary file, so the facts of the run were not read."
 trap 'rm -f "$error_file"' EXIT
 
@@ -58,7 +58,7 @@ totals='cost_usd: (($agents | map(.cost_usd // 0) | add // 0) * 100 | round / 10
 job_log() {  # job_log <job-id>: sets $log, empty when it never came
   local try
   for try in 1 2 3 4 5 6; do
-    # gh refuses to print a log that holds a colour code unless asked (decisions A370).
+    # gh refuses to print a log that holds a colour code unless asked.
     log=$(gh api "repos/{owner}/{repo}/actions/jobs/$1/logs" --allow-escape-sequences 2>"$error_file") && [ -n "$log" ] && return
     log=""; [ "$try" = 6 ] || sleep 10
   done
@@ -102,7 +102,7 @@ if [ "${1:-}" = --first-run ]; then
     inside && /^\+/ { print line++; next }
     inside && /^ / { line++ }' <<<"$diff")
   # A step is known by its name, so each added line is placed in the step that holds it: its name, a line of
-  # its `run:`, its `if:` (decisions A334). GitHub keeps the pull request's last commit at refs/pull/<n>/head.
+  # its `run:`, its `if:`. GitHub keeps the pull request's last commit at refs/pull/<n>/head.
   # The line numbers reach awk through the environment (decisions H632a).
   names=""
   if [ "$(grep -c . <<<"$added")" -gt 1 ]; then
@@ -162,7 +162,7 @@ if [ "${1:-}" = --first-run ]; then
   exit 0
 fi
 
-# A comment that asked @claude for help, and the `claude` run that answered it (decisions A446a).
+# A comment that asked @claude for help, and the `claude` run that answered it.
 if [ "${1:-}" = --ask ]; then
   usage="Usage: run-facts.sh --ask <run-id> <comment-link> <sessions-dir>"
   run="${2:?$usage}"; link="${3:?$usage}"; sessions="${4:?$usage}"
@@ -178,7 +178,7 @@ if [ "${1:-}" = --ask ]; then
   work=$(mktemp -d) || die "Could not make a temporary folder, so the transcript of workflow run $run was not read."
   kept="$sessions/$folder/$(date -u +%Y%m%dT%H%M%SZ)-claude-run$run.json"
   trap 'rm -rf "$error_file" "$work"' EXIT
-  # The job that answered may not write the sessions branch, so its transcript is an artifact of its run (decisions A446b).
+  # The job that answered may not write the sessions branch, so its transcript is an artifact of its run.
   gh run download "$run" --name "session-claude-$run-$attempt" --dir "$work" >&2 \
     || die "Could not download the transcript of workflow run $run, so the facts of the request for help are not known."
   transcript=$(find "$work" -type f -name '*.json' | head -n 1)
@@ -226,7 +226,7 @@ if [ "${1:-}" = --run ]; then
 
   # A job still finishing has no conclusion yet, but its failed step already shows.
   # In `ci` a failed check or review is the pull request's: only `merge`, `start-fix` and `fix` count.
-  # A job stopped at its time limit ends cancelled with no failed step: that it asked for its retro tells it (decisions A434b).
+  # A job stopped at its time limit ends cancelled with no failed step: that it asked for its retro tells it.
   failed=$(jq -sc --arg workflow "$workflow" '
     map(select(.conclusion == "failure" or .conclusion == "timed_out" or ((.steps // []) | any(.conclusion == "failure"
       or (.name == "Start a retro when this job failed" and .conclusion == "success")))))

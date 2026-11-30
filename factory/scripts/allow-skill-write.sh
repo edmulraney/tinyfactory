@@ -17,7 +17,7 @@ root=$(git rev-parse --show-toplevel)
 path=${file#"$root"/}
 
 # Printing no decision leaves the write refused, as it is with no hook.
-# A build's new branch changes no file, so its ticket's text decides (decisions A550).
+# A build's new branch changes no file, so its ticket's text decides.
 if [ $# -gt 0 ] && [ "$1" != --owner-review ]; then
   [ -r "$1" ] || {
     echo "Could not read the ticket's text in $1, so the write to $file stays refused." >&2

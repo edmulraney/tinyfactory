@@ -59,7 +59,7 @@ GH_TOKEN="$token" gh api graphql -f owner="$owner" -F number="$number" \
   -f query='query($owner: String!, $number: Int!) { user(login: $owner) { projectV2(number: $number) { id } } }' \
   --jq .data.user.projectV2.id >/dev/null || { echo "the new token cannot read board #$number"; exit 1; }
 
-# apply-setup.sh re-runs board.sh with this token, and start-waiting.sh reads the Backlog's order with it (decisions T335a).
+# apply-setup.sh re-runs board.sh with this token, and start-waiting.sh reads the Backlog's order with it.
 # Piped to gh, so the token is never printed or written to disk.
 printf %s "$token" | gh secret set BOARD_TOKEN -R "$repo"
 mark done "board token ok: secret BOARD_TOKEN stored (permission: $scopes), board #$number"

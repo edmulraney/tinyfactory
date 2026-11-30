@@ -15,14 +15,14 @@ die() { echo "$1" >&2; exit 1; }
 
 # A round that never ran leaves no count behind.
 if [ -n "$file" ] && [ -s "$file" ]; then
-  # Nor does one the Claude usage limit ended: the limit refused the attempt, and no marker of any kind is written (decisions A395d).
+  # Nor does one the Claude usage limit ended: the limit refused the attempt, and no marker of any kind is written.
   if [ "$("$script_dir/session-ending.sh" "$file")" = usage_limit ]; then
     echo "the Claude usage limit ended the fix round on pull request #$pr: it is not counted"
     exit 0
   fi
   # The owner asking again is a decision, not a loop, and its marker gets a retro.
   if [ "$counted" = false ]; then
-    # Its marker names the review: a request gets one such round, and a later request its own (decisions A396b).
+    # Its marker names the review: a request gets one such round, and a later request its own.
     gh pr comment "$pr" --body "<!-- factory:owner-round ${review:+$review }-->The owner's fix round: the engineer's session ran. It is not one of the three fix rounds." >/dev/null \
       || die "The owner's fix round on pull request #$pr ran, but could not be recorded: the comment that records it could not be posted."
     echo "the owner's fix round ran on pull request #$pr: it is recorded, and not counted"
@@ -40,12 +40,12 @@ if [ -n "$file" ] && [ -s "$file" ]; then
     echo "the fix round for a conflict ran on pull request #$pr at ${head:0:7}: it is recorded, and not counted"
     exit 0
   fi
-  # No marker: the label that began it came off as it began, and only another mark begins another (decisions A368a).
+  # No marker: the label that began it came off as it began, and only another mark begins another.
   if [ "$counted" = retest ]; then
     echo "the fix round for a retest ran on pull request #$pr: it is not counted"
     exit 0
   fi
-  # No marker either: approve-merge.sh starts one for a commit (decisions M543b).
+  # No marker either: approve-merge.sh starts one for a commit.
   if [ "$counted" = start-checks ]; then
     echo "the fix round to start the checks ran on pull request #$pr: it is not counted"
     exit 0
@@ -71,7 +71,7 @@ fi
 run_link=""
 [ -z "${GITHUB_RUN_ID:-}" ] || run_link=" The log says which: ${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-}/actions/runs/$GITHUB_RUN_ID"
 fix_page=$("$script_dir/workflow-page.sh" fix.yml pr="$pr")
-# The first line says what a person must do (decisions A371a).
+# The first line says what a person must do.
 message="Start a new fix round on $fix_page.
 
 The fix round did not run: no engineer's session began, so nothing was fixed and the round is not counted. The Claude action skipped itself, or it or a step before it failed.$run_link"

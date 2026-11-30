@@ -14,7 +14,7 @@ date='^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'
 [[ "$from" =~ $date && "$to" =~ $date ]] || die "$usage"
 [[ ! "$from" > "$to" ]] || die "$from is after $to, so there is no period to read."
 
-# list_runs <first second> <last second>: the runs created between them, halving a period GitHub cuts short (decisions H388b).
+# list_runs <first second> <last second>: the runs created between them, halving a period GitHub cuts short.
 list_runs() {
   local first="$1" last="$2" window rows middle
   window=$(jq -rn --argjson first "$first" --argjson last "$last" '"\($first | todate)..\($last | todate)"')
@@ -35,10 +35,10 @@ list_runs() {
 first=$(jq -rn --arg day "$from" '$day + "T00:00:00Z" | fromdate')
 last=$(jq -rn --arg day "$to" '$day + "T23:59:59Z" | fromdate')
 runs=$(list_runs "$first" "$last") || exit 1
-# A run skipped in its only attempt started no job (decisions H388c).
+# A run skipped in its only attempt started no job.
 started=$(sort -u <<<"$runs" | awk -F '\t' '$1 != "" && !($4 == "skipped" && $5 == 1)')
 
-# Eight runs at a time (decisions H388d). A read that still fails ends xargs with a status that is not 0.
+# Eight runs at a time: November's 1,174 runs took four minutes instead of sixteen. A read that still fails ends xargs with a status that is not 0.
 jobs=""
 if [ -n "$started" ]; then
   export -f retry
@@ -73,7 +73,7 @@ jq -rn --arg from "$from" --arg to "$to" --rawfile runs <(printf '%s' "$started"
   | [$jobs | rows[] | select(.[4] != "skipped" and .[2] != "" and .[5] != "")
      | {run: .[0], job: .[1], from: (.[2] | at), to: ((if .[3] == "" then now | todate else .[3] end) | at),
         own: (.[5] != "GitHub Actions")}
-     # A job on a runner the owner keeps is billed nothing, and its time is still shown (decisions H426).
+     # A job on a runner the owner keeps is billed nothing, and its time is still shown.
      | select(.to > .from) | .seconds = .to - .from | .minutes = (if .own then 0 else .seconds / 60 | ceil end) | . + $run[.run]] as $billed
   | if ($billed | length) == 0 then "No run created from \($from) to \($to) (UTC) was billed a minute."
     else

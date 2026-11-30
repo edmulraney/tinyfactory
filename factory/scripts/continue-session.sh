@@ -41,7 +41,7 @@ case "$kind" in
     [ "$head" = "$before" ] || skip "a fix was pushed to pull request #$number"
     missing="Nothing has been pushed to pull request #$number."
     finish="Do not end your turn until the fix is pushed. If nothing needs pushing, because you rebutted every finding or stopped on purpose, and you have said so on the pull request, answer with one line and nothing else: what a person must do now, or \"Nothing to do\", then what the factory does next and when."
-    # flag-unfinished.sh puts that line first in its comment (decisions A371b).
+    # flag-unfinished.sh puts that line first in its comment.
     ;;
   answer)
     key="pr-$number"
@@ -77,7 +77,7 @@ if [ "$kind" = fix ] && [ "$retried" = again ] && [ "$ended" = completed ]; then
 fi
 
 # Saved before the wait, so that a job cancelled while it waits has kept the transcript. A review's session is
-# given no GitHub token, so the step that posts its verdict saves the copy kept below (decisions A541d).
+# given no GitHub token, so the step that posts its verdict saves the copy kept below.
 [ "$kind" = answer ] || "$script_dir/save-session.sh" "$role" "$key" "$file"
 if [ -n "${RUNNER_TEMP:-}" ]; then
   mkdir -p "$RUNNER_TEMP/cut-short-sessions"

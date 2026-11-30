@@ -13,12 +13,12 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 die() { echo "$1" >&2; exit 1; }
 
-# gh reads commas in a label as several, so the type is one word and the only label: never `ready` (decisions A353b).
+# gh reads commas in a label as several, so the type is one word and the only label: never `ready`, so a build stays the owner's to start.
 [[ "$idea" =~ ^[0-9]+$ ]] || die "\"$idea\" is not an idea's number."
 [[ "$type" =~ ^[a-z]+$ ]] || die "\"$type\" is not a ticket type."
 [ -f "$body" ] || die "$body is not a file, so no ticket was filed."
 
-# Checked before it is filed: GitHub deletes no issue for an agent, so a refused one would stay (decisions T353b).
+# Checked before it is filed: GitHub deletes no issue for an agent, so a refused one would stay.
 status=0
 problems=$("$script_dir/check-ticket.sh" --draft "$type" "$title" "$body") || status=$?
 [ "$status" -le 1 ] || die "check-ticket.sh could not check the draft, so no ticket was filed."
@@ -33,7 +33,7 @@ section() {
 }
 rows=$(tr -d '\r' < "$body" | section "States" | grep '^- ' || true)
 if [ -n "$rows" ]; then
-  # Peta's comments are the Claude app's (decisions A563e), so a map the owner quotes is not read as hers.
+  # Peta's comments are the Claude app's, so a map the owner quotes is not read as hers.
   proposals=$(gh api "repos/{owner}/{repo}/issues/$idea/comments?per_page=100" --paginate \
     --jq '.[] | select(.user.login == "claude[bot]" and .user.type == "Bot") | (.body // "") | select(test("(^|\n)## Journey\r?\n")) | @json') \
     || die "Could not read the comments on idea #$idea from GitHub, so the journey's map is not known and no ticket was filed."
@@ -63,10 +63,10 @@ fi
 url=$(gh issue create --title "$title" --label "$type" --body-file "$body") \
   || die "Could not file \"$title\" on GitHub."
 number="${url##*/}"
-# The idea is what Peta's next run reads, so a run cut short files no slice twice (decisions A353g).
+# The idea is what Peta's next run reads, so a run cut short files no slice twice.
 gh issue comment "$idea" --body "Filed #$number: $title" >/dev/null \
   || die "Filed #$number, but could not say so on idea #$idea. Do not file \"$title\" again."
-# The idea then lists its slices, and close-idea.sh closes it with the last of them (decisions T569a).
+# The idea then lists its slices, and close-idea.sh closes it with the last of them.
 if ! { id=$(gh api "repos/{owner}/{repo}/issues/$number" --jq .id) \
     && gh api --method POST "repos/{owner}/{repo}/issues/$idea/sub_issues" -F sub_issue_id="$id" >/dev/null; }; then
   echo "Filed #$number, but GitHub did not add it to idea #$idea as a sub-issue." >&2
