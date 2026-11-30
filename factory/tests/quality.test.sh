@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for quality.sh: fix rounds, who failed each, and rework, read from GitHub and git (decisions H573a).
+# Tests for quality.sh: fix rounds, who failed each, and rework, read from GitHub and git.
 . "$(dirname "$0")/helpers.sh"
 
 marker='<!-- factory:fix-round -->'

@@ -29,7 +29,7 @@ starts() {
   eval "[[ $condition ]]"
 }
 
-# github: ticket #574 on GitHub (decisions A574a, A574b), no usage limit held, and a checkout whose save-session.sh puts a lesson
+# github: ticket #574 on GitHub, no usage limit held, and a checkout whose save-session.sh puts a lesson
 # on the sessions branch the next run clones, which is .sessions here.
 github() {
   stub gh '

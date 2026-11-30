@@ -3,7 +3,7 @@
 # Usage: database.sh [name]   (name defaults to the directory name)
 #        Safe to re-run. Needs only the Vercel login. Before it creates the database it prints the links to
 #        Neon's marketplace terms and accepts them for the Vercel team only once a person at the terminal
-#        agrees; with no terminal it stops there (decisions S601).
+#        agrees; with no terminal it stops there.
 set -euo pipefail
 . "$(dirname "$0")/present.sh"
 
@@ -71,7 +71,7 @@ store=$(jq -r '.id // empty' <<<"$resource")
 # This is the dashboard's "Require Active Resource Before Deploy" switch plus "Create Database
 # Branch For Deployment → Preview". The field is in neither Vercel's CLI nor its public API
 # spec; it was found by comparing the connection record before and after ticking the boxes.
-# `required` makes a build wait until its database branch exists. Each is checked by itself (decisions S718).
+# `required` makes a build wait until its database branch exists. Each is checked by itself: a project moved to another Vercel team had both off (#718).
 branching='{"required":true,"actions":[{"slug":"Neon","environments":["preview"]}]}'
 # A connection that cannot be read stops setup, so it never reads as one with both settings on.
 connected() { vc api "/v1/storage/stores/$store" --raw 2>/dev/null | tail -1 \

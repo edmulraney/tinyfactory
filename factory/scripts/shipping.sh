@@ -16,8 +16,8 @@ retry() {
 }
 
 # start_merge_group [try]: starts merge-group.yml, asked again when the start fails: a second run only waits behind
-# the first and finds what is left (decisions M455j). Returns 2, and asks once, when GitHub answers that the
-# workflow is disabled (decisions M713a).
+# the first and finds what is left. Returns 2, and asks once, when GitHub answers that the
+# workflow is disabled.
 start_merge_group() {
   local answer attempt
   for attempt in 1 2 3 4 5 6; do

@@ -15,7 +15,7 @@ die() { echo "$1" >&2; exit 1; }
 collecting() {
   local tickets in_flight held flagged=""
   [ "${1:-}" != unflagged ] || flagged=' and ([.labels[].name] | index("needs-human") == null)'
-  # Only one the workflows' own token opened, as `keep` does: anyone can open a ticket with this title (decisions A563g).
+  # Only one the workflows' own token opened, as `keep` does: anyone can open a ticket with this title.
   tickets=$(gh api "repos/{owner}/{repo}/issues?state=open&labels=factory&per_page=100" --paginate \
     --jq ".[] | select(.pull_request == null and .user.login == \"github-actions[bot]\" and .user.type == \"Bot\"
         and (.title | startswith(\"$titled\"))$flagged) | .number") || return 1
@@ -38,7 +38,7 @@ case "${1:-}" in
     made=""
     if [ -z "$ticket" ]; then
       # The engineer is told here, in a ticket read once a week, not in a skill read on every build.
-      # It looks for a note's owner itself (decisions A453).
+      # It looks for a note's owner itself, so that no note is built twice.
       body="## Change
 Apply the reviewers' notes: each is in a comment on this ticket headed by a reviewer's name and a pull request's number (\`factory/scripts/thread.sh <this ticket>\`); skip any other comment.
 

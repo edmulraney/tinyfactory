@@ -1,6 +1,6 @@
 ### 11. A retro on a failed factory workflow, and its waits
 
-- **Set:** `retro.yml` runs for a failed `implement`, `approve-merge`, `install-workflows` or `fix` run, and for a failed `merge` or `start-fix` job of `ci` or `begin` or `merge` job of `merge-group` (tickets #70, #89, #434, #455). No workflow is watched: each of those jobs starts the retro itself, in a step that runs only when the job failed or, outside `ci`, stopped at its time limit (decision [A434b](../decisions/434.md)).
+- **Set:** `retro.yml` runs for a failed `implement`, `approve-merge`, `install-workflows` or `fix` run, and for a failed `merge` or `start-fix` job of `ci` or `begin` or `merge` job of `merge-group` (tickets #70, #89, #434, #455). No workflow is watched: each of those jobs starts the retro itself, in a step that runs only when the job failed or, outside `ci`, stopped at its time limit.
 - **Protects:** Actions minutes and Claude usage.
 - **Numbers, per failure:** one retro. The five retros so far cost $0.94, $1.15, $1.55, $1.58 and $1.96 of agent usage, and their sessions took 49 to 119 seconds, so with the checkout and the clone of `sessions` a retro is 2 to 3 billed minutes. A failure that lost a build cost far more: $5.44 and 16 minutes on ticket #57.
 - **Numbers, when nothing failed:** nothing. A step that is skipped starts no run and is billed no minute.

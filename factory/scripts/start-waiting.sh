@@ -15,7 +15,7 @@
 #        with `ready` first.
 #        A call to GitHub that fails stops it with a message and exit 1; a ticket not started keeps `ready` and waits.
 #        A ticket whose build was cut short at a draft, and that finds no place, is told which tickets hold the
-#        places (decisions T505b).
+#        places.
 #        A ticket that could not be told what it waits for stops nothing: the rest are started, then exit 1.
 set -euo pipefail
 
@@ -30,7 +30,7 @@ none() { echo "$1"; [ -z "$mine" ] || exit 3; exit 0; }
 # A ticket's number, the number of each ticket a line of its body says it comes after, then a tab
 # and its title, which is all of the ticket that its card shows BOARD_TOKEN (decisions T523).
 after='"\(.number)" + ([(.body // "") | split("\n")[] | capture("^After #(?<n>[0-9]+)\\s*$").n | " " + .] | join("")) + "\t" + .title'
-# Listed: a search would miss a label seconds old. On an idea the label starts Peta, and no build (decisions A611b).
+# Listed: a search would miss a label seconds old. On an idea the label starts Peta, and no build.
 listed=$(gh api "repos/{owner}/{repo}/issues?state=open&labels=ready&per_page=100" --paginate \
     --jq ".[] | select(.pull_request == null and (any(.labels[]?; .name == \"idea\") | not)) | $after") \
   || die "No waiting ticket was started: the tickets labelled ready could not be read from GitHub."
@@ -46,7 +46,7 @@ ready=$(cut -d' ' -f1 <<<"$listed")
 [ -n "$ready" ] || none "no ticket waits with ready: nothing was started"
 
 # start-build.sh would refuse each build while the Claude usage limit holds every agent.
-# Asked as a job that runs no agent, so a hold of one model starts the builds, and start-build.sh asks for each (decisions A663a).
+# Asked as a job that runs no agent, so a hold of one model starts the builds, and start-build.sh asks for each.
 limit=$(MODEL="" AGENT_MODEL="" "$script_dir/usage-limit.sh" held) \
   || die "No waiting ticket was started: whether the Claude usage limit holds every agent could not be read from GitHub."
 [ -z "$limit" ] || none "the Claude usage limit holds every agent until $limit: no waiting ticket was started"
@@ -66,7 +66,7 @@ free() { [ -z "$({ grep -v "^$1 " <<<"$in_flight" || true; } | "$script_dir/in-f
 
 # tell_no_place <ticket>: tells a ticket whose build was cut short, and that no place is left for, which tickets
 # hold the places. The factory's last comment on it promised a start, so it is told unless that comment already
-# says this (decisions T505b, T563m). It fails when the ticket could not be told.
+# says this. It fails when the ticket could not be told.
 tell_no_place() {
   local marker="<!-- factory:no-place -->" last taken
   # start-build.sh tells the caller's ticket why it waits.

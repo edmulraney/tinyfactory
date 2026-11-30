@@ -129,7 +129,7 @@ given=$(sed -E 's/=.*//' "$T/browser-env" | grep -v -x -E 'PWD|SHLVL|_|T' | sort
 # real_browser: the machine's own pnpm and node, and the session's token where actions/checkout leaves it, beside .design/.
 real_browser() {
   real pnpm node
-  # Playwright keeps its browser under the HOME of whoever installed it (decisions H698b).
+  # Playwright keeps its browser under the HOME of whoever installed it.
   export HOME="$_home"
   mkdir -p .git && printf '[http "https://github.com/"]\n\textraheader = AUTHORIZATION: basic %s\n' "$1" > .git/config
 }

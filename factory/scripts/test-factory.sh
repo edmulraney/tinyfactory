@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs the factory scripts' own tests, in factory/tests/*.test.sh, as the first part of `pnpm test`.
 # Usage: test-factory.sh [<commit-of-main>]   (from the repo root)
-#        Only the test files that the change since that commit can affect run (decisions H429a). With no commit,
-#        the commit is where the branch left origin/main (H596a). Every file runs when that cannot be worked out (H429d).
+#        Only the test files that the change since that commit can affect run. With no commit,
+#        the commit is where the branch left origin/main. Every file runs when that cannot be worked out.
 set -euo pipefail
 
 given="${1:-}"
@@ -20,23 +20,23 @@ if ! tests=$(git -c core.quotePath=false ls-files 'factory/tests/*.test.sh'); th
   exit 1
 fi
 
-# affected: prints the test files that the change since $main can affect (decisions H429a, H429b, H429e).
+# affected: prints the test files that the change since $main can affect.
 affected() {
   local names found before now boundary='A-Za-z0-9_-'
-  # What every test file is run by, or reads by its folder (decisions H429c).
+  # What every test file is run by, or reads by its folder.
   if grep -qE '^(factory/workflows/|\.github/|factory/scripts/test-factory\.sh$|pnpm-workspace\.yaml$)' <<<"$changed"; then
     echo "$tests"
     return 0
   fi
-  # The root's package.json runs every test file by its `test` script alone, also when that cannot be read (decisions H713b).
+  # The root's package.json runs every test file by its `test` script alone, also when that cannot be read.
   if grep -qxF 'package.json' <<<"$changed" && { ! before=$(git show "$main:package.json" 2>/dev/null | jq -c '.scripts.test' 2>/dev/null) \
     || ! now=$(jq -c '.scripts.test' package.json 2>/dev/null) || [ "$before" != "$now" ]; }; then
     echo "$tests"
     return 0
   fi
-  # A changed file of the factory's by its name (decisions H713a), and a changed script's own test file, named after it.
+  # A changed file of the factory's by its name, and a changed script's own test file, named after it.
   names=$(sed -n -E '/^(factory|\.claude)\//s|.*/||p' <<<"$changed"; sed -n -E 's|^factory/scripts/(.*)\.sh$|\1.test.sh|p' <<<"$changed")
-  # The root's package.json by the shell files that read it, outside a comment (decisions H713b).
+  # The root's package.json by the shell files that read it, outside a comment.
   if grep -qxF 'package.json' <<<"$changed"; then
     found=$(git -c core.quotePath=false grep -l -E -e '^[[:space:]]*([^#[:space:]].*)?\$root/package\.json' -- '*.sh') || [ $? -eq 1 ] || return 1
     names+=$'\n'$(sed -E 's|.*/||' <<<"$found")
@@ -57,12 +57,12 @@ affected() {
 }
 if [ -z "$main" ]; then
   echo "test-factory.sh found no commit that this branch shares with origin/main, so every test file runs."
-# Read as checks-needed.sh reads them, with what the working tree holds uncommitted (decisions H596a).
+# Read as checks-needed.sh reads them, with what the working tree holds uncommitted.
 elif ! changed=$(git -c core.quotePath=false diff --name-only --no-renames "$main" \
   && git -c core.quotePath=false ls-files --others --exclude-standard); then
   echo "test-factory.sh could not work out which test files the change since $main can affect, so every test file runs."
 elif [ -z "$given" ] && [ -z "$changed" ]; then
-  # A run on main itself is a test of main (decisions H596b).
+  # A run on main itself is a test of main, which would otherwise test nothing.
   echo "Nothing has changed since origin/main, so every test file runs."
 elif chosen=$(affected); then
   echo "The change since $main can affect $(grep -c . <<<"$chosen" || true) of the $(grep -c . <<<"$tests" || true) test files, and only those run."
@@ -87,7 +87,7 @@ for file in $tests; do
   number=$((number + 1))
   numbered+="$number $file"$'\n'
 done
-# Each file's result goes to standard error as it finishes, so a run that is cut off names what failed (decisions H699).
+# Each file's result goes to standard error as it finishes, so a run that is cut off names what failed.
 # shellcheck disable=SC2016
 if [ -n "$numbered" ] && ! printf '%s' "$numbered" | xargs -P "$processors" -n 2 \
   bash -c 'status=0; bash "$2" > "$0/$1.report" 2>&1 || status=$?; echo "$status" > "$0/$1.status"

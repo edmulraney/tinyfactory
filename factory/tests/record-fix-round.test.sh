@@ -263,7 +263,7 @@ record "$T/execution.json"
 record ""
 [ -z "$(find "$T/work" "$T/tmp" -mindepth 1)" ] || fail "expected no file left in the working or temporary directory"
 
-# The attempt was refused, so it takes no place among the three, nor a head's one round of another kind (decisions A395d).
+# The attempt was refused, so it takes no place among the three, nor a head's one round of another kind.
 for counted in "" false conflict "fresh-run:6666666666666666666666666666666666666666"; do
   scenario "a round the Claude usage limit ended is not counted or recorded: ${counted:-a counted round}"
   github

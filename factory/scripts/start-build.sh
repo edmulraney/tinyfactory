@@ -43,7 +43,7 @@ case " $labels " in
   *) refuse "issue #$issue does not carry ready: another run started its build, or the label was taken off" ;;
 esac
 
-# A ticket's text stays its author's to edit, so none is built that an account the factory does not act for opened (decisions T563f).
+# A ticket's text stays its author's to edit, so none is built that an account the factory does not act for opened.
 author=$(gh api "repos/{owner}/{repo}/issues/$issue" --jq '.user.login // ""') \
   || die "Issue #$issue was not started: who opened it could not be read from GitHub. It keeps the ready label; take it off and add it again to start the build."
 trusted=0
@@ -141,7 +141,7 @@ if [ -n "$taken" ]; then
     give_back "which ticket took its place first could not be read from GitHub"
     die "Issue #$issue was not started: another ticket asked for the last place at the same moment, and which took it first could not be read from GitHub. Its place was given back; add the ready label again to start the build."
   }
-  # With or without a draft: one left unfinished held no place while its ticket waited with ready (decisions T505c).
+  # With or without a draft: one left unfinished held no place while its ticket waited with ready.
   while read -r number; do
     [ -z "$number" ] || in_flight_now=$(grep -vE "^$number #$number \(being built(, in [^)]*)?\)$" <<<"$in_flight_now" || true)
   done <<<"$later"
@@ -155,7 +155,7 @@ if [ -n "$taken" ]; then
   refuse "another ticket took the last place at the same moment as issue #$issue, which waits with ready until a place frees"
 fi
 
-# Its agents run on the second model while the first's limit holds it; a run whose model cannot be read starts on the first (decisions A663a).
+# Its agents run on the second model while the first's limit holds it; a run whose model cannot be read starts on the first.
 "$script_dir/usage-limit.sh" start "$issue" "its build" >&2 || echo "Issue #$issue: its build runs on the first model." >&2
 echo "start=true" >> "$outputs"
 echo "started: issue #$issue takes a place, with $(others "$in_flight_now") other tickets in flight"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests that every agent a workflow runs takes its model and effort as the owner's variables say (decisions A663a).
+# Tests that every agent a workflow runs takes its model and effort as the owner's variables say.
 . "$(dirname "$0")/helpers.sh"
 
 # shellcheck disable=SC2016

@@ -1,6 +1,6 @@
 # Agent jobs on the owner's runner
 
-Four jobs that run an agent (`implement`, `fix`, `retro`, `review`) run on GitHub's hosted runner, billed by the minute in a private repo, unless the repository variable `AGENT_RUNNER` names the label of a self-hosted runner, which GitHub bills nothing (`free-tier.md` [entry #426](../free-tier/426.md); decisions [A426a](../decisions/426.md)). `pnpm runner`, which is `factory/scripts/runner.sh`, runs those jobs on the owner's machine until it is stopped (decisions [A744a](../decisions/744.md)). Checks and tests stay on GitHub's runner (decisions [A426b](../decisions/426.md)). `factory/scripts/minutes.sh <day> <day>` shows what the four jobs were billed on a day.
+Four jobs that run an agent (`implement`, `fix`, `retro`, `review`) run on GitHub's hosted runner, billed by the minute in a private repo, unless the repository variable `AGENT_RUNNER` names the label of a self-hosted runner, which GitHub bills nothing (`free-tier.md` [entry #426](../free-tier/426.md)). `pnpm runner`, which is `factory/scripts/runner.sh`, runs those jobs on the owner's machine until it is stopped (decisions [A744a](../decisions/744.md)). Checks and tests stay on GitHub's runner. `factory/scripts/minutes.sh <day> <day>` shows what the four jobs were billed on a day.
 
 ## What `pnpm runner` needs
 

@@ -28,7 +28,7 @@ case "$kind" in
     case " $labels " in
       *" needs-human "*) skip "the engineer stopped on purpose and flagged issue #$number" ;;
       *" in-progress "*) ;;
-      # As flag-unfinished.sh reads it: only wait-for-ticket.sh leaves ready without in-progress (decisions T622a).
+      # As flag-unfinished.sh reads it: only wait-for-ticket.sh leaves ready without in-progress.
       *" ready "*) skip "the engineer stopped on purpose and left issue #$number to wait for the ticket it needs" ;;
     esac
     missing="No pull request is ready for review for issue #$number."
@@ -77,7 +77,7 @@ if [ "$kind" = fix ] && [ "$retried" = again ] && [ "$ended" = completed ]; then
 fi
 
 # Saved before the wait, so that a job cancelled while it waits has kept the transcript. A review's session is
-# given no GitHub token, so the step that posts its verdict saves the copy kept below (decisions A541d).
+# given no GitHub token, so the step that posts its verdict saves the copy kept below.
 [ "$kind" = answer ] || "$script_dir/save-session.sh" "$role" "$key" "$file"
 if [ -n "${RUNNER_TEMP:-}" ]; then
   mkdir -p "$RUNNER_TEMP/cut-short-sessions"

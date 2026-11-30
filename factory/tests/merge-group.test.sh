@@ -137,7 +137,7 @@ expect_calls 1 "pnpm lint"
 [ "$(on_main factory/list.md | sed -n '3,7p')" = $'| Step | Why |\n|---|---|\n| One | first |\n| Seven | by seven |\n| Eight | by eight |' ] \
   || fail "expected the table on main to hold both rows, got: $(on_main factory/list.md)"
 [ "$(jq -r .tree "$T/result.json")" = "$(tree_on_github)" ] || fail "expected main to hold the tree that was tested"
-# GitHub refuses #8 as it was approved, and merges the commit the script pushed to its branch (decisions M485a).
+# GitHub refuses #8 as it was approved, and merges the commit the script pushed to its branch.
 [ "$(merges)" = "7 8 8 " ] || fail "expected #7 to merge, then #8 at its second call, got: $(merges)"
 expect_call "gh pr merge 8 --squash --delete-branch --match-head-commit $before"
 [ "$(git --git-dir="$T/origin.git" rev-parse "refs/heads/pr-8^1")" = "$before" ] || fail "expected the branch of #8 to hold a merge on top of the commit that was approved"
@@ -171,7 +171,7 @@ begin
 test_it
 ship_it
 expect_status 0
-# Markdown numbers items written `1.` in order when they follow one another with no line between (decisions M485e).
+# Markdown numbers items written `1.` in order when they follow one another with no line between.
 [ "$(on_main factory/list.md | sed -n '6,12p')" = $'\n1. one\n1. two\n1. by seven\n1. by eight\n\nThe end.' ] \
   || fail "expected one list of four items, each written 1., got: $(on_main factory/list.md)"
 expect_no_call "gh workflow run fix.yml"
