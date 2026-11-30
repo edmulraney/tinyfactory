@@ -5,7 +5,7 @@
 - **The package.** `npx tinyfactory <name>` (`bin/tinyfactory.mjs`) runs the bootstrap skill, which sets up a new project: a repository, a board, the factory, an app, hosting and a database.
 - **The factory.** Skills, workflows, scripts and their tests. It is copied into every project, and it also runs here, to build tinyfactory.
 
-There is no app in this repository. A change here is a change to the factory or to the package.
+There is no app in this repository.
 
 ## Where things are
 
@@ -26,11 +26,11 @@ There is no app in this repository. A change here is a change to the factory or 
 Setup copies two things into a new project, and nothing else:
 
 - **The paths in `.claude/skills/bootstrap/manifest.txt`.** The factory owns them, and they are the same in every project.
-- **The templates.** Each project edits its copies afterwards. `templates/accounts/` reaches only a product with accounts: `sign-in.sh` copies it, and `scaffold.sh` leaves it out (`factory/decisions.md` [S719b](factory/decisions/719.md)).
+- **The templates.** Each project edits its copies afterwards. `templates/accounts/` reaches only a product with accounts: `sign-in.sh` copies it, and `scaffold.sh` leaves it out.
 
 Everything at the root of this repository (`PURPOSE.md`, this file, `TASTE.md`, `SECURITY.md`, `CLAUDE.md`, `README.md`, `package.json`, `product/`) is tinyfactory's own and reaches no project. The copy is one-way and happens once: a project owns its files from then on.
 
-So a change to a file in the manifest changes every project set up afterwards. What only this repository needs is kept out of a project by name, where the script that copies decides (`scaffold.sh`).
+So a change to a file in the manifest changes every project set up afterwards. `scaffold.sh` leaves out by name what only this repository needs.
 
 `create-next-app@latest` writes part of a new project before the copy, so what a project starts with is read from one that `scaffold.sh demo` sets up, never from the templates alone.
 
@@ -44,11 +44,11 @@ So a change to a file in the manifest changes every project set up afterwards. W
 
 ## Domain language
 
-The factory's words, such as project, ticket and fix round, are in `GLOSSARY.md`.
+`GLOSSARY.md` defines the factory's words, such as project, ticket and fix round.
 
 ## Reference feature
 
-A new project starts with one feature, a waitlist on its home page, shaped as its own `ARCHITECTURE.md` says. These are its files as this repository keeps them, and `pnpm lint` fails when one names no file.
+A new project starts with one feature, a waitlist on its home page, shaped as its own `ARCHITECTURE.md` says. These are its files in this repository. `pnpm lint` fails when a path here names no file.
 
 - **A page that only shows.** `.claude/skills/bootstrap/templates/apps/web/src/app/page.tsx`
 - **A component that shows a state.** `.claude/skills/bootstrap/templates/apps/web/src/app/_components/waitlist-form.tsx`

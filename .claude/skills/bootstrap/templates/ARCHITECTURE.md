@@ -14,7 +14,7 @@ Where code goes and what constrains it: a rule that spans the codebase, a limit 
 
 ```
 apps/web/src/
-  domain/<module>/     what the product knows and does. No React and no Next.js, but the account module (Accounts).
+  domain/<module>/     what the product knows and does. No React and no Next.js, except in the account module (Accounts).
     index.ts           the module's interface: its use cases and types
     types.ts           its entity, value objects, states and events
     state.ts           pure state transitions
@@ -29,16 +29,16 @@ apps/web/src/
 ```
 
 - **Imports.** `app` imports `domain`, `components` and `lib`. `domain` imports `lib`, `db`, and another module through its `index.ts` alone. `components` and `db` import `lib`. `lib` imports nothing of the product's. A client component imports from a module only its `types.ts` and `state.ts`.
-- **Lint fails a breach** (`apps/web/eslint.config.mjs`): of the imports, of a module's index, of a file loose in `src/` that Next.js does not require there, of one React component in each file outside `src/components/ui`, of Types are the contract, and of the one `fetch` (External services).
+- **Lint fails** (`apps/web/eslint.config.mjs`) a breach of the imports, of a module's index or of Types are the contract; a file loose in `src/` that Next.js does not require there; a file outside `src/components/ui` with more than one React component; and a `fetch` that External services does not allow.
 - **A module is one of three kinds.** An entity stores something that has an identity. A service works something out from entities and stores nothing. A source calls an external system and fills an entity.
-- **Types are the contract.** Every exported function of a module takes and returns types its `types.ts` names: no object type written inline, no `ReturnType` of a module's function. A module answers real values, such as seconds or a ratio, and the UI formats them.
+- **Types are the contract.** Every exported function of a module takes and returns types its `types.ts` names: no object type written inline, no `ReturnType` of a module's function. A module returns real values, such as seconds or a ratio, and the UI formats them.
 - **State lives in the highest of these that fits:** the server, read through `domain` and changed through server actions; the URL; one component; a shared client store, only when two unrelated components need state that fits nowhere above.
 - **A client component reads data with TanStack Query,** as `src/app/_components/commit.tsx` does:
-  - through a route handler, never a server action, an effect or its own check for the newest answer (`factory/decisions.md` [S669a](factory/decisions/669.md));
-  - its `queryFn` calls `fetch` with the route's path in the browser ([S688a](factory/decisions/688.md)), and is the module's function under the same key on the server ([S688b](factory/decisions/688.md));
+  - through a route handler, never a server action, an effect or its own check for the newest answer;
+  - its `queryFn` calls `fetch` with the route's path in the browser, and is the module's function under the same key on the server;
   - `getQueryClient` in `src/lib/query` is the cache: one for each request on the server, one for the page in the browser;
   - a server component starts the query inside `<Suspense>` without awaiting it (`void queryClient.query(options).catch(noop)`), hands it on in a `HydrationBoundary`, and never renders that data itself;
-  - the client component reads it with `useSuspenseQuery`, inside the `<Suspense>` and an error boundary made with Next.js's `catchError` ([S692a](factory/decisions/692.md)).
+  - the client component reads it with `useSuspenseQuery`, inside the `<Suspense>` and an error boundary made with Next.js's `catchError`.
 - **A process is a state machine:** a state type and a pure transition function in `state.ts`, unit-tested, and a component that shows the state and sends it events.
 - **Errors.** A failure the product expects is a value with a `status`. Any other reaches the route's error boundary.
 
@@ -48,8 +48,8 @@ A module of `src/domain` is a deep module (`TASTE.md`).
 
 - **A module is one concept of the product.** Its `index.ts` is its only interface, and its `repository.ts` alone reads and writes its tables.
 - **A module that needs another's data asks that module's use case,** so a rule about that data is decided once.
-- **A business rule lives in a module.** A page or component only shows what a use case answered. The test: were the web UI replaced by a mobile app, no rule would be lost.
-- **A use case that answers more than one shape puts a `status` on every answer,** and a caller reads the `status`.
+- **A business rule lives in a module.** A page or component only shows what a use case returned. The test: were the web UI replaced by a mobile app, no rule would be lost.
+- **A use case that returns more than one shape puts a `status` on each,** and a caller reads the `status`.
 - **A source of data and the data itself are two modules.** A second source fills the same data, and no reader changes.
 - **A module is tested through its `index.ts`,** never a file behind it.
 - **A use case that only forwards calls is not written.**
@@ -57,14 +57,14 @@ A module of `src/domain` is a deep module (`TASTE.md`).
 
 ## Reference feature
 
-Read each file below before building a feature, and shape the new one the same way. `pnpm lint` fails a path here that names no file. When the product no longer has a waitlist, this section names another feature's files.
+Read these files before building a feature, and shape the new one the same way. `pnpm lint` fails a path here that names no file. When the product no longer has a waitlist, this section names another feature's files.
 
 The waitlist on the home page is the example of a feature.
 
 | What it shows | File |
 |---|---|
 | A page and nothing else | `apps/web/src/app/page.tsx` |
-| A component that shows what a module answered and decides nothing | `apps/web/src/app/_components/waitlist-form.tsx` |
+| A component that shows what a module returned and decides nothing | `apps/web/src/app/_components/waitlist-form.tsx` |
 | A server action | `apps/web/src/app/actions.ts` |
 | A module's interface | `apps/web/src/domain/waitlist/index.ts` |
 | Types as the contract | `apps/web/src/domain/waitlist/types.ts` |
@@ -84,7 +84,7 @@ The version under the waitlist is the example of data a client component reads.
 | A client component that reads the query | `apps/web/src/app/_components/commit.tsx` |
 | An error boundary around it | `apps/web/src/app/_components/version.tsx` |
 | A test that the page shows what the server read | `apps/web/src/app/_components/version.test.tsx` |
-| A test, in `happy-dom`, that the page stays when the read fails ([S692b](factory/decisions/692.md)) | `apps/web/src/app/_components/version.browser.test.tsx` |
+| A test, in `happy-dom`, that the page stays when the read fails | `apps/web/src/app/_components/version.browser.test.tsx` |
 
 ## Environments
 
@@ -96,7 +96,7 @@ The version under the waitlist is the example of data a client component reads.
 | `pnpm test:e2e`, run locally | nothing | none | none |
 
 - **A merge that changes only the factory's folders** (`factory/`, `.claude/`, `.github/`) is not built.
-- **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run (`factory/decisions.md` [M660a](factory/decisions/660.md)). The branch is deleted once they pass, and the next build makes it again ([M672a](factory/decisions/672.md)).
+- **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run. The branch is deleted once they pass, and the next build makes it again.
 - **A preview never shares production's database.** Rejected, because a migration would run on live data before review, tests would write into real data, and two pull requests' schema changes would collide.
 - **Neon Auth** is inside the same database, switched on at setup by `sign-in.sh`. The app reads its URL from `NEON_AUTH_BASE_URL` and signs cookies with `NEON_AUTH_COOKIE_SECRET`.
 - **`pnpm dev` keeps the Neon branch `dev/<username>`,** through `src/db/dev-branch.mts`, and migrates it on each run ([S717a](factory/decisions/717.md)). The first run signs in to Vercel and Neon and writes `.env.development.local`, which `next dev` alone reads; delete the file to have it written again.
@@ -105,7 +105,7 @@ The version under the waitlist is the example of data a client component reads.
 
 ## Database
 
-- **One client.** Every query goes through `db()` in `src/db/client.ts`: Drizzle ORM over Neon's HTTP driver (`factory/decisions.md` [S590b](factory/decisions/590.md)). Nothing else reads `DATABASE_URL`, which Vercel sets on every deployment.
+- **One client.** Every query goes through `db()` in `src/db/client.ts`: Drizzle ORM over Neon's HTTP driver. Nothing else reads `DATABASE_URL`, which Vercel sets on every deployment.
 - **The client imports `server-only`,** so `pnpm build` fails when code that runs in the browser imports it, or imports a module that queries the database.
 - **HTTP, not a connection pool.** `db().transaction()` is not available; statements that must succeed together go in one `db().batch()`.
 - **Each table has one module,** whose `repository.ts` alone names it. `src/db/schema.ts` defines the tables.
@@ -113,7 +113,7 @@ The version under the waitlist is the example of data a client component reads.
 - **A migration runs in the build.** `pnpm build` runs `src/db/migrate.mts` first: on the preview's database branch when a preview builds, and on production's when the merge builds. A migration that fails fails the build, and the deployment before it keeps serving. With no `DATABASE_URL` it runs nothing.
 - **A migration must suit the code already running,** which serves on the new schema until the new deployment takes over. Add a table or a column in one pull request; remove or rename one only after no deployed code reads it.
 - **Whatever is kept only for the running deployment is removed by a follow-up ticket,** which the same pull request files. A comment never stands in for that ticket.
-- **A migration merged out of order fails the build,** and the script names it. Delete its SQL, snapshot and journal entry, run `pnpm db:generate` again, and merge that. `ci.yml` resets the preview's database branch (`factory/decisions.md` [M665a](factory/decisions/665.md), [M665b](factory/decisions/665.md)).
+- **A migration merged out of order fails the build,** and the script names it. Delete its SQL, snapshot and journal entry, run `pnpm db:generate` again, and merge that. `ci.yml` resets the preview's database branch.
 - **A migration is not one transaction.** One that fails partway leaves its earlier statements applied. Put right by hand what the half-run left, then build again.
 
 ## External services
@@ -121,20 +121,20 @@ The version under the waitlist is the example of data a client component reads.
 Every request to an external service goes through `outboundFetch` or `outboundCall` in `apps/web/src/lib/outbound`, so each has a timeout.
 
 - **The timeout is 5 seconds for the whole response,** a database query included: `src/db/client.ts` gives the driver `outboundFetch`.
-- **A call that needs longer passes `timeoutMs`** and is listed here with its reason (`factory/decisions.md` [S720a](factory/decisions/720.md)).
+- **A call that needs longer passes `timeoutMs`** and is listed here with its reason.
 - **An SDK that makes its own requests** is called through `outboundCall`, which gives it the same timeout.
 - **Two errors.** A request that fails throws an `OutboundError`, and one that times out throws an `OutboundTimeout`, which is an `OutboundError`. A response with an error status is returned for the caller to read.
-- **Lint fails a `fetch` anywhere else** in `src`, but one that asks the app's own route by its path (`factory/decisions.md` [S688a](factory/decisions/688.md)).
+- **Lint fails a `fetch` anywhere else** in `src`, except one that calls the app's own route by its path.
 
 ## Accounts
 
-A product with accounts gets `src/domain/account` and `src/proxy.ts` at setup (`factory/decisions.md` [S719b](factory/decisions/719.md)). People sign in by an emailed link ([S342a](factory/decisions/342.md)). The sign-in page, at `/sign-in`, is the project's first accounts ticket.
+A product with accounts gets `src/domain/account` and `src/proxy.ts` at setup. People sign in by an emailed link (`factory/decisions.md` [S342a](factory/decisions/342.md)). The sign-in page, at `/sign-in`, is the project's first accounts ticket.
 
 - **Only `src/domain/account` reads the session.** It is the one module that imports Next.js and React, because the session is read from the request.
 - **`getAccount()`** returns the `Account` or `null`, for code that accepts a signed-out visitor. A route handler answers 401 from it.
 - **`requireAccount()`** returns the `Account` or redirects to `/sign-in`, for a page or a server action that needs one. A request reads the session once.
-- **Both call `connection()` before they read the session.** Without it, a build prerenders a route that reads nothing else of the request, Neon Auth fails there, and Next.js serves that "signed out" response to every visitor ([S719a](factory/decisions/719.md)).
-- **A page that needs an account** adds its path to `matcher` in `src/proxy.ts` and calls `requireAccount()`. The proxy renews the session's cookies, which a page cannot set. With an empty `matcher` the proxy runs on no request ([S719f](factory/decisions/719.md)).
+- **Both call `connection()` before they read the session.** Without it, a build prerenders a route that reads nothing else of the request, Neon Auth fails there, and Next.js serves that "signed out" response to every visitor.
+- **A page that needs an account** adds its path to `matcher` in `src/proxy.ts` and calls `requireAccount()`. The proxy renews the session's cookies, which a page cannot set. With an empty `matcher` the proxy runs on no request.
 - **With no Neon Auth,** as on a local run, nobody is signed in.
 
 ## Usage
@@ -142,7 +142,7 @@ A product with accounts gets `src/domain/account` and `src/proxy.ts` at setup (`
 - **The product records what its users do in its own database,** in `usage_events`, so that an initiative's success metric can be a number.
 - **`src/domain/usage` is the only code in the app that reads or writes `usage_events`.**
 - **Add an event.** Add its name to `UsageEvent` in `src/domain/usage/types.ts`, and one line where the feature happens, once it has happened: `await recordUsage("waitlist joined");`.
-- **A product with accounts passes the account's id as a second argument.** An event with no account is recorded with none, and the table holds nothing that names the visitor (`factory/decisions.md` [S636b](factory/decisions/636.md)).
+- **A product with accounts passes the account's id as a second argument.** An event with no account is recorded with none, and the table holds nothing that names the visitor.
 - **Recording never fails what the user did.**
-- **Page views and visitors are Vercel's Web Analytics',** whose free plan records no custom events ([S644a](factory/decisions/644.md)).
-- **Read the counts** in `metrics.md` on the `sessions` branch, which gains each event's times and people every Friday. A new event appears there with no other change ([H666a](factory/decisions/666.md)).
+- **Page views and visitors are Vercel's Web Analytics',** whose free plan records no custom events.
+- **Read the counts** in `metrics.md` on the `sessions` branch, which adds each event's count of times and of people every Friday. A new event appears there with no other change.
