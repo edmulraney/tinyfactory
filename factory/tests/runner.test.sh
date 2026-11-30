@@ -271,7 +271,7 @@ for workflow in implement fix retro ci; do
   grep -qF 'factory/scripts/agent-runner.sh' <<<"$chosen" || fail "expected the job $chooser of $workflow.yml to choose the runner"
   if [ "$workflow" = ci ]; then
     grep -qxF "        if: $private" <<<"$chosen" || fail "expected the step of e2e that chooses the runner to run only in a private repository with AGENT_RUNNER set"
-    # GitHub gives the job vars as it starts, so the heartbeat's age is taken then, before the pull request's code runs.
+    # The heartbeat is aged as e2e starts, not after its tests, and before the pull request's code runs.
     first=$(job ci e2e | sed -n '/^    steps:$/,$p' | grep -m1 '^      - ')
     [ "$first" = "      - name: Note when the job started" ] || fail "expected e2e to note when it started in its first step, got: $first"
     # shellcheck disable=SC2016

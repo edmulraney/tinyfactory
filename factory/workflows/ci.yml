@@ -221,8 +221,8 @@ jobs:
       attempt: ${{ github.run_attempt }}   # the attempt whose tests these are, which names their artifact (decisions P703)
       runner: ${{ steps.runner.outputs.label }}   # the runner `review` runs on, or nothing for GitHub's (decisions A755b)
     steps:
-      # GitHub gives the job `vars` as it starts, so the heartbeat's age is taken at this time, not after the tests.
-      # First, before the pull request's code runs (decisions A755a).
+      # The review's heartbeat is aged as this job starts, not after its tests, and before the pull request's code
+      # runs (decisions A755d).
       - name: Note when the job started
         id: started
         if: github.event.repository.private && vars.AGENT_RUNNER

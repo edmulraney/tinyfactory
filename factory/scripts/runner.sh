@@ -77,7 +77,7 @@ for number in $(seq 1 "$count"); do
   pids="$pids $!"
 done
 # heartbeat: writes the time, which an agent job reads to choose this machine's runners over GitHub's, while GitHub
-# lists one of them online: one that cannot take a job, as when Docker has ended, must not draw one.
+# lists one of them online (decisions A755c).
 heartbeat() {
   local online
   online=$(runners ".runners[] | select(($own) and .status == \"online\") | .id") || {
