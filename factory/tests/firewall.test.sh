@@ -20,14 +20,15 @@ container() {
 # position <call>: the line of the call among those the script made, or 0 when it made none such.
 position() { local at; at=$(grep -nxF -- "$1" "$T/calls" | head -1 | cut -d: -f1); echo "${at:-0}"; }
 
-scenario "every private IPv4 range and all IPv6 is refused, and only then does the command run, as the runner's user without NET_ADMIN or NET_RAW"
+scenario "every private, multicast and broadcast IPv4 range and all IPv6 is refused, and only then does the command run, as the runner's user without NET_ADMIN or NET_RAW"
 container
 run "$firewall" ./run.sh --once
 expect_status 0
 for rule in "iptables -A OUTPUT -o lo -j ACCEPT" "ip6tables -A OUTPUT -o lo -j ACCEPT" "iptables -A OUTPUT -d 0.0.0.0/8 -j REJECT" \
   "iptables -A OUTPUT -d 10.0.0.0/8 -j REJECT" "iptables -A OUTPUT -d 172.16.0.0/12 -j REJECT" \
   "iptables -A OUTPUT -d 192.168.0.0/16 -j REJECT" "iptables -A OUTPUT -d 100.64.0.0/10 -j REJECT" \
-  "iptables -A OUTPUT -d 169.254.0.0/16 -j REJECT" "ip6tables -A OUTPUT -j REJECT"; do
+  "iptables -A OUTPUT -d 169.254.0.0/16 -j REJECT" "iptables -A OUTPUT -d 224.0.0.0/4 -j REJECT" \
+  "iptables -A OUTPUT -d 240.0.0.0/4 -j REJECT" "ip6tables -A OUTPUT -j REJECT"; do
   expect_calls 1 "$rule"
 done
 command="setpriv --reuid runner --regid runner --init-groups --bounding-set -net_admin,-net_raw env HOME=/home/runner ./run.sh --once"

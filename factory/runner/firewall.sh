@@ -14,11 +14,13 @@ for server in $(awk '$1 == "nameserver" { print $2 }' /etc/resolv.conf); do
     "$tables" -A OUTPUT -d "$server" -p "$protocol" --dport 53 -j ACCEPT
   done
 done
-# The home network, a VPN such as Tailscale, a cloud's metadata service, and the machine at host.docker.internal.
-for range in 0.0.0.0/8 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16; do
+# The home network, a VPN such as Tailscale, a cloud's metadata service, the machine at host.docker.internal, and
+# multicast and 255.255.255.255, which on Linux reach every service on the machine listening at 0.0.0.0.
+for range in 0.0.0.0/8 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 169.254.0.0/16 224.0.0.0/4 240.0.0.0/4; do
   iptables -A OUTPUT -d "$range" -j REJECT
 done
 # A home network's devices take public IPv6 addresses, so no range picks them out.
 ip6tables -A OUTPUT -j REJECT
-# sudo, which the runner's user has, would give a job NET_ADMIN to undo the rules or NET_RAW to send under them.
+# sudo, which the runner's user has, would give a job NET_ADMIN to undo the rules, or NET_RAW to send through a packet
+# socket, which iptables never filters.
 exec setpriv --reuid runner --regid runner --init-groups --bounding-set -net_admin,-net_raw env HOME=/home/runner "$@"
