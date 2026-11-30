@@ -41,8 +41,8 @@ jobs:
       # A defect's retros run one at a time: the second must find the lesson of the first (decisions A574b).
       # On the job, so a skipped run cancels none that waits.
       group: retro-${{ github.event.issue.number && format('defect-{0}', github.event.issue.number) || inputs.pr || 'run' }}-${{ inputs.run }}
-    # The owner's runner when they named one (decisions A426a).
-    runs-on: ${{ vars.AGENT_RUNNER || 'ubuntu-latest' }}
+    # The owner's runner when they named one, and never in a public repository (decisions A426a, A744c).
+    runs-on: ${{ (github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
     # Three tries of the agent, and the fifteen minutes between them (decisions A24).
     timeout-minutes: 45
     permissions:
@@ -54,7 +54,7 @@ jobs:
     steps:
       # No session reads what an earlier one left in the home folder (decisions A426c).
       - name: Give the job a home folder of its own on the owner's runner
-        if: vars.AGENT_RUNNER
+        if: github.event.repository.private && vars.AGENT_RUNNER
         run: mkdir -p "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
 

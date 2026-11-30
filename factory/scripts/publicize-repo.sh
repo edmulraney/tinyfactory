@@ -99,6 +99,22 @@ set_if() {
   "$@" >/dev/null || die "GitHub refused to set $what, so it and every setting after it were left as they were."
   changed=$((changed + 1))
 }
+# A public repository keeps nothing that sends a job to the owner's machine (decisions A744c).
+runners() {
+  gh api 'repos/{owner}/{repo}/actions/variables' --paginate \
+    --jq '.variables[] | select(.name == "AGENT_RUNNER") | "variables/\(.name)"' \
+    && gh api 'repos/{owner}/{repo}/actions/runners' --paginate --jq '.runners[] | "runners/\(.id)"'
+}
+found=$(runners) || die "The repository was left as it is: its self-hosted runners could not be read from GitHub."
+if [ -n "$found" ]; then
+  for path in $found; do
+    gh api -X DELETE "repos/{owner}/{repo}/actions/$path" >/dev/null \
+      || die "GitHub refused to delete actions/$path, so the visibility and every setting were left as they were."
+    echo "deleted actions/$path"
+  done
+  left=$(runners) || die "The visibility was left as it is: whether a self-hosted runner is left could not be read from GitHub."
+  [ -z "$left" ] || die "The visibility was left as it is: GitHub still lists $(paste -sd ' ' - <<<"$left") under actions/, which could send a job to the owner's machine."
+fi
 # Visibility first: GitHub's free secret scanning is for a public repository.
 set_if "$visibility" public "the visibility to public" gh api -X PATCH 'repos/{owner}/{repo}' -f visibility=public
 set_if "$scanning" enabled "secret scanning" gh api -X PATCH 'repos/{owner}/{repo}' --input - \

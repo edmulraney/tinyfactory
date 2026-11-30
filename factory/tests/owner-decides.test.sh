@@ -73,7 +73,7 @@ model|--model claude-fable-5-2|--model claude-opus-5-5
 effort|--effort medium|--effort high
 turn limit|--max-turns 40|--max-turns 400
 timeout|timeout-minutes: 20|timeout-minutes: 360
-runner|runs-on: ubuntu-latest|runs-on: ${{ vars.AGENT_RUNNER || 'ubuntu-latest' }}
+runner|runs-on: ubuntu-latest|runs-on: ${{ (github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
 EOF
 
 scenario "holds a timeout that was only taken away"

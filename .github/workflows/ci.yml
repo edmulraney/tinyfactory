@@ -416,8 +416,8 @@ jobs:
     needs: e2e
     # No status function, so a failed or skipped `e2e` still skips it; so does a plain `false` (decisions A266a).
     if: needs.e2e.outputs.review != 'false'
-    # The owner's runner when they named one (decisions A426a).
-    runs-on: ${{ vars.AGENT_RUNNER || 'ubuntu-latest' }}
+    # The owner's runner when they named one, and never in a public repository (decisions A426a, A744c).
+    runs-on: ${{ (github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 20
     # The job posts each verdict itself, so its token writes, and no session can read it (decisions A427f, A541d).
     permissions:
@@ -430,7 +430,7 @@ jobs:
     steps:
       # No session reads what an earlier one left in the home folder (decisions A426c).
       - name: Give the job a home folder of its own on the owner's runner
-        if: vars.AGENT_RUNNER
+        if: github.event.repository.private && vars.AGENT_RUNNER
         run: mkdir -p "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
       # The base's files, and none of the pull request's: a session starts here (decisions A427e).
       - uses: actions/checkout@v4

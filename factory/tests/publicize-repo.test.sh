@@ -41,12 +41,14 @@ sessions() {
 artifact() { echo "{\"name\":\"$1\",\"workflow_run\":{\"head_sha\":\"$2\"},\"expired\":${3:-false}}"; }
 # $T/s holds each setting as GitHub has it; $T/fail holds words of the call to fail, $T/ignore those GitHub accepts and drops.
 # With $T/reads-fail-after-write, every read after the first change fails.
+# $T/variables and $T/runners hold the repository's variables and self-hosted runners, as GitHub lists them.
 github() {
   mkdir -p "$T/s"
   echo private > "$T/s/visibility"; echo disabled > "$T/s/scanning"; echo disabled > "$T/s/protection"
   echo first_time_contributors > "$T/s/approval"; echo false > "$T/s/reporting"; echo false > "$T/s/pinning"
   echo selected > "$T/s/allowed"
   echo none > "$T/fail"; echo none > "$T/ignore"; echo '[]' > "$T/artifacts"
+  echo '[{"name":"PRODUCTION_URL"}]' > "$T/variables"; echo '[]' > "$T/runners"
   stub gh '
     if grep -qF -- "$(cat "$T/fail")" <<<"$*"; then echo "gh: HTTP 403" >&2; exit 1; fi
     case "$*" in
@@ -55,6 +57,11 @@ github() {
     esac
     s() { cat "$T/s/$1"; }
     put() { grep -qF -- "$(cat "$T/ignore")" <<<"$*" || echo "$2" > "$T/s/$1"; }
+    # delete <file> <field> <value>: takes the variable or runner out of the list, unless GitHub drops the call.
+    delete() {
+      grep -qF -- "$(cat "$T/ignore")" <<<"$1/$3" && return 0
+      jq -c --arg value "$3" "map(select((.$2 | tostring) != \$value))" "$T/$1" > "$T/$1.new" && mv "$T/$1.new" "$T/$1"
+    }
     case "$*" in
       "api repos/{owner}/{repo}/actions/artifacts?per_page=100 --paginate --jq "*)
         json "{\"artifacts\":$(cat "$T/artifacts")}" "$@" ;;
@@ -72,6 +79,10 @@ github() {
       "api repos/{owner}/{repo}/private-vulnerability-reporting --jq "*) json "{\"enabled\":$(s reporting)}" "$@" ;;
       "api repos/{owner}/{repo}/actions/permissions --jq "*)
         json "{\"enabled\":true,\"allowed_actions\":\"$(s allowed)\",\"sha_pinning_required\":$(s pinning)}" "$@" ;;
+      "api repos/{owner}/{repo}/actions/variables --paginate --jq "*) json "{\"variables\":$(cat "$T/variables")}" "$@" ;;
+      "api repos/{owner}/{repo}/actions/runners --paginate --jq "*) json "{\"runners\":$(cat "$T/runners")}" "$@" ;;
+      "api -X DELETE repos/{owner}/{repo}/actions/variables/"*) delete variables name "${4##*/}" ;;
+      "api -X DELETE repos/{owner}/{repo}/actions/runners/"*) delete runners id "${4##*/}" ;;
       "api -X PATCH repos/{owner}/{repo} -f visibility=public") put visibility public ;;
       "api -X PATCH repos/{owner}/{repo} --input -")
         input=$(cat); printf "%s\n" "$input" >> "$T/calls"
@@ -108,6 +119,68 @@ expect_output "every action pinned to a commit: true"
 expect_output "the repository is public and protected: 6 settings changed"
 [ "$(grep -n -m1 'visibility=public' "$T/calls" | cut -d: -f1)" -lt "$(grep -n -m1 '"secret_scanning":{"status"' "$T/calls" | cut -d: -f1)" ] \
   || fail "expected the visibility to be set before secret scanning, which GitHub gives a public repository for free"
+
+scenario "the variable AGENT_RUNNER and every self-hosted runner are deleted before the repository is made public"
+repo; github
+echo '[{"name":"AGENT_RUNNER"},{"name":"PRODUCTION_URL"}]' > "$T/variables"
+echo '[{"id":11,"name":"mac-1"},{"id":12,"name":"build-box"}]' > "$T/runners"
+run "$scripts/publicize-repo.sh"
+expect_status 0
+expect_output "deleted actions/variables/AGENT_RUNNER"
+expect_output "deleted actions/runners/11"
+expect_output "deleted actions/runners/12"
+expect_no_call "variables/PRODUCTION_URL"
+[ "$(cat "$T/variables")" = '[{"name":"PRODUCTION_URL"}]' ] || fail "expected the other variable alone to be left, got: $(cat "$T/variables")"
+[ "$(cat "$T/runners")" = '[]' ] || fail "expected no runner to be left, got: $(cat "$T/runners")"
+deleted=$(grep -n -- '-X DELETE' "$T/calls" | tail -n 1 | cut -d: -f1)
+read_back=$(grep -n 'actions/runners --paginate' "$T/calls" | tail -n 1 | cut -d: -f1)
+public=$(grep -n -m1 'visibility=public' "$T/calls" | cut -d: -f1)
+[ "${deleted:-0}" -lt "${read_back:-0}" ] && [ "${read_back:-0}" -lt "${public:-0}" ] \
+  || fail "expected the runners to be read back after the last was deleted, and before the visibility is set"
+expect_output "the repository is public and protected: 6 settings changed"
+
+scenario "a repo with no runner and no AGENT_RUNNER variable has nothing deleted"
+repo; github
+run "$scripts/publicize-repo.sh"
+expect_status 0
+expect_no_call "-X DELETE"
+
+scenario "a runner GitHub still lists after it was deleted: the repository is not made public"
+repo; github
+echo '[{"id":11,"name":"mac-1"},{"id":12,"name":"mac-2"}]' > "$T/runners"
+echo "runners/12" > "$T/ignore"
+run "$scripts/publicize-repo.sh"
+expect_status 1
+expect_output "The visibility was left as it is: GitHub still lists runners/12 under actions/, which could send a job to the owner's machine."
+expect_no_call "visibility=public"
+expect_no_call "-X PATCH"
+expect_no_call "-X PUT"
+
+scenario "the variable AGENT_RUNNER is still there after it was deleted: the repository is not made public"
+repo; github
+echo '[{"name":"AGENT_RUNNER"}]' > "$T/variables"
+echo "variables/AGENT_RUNNER" > "$T/ignore"
+run "$scripts/publicize-repo.sh"
+expect_status 1
+expect_output "GitHub still lists variables/AGENT_RUNNER under actions/"
+expect_no_call "visibility=public"
+
+scenario "GitHub refuses to delete a runner: the repository is not made public"
+repo; github
+echo '[{"id":11,"name":"mac-1"}]' > "$T/runners"
+echo "-X DELETE repos/{owner}/{repo}/actions/runners/11" > "$T/fail"
+run "$scripts/publicize-repo.sh"
+expect_status 1
+expect_output "GitHub refused to delete actions/runners/11, so the visibility and every setting were left as they were."
+expect_no_call "visibility=public"
+
+scenario "the runners cannot be read: it stops before changing anything"
+repo; github
+echo "actions/runners --paginate" > "$T/fail"
+run "$scripts/publicize-repo.sh"
+expect_status 1
+expect_output "The repository was left as it is: its self-hosted runners could not be read from GitHub."
+expect_no_call " -X "
 
 scenario "a re-run sets only the settings that differ"
 repo; github
