@@ -56,7 +56,7 @@ expect_written "role=rosa-fix"
 expect_written "skill=.claude/skills/research/SKILL.md"
 grep -qE '^tools=.*WebSearch,WebFetch' "$T/outputs" || fail "expected her tools to hold web search and fetch"
 ! grep -qE '^tools=.*(Bash,|Bash$)' "$T/outputs" || fail "expected no unrestricted Bash beside the web tools"
-# Her build's list is a second copy, in implement.yml, and the two must not drift (decisions A33d).
+# Her build's list is a second copy, in implement.yml, and the two must not drift.
 grep -qF "$(sed 's/^tools=/tools="/; s/$/"/' <(grep '^tools=' "$T/outputs"))" "$root/factory/workflows/implement.yml" \
   || fail "expected implement.yml to give Rosa the same tools for a build"
 expect_call "gh pr comment 7 --body Fix round 1 of 3: Rosa is addressing what failed."

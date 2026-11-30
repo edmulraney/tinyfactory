@@ -7,7 +7,7 @@ file="${1:-}"
 lesson="${OUTPUT:-}"
 if ! jq -e '.cause' <<<"$lesson" >/dev/null 2>&1; then
   lesson=""
-  # The action gives no output for a session it counts past `--max-turns`, though its lesson is saved (decisions A141).
+  # The action gives no output for a session it counts past `--max-turns`, though its lesson is saved.
   if [ -n "$file" ] && [ -f "$file" ]; then
     lesson=$(jq -c '(if type == "array" then .[-1] else . end)
       | select(type == "object" and .type == "result" and .subtype == "success" and (.is_error | not))

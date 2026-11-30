@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for factory/scripts/false-alarm.sh: whether a failure is nothing an engineer can fix (decisions A134a, A134b).
+# Tests for factory/scripts/false-alarm.sh: whether a failure is nothing an engineer can fix.
 . "$(dirname "$0")/helpers.sh"
 . "$(dirname "$0")/fix-round-github.sh"
 

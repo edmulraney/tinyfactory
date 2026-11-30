@@ -66,7 +66,7 @@ run "$scripts/check-acceptance.sh" 12
 expect_status 1
 expect_output 'No test titled "AC2: …"'
 
-# A test declared any other way than plain test(...) is no proof of its criterion (decisions T12).
+# A test declared any other way than plain test(...) is no proof of its criterion.
 for modifier in skip fixme only fail describe; do
   scenario "names the criterion whose only test is test.$modifier"
   ticket "$two_criteria"
@@ -88,7 +88,7 @@ echo 'test.fail("AC1: a CSV downloads", async () => {});' >> "$dir/12-export-for
 run "$scripts/check-acceptance.sh" 12
 expect_status 0
 
-# Nothing in an acceptance file is skipped, whatever its title (decisions T13).
+# Nothing in an acceptance file is skipped, whatever its title.
 scenario "fails a file whose tests sit inside a skipped group, naming the line"
 ticket "$two_criteria"
 spec 12-export-forecast-csv.spec.ts ../test "AC1: a CSV downloads" "AC2: Export is disabled"

@@ -9,7 +9,7 @@ out="$1"; pr="$2"
 
 # The file is not left behind half-written.
 die() { rm -f "$out"; echo "$1" >&2; exit 1; }
-# Holds what gh says when a log does not come (decisions A236).
+# Holds what gh says when a log does not come.
 error_file=$(mktemp) || die "Could not make a temporary file, so what failed on pull request #$pr was not collected."
 trap 'rm -f "$error_file"' EXIT
 
@@ -54,7 +54,7 @@ while IFS=$'\t' read -r id name steps; do
   [ -n "$id" ] || continue
   {
     echo "===== failed job: $name ====="
-    # GitHub takes a while to serve a job's log after the job ends (decisions A19).
+    # GitHub takes a while to serve a job's log after the job ends.
     log=""
     for _ in 1 2 3 4 5 6; do
       # gh refuses to print a log that holds a colour code unless asked.

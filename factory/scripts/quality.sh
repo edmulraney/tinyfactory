@@ -78,7 +78,7 @@ while IFS=$'\t' read -r at pr commit product title; do
     [ "$later" -eq 10 ] || rework+=", after $later of the ten pull requests"
   fi
 
-  # Only the factory's own account records a round or posts a verdict; REST names it in full (decisions A28).
+  # Only the factory's own account records a round or posts a verdict; REST names it in full.
   comments=$(gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
       --jq '.[] | select(.user.login == "github-actions[bot]") | {body: (.body // "")}') \
     || die "Could not read the comments of pull request #$pr from GitHub, so its fix rounds are not known."

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Says what in a review's verdict is over a limit: a field's words, or its assumptions (decisions A169b, A224a).
+# Says what in a review's verdict is over a limit: a field's words, or its assumptions.
 # Usage: OUTPUT='<json>' long-fields.sh
 set -uo pipefail
 

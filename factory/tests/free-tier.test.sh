@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for free-tier.sh, which prints the log from its own file and the folder beside it (decisions H130e, H483).
+# Tests for free-tier.sh, which prints the log from its own file and the folder beside it (decisions H483).
 . "$(dirname "$0")/helpers.sh"
 
 # numbered <n>: an entry numbered in order, as free-tier/entry-<n>.md holds it.
@@ -168,7 +168,7 @@ show
 expect_status 1
 expect_output "free-tier.md: there is no such file"
 
-# No merge attribute is set, so git merges here as GitHub and the test of a group do (decisions M95).
+# No merge attribute is set, so git merges here as GitHub and the test of a group do.
 branches() {
   git init --quiet --initial-branch=main .
   log

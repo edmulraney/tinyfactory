@@ -23,7 +23,7 @@ No fix round began, though the comment before this one says one did: $1.$(run_lo
   die "$2"
 }
 
-# The number goes into a prompt and into calls, and no caller is taken on trust (decisions A89f).
+# The number goes into a prompt and into calls, and no caller is taken on trust.
 [[ "$pr" =~ ^[0-9]+$ ]] || die "\"$pr\" is not a pull request number."
 fix_page=$("$script_dir/workflow-page.sh" fix.yml pr="$pr")
 
@@ -33,9 +33,10 @@ pull=$(retry gh pr view "$pr" --json state,author,headRefOid,headRefName,labels,
   || die "Could not read pull request #$pr from GitHub, so no fix round was begun."
 read -r state author head branch marked draft <<<"$pull"
 [ "$state" = OPEN ] || skip "pull request #$pr is not open"
+# The engineer pushes to the branch and runs its code with the factory's credentials.
 [ "$author" = app/claude ] || skip "pull request #$pr was not opened by the factory, and is its author's to fix"
 
-# No fix round begins while the Claude usage limit holds every agent: usage-limit.sh runs this run again (decisions A231b, A395b).
+# No fix round begins while the Claude usage limit holds every agent: usage-limit.sh runs this run again (decisions A395b).
 limit=$("$script_dir/usage-limit.sh" wait "$pr" "a fix round") \
   || die "Whether the Claude usage limit holds every agent is not known, so no fix round was begun for pull request #$pr."
 [ -z "$limit" ] || skip "$limit"
@@ -58,7 +59,7 @@ if [ -n "$requested" ]; then
     || die "The owner's fix rounds of pull request #$pr could not be counted, so no fix round was begun."
   [ "$answered" -eq 0 ] || skip "the owner's fix round already ran for what $owner asked for on pull request #$pr, and pushed nothing: it waits for its owner"
 fi
-# Nothing failed where no ci run of the head ran its jobs, and the round starts them (decisions A543a); a draft is still being built (decisions A50b).
+# Nothing failed where no ci run of the head ran its jobs, and the round starts them (decisions A543a); a draft is still being built.
 unchecked=false
 if [ ! -s "$failures" ] && [ "$draft" != true ]; then
   run=$(retry "$script_dir/ci-run.sh" "$head" databaseId) \
@@ -67,7 +68,7 @@ if [ ! -s "$failures" ] && [ "$draft" != true ]; then
 fi
 [ -s "$failures" ] || [ "$unchecked" = true ] || skip "nothing is there to fix on pull request #$pr: the latest ci run for its head ${head:0:7} has no failed job, GitHub reports no conflict, and its owner has not sent it back"
 
-# Before the rounds are counted, so that one with none left is not stopped for this (decisions A134a).
+# Before the rounds are counted, so that one with none left is not stopped for this.
 alarm=$("$script_dir/false-alarm.sh" "$pr" "$failures") \
   || die "Whether an engineer can fix what failed on pull request #$pr is not known, so no fix round was begun."
 if [ "$alarm" = true ]; then
@@ -77,7 +78,7 @@ if [ "$alarm" = true ]; then
   skip "the checks of pull request #$pr failed because the workflows on main had not settled after a merged change, which no engineer can fix: checks is running again"
 fi
 
-# Before the rounds are counted as well (decisions A142a).
+# Before the rounds are counted as well.
 fresh=$("$script_dir/needs-fresh-run.sh" "$pr" "$failures") \
   || die "Whether pull request #$pr needs only a fresh ci run is not known, so no fix round was begun."
 workflow=""
@@ -89,10 +90,10 @@ retest=false
 
 conflict=false
 if [ -z "$requested" ] && [ "$retest" = false ] && [ -z "$workflow" ] && [ "$unchecked" = false ]; then
-  # No failed job leaves only a conflict, or what the test of a group found, to fix (decisions A124b).
+  # No failed job leaves only a conflict, or what the test of a group found, to fix.
   others=$(grep -c '^===== failed job: ' "$failures" || true)
   [ "$others" -ne 0 ] || conflict=true
-  # After the check above: a pull request its third round got to green is not told it stopped (decisions A89h).
+  # After the check above: a pull request its third round got to green is not told it stopped.
   rounds=$("$script_dir/fix-rounds.sh" "$pr") \
     || die "The fix rounds of pull request #$pr could not be counted, so no fix round was begun."
   if [ "$rounds" -ge 3 ]; then
@@ -100,14 +101,14 @@ if [ -z "$requested" ] && [ "$retest" = false ] && [ -z "$workflow" ] && [ "$unc
     skip "pull request #$pr has used its three fix rounds, and waits for a person"
   fi
   if [ "$conflict" = true ]; then
-    # Nothing else bounds these rounds, so a head gets one (decisions A124g).
+    # Nothing else bounds these rounds, so a head gets one.
     before=$("$script_dir/fix-rounds.sh" "$pr" conflict "$head") \
       || die "The fix rounds for a conflict of pull request #$pr could not be counted, so no fix round was begun."
     [ "$before" -eq 0 ] || skip "a fix round for a conflict already ran for pull request #$pr at ${head:0:7} and left it in conflict: it waits for a person"
   fi
 fi
 
-# Whoever built it fixes it, Rosa with the tools her build had (decisions A33a, A33b).
+# Whoever built it fixes it, Rosa with the tools her build had.
 issue=$("$script_dir/linked-issue.sh" "$pr") \
   || die "The ticket pull request #$pr closes could not be read, so who built it is not known."
 type=""

@@ -36,7 +36,7 @@ checks_failed() {
     case "$*" in
       "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) hold_on_github ;;
       "pr view 7 --json state,author,headRefOid,headRefName,labels,isDraft "* | "pr view 7 --json headRefOid,baseRefName,mergeable "*)
-        # Each is set on its own, with no brace list (decisions H121).
+        # Each is set on its own, with no brace list.
         json "$(jq --arg head "$head" --arg m "$(head -n 1 "$T/mergeable")" --argjson draft "$(cat "$T/draft")" ".headRefOid = \$head | .mergeable = \$m | .isDraft = \$draft" "$T/pull")" "$@"
         case "$*" in *mergeable*)
           if [ "$(wc -l < "$T/mergeable")" -gt 1 ]; then tail -n +2 "$T/mergeable" > "$T/mergeable.rest"; mv "$T/mergeable.rest" "$T/mergeable"; fi ;;
@@ -79,18 +79,18 @@ checks_failed() {
 # Sentences check-inventory.sh prints when the workflows on main had not settled.
 edited_directly=".github/workflows/ci.yml was edited directly. Undo that and change factory/workflows/ci.yml: the installer copies it in once that merges."
 never_installed="This check read main again every 10 seconds for 120 seconds, in case an install was on its way, and they still differ."
-# What it prints for a run that is an install behind in its own workflow (decisions W134b).
+# What it prints for a run that is an install behind in its own workflow.
 stale_run=".github/workflows/ci.yml is an install behind main, where it now matches its source. Nothing was edited, but this run uses the workflow from before the install. Merge main into the branch and push, which starts a run with the workflow main holds: git fetch origin main && git merge origin/main"
 not_settled() {
   printf '2026-11-16T15:37:55.1000000Z ##[group]Run pnpm lint\n2026-11-16T15:37:58.0000000Z %s\n2026-11-16T15:37:59.0000000Z ##[error]Process completed with exit code 1.\n' "${1:-$edited_directly}" > "$T/log-30"
 }
-# What workflow-behind.sh and post-verdict.sh print for a review with no verdict in a run behind main (decisions A142c).
+# What workflow-behind.sh and post-verdict.sh print for a review with no verdict in a run behind main.
 review_behind=".github/workflows/ci.yml on main has changed since this run began: this run uses the workflow from before the install. Merge main into the branch and push, which starts a run with the workflow main holds: git fetch origin main && git merge origin/main"
 reviews_behind() {
   echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"},{"id":33,"name":"review","conclusion":"failure"}]}' > "$T/jobs"
   printf '2026-11-17T09:00:00.1000000Z adam: Adam (architecture and taste): not reviewed. %s\n2026-11-17T09:00:00.2000000Z ryan: Ryan (correctness): not reviewed. %s\n2026-11-17T09:00:01.0000000Z ##[error]Process completed with exit code 1.\n' "$review_behind" "$review_behind" > "$T/log-33"
 }
-# The id git gives the ci.yml main holds, which a fresh-run round's comment records (decisions A142b).
+# The id git gives the ci.yml main holds, which a fresh-run round's comment records.
 ci_yml=cccccccccccccccccccccccccccccccccccccccc
 fresh_run_round() { echo "{\"id\":3,\"user\":{\"login\":\"github-actions[bot]\"},\"body\":\"<!-- factory:fresh-run-round ${1:-$ci_yml} -->The fix round for a fresh run\"}"; }
 in_conflict() { echo CONFLICTING > "$T/mergeable"; }

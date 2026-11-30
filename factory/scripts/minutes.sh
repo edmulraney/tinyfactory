@@ -49,7 +49,7 @@ if [ -n "$started" ]; then
     || die "Could not read the jobs of every workflow run, so the minutes they were billed are not known."
 fi
 
-# A build or fix round runs for main, and its transcript names its run and its ticket or pull request (decisions H221c).
+# A build or fix round runs for main, and its transcript names its run and its ticket or pull request.
 transcripts=$(retry gh api "repos/{owner}/{repo}/git/trees/sessions?recursive=1" \
     --jq 'if .truncated then error("truncated") else .tree[] | select(.type == "blob") | .path end') \
   || die "Could not list the transcripts on the sessions branch, so which ticket a build or fix round ran for is not known."
@@ -68,8 +68,8 @@ jq -rn --arg from "$from" --arg to "$to" --rawfile runs <(printf '%s' "$started"
   | ($transcripts | split("\n") | map(capture("^(?<in>issue|pr)-(?<n>[0-9]+)/.*-run(?<run>[0-9]+)\\.json$")
       | {key: .run, value: (if .in == "issue" then .n else $of_pull[.n] end)}) | from_entries) as $of_transcript
   | ($runs | rows | map({key: .[0], value: {workflow: .[1], ticket: ((.[2] | ticket) // $of_transcript[.[0]])}}) | from_entries) as $run
-  # A whole minute for each job, over every attempt, and one still running counted to now (decisions H221b).
-  # A job no runner took has no runner group, and is billed nothing however long it waited (decisions H251a).
+  # A whole minute for each job, over every attempt, and one still running counted to now.
+  # A job no runner took has no runner group, and is billed nothing however long it waited.
   | [$jobs | rows[] | select(.[4] != "skipped" and .[2] != "" and .[5] != "")
      | {run: .[0], job: .[1], from: (.[2] | at), to: ((if .[3] == "" then now | todate else .[3] end) | at),
         own: (.[5] != "GitHub Actions")}

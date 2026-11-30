@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# The one writer of the `sessions` branch (decisions A98), sourced by each script that writes a file there.
+# The one writer of the `sessions` branch, sourced by each script that writes a file there.
 # Usage: . sessions-branch.sh; push_to_sessions <commit-message> <command> [args]
 #        Needs GH_TOKEN (contents: write) and GITHUB_REPOSITORY.
 
-# <command> gets its args, then a fresh clone's path; non-zero, in silence, after six tries (decisions A17).
+# <command> gets its args, then a fresh clone's path; non-zero, in silence, after six tries.
 push_to_sessions() {
   local message="$1" work try
   shift
@@ -20,7 +20,7 @@ push_to_sessions() {
   return 1
 }
 
-# After a lost race it starts again from a fresh clone and never rebases (decisions A18).
+# After a lost race it starts again from a fresh clone and never rebases.
 _sessions_attempt() {
   local work="$1" message="$2"
   shift 2

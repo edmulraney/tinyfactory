@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints how an agent's session ended, the id to continue it with, and the cause in words (decisions A69a).
+# Prints how an agent's session ended, the id to continue it with, and the cause in words.
 # Usage: session-outcome.sh <execution-file>
 #        Prints five lines, in the form a workflow step's outputs take:
 #          ended=completed | api_error | usage_limit | max_turns | none | <another terminal_reason>
@@ -23,7 +23,7 @@ if [ "$ended" != none ]; then
   facts=$(jq -r '
     (if type == "array" then . else [.] end) as $all
     | ($all | map(select(type == "object" and .type == "system" and .subtype == "init")) | first) as $init
-    # The name of the limit and its reset time come from the message, and only plain characters reach a comment (decisions A231b).
+    # The name of the limit and its reset time come from the message, and only plain characters reach a comment.
     | ($all | map(objects | (.api_error_params.rate_limit_info? // .rate_limit_info? // empty)
         | select(.status? == "rejected") | .resetsAt? | numbers | floor) | last // "") as $resets
     | ($all[-1].result | if type == "string" then . else "" end

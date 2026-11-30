@@ -80,9 +80,9 @@ The repo is the only memory. A rule, preference or lesson that should shape futu
   - **secrets or permissions:** a `permissions:` block, a secret, a token or key script, the tools or bots an agent may use;
   - **this rule:** the scripts that decide the hold.
 - **The product's bar:** `TASTE.md`, `DESIGN.md`, the design theme (`globals.css`, `components.json`), and lint, TypeScript and test configuration (including `e2e/test.ts`). **Esme** changes one when her ticket asks for it. Whoever changes one, the pull request waits for the owner.
-- **`CLAUDE.md`:** the same wait, whoever changes it.
+- **`CLAUDE.md` and the `write` skill `TASTE.md` imports:** the same wait, whoever changes one.
 - **Workflows** are changed in `factory/workflows/`. The copies GitHub runs (`.github/workflows/`) are never edited: the installer copies them in once the pull request merges, so a changed workflow never runs before both reviewers pass it, or before the owner approves what only they decide. `pnpm lint` fails on an installed copy that was edited, or never installed.
 
 ## Every change is a ticket
 
-When the owner asks for something, do not make the change yourself. Write the ticket of the right type (the `ticket` skill) and start it (the `promote` skill); the factory builds it. That holds for the product and for the factory, workflows included. The two exceptions are a setup step that needs the owner's own logins, and a hand step to unstick the factory, as the `operate` skill limits it (`factory/decisions.md` [A120b](factory/decisions/120.md)).
+When the owner asks for something, do not make the change yourself. Write the ticket of the right type (the `ticket` skill) and start it (the `promote` skill); the factory builds it. That holds for the product and for the factory, workflows included. The two exceptions are a setup step that needs the owner's own logins, and a hand step to unstick the factory, as the `operate` skill limits it.

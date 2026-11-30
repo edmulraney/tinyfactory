@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gives back the place of a build whose job ended before the engineer ran, and asks for a person (decisions T64g).
+# Gives back the place of a build whose job ended before the engineer ran, and asks for a person.
 # Usage: give-back-place.sh <issue-number> [notified]
 #        notified  `true` when the ticket already carries a comment saying why it was not built.
 #        Needs GH_TOKEN (issues and actions: write; pull requests: read) and GITHUB_REPOSITORY.

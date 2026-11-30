@@ -73,7 +73,7 @@ Every agent starts from the purpose and from its ticket, so the engineer acts as
 - **spend or limits:** a model, a timeout, how many tickets run at once;
 - **secrets or permissions:** a token, a workflow's permissions, the tools an agent may use;
 - **the rule that decides this list;**
-- **the product's quality bar:** `TASTE.md`, `DESIGN.md`, the theme, and the lint, TypeScript and test configuration;
+- **the product's quality bar:** `TASTE.md` and the `write` skill it imports, `DESIGN.md`, the theme, and the lint, TypeScript and test configuration;
 - **`CLAUDE.md`,** the instructions every agent starts with.
 
 Anything else that needs you is labelled `needs-human`, with a comment that says what to do.

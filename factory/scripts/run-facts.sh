@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the facts of one finished run as JSON, computed from what GitHub and the sessions branch hold (decisions A15).
+# Prints the facts of one finished run as JSON, computed from what GitHub and the sessions branch hold.
 # Usage: run-facts.sh <pr-number> [sessions-dir]
 #        run-facts.sh --run <run-id> [sessions-dir]
 #        run-facts.sh --first-run <pr-number> <run-id> [sessions-dir]
@@ -54,7 +54,7 @@ sessions_of() {
 # shellcheck disable=SC2016
 totals='cost_usd: (($agents | map(.cost_usd // 0) | add // 0) * 100 | round / 100), turns: ($agents | map(.turns // 0) | add // 0)'
 
-# GitHub serves a job's log some time after the job ends, so it is asked for up to a minute (decisions A19).
+# GitHub serves a job's log some time after the job ends, so it is asked for up to a minute.
 job_log() {  # job_log <job-id>: sets $log, empty when it never came
   local try
   for try in 1 2 3 4 5 6; do
@@ -78,7 +78,7 @@ step_log() {  # step_log <started-at> <completed-at>: the last 60 lines $log hol
   sed -E -e 's/^[0-9T:.-]+Z //' -e $'s/\033\\[[0-9;?]*[A-Za-z]//g' <<<"${part:-$log}" | grep -v '^##\[group\]\|^##\[endgroup\]' | tail -n 60
 }
 
-# The first run of a workflow a pull request changed, whatever its conclusion (decisions A185a).
+# The first run of a workflow a pull request changed, whatever its conclusion.
 if [ "${1:-}" = --first-run ]; then
   usage="Usage: run-facts.sh --first-run <pr-number> <run-id> [sessions-dir]"
   pr="${2:?$usage}"; run="${3:?$usage}"; sessions="${4:-}"
@@ -225,7 +225,7 @@ if [ "${1:-}" = --run ]; then
     || die "Could not read the jobs of workflow run $run from GitHub, so what failed is not known."
 
   # A job still finishing has no conclusion yet, but its failed step already shows.
-  # In `ci` a failed check or review is the pull request's: only `merge`, `start-fix` and `fix` count (decisions A20).
+  # In `ci` a failed check or review is the pull request's: only `merge`, `start-fix` and `fix` count.
   # A job stopped at its time limit ends cancelled with no failed step: that it asked for its retro tells it (decisions A434b).
   failed=$(jq -sc --arg workflow "$workflow" '
     map(select(.conclusion == "failure" or .conclusion == "timed_out" or ((.steps // []) | any(.conclusion == "failure"
@@ -283,7 +283,7 @@ if [ "${1:-}" = --run ]; then
       pr: ($pr | number),
       issue: ($issue | number),
       failed: $failed,
-      # A ticket refused at validation ended as designed (decisions A21).
+      # A ticket refused at validation ended as designed.
       factory_failure: (($failed | length) > 0
         and (($workflow == "implement" and $failed[0].step == "Validate the ticket against its template") | not)),
       agents: $agents,
@@ -330,16 +330,15 @@ if [ -n "$sessions" ]; then
 fi
 
 jq -n --argjson view "$view" --argjson bodies "$bodies" --arg issue "$issue" --argjson rounds "$rounds" --argjson owner_rounds "$owner_rounds" --argjson failed "$failed" --argjson agents "$agents" '
-  # The assumptions of a verdict: the hidden last line post-verdict.sh wrote (decisions A55b, A55c).
+  # The assumptions of a verdict: the hidden last line post-verdict.sh wrote.
   # A verdict from before that line has none; one from before the install holds `unverified`
-  # claims in three parts (decisions A224b).
+  # claims in three parts.
   def assumptions: [split("\n")[] | select(. != "")] | last
       | capture("^<!-- factory:(assumptions|unverified) (?<list>.*) -->$") | .list | fromjson | .[]
       | {assumes: (.assumes // .claim), if_wrong: (.if_wrong // .risk)};
-    # A verdict is known by the first line of its comment: the rest may quote another (decisions
-    # A137).
+    # A verdict is known by the first line of its comment: the rest may quote another.
     def says(name; f): select((split("\n")[0] // "") | startswith("**" + name) and f);
-    # A pass carry-review.sh posted again says so on its third line (decisions A160d): no
+    # A pass carry-review.sh posted again says so on its third line: no
     # reviewer gave it, so it is counted apart.
     def carried: (split("\n")[2] // "") | sub("\r$"; "") | endswith(" <!-- factory:carried -->");
     def verdicts(name): {

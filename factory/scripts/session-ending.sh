@@ -8,10 +8,10 @@ reason=""
 if [ -n "$file" ] && [ -f "$file" ]; then
   reason=$(jq -r '(if type == "array" then .[-1] else . end)
     | if type != "object" or .type != "result" then ""
-      # Told by the name of the error or the words of its message, whichever the result holds (decisions A231a).
+      # Told by the name of the error or the words of its message, whichever the result holds.
       elif .is_error == true and (.api_error == "usage_limit_reached"
         or (.result | type == "string" and test("^You.ve hit your .+ limit"))) then "usage_limit"
       else .terminal_reason // "" end' "$file" 2>/dev/null) || reason=""
 fi
-# The word tells a session cut short from outside, worth trying again, from one that ended of its own (decisions A24).
+# The word tells a session cut short from outside, worth trying again, from one that ended of its own.
 echo "${reason:-none}"

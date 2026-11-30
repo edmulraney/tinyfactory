@@ -2,14 +2,14 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base } from "@playwright/test";
 
 // Import `test` and `expect` from here, not from @playwright/test. The fixture is automatic, so every
-// screen a test opens is checked without anyone remembering to (decisions D6).
+// screen a test opens is checked without anyone remembering to.
 export const test = base.extend<{ screenChecks: void }>({
   screenChecks: [
     async ({ page }, use, testInfo) => {
       await use();
       if (!page.url().startsWith("http")) return; // the test never opened a page
       // Playwright screenshots every test, a blank page included. This marks the ones
-      // factory/scripts/post-screenshots.sh shows on the pull request (decisions P21).
+      // factory/scripts/post-screenshots.sh shows on the pull request.
       testInfo.annotations.push({ type: "opened-a-page" });
       if (testInfo.status !== testInfo.expectedStatus) return; // already failing for another reason
       const { scrollWidth, clientWidth } = await page.evaluate(() => ({

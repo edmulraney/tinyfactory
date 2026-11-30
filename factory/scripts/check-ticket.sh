@@ -16,23 +16,24 @@ title=$(jq -r '.title // ""' <<<"$json")
 body=$(jq -r '.body // ""' <<<"$json" | tr -d '\r')
 labels=" $(jq -r '[.labels[].name] | join(" ")' <<<"$json") "
 created=$(jq -r '.createdAt // ""' <<<"$json")
-# A ticket opened before the limit began is not counted; UTC times compare as text (decisions T173a, T173b).
+# A ticket opened before the limit began is not counted; UTC times compare as text.
+# Tickets once averaged 513 words, and an engineer reads every word of the one it builds (#173).
 change_limit=120
 limit_began="2026-11-18T00:00:00Z"
 
-# Whether the first word is an imperative verb, and whether it says what changes, is for a reader (decisions T14, T15).
+# Whether the first word is an imperative verb, and whether it says what changes, is for a reader.
 problems=0
 title_problem() { echo "- The title \"$title\" $1"; problems=1; }
 if [ "${#title}" -gt 60 ]; then
   title_problem "is ${#title} characters long, and the limit is 60. Name the change in one clause; the reason belongs in the body."
 fi
 
-# A proof ticket is never built, so the gate refuses it without asking for a type (decisions T85g).
+# A proof ticket is never built, so the gate refuses it without asking for a type.
 case "$labels" in
   *" proof "*) echo "- A ticket labelled \`proof\` has nothing to build. Close it once the run it names has been seen."; exit 1 ;;
 esac
 
-# Exactly one type: it picks the template here and the engineer in the build (decisions T85a, T33b).
+# Exactly one type: it picks the template here and the engineer in the build.
 types=(initiative bug tweak chore research factory)
 found=()
 for type in "${types[@]}"; do
@@ -54,7 +55,7 @@ case "${found[0]}" in
   tweak)      required=("Change" "Acceptance criteria" "Docs to update") ;;
   # No behaviour changes, so there is nothing new to accept: the existing tests are the proof.
   chore)      required=("Change" "Docs to update") ;;
-  # Its output is files in product/, which check-research.sh checks as "Checks" says (decisions T33c).
+  # Its output is files in product/, which check-research.sh checks as "Checks" says.
   research)   required=("Question" "What to read" "Output" "Checks") ;;
   # A change to the factory itself cannot be tested through the app; it says how it will be proven.
   factory)    required=("Change" "How we will know it works") ;;
@@ -72,7 +73,7 @@ section() {
     | sed 's/<!--.*-->//g' | grep -v '^[[:space:]]*$' || true
 }
 
-# A ticket that does not follow its template is refused before a build (decisions T11, T9).
+# A ticket that does not follow its template is refused before a build.
 for heading in "${required[@]}"; do
   if [ -z "$(section "$heading")" ]; then
     echo "- Section \"## $heading\" is missing or empty."
@@ -113,7 +114,7 @@ if $states && [ -n "$rows" ] && ! [[ "$rows" =~ ^[[:space:]]*[Nn]o\ screen\.?[[:
     done
   done <<<"$rows"
 fi
-# A ticket check-research.sh would refuse after the build is refused here before it (decisions T33g).
+# A ticket check-research.sh would refuse after the build is refused here before it.
 if [[ " ${required[*]} " == *" Checks "* ]] && [ -n "$(section "Checks")" ]; then
   checks=$(section "Checks" | grep -E '^- ' || true)
   if [ -z "$checks" ]; then

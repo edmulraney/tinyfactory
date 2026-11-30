@@ -290,7 +290,7 @@ expect_output "is 61 characters long"
 expect_output "No ticket type"
 
 
-# change_of <n>: a factory ticket whose "Change" section holds n words, for its limit (decisions T173a, T173b).
+# change_of <n>: a factory ticket whose "Change" section holds n words, for its limit.
 change_of() {
   printf '## Change\n%s\n\n## How we will know it works\nLint fails on a stray file.\n' \
     "$(yes word | head -n "$1" | tr '\n' ' ')"

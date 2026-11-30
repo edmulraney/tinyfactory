@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts a fix round for a pull request, or the owner's round when given the owner's login (decisions A89b).
+# Starts a fix round for a pull request, or the owner's round when given the owner's login.
 # Usage: start-fix-round.sh <pr-number> [owner-login]
 #        Needs GH_TOKEN (actions, pull-requests and issues: write; for the owner's round, actions: write and
 #        pull-requests: read) and, unless it is the owner's round, GITHUB_REPOSITORY.
@@ -11,7 +11,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 die() { echo "$1" >&2; exit 1; }
 
-# A draft gets no round, the owner's included: its engineer is still building it (decisions A50b).
+# A draft gets no round, the owner's included: its engineer is still building it.
 pull=$(gh pr view "$pr" --json isDraft,labels --jq '"\(.isDraft) \([.labels[].name] | index("waits-for-main") != null)"') \
   || die "No fix round was started for pull request #$pr: GitHub did not say whether it is a draft."
 read -r draft marked <<<"$pull"
@@ -20,7 +20,7 @@ if [ "$draft" = true ]; then
   exit 0
 fi
 
-# The owner's round is not counted: the three stop agents looping, and the owner asking is a decision (decisions A48a).
+# The owner's round is not counted: the three stop agents looping, and the owner asking is a decision.
 if [ -n "$owner" ]; then
   requested=$("$script_dir/owner-review.sh" "$pr" "$owner") \
     || die "No fix round was started for pull request #$pr: whether $owner sent it back could not be read."
@@ -41,14 +41,14 @@ else
     || die "No fix round was started for pull request #$pr: its fix rounds could not be counted."
 
   if [ "$rounds" -ge 3 ]; then
-    # A failure no engineer can fix must not stop it: begin-fix-round.sh runs checks again in fix.yml (decisions A134a).
+    # A failure no engineer can fix must not stop it: begin-fix-round.sh runs checks again in fix.yml.
     failures=$(mktemp)
     trap 'rm -f "$failures"' EXIT
     "$script_dir/collect-failures.sh" "$failures" "$pr" >&2 \
       || die "Pull request #$pr has used its three fix rounds, and what failed on it could not be read, so it was neither stopped nor checked again."
     alarm=$("$script_dir/false-alarm.sh" "$pr" "$failures") \
       || die "Pull request #$pr has used its three fix rounds, and whether an engineer can fix what failed is not known, so it was neither stopped nor checked again."
-    # Nor must a ci.yml main no longer holds: begin-fix-round.sh begins the round for a fresh run (decisions A142a).
+    # Nor must a ci.yml main no longer holds: begin-fix-round.sh begins the round for a fresh run.
     fresh=false
     [ "$alarm" = true ] || fresh=$("$script_dir/needs-fresh-run.sh" "$pr" "$failures") \
       || die "Pull request #$pr has used its three fix rounds, and whether it needs only a fresh ci run is not known, so it was neither stopped nor given one."
@@ -72,7 +72,7 @@ else
   whose="a fix round"
 fi
 
-# Started once and never retried: a start that failed may have happened (decisions M26).
+# Started once and never retried: a start that failed may have happened.
 gh workflow run fix.yml -f pr="$pr" >/dev/null \
   || die "The fix round for pull request #$pr could not be started: GitHub did not start fix.yml."
 echo "$whose was started for pull request #$pr"

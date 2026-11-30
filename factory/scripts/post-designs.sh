@@ -87,7 +87,7 @@ for name in "${names[@]}"; do
     echo "**$name**: [$name.html]($address/$name.html)"
     for width in 375 1280; do
       echo
-      # The address that renders for a reader of a private repo (decisions P23).
+      # The address that renders for a reader of a private repo.
       echo "![$name at ${width}px wide]($address/$name-$width.png?raw=true)"
     done
   } >> "$tmp/comment.md"

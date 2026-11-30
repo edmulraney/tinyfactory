@@ -79,9 +79,9 @@ A file listed in `.claude/skills/bootstrap/manifest.txt`, and every template, is
   - **spend or limits:** a model, effort, turn limit or timeout, the tickets in flight;
   - **secrets or permissions:** a `permissions:` block, a secret, a token or key script, the tools or bots an agent may use;
   - **this rule:** the scripts that decide the hold.
-- **The bar:** `TASTE.md`, `CLAUDE.md` and `SECURITY.md`. Whoever changes one, the pull request waits for the owner.
+- **The bar:** `TASTE.md` and the `write` skill it imports, `CLAUDE.md` and `SECURITY.md`. Whoever changes one, the pull request waits for the owner.
 - **Workflows** are changed in `factory/workflows/`. The copies GitHub runs (`.github/workflows/`) are never edited: the installer copies them in once the pull request merges, so a changed workflow never runs before both reviewers pass it, or before the owner approves what only they decide.
 
 ## Every change is a ticket
 
-When the owner asks for something, do not make the change yourself. Write a Factory ticket (the `ticket` skill) and start it (the `promote` skill); the factory builds it. The two exceptions are a setup step that needs the owner's own logins, and a hand step to unstick the factory, as the `operate` skill limits it (`factory/decisions.md` [A120b](factory/decisions/120.md)).
+When the owner asks for something, do not make the change yourself. Write a Factory ticket (the `ticket` skill) and start it (the `promote` skill); the factory builds it. The two exceptions are a setup step that needs the owner's own logins, and a hand step to unstick the factory, as the `operate` skill limits it.
