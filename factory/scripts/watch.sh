@@ -46,7 +46,7 @@ look() {
       [ -n "$id" ] || continue
       # A failure nobody can still act on is left out.
       [ "$branch" = main ] || grep -qxF -e "$branch" <<<"$open" || continue
-      # On main a run that a ticket started is not answered by a later pass.
+      # On main a run that a ticket started is not answered by a later pass: every build runs there under one workflow.
       if [ "$branch" != main ] || [ "$event" = push ] || [ "$event" = schedule ]; then
         pass=$(awk -v key="$workflow $branch " 'index($0, key) == 1 { print substr($0, length(key) + 1) }' <<<"$passes")
         if [ -z "$pass" ]; then

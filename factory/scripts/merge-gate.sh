@@ -118,7 +118,8 @@ if [ -z "$hold" ]; then
   shown=$("$script_dir/owner-decides.sh" <<<"$diff" 2>&1) || status=$?
   if [ "$status" -ne 0 ] && ! undoes_button_merge; then
     # An approval of an older commit stands when the owner's part reads the same at both: never
-    # one that followed "Request changes", which covers every file, nor one of a workflow change.
+    # one that followed "Request changes", which covers every file, nor one of a workflow change,
+    # which the installer would not carry.
     if [ "$status" -eq 1 ] && git cat-file -e "$approved^{commit}" 2>/dev/null && ! grep -q '^factory/workflows/' <<<"$files" \
         && [ "$(jq -r --arg owner "$owner" 'any(.reviews[]; .author.login == $owner and .state == "CHANGES_REQUESTED")' <<<"$reviews")" = false ]; then
       was=$(owner_part "$approved" "$head") && now=$(owner_part "$head" "$approved") \
@@ -155,7 +156,6 @@ assumptions=$(jq -rs '
 [ -z "$assumptions" ] || assumptions="**Before you approve, what the reviewers could not check:**"$'\n\n'"$assumptions"$'\n\n'
 # The first line says what a person must do (decisions A371a).
 if [ -n "$hold" ]; then
-  # The request says an approval was of an older commit.
   older=""
   [ -z "$approved" ] || older="The owner approved an older commit, \`${approved:0:7}\`, and that approval does not count for \`${head:0:7}\`${stale:+: $stale}."$'\n\n'
   body=$(printf 'Approve this pull request: it merges as soon as the repo owner approves.\n\n%s%sBoth reviews passed, but this pull request %s:\n\n```\n%s\n```\n' "$older" "$assumptions" "$hold" "$shown")

@@ -62,7 +62,7 @@ elif ! changed=$(git -c core.quotePath=false diff --name-only --no-renames "$mai
   && git -c core.quotePath=false ls-files --others --exclude-standard); then
   echo "test-factory.sh could not work out which test files the change since $main can affect, so every test file runs."
 elif [ -z "$given" ] && [ -z "$changed" ]; then
-  # A run on main itself is a test of main.
+  # A run on main itself is a test of main, which would otherwise test nothing.
   echo "Nothing has changed since origin/main, so every test file runs."
 elif chosen=$(affected); then
   echo "The change since $main can affect $(grep -c . <<<"$chosen" || true) of the $(grep -c . <<<"$tests" || true) test files, and only those run."

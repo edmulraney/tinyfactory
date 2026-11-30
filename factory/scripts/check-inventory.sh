@@ -42,7 +42,7 @@ if [ -n "$strays" ]; then
   exit 1
 fi
 
-# A file copied into every project names no project and cites no record that starts empty.
+# A file copied into every project names no project and cites no record that starts empty: three named this one (#614).
 app_paths=()
 while IFS= read -r path; do
   case "$path" in apps/*) app_paths+=("$path") ;; esac

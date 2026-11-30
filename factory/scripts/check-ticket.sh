@@ -59,7 +59,8 @@ case "${found[0]}" in
   # A change to the factory itself cannot be tested through the app; it says how it will be proven.
   factory)    required=("Change" "How we will know it works") ;;
 esac
-# A ticket that changes what a person sees lists each screen's states; one opened before the rule is not asked.
+# A ticket that changes what a person sees lists each screen's states: a state no ticket owned shipped a dead end (#575).
+# One opened before the rule is not asked.
 states_began="2026-11-22T00:00:00Z"
 states=false
 case "${found[0]}" in
@@ -144,6 +145,7 @@ if [ -n "$named" ]; then
   existing=$(sed -n 's/^gh label create \([^ ]*\) .*/\1/p' "$repo/$labels_script" 2>/dev/null || true)
   [ -n "$existing" ] || { echo "Could not read the factory's labels from $labels_script, so the ticket was not checked." >&2; exit 2; }
   any=$(paste -sd '|' - <<<"$existing")
+  # A ticket asked for a new label that meant what `bug` already does (#576).
   while read -r label; do
     grep -qxF -- "$label" <<<"$existing" && continue
     grep -qE "^New label: \`?$label\`?\. \`?($any)\`? cannot serve because [^[:space:]]" <<<"$text" && continue

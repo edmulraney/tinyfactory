@@ -27,7 +27,7 @@ if [ "$status" -eq 1 ]; then
   exit 1
 fi
 
-# A slice's rows are the journey's, as its map and its file word them.
+# A slice's rows are the journey's, as its map and its file word them, so no slice adds a state nobody mapped.
 section() {
   awk -v h="## $1" '$0 == h {on = 1; next} /^## / {on = 0} on' | sed 's/<!--.*-->//g' | grep -v '^[[:space:]]*$' || true
 }

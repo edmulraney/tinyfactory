@@ -13,7 +13,7 @@ idea="${1:?Usage: propose.sh <idea> <file>}"
 file="${2:?Usage: propose.sh <idea> <file>}"
 [ -f "$file" ] || { echo "propose.sh: $file is not a file." >&2; exit 1; }
 
-# The owner reads every comment, and a script counts the same on every run.
+# The owner reads every comment, and a proposal passed 1,000 words under a limit no script counted (#583).
 most_words=250
 most_decisions=3
 
@@ -26,7 +26,7 @@ decisions=$(awk '
   ours && !/^[[:space:]]*$/ && !/^[[:space:]]*None\.?[[:space:]]*$/ { rows++ }
   END { print rows + 0 }' "$file")
 
-# Every row of the map is in a slice or stays as it is, so no state of the journey is left to nobody.
+# Every row of the map is in a slice or stays as it is: a state no slice owned shipped a dead end (#606).
 map_format='Write each as "- <screen>, <state>: <what a person sees>, then <where they go next> (slice 1)" or "- <screen>, <state>: unchanged".'
 problems=$(awk -v format="$map_format" '
   /^## / { part = $0; next }
