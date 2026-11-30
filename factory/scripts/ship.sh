@@ -3,14 +3,14 @@
 # Usage: ship.sh <result-file> <pr>:<head>...
 #        The pull requests are the group begin-group.sh listed, and the file holds what test-group.sh found of them.
 #        ship.sh --merged <pr-number>   does what follows a merge for a pull request a person merged with GitHub's
-#                                       merge button, and nothing for one this script merged (decisions M435a)
+#                                       merge button, and nothing for one this script merged
 #        Needs GH_TOKEN (contents, pull-requests, issues and actions: write; statuses and checks: read) and PRODUCTION_URL.
 #        GITHUB_REPOSITORY, which a workflow sets, is read by merge-queue.sh, needs-e2e.sh, start-fix-round.sh and start-retests.sh.
 #        BOARD_TOKEN, when set, lets apply-setup.sh re-run board.sh after a merge that changed it, and
 #        start-waiting.sh read the order of the board.
 #        ship.sh --not-begun            starts merge-group.yml again when begin-group.sh failed, so that no group
 #                                       was begun, or on the third try tells each pull request that waits
-#        TRY, when set, says which test of the group this is after a fault: 1, 2 or 3 (decisions M455j).
+#        TRY, when set, says which test of the group this is after a fault: 1, 2 or 3.
 set -euo pipefail
 
 usage="Usage: ship.sh <result-file> <pr>:<head>... | --merged <pr> | --not-begun"
@@ -28,7 +28,7 @@ state=$(mktemp -d)
 trap 'rm -rf "$state"' EXIT
 
 # test_again <try> <why> <pr>:<head>...: each keeps its place, and merge-group.yml tests them again as that try.
-# A fault that stays for three tries, or a run that cannot be started, reaches a person (decisions M455j).
+# A fault that stays for three tries, or a run that cannot be started, reaches a person.
 test_again() {
   local next="$1" why="$2" pull number body group_page; shift 2
   if [ "$next" -le 3 ] && start_merge_group "$next"; then
@@ -151,8 +151,8 @@ merge() {
   done
   if [ "$called" = no ]; then
     echo "\`$base\` already holds the commit of pull request #$pr, ${commit:0:7}; not merged a second time"
-    # A person's merge gets what follows it from `ship.sh --merged`, and a second time here would repeat every step
-    # (decisions M435a). After a call of its own this script made the commit (decisions M27).
+    # A person's merge gets what follows it from `ship.sh --merged`, and a second time here would repeat every step.
+    # After a call of its own this script made the commit (decisions M27).
     if [ "$tries" -eq 0 ]; then
       if ! merged=$(retry gh pr view "$pr" --json state,mergedBy); then
         body="Run the failed job of this run again: what follows a merge is done then, unless the merge button's run does it.
@@ -174,7 +174,7 @@ merge() {
 }
 
 
-# send_back <pr> <head> <result>: it waits to merge no longer, and gets the fix round for a conflict (decisions M455d).
+# send_back <pr> <head> <result>: it waits to merge no longer, and gets the fix round for a conflict.
 send_back() {
   local pr="$1" head="$2" why detail rounds before author person="" body
   if [ "$3" = conflict ]; then
@@ -214,7 +214,7 @@ Not merged: $why. It gets no fix round, because $person."
     test_again "$((try + 1))" "pull request #$pr was left out, because $why, and could not be told so" "$pr:$head"
   elif [ -n "$person" ]; then
     retry gh pr edit "$pr" --add-label needs-human >/dev/null || { echo "needs-human could not be added to pull request #$pr" >&2; status=1; }
-  # Asked again when it fails: a second round for one commit is refused when it begins (decisions M455k, A124g).
+  # Asked again when it fails: a second round for one commit is refused when it begins (decisions A124g).
   elif ! retry "$script_dir/start-fix-round.sh" "$pr"; then
     fix_page=$("$script_dir/workflow-page.sh" fix.yml pr="$pr")
     retry gh pr comment "$pr" --body "Start the fix round on $fix_page. The fix round the comment before this one names could not be started.$(run_log)" >/dev/null \
@@ -234,7 +234,7 @@ if [ "$already_merged" = yes ]; then
   merged=$(retry gh pr view "$pr" --json state,mergedBy,mergeCommit) \
     || not_finished "GitHub did not say who merged this pull request, so whether what follows a merge was already done is not known"
   if [ "$(jq -r .state <<<"$merged")" != MERGED ]; then echo "pull request #$pr is not merged; nothing to do"; exit 0; fi
-  # `app/github-actions` is how gh writes the workflows' own token, which this script merges with (decisions M435b).
+  # `app/github-actions` is how gh writes the workflows' own token, which this script merges with.
   if [ "$(jq -r '.mergedBy.login // ""' <<<"$merged")" = app/github-actions ]; then
     echo "the factory merged pull request #$pr, and did what follows a merge then; nothing to do"
     exit 0
@@ -330,7 +330,7 @@ else
   elif [ -n "$behind" ]; then test_again 1 "pull request #$stopped, before them in the group, did not merge" $behind
   fi
 
-  # The merges must have made the tree that was tested; a group of one its own checks tested names none (decisions M455c, M17).
+  # The merges must have made the tree that was tested; a group of one its own checks tested names none (decisions M17).
   tree=$(jq -r '.tree // empty' "$result")
   if [ -n "$shipped" ] && [ -z "$stopped" ] && [ -n "$tree" ] && [ -n "$(of "$last" commit)" ]; then
     if ! holds=$(retry gh api "repos/{owner}/{repo}/commits/$(of "$last" commit)" --jq .commit.tree.sha); then
@@ -382,7 +382,7 @@ done
 changed_workflows=""
 for pr in $shipped; do
   issue=$(of "$pr" issue); commit=$(of "$pr" commit)
-  # A retro only after two fix rounds or an owner's round; a conflict's are in neither count (decisions A430a, A48d, A124b).
+  # A retro only after two fix rounds or an owner's round; a conflict's are in neither count (decisions A48d, A124b).
   if rounds=$(retry "$script_dir/fix-rounds.sh" "$pr") && owner_rounds=$(retry "$script_dir/fix-rounds.sh" "$pr" owner); then
     if [ "$rounds" -ge 2 ] || [ "$owner_rounds" -gt 0 ]; then
       # Kept, so a pull request also over its budget gets no second retro (decisions M612).
@@ -460,11 +460,11 @@ fix_conflicting() {
 }
 fix_conflicting || unfinished "$last" "a fix round was not started for every open pull request these merges left in conflict"
 
-# A merge may be what a pull request labelled `waits-for-main` waited for, or one its owner sent back (decisions A368a, A396a).
+# A merge may be what a pull request labelled `waits-for-main` waited for, or one its owner sent back (decisions A368a).
 "$script_dir/start-retests.sh" || unfinished "$last" "not every pull request labelled \`waits-for-main\`, or sent back by its owner, got its fix round (\`start-retests.sh\` failed); the next merge starts it"
 
 # Production comes to run the last commit of the group that changes app code, or a later one that holds it:
-# a commit that changes none is not waited for, and one Vercel skipped is passed over (decisions M597, M455g, M33).
+# a commit that changes none is not waited for, and one Vercel skipped is passed over (decisions M597, M33).
 live=""; skipped=""; unchanged=""; later=""; code=0
 if [ -n "${PRODUCTION_URL:-}" ]; then
   for pr in $newest_first; do

@@ -39,7 +39,7 @@ die() { echo "$1" >&2; exit 1; }
 [ "${AGENT_MODEL_FALLBACK:-}" != "${AGENT_MODEL:-}" ] || AGENT_MODEL_FALLBACK=""
 
 # The hold is the file `usage-limit` on the sessions branch: the reset time and the model it holds, none naming every
-# model, then a line for each run that waits (decisions A395a, A395b, A663a).
+# model, then a line for each run that waits (decisions A663a).
 record() {
   local answer
   if answer=$(gh api "repos/{owner}/{repo}/contents/usage-limit?ref=sessions" -H "Accept: application/vnd.github.raw" 2>&1); then

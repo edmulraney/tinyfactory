@@ -178,7 +178,7 @@ expect_no_call "gh workflow run merge-group.yml"
 expect_call "Not merged: Git could not read this pull request's diff, so whether it changes what only the owner may decide is not known."
 
 # The owner merged pull request #5 with GitHub's merge button, which raised a workflow's time limit, and main then failed.
-# A workflow filed ticket #12 to take it back, and pull request #7 puts the limit back (decisions M439f).
+# A workflow filed ticket #12 to take it back, and pull request #7 puts the limit back.
 # taken_back [<who merged #5>]: $after_merge changes main after that merge, and $take_back is what #7 does instead.
 taken_back() {
   ready_to_ship

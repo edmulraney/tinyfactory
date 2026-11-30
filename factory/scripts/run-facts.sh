@@ -162,7 +162,7 @@ if [ "${1:-}" = --first-run ]; then
   exit 0
 fi
 
-# A comment that asked @claude for help, and the `claude` run that answered it (decisions A446a).
+# A comment that asked @claude for help, and the `claude` run that answered it.
 if [ "${1:-}" = --ask ]; then
   usage="Usage: run-facts.sh --ask <run-id> <comment-link> <sessions-dir>"
   run="${2:?$usage}"; link="${3:?$usage}"; sessions="${4:?$usage}"
@@ -178,7 +178,7 @@ if [ "${1:-}" = --ask ]; then
   work=$(mktemp -d) || die "Could not make a temporary folder, so the transcript of workflow run $run was not read."
   kept="$sessions/$folder/$(date -u +%Y%m%dT%H%M%SZ)-claude-run$run.json"
   trap 'rm -rf "$error_file" "$work"' EXIT
-  # The job that answered may not write the sessions branch, so its transcript is an artifact of its run (decisions A446b).
+  # The job that answered may not write the sessions branch, so its transcript is an artifact of its run.
   gh run download "$run" --name "session-claude-$run-$attempt" --dir "$work" >&2 \
     || die "Could not download the transcript of workflow run $run, so the facts of the request for help are not known."
   transcript=$(find "$work" -type f -name '*.json' | head -n 1)
@@ -226,7 +226,7 @@ if [ "${1:-}" = --run ]; then
 
   # A job still finishing has no conclusion yet, but its failed step already shows.
   # In `ci` a failed check or review is the pull request's: only `merge`, `start-fix` and `fix` count (decisions A20).
-  # A job stopped at its time limit ends cancelled with no failed step: that it asked for its retro tells it (decisions A434b).
+  # A job stopped at its time limit ends cancelled with no failed step: that it asked for its retro tells it.
   failed=$(jq -sc --arg workflow "$workflow" '
     map(select(.conclusion == "failure" or .conclusion == "timed_out" or ((.steps // []) | any(.conclusion == "failure"
       or (.name == "Start a retro when this job failed" and .conclusion == "success")))))

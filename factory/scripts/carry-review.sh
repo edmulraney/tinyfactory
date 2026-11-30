@@ -23,7 +23,7 @@ latest=$(jq -rs --arg start "**$reviewer: " '[.[].body | select(startswith($star
 reviewed=$(tr -d '\r' <<<"$latest" | sed -n 's/^<!-- factory:reviewed \([0-9a-f]\{40\}\) -->$/\1/p' | tail -n 1)
 [ -n "$reviewed" ] || not_carried "its latest pass does not say which commit it was given for"
 
-# The same test the owner's approval is carried by (decisions M456a).
+# The same test the owner's approval is carried by.
 status=0
 why=$("$(dirname "$0")/only-merged-main.sh" "$reviewed" "$head" "$main" 2>&1) || status=$?
 [ "$status" -le 1 ] || die "$why"

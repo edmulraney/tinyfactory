@@ -9,7 +9,7 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1, so nothing was flagged." >&2; exit 1; }
 
-# While the usage limit holds every agent nothing works on a ticket, and what this look starts again has no run yet (decisions A395e).
+# While the usage limit holds every agent nothing works on a ticket, and what this look starts again has no run yet.
 limit=$("$script_dir/usage-limit.sh" resume) || die "What the Claude usage limit held could not all be started again"
 if [ -n "$limit" ]; then
   echo "$limit"

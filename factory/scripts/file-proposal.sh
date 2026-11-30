@@ -8,7 +8,7 @@
 #        Prints the sentence for the run's ticket, or nothing for a lesson below the bar.
 #        A proposal `check-ticket.sh` refuses is not filed: the step's outputs `rewrite=true`, `session` and `prompt`
 #        have retro.yml ask the session to rewrite it. With `--rewritten`, or with no session to ask, a refused
-#        proposal is filed with `needs-human` and what was refused, and no build is started (decisions A394a).
+#        proposal is filed with `needs-human` and what was refused, and no build is started.
 #        A filed proposal whose lesson counts minutes of cost and cites an earlier lesson, one the folder holds from
 #        another pull request, ticket and run, is labelled `ready` and its build started; one that cites neither, or
 #        whose build cannot be started, waits for a person (decisions A369a, A369d).
@@ -28,7 +28,7 @@ die() { echo "$1" >&2; exit 1; }
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
-# Only the words the template checks are taken from the rewrite, so it cannot take the lesson below the bar (decisions A394b).
+# Only the words the template checks are taken from the rewrite, so it cannot take the lesson below the bar.
 lesson="$saved"
 if [ "$rewritten" = true ] && rewrite=$("$script_dir/retro-lesson.sh" "$transcript" 2>/dev/null); then
   jq --argjson new "$rewrite" '.lesson.change.kind as $kind
@@ -83,7 +83,7 @@ done <<<"$cited"
 # Only an empty title is replaced, so no finding is lost; GitHub refuses one over 256 (decisions T14, A85a).
 title=$(jq -r '.lesson.title // "" | split("\n")[0] // "" | gsub("^\\s+|\\s+$"; "")' "$lesson" | cut -c1-256)
 [ -n "$title" ] || title=$(jq -r '.lesson.summary | split("\n")[0]' "$lesson" | cut -c1-60)
-# A proposal the template refuses would have its build refused, so it is checked as the gate checks it (decisions A394a).
+# A proposal the template refuses would have its build refused, so it is checked as the gate checks it.
 printf '%s\n' "$body" > "$work/body.md"
 refused=""
 check=0

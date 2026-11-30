@@ -12,7 +12,7 @@ view=$(retry gh pr view "$pr" --json state,headRefOid,reviews,isDraft,author) \
   || not_merged "GitHub did not return this pull request, so its approval could not be checked"
 if [ "$(jq -r .state <<<"$view")" != OPEN ]; then echo "pull request #$pr is not open; nothing to do"; exit 0; fi
 head=$(jq -r .headRefOid <<<"$view")
-# A commit pushed after the approval is the merge gate's to judge (decisions M456a).
+# A commit pushed after the approval is the merge gate's to judge.
 approved=$(jq -r --arg owner "$owner" --arg head "$head" \
   '[.reviews[] | select(.author.login == $owner)] | last | (.state == "APPROVED" and .commit.oid == $head)' <<<"$view")
 if [ "$approved" != true ]; then echo "the owner has not approved commit ${head:0:7}; nothing to do"; exit 0; fi

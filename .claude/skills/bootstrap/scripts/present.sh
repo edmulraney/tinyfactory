@@ -8,7 +8,7 @@
 # No setup step's gh opens a pager, run by bootstrap.sh or by itself (decisions S697).
 export GH_PAGER=cat
 
-# Decided once, where the script's output is still the terminal: a block made inside $( ) is styled the same (decisions S421b).
+# Decided once, where the script's output is still the terminal: a block made inside $( ) is styled the same.
 present_styled=""
 [ ! -t 1 ] || [ -n "${NO_COLOR:-}" ] || present_styled=1
 
@@ -24,11 +24,11 @@ mark() {
     failed) sign='✗' colour=31 ;;
   esac
   if [ -n "$present_styled" ]; then printf '\033[%sm%s\033[0m %s\n' "$colour" "$sign" "$2"; else printf '%s %s\n' "$sign" "$2"; fi
-  # bootstrap.sh lists at the end of a run what was left for the owner (decisions S421c).
+  # bootstrap.sh lists at the end of a run what was left for the owner.
   [ "$1" != needs-owner ] || [ -z "${SETUP_NEEDS_OWNER:-}" ] || printf '%s\n' "$2" >> "$SETUP_NEEDS_OWNER"
 }
 
-# The box has no right side: a line's width on screen is not its length in characters (decisions S421d).
+# The box has no right side: a line's width on screen is not its length in characters.
 owner_block() {
   local line first=1
   if [ -z "$present_styled" ]; then

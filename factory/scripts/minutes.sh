@@ -73,7 +73,7 @@ jq -rn --arg from "$from" --arg to "$to" --rawfile runs <(printf '%s' "$started"
   | [$jobs | rows[] | select(.[4] != "skipped" and .[2] != "" and .[5] != "")
      | {run: .[0], job: .[1], from: (.[2] | at), to: ((if .[3] == "" then now | todate else .[3] end) | at),
         own: (.[5] != "GitHub Actions")}
-     # A job on a runner the owner keeps is billed nothing, and its time is still shown (decisions H426).
+     # A job on a runner the owner keeps is billed nothing, and its time is still shown.
      | select(.to > .from) | .seconds = .to - .from | .minutes = (if .own then 0 else .seconds / 60 | ceil end) | . + $run[.run]] as $billed
   | if ($billed | length) == 0 then "No run created from \($from) to \($to) (UTC) was billed a minute."
     else

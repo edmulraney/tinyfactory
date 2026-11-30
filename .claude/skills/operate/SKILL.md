@@ -58,7 +58,7 @@ Each row's ticket was filed to remove the need for you to act; read whether its 
 
 | Symptom | How to confirm | What to do | Ticket |
 |---|---|---|---|
-| A build ends with no pull request ready for review | The comment on the ticket; the last entry's `terminal_reason` and `result` in `issue-<n>/` on the `sessions` branch | Do what the comment's first line says ([A467b](../../../factory/decisions/467.md)) | #69, #467 |
+| A build ends with no pull request ready for review | The comment on the ticket; the last entry's `terminal_reason` and `result` in `issue-<n>/` on the `sessions` branch | Do what the comment's first line says | #69, #467 |
 | A pull request conflicts with `main` | `gh pr view <n> --json mergeable` | A merge starts its fix round, not one of the three. If none started: `gh workflow run fix.yml -f pr=<n>`, unless it waits to merge ([M485c](../../../factory/decisions/485.md)) | #89, #124 |
 | A fix round ran for seconds and pushed nothing | Its log says "Skipping action due to workflow validation" | `gh workflow run fix.yml -f pr=<n>` | #89, #142 |
 | A fix round was announced and never ran | The pull request's next comment starts "Start the fix round again", and the `fix` run failed at its first step | `gh workflow run fix.yml -f pr=<n>` | #433 |

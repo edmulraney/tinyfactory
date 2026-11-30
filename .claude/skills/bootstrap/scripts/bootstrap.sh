@@ -8,7 +8,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 name="${1:-$(basename "$PWD")}"
 . "$here/present.sh"
 
-# Each step writes here what it left for the owner (decisions S421c).
+# Each step writes here what it left for the owner.
 SETUP_NEEDS_OWNER=$(mktemp)
 # The deploy step writes here the address production answers at, for the closing summary.
 SETUP_PRODUCTION=$(mktemp)

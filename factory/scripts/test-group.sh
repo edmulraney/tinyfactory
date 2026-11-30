@@ -101,7 +101,7 @@ if [ "$whole" = fail ]; then
   # A tree that failed is not tested twice: the last of a group that fails together is the one that fails.
   failed_tree=$(git rev-parse 'HEAD^{tree}')
   failed_with=$(failure)
-  # Each alone, on top of those that passed (decisions M455e): one that conflicted with the one that failed may fit now.
+  # Each alone, on top of those that passed: one that conflicted with the one that failed may fit now.
   restore "$main"
   pulls="[]"
   while read -r pr head; do

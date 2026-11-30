@@ -442,7 +442,7 @@ expect_status 1
 expect_posted "The build ended with no pull request ready for review: the agent left no result that could be read."
 [ "$(on_github show "$branch:export.ts" 2>&1)" = export ] || fail "expected the work on GitHub"
 
-# A job stopped at its time limit leaves no result, and its build starts again (decisions A467a, A467b).
+# A job stopped at its time limit leaves no result, and its build starts again.
 scenario "a build stopped at its time limit keeps the work, names the limit and starts again with nobody asked"
 ended none
 echo '[{"number":12}]' > "$T/ready"

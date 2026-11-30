@@ -49,7 +49,7 @@ expect_saved() {
   expect_call "commit --quiet -m session: $1"
   [ -n "$(ls "$T/runner/cut-short-sessions" 2>/dev/null)" ] || fail "expected a copy of the transcript in cut-short-sessions"
 }
-# A review's job holds no token that writes: its transcript is kept for the job that saves it (decisions A427f).
+# A review's job holds no token that writes: its transcript is kept for the job that saves it.
 expect_kept_unsaved() {
   expect_no_call "git "
   [ -n "$(ls "$T/runner/cut-short-sessions" 2>/dev/null)" ] || fail "expected a copy of the transcript in cut-short-sessions"
@@ -429,7 +429,7 @@ expect_status 2
 expect_output "usage: continue-session.sh build|fix|answer"
 expect_not_written "continue=true"
 
-# Each run of the action gets a token of its own, so a continued session must ask for the same read (decisions A259, A406).
+# Each run of the action gets a token of its own, so a continued session must ask for the same read (decisions A259).
 scenario "every agent step of implement.yml, fix.yml and retro.yml asks for a token that reads Actions runs"
 for workflow in implement.yml fix.yml retro.yml; do
   steps=$(grep -cF 'uses: anthropics/claude-code-action@' "$root/factory/workflows/$workflow")

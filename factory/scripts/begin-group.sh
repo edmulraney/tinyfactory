@@ -5,7 +5,7 @@
 #        for each pull request that waits to merge, in the order added; and `test=`, `true` or `false`.
 #        Writes the result file, as test-group.sh does, when there is a group and no test to run.
 #        Needs GH_TOKEN (actions: write; contents and pull-requests: read) and GITHUB_REPOSITORY.
-#        A call that fails stops it with a message and exit 1; `ship.sh --not-begun` then starts the run again (decisions M455j).
+#        A call that fails stops it with a message and exit 1; `ship.sh --not-begun` then starts the run again.
 set -euo pipefail
 
 result="${1:?Usage: begin-group.sh <result-file>}"
@@ -13,11 +13,11 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 . "$script_dir/shipping.sh"
 
-# A fault that is no pull request's own: those that wait keep their place (decisions M455j).
+# A fault that is no pull request's own: those that wait keep their place.
 die() { echo "$1" >&2; exit 1; }
 
 # A merged workflow change is installed by a commit to main some seconds later, and until then lint fails on main
-# for every pull request. No event reaches a job that waits, so main is read again (decisions M455f).
+# for every pull request. No event reaches a job that waits, so main is read again.
 installed() { diff -rq factory/workflows .github/workflows >/dev/null 2>&1; }
 tries=0
 until installed || [ "$tries" -ge 30 ]; do

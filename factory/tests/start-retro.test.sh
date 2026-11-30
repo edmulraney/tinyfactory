@@ -17,7 +17,7 @@ fails() {
 asked() { grep -c '^gh workflow run retro.yml -f run=900$' "$T/calls"; }
 
 # Every job of the four, the two of `ci` whose failure is the factory's own, and the two of `merge-group` that hold
-# a token: its `test` job runs the pull requests' code with none (decisions M455i).
+# a token: its `test` job runs the pull requests' code with none.
 each_job() {
   local workflow job
   for workflow in implement approve-merge install-workflows fix; do

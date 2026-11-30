@@ -34,7 +34,7 @@ reviews=$(retry gh pr view "$pr" --json reviews) \
 # The commit the owner's latest review approved, if it approves. The gate runs again for a commit already approved (decisions M23).
 approved=$(jq -r --arg owner "$owner" \
   '[.reviews[] | select(.author.login == $owner)] | last | select(.state == "APPROVED") | .commit.oid // ""' <<<"$reviews")
-# An approval stands over commits that only merge main (decisions M456a), unless an older installer runs (M456b).
+# An approval stands over commits that only merge main, unless an older installer runs.
 # stale: why an approval of an older commit does not stand, for the owner who is asked again.
 stale=""
 if [ -n "$approved" ] && [ "$approved" != "$head" ] && [ "$behind" = false ]; then
@@ -57,13 +57,13 @@ sent_back=$(jq -r --arg owner "$owner" \
 issue=$(retry "$script_dir/linked-issue.sh" "$pr") \
   || not_merged "GitHub did not return this pull request's description, so the ticket it closes is not known"
 # undoes_button_merge: whether the pull request only puts back what main held before a merge the owner made with
-# GitHub's merge button, which needs no approval (decisions M439f). The installer makes the same test.
+# GitHub's merge button, which needs no approval. The installer makes the same test.
 undoes_button_merge() {
   local ticket taken merge commit paths path
   [ -n "$issue" ] || return 1
   ticket=$(retry gh issue view "$issue" --json title,author) \
     || not_merged "GitHub did not return ticket #$issue, so whether this pull request takes back a merge made with the merge button is not known"
-  # Only a workflow files a ticket as `app/github-actions`, and revert.sh titles it so (decisions M439d).
+  # Only a workflow files a ticket as `app/github-actions`, and revert.sh titles it so.
   [ "$(jq -r .author.login <<<"$ticket")" = app/github-actions ] || return 1
   [[ "$(jq -r .title <<<"$ticket")" =~ ^"Take back the button merge of pull request #"([0-9]+)$ ]] || return 1
   taken="${BASH_REMATCH[1]}"

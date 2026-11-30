@@ -47,7 +47,7 @@ A script starts each of these and waits; the human approves in a browser, or at 
 
 ## Agent jobs on the owner's runner
 
-Four jobs that run an agent (`implement`, `fix`, `retro`, `review`) run on GitHub's hosted runner, billed by the minute in a private repo, unless the repository variable `AGENT_RUNNER` names the label of a self-hosted runner, which GitHub bills nothing (`free-tier.md` [entry #426](free-tier/426.md); decisions [A426a](decisions/426.md)). `pnpm runner`, which is `factory/scripts/runner.sh`, runs those jobs on the owner's machine until it is stopped (decisions [A744a](decisions/744.md)). It needs:
+Four jobs that run an agent (`implement`, `fix`, `retro`, `review`) run on GitHub's hosted runner, billed by the minute in a private repo, unless the repository variable `AGENT_RUNNER` names the label of a self-hosted runner, which GitHub bills nothing (`free-tier.md` [entry #426](free-tier/426.md)). `pnpm runner`, which is `factory/scripts/runner.sh`, runs those jobs on the owner's machine until it is stopped (decisions [A744a](decisions/744.md)). It needs:
 
 - Docker running;
 - a `gh` login that administers the repository;
@@ -62,7 +62,7 @@ What it does:
 
 Ctrl-C stops it. It then deletes `AGENT_RUNNER` and `AGENT_RUNNER_SEEN`, unless another machine's runner is online, kills its containers and removes its runners from GitHub, so the next agent job runs on GitHub's runner.
 
-An agent job goes to the machine only while `AGENT_RUNNER_SEEN` is under 3 minutes old (decisions [A755a](decisions/755.md)). So when the machine sleeps, loses its network or dies, or Docker ends, the agent jobs started 3 minutes later run on GitHub's runner. Every agent job sent to the machine and not yet taken when it goes waits, unbilled, until it is back, or until GitHub cancels it after 24 hours (ticket #766). A job run again alone, as a review held by the Claude usage limit is, can wait the same way: it keeps the runner its run chose first. Checks and tests stay on GitHub's runner (decisions [A426b](decisions/426.md)). `factory/scripts/minutes.sh <day> <day>` shows what the four jobs were billed on a day.
+An agent job goes to the machine only while `AGENT_RUNNER_SEEN` is under 3 minutes old (decisions [A755a](decisions/755.md)). So when the machine sleeps, loses its network or dies, or Docker ends, the agent jobs started 3 minutes later run on GitHub's runner. Every agent job sent to the machine and not yet taken when it goes waits, unbilled, until it is back, or until GitHub cancels it after 24 hours (ticket #766). A job run again alone, as a review held by the Claude usage limit is, can wait the same way: it keeps the runner its run chose first. Checks and tests stay on GitHub's runner. `factory/scripts/minutes.sh <day> <day>` shows what the four jobs were billed on a day.
 
 ## Gotchas (each one cost us time)
 
