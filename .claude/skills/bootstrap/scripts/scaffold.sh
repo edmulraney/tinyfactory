@@ -108,6 +108,8 @@ PY
       scripts.test="vitest run" scripts.test:e2e="playwright test"
     # The build applies the migrations before it builds the app (ARCHITECTURE.md, "Database").
     npm pkg set scripts.build="node src/db/migrate.mts && next build" scripts.db:generate="drizzle-kit generate"
+    # A local run makes its developer's database branch, then applies the migrations to it (ARCHITECTURE.md, "Environments").
+    npm pkg set scripts.dev="node src/db/dev-branch.mts && node --env-file=.env.development.local src/db/migrate.mts && next dev"
     printf '\n# test output\n/test-results/\n/playwright-report/\n/blob-report/\n' >> .gitignore
   )
 fi

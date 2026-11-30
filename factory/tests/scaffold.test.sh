@@ -138,7 +138,7 @@ grep -qxF 'import { Analytics } from "@vercel/analytics/next";' apps/web/src/app
 grep -A1 -F '{children}' apps/web/src/app/layout.tsx | grep -qF '<Analytics />' || fail "expected the layout to render <Analytics /> after the page in its body"
 grep -F "pnpm --filter web add " "$T/calls" | grep -qw -- "@vercel/analytics" || fail "expected scaffold.sh to install @vercel/analytics"
 
-scenario "finishes an app that an earlier run left half-made, with its seeds, packages and build script"
+scenario "finishes an app that an earlier run left half-made, with its seeds, packages and scripts"
 create_next_app_titled "A Title The Scaffold Does Not Know"
 run "$scaffold" demo
 expect_failure
@@ -158,6 +158,8 @@ grep -qxF 'import "server-only";' apps/web/src/db/client.ts || fail "expected th
 expect_call "pnpm --filter web add -D vitest"
 expect_call "pnpm --filter web add drizzle-orm @neondatabase/serverless @vercel/analytics server-only"
 expect_call "npm pkg set scripts.build=node src/db/migrate.mts && next build"
+expect_call "npm pkg set scripts.dev=node src/db/dev-branch.mts && node --env-file=.env.development.local src/db/migrate.mts && next dev"
+[ -f apps/web/src/db/dev-branch.mts ] || fail "expected the script that makes a local run its database branch"
 
 scenario "leaves the code of an app it finished as it is on a later run"
 create_next_app_titled "Create Next App"

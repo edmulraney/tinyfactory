@@ -92,12 +92,15 @@ The version under the waitlist is the example of data a client component reads.
 |---|---|---|---|
 | Production | `main`, on each merge that changes the app | production's | production's |
 | Preview | each pull request that changes the app, at its own Vercel URL | its own branch, a copy of production's | the branch's own, with none of production's users |
-| Local | nothing | none | none |
+| `pnpm dev` | nothing | the developer's own branch, a copy of production's | the branch's own |
+| `pnpm test:e2e`, run locally | nothing | none | none |
 
 - **A merge that changes only the factory's folders** (`factory/`, `.claude/`, `.github/`) is not built.
 - **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run (`factory/decisions.md` [M660a](factory/decisions/660.md)). The branch is deleted once they pass, and the next build makes it again ([M672a](factory/decisions/672.md)).
 - **A preview never shares production's database.** Rejected, because a migration would run on live data before review, tests would write into real data, and two pull requests' schema changes would collide.
 - **Neon Auth** is inside the same database, switched on at setup by `sign-in.sh` ([S287a](factory/decisions/287.md)). The app reads its URL from `NEON_AUTH_BASE_URL` and signs cookies with `NEON_AUTH_COOKIE_SECRET`.
+- **`pnpm dev` keeps the Neon branch `dev/<username>`,** through `src/db/dev-branch.mts`, and migrates it on each run ([S717a](factory/decisions/717.md)). The first run signs in to Vercel and Neon and writes `.env.development.local`, which `next dev` alone reads; delete the file to have it written again.
+- **A variable the app needs on a local run is set for Development on the Vercel project.** The first run copies it, unless the developer's `.env.local` holds one of that name.
 - **`GET /api/health`** answers `{ "status": "ok", "commit": … }` in every environment, never cached. The factory reads `commit`, the SHA the deployment was built from, to learn that a merge is live. It is `"unknown"` where the platform provides none, as on a local run.
 
 ## Database
