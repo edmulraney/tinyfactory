@@ -23,7 +23,7 @@ if [ "$ended" != none ]; then
   facts=$(jq -r '
     (if type == "array" then . else [.] end) as $all
     | ($all | map(select(type == "object" and .type == "system" and .subtype == "init")) | first) as $init
-    # The name of the limit and its reset time come from the message, and only plain characters reach a comment (decisions A231b).
+    # The name of the limit and its reset time come from the message, and only plain characters reach a comment.
     | ($all | map(objects | (.api_error_params.rate_limit_info? // .rate_limit_info? // empty)
         | select(.status? == "rejected") | .resetsAt? | numbers | floor) | last // "") as $resets
     | ($all[-1].result | if type == "string" then . else "" end

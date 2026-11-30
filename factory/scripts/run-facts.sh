@@ -78,7 +78,7 @@ step_log() {  # step_log <started-at> <completed-at>: the last 60 lines $log hol
   sed -E -e 's/^[0-9T:.-]+Z //' -e $'s/\033\\[[0-9;?]*[A-Za-z]//g' <<<"${part:-$log}" | grep -v '^##\[group\]\|^##\[endgroup\]' | tail -n 60
 }
 
-# The first run of a workflow a pull request changed, whatever its conclusion (decisions A185a).
+# The first run of a workflow a pull request changed, whatever its conclusion.
 if [ "${1:-}" = --first-run ]; then
   usage="Usage: run-facts.sh --first-run <pr-number> <run-id> [sessions-dir]"
   pr="${2:?$usage}"; run="${3:?$usage}"; sessions="${4:-}"
@@ -332,7 +332,7 @@ fi
 jq -n --argjson view "$view" --argjson bodies "$bodies" --arg issue "$issue" --argjson rounds "$rounds" --argjson owner_rounds "$owner_rounds" --argjson failed "$failed" --argjson agents "$agents" '
   # The assumptions of a verdict: the hidden last line post-verdict.sh wrote (decisions A55b, A55c).
   # A verdict from before that line has none; one from before the install holds `unverified`
-  # claims in three parts (decisions A224b).
+  # claims in three parts.
   def assumptions: [split("\n")[] | select(. != "")] | last
       | capture("^<!-- factory:(assumptions|unverified) (?<list>.*) -->$") | .list | fromjson | .[]
       | {assumes: (.assumes // .claim), if_wrong: (.if_wrong // .risk)};

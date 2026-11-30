@@ -124,7 +124,7 @@ if [ -n "$differing" ]; then
           "$installed/$1" "$branch" "$recent" "$branch"
         exit 1
       fi
-      # Asked of git, not searched for in a list of main's commits (decisions W187).
+      # Asked of git, not searched for in a list of main's commits.
       git merge-base --is-ancestor "$made_with" "$tip" 2>/dev/null || made_with=none
     fi
     [ "$made_with" != none ] || return 1

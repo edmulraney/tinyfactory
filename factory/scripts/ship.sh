@@ -371,12 +371,12 @@ done
 "$script_dir/cut-rule-files.sh" \
   || echo "Not every rule file over its word budget got its ticket (\`cut-rule-files.sh\` failed); the next merge files it." >&2
 
-# The places these merges freed go to tickets that wait (decisions T269a), one that comes after a merged ticket
+# The places these merges freed go to tickets that wait, one that comes after a merged ticket
 # included: GitHub may still list that one as open (decisions T339f).
 # shellcheck disable=SC2086
 "$script_dir/start-waiting.sh" $closed || unfinished "$last" "the tickets that wait with \`ready\` were not all started (\`start-waiting.sh\` failed); each is started when a place next frees"
 
-# Started here because this already runs after every merge (decisions A185b).
+# Started here because this already runs after every merge.
 "$script_dir/first-runs.sh" || unfinished "$last" "a retro was not started for every first run of a changed workflow (\`first-runs.sh\` failed)"
 
 changed_workflows=""
@@ -510,7 +510,7 @@ for pr in $shipped; do
     unfinished "$pr" "the deploy check: production at $PRODUCTION_URL did not report ${live:0:7} within 10 minutes. Check the Vercel deployment"
   fi
 
-  # Decisions M221a, M221b, M246.
+  # Missing figures fail nothing: a failed merge job starts a retro.
   if [ -n "$issue" ]; then
     if figures=$("$script_dir/ticket-cost.sh" --json "$pr"); then
       "$script_dir/measures.sh" record <<<"$figures" || echo "the measures of ticket #$issue were not recorded" >&2
