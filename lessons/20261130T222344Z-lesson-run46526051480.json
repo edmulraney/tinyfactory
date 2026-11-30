@@ -1,0 +1,77 @@
+{
+  "pr": 792,
+  "issue": 789,
+  "facts": {
+    "run": 46524454339,
+    "workflow": "retro",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46524454339",
+    "conclusion": "failure",
+    "pr": 792,
+    "issue": 789,
+    "failed": [
+      {
+        "job": "retro",
+        "step": "Save the lesson beside the transcripts"
+      }
+    ],
+    "factory_failure": true,
+    "cost_usd": 0,
+    "turns": 0,
+    "changed_by": {
+      "pr": 792,
+      "issue": 789,
+      "title": "fix: Use the owner's runner when the chooser job is refused",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": []
+  },
+  "lesson": {
+    "summary": "PR #792's change was never reached, because tinyfactory is public: `choose-runner` was skipped rather than refused and `retro` ran on GitHub's runner as before; the run failed because PR #792's own retro hit its 40-turn limit, and retro.yml lost that session's transcript by saving it only after `retro-lesson.sh` succeeds.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #792 makes an agent job take `vars.AGENT_RUNNER` when `choose-runner` fails in a private repository (factory/workflows/retro.yml:75). In this run `choose-runner` was skipped by its own condition, as tinyfactory is public. So `retro` ran on GitHub's runner and skipped the owner's-runner home-folder step. That is the unchanged path; the new branch for a failed chooser was never taken. The run failed for another reason: the retro of PR #792 itself ended at its 40-turn limit after 3.5 minutes and returned no lesson. The workflow correctly did not retry a `max_turns` ending. Under `bash -e` the save step runs `retro-lesson.sh` before `save-session.sh retro`, so the session's transcript was thrown away with the lesson, and the cause of the 40 turns cannot be found. No comment on #792 or #789 says that retro failed, and retro.yml never starts a retro of itself, so only this first-run retro saw the failure. Moving `save-session.sh retro` above `retro-lesson.sh` would keep such a transcript. It is not proposed, because a first run that never reached its change has no change.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46524454339",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46524454339/job/142221634903",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46524454339/job/142221691754",
+      "https://github.com/edmulraney/tinyfactory/pull/792"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "PR #792's retro: one session of 40 turns and 3.5 minutes (22:11:19 to 22:14:49) that gave no lesson; its dollar cost is unknown, as the facts give $0 and no transcript was saved.",
+      "minutes": 3.5,
+      "kind": [
+        "lost-work",
+        "lost-money"
+      ]
+    },
+    "saves": "Nothing: no change is proposed for a first run that never reached its change.",
+    "repeats": [
+      "20261130T180942Z-lesson-run46480799386.json",
+      "20261130T181104Z-lesson-run46480784243.json",
+      "20261130T185428Z-lesson-run46488961350.json",
+      "20261130T185505Z-lesson-run46488982893.json",
+      "20261130T185521Z-lesson-run46488994510.json",
+      "20261130T185538Z-lesson-run46488973181.json",
+      "20261130T220004Z-lesson-run46522189072.json",
+      "20261130T220022Z-lesson-run46522175332.json"
+    ],
+    "handling": [
+      "lost-work",
+      "told-nobody"
+    ],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
