@@ -30,13 +30,29 @@ command -v openssl >/dev/null && ok "openssl" || bad "openssl not found" "instal
 command -v curl    >/dev/null && ok "curl"    || bad "curl not found" "install curl"
 
 if command -v gh >/dev/null; then
+  # A gh that lacks a subcommand answers its --help with the parent's help, and exits 0.
+  for command in "variable set" "variable list" "project list" "project link"; do
+    # shellcheck disable=SC2086
+    if ! gh $command --help 2>/dev/null | grep "^ *gh $command " >/dev/null; then
+      bad "gh is too old for setup: it has no 'gh $command'" \
+          "install a current gh from https://cli.github.com (on Debian or Ubuntu, from its apt repository, not the distribution's package)"
+      break
+    fi
+  done
   if owner=$(gh api user --jq .login 2>/dev/null); then
     ok "GitHub login: $owner"
-    scopes=$(gh auth status --active 2>&1 | grep -i "token scopes" || true)
-    for scope in repo workflow project; do
-      echo "$scopes" | grep -q "'$scope'" && ok "gh scope: $scope" \
-        || bad "gh scope missing: $scope" "gh auth refresh -s $scope"
-    done
+    # Read from GitHub's answer, not from gh auth status (decisions S754).
+    if scopes=$(gh api -i user 2>/dev/null | tr -d ' \r' | awk 'tolower($0) ~ /^x-oauth-scopes:/ { sub(/^[^:]*:/, ""); print; found = 1 } END { exit !found }'); then
+      for scope in repo workflow project; do
+        case ",$scopes," in
+          *",$scope,"*) ok "gh scope: $scope" ;;
+          *) bad "gh scope missing: $scope" "gh auth refresh -s $scope" ;;
+        esac
+      done
+    else
+      bad "the gh login's scopes could not be read: setup needs a login by gh auth login, or a classic token, with the repo, workflow and project scopes" \
+          "gh auth login -s repo,workflow,project (with GH_TOKEN and GITHUB_TOKEN unset)"
+    fi
     ssh_user=$(ssh -T git@github.com 2>&1 | sed -n 's/^Hi \([^!]*\)!.*/\1/p')
     [ "$ssh_user" = "$owner" ] && ok "SSH identity: $ssh_user" \
       || bad "SSH identity is '${ssh_user:-none}', gh login is '$owner'" "add an SSH key for $owner, or run: gh auth setup-git"
