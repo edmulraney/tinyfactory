@@ -56,3 +56,18 @@ jobs:
         run: |
           cd demo
           factory/scripts/test-factory.sh
+      # The scaffold proves an app with no accounts: sign-in.sh adds the account module later (decisions S719b).
+      - name: Prove the account module in the new project
+        run: |
+          cd demo
+          echo "# Purpose" > PURPOSE.md
+          # Nothing is logged in on this runner, so the script stops at its first call to Vercel, with the module copied.
+          if "$RUNNER_TEMP/package/.claude/skills/bootstrap/scripts/sign-in.sh" demo; then
+            echo "sign-in.sh passed on a runner where nothing is logged in"
+            exit 1
+          fi
+          [ -f apps/web/src/domain/account/index.test.ts ]
+          pnpm lint && pnpm typecheck && pnpm -r test && pnpm build
+          # With no Neon Auth the proxy redirects each request it runs on, and its empty matcher must run it on none (decisions S719f).
+          pnpm --filter web exec next start &
+          [ "$(curl -sS --retry 10 --retry-connrefused -o /dev/null -w '%{http_code}' http://localhost:3000/)" = 200 ]

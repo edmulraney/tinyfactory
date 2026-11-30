@@ -130,8 +130,10 @@ expect_status 0
 for step in preflight github vercel database-key sign-in preview-access board board-token workflow-app agent-token deploy; do
   scenario "$step.sh, run by itself, calls gh told never to page"
   stub gh 'echo "${GH_PAGER-unset}" >> "$T/pagers"; exit 1'
-  # sign-in.sh reads PURPOSE.md and the Vercel project's variables before it calls gh.
+  # sign-in.sh reads PURPOSE.md, the app's packages and the Vercel project's variables before it calls gh.
   echo "A shop." > PURPOSE.md
+  mkdir -p apps/web
+  echo '{"dependencies":{"@neondatabase/auth":"0.7.0-beta"}}' > apps/web/package.json
   stub npx 'echo "{\"envs\": []}"'
   run env GH_PAGER=less "$root/.claude/skills/bootstrap/scripts/$step.sh" shop
   touch "$T/pagers"

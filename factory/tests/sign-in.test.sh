@@ -1,17 +1,29 @@
 #!/usr/bin/env bash
-# Tests for bootstrap's sign-in.sh: Neon Auth on, by emailed link alone, the app's address trusted, variables in Vercel.
+# Tests for bootstrap's sign-in.sh: the account module copied, Neon Auth on by emailed link alone, variables in Vercel.
 . "$(dirname "$0")/helpers.sh"
 
 sign_in="$root/.claude/skills/bootstrap/scripts/sign-in.sh"
+seed="$root/.claude/skills/bootstrap/templates/accounts"
+module=apps/web/src/domain/account
 secret="c2VjcmV0LW9mLXRoaXJ0eS10d28tY2hhcmFjdGVycw=="
 
 # a_product: has accounts; Vercel lists the variables in $T/vercel as `KEY target` lines; $T/fail holds a word of the call to fail.
 # Neon holds each branch's two settings as `<Magic Link on> <email and password on>` in $T/settings-<branch id>, and a
 # branch with no such file has Neon's own: no link, a password. $T/branches, when there, is the list of branches Neon
 # answers, and $T/no-auth holds the id of each branch that has no Neon Auth, one a line. $T/domains holds the addresses
-# production's branch trusts, one a line.
+# production's branch trusts, one a line. The app is a scaffolded one's package.json and lockfile, and pnpm adds a
+# package to both.
 a_product() {
   echo "# Purpose" > PURPOSE.md
+  mkdir -p apps/web
+  echo '{"dependencies":{}}' > apps/web/package.json
+  : > pnpm-lock.yaml
+  stub pnpm '
+    if grep -qF -- "$(cat "$T/fail")" <<<"pnpm $*"; then echo "pnpm: could not connect" >&2; exit 1; fi
+    [ "$*" = "--filter web add @neondatabase/auth@0.7.0-beta" ] || { echo "unexpected call: pnpm $*" >&2; exit 1; }
+    jq ".dependencies[\"@neondatabase/auth\"] = \"0.7.0-beta\"" apps/web/package.json > "$T/package.json"
+    mv "$T/package.json" apps/web/package.json
+    echo "@neondatabase/auth@0.7.0-beta" >> pnpm-lock.yaml'
   echo "DATABASE_URL production" > "$T/vercel"
   echo "DATABASE_URL preview" >> "$T/vercel"
   echo none > "$T/fail"
@@ -85,6 +97,16 @@ a_product() {
     esac'
 }
 posted() { jq -e "$1" "$T/posted" >/dev/null 2>&1 || fail "expected Vercel to be sent a variable matching: $1"; }
+# with_first_commit: the project is a repo whose first commit is on main of its origin, as github.sh leaves it.
+with_first_commit() {
+  git init -q --bare -b main "$T/origin.git"
+  git init -q -b main
+  git remote add origin "$T/origin.git"
+  git add -A
+  git commit -q -m "chore: scaffold monorepo skeleton"
+  git push -q -u origin main
+}
+on_origin() { git --git-dir="$T/origin.git" "$@"; }
 
 scenario "does nothing for a product whose purpose says it has no accounts"
 a_product
@@ -93,6 +115,7 @@ run "$sign_in" myapp
 expect_status 0
 expect_output "sign-in skipped: PURPOSE.md says the product has no accounts"
 [ ! -s "$T/calls" ] || fail "expected no outside call at all"
+[ ! -e apps/web/src ] || fail "expected no file of the account module"
 
 scenario "does nothing, and says why, while there is no PURPOSE.md to say whether people sign in"
 a_product
@@ -101,6 +124,112 @@ run "$sign_in" myapp
 expect_status 0
 expect_output "sign-in skipped: there is no PURPOSE.md"
 [ ! -s "$T/calls" ] || fail "expected no outside call at all"
+[ ! -e apps/web/src ] || fail "expected no file of the account module"
+
+scenario "gives a product with accounts every file of the account module, and the package the module imports"
+a_product
+run "$sign_in" myapp
+expect_status 0
+while IFS= read -r file; do
+  cmp -s "$seed/$file" "$file" || fail "expected $file to be the seed's"
+done < <(cd "$seed" && find . -type f)
+[ -f "$module/index.ts" ] && [ -f apps/web/src/proxy.ts ] || fail "expected the seed to hold the module's index and the proxy"
+expect_calls 1 "pnpm --filter web add @neondatabase/auth@0.7.0-beta"
+
+scenario "copies the module before any outside call, so a login that fails leaves it in place"
+a_product
+echo "/v9/projects/myapp/env" > "$T/fail"
+run "$sign_in" myapp
+expect_failure
+[ -f "$module/index.ts" ] || fail "expected the account module"
+expect_call "pnpm --filter web add"
+
+scenario "stops when the package cannot be added, and adds it on the next run"
+a_product
+echo "pnpm --filter web add" > "$T/fail"
+run "$sign_in" myapp
+expect_failure
+expect_no_call "vercel"
+echo none > "$T/fail"
+run "$sign_in" myapp
+expect_status 0
+jq -e '.dependencies["@neondatabase/auth"]' apps/web/package.json >/dev/null || fail "expected the package in apps/web/package.json"
+
+scenario "leaves alone, on a second run, a file the project edited and one it deleted"
+a_product
+run "$sign_in" myapp
+echo "// the project's own" > "$module/get-account.ts"
+rm "$module/require-account.ts"
+run "$sign_in" myapp
+expect_status 0
+[ "$(cat "$module/get-account.ts")" = "// the project's own" ] || fail "expected the edited file to be kept"
+[ ! -e "$module/require-account.ts" ] || fail "expected the deleted file not to be put back"
+expect_calls 1 "pnpm --filter web add"
+
+scenario "copies no module into an app that has the package, as one that moved its module does, and commits nothing"
+a_product
+echo '{"dependencies":{"@neondatabase/auth":"0.7.0-beta"}}' > apps/web/package.json
+with_first_commit
+run "$sign_in" myapp
+expect_status 0
+[ ! -e apps/web/src ] || fail "expected no file of the account module"
+expect_no_call "pnpm"
+[ "$(on_origin rev-list --count main)" = 1 ] || fail "expected one commit on origin's main, got $(on_origin rev-list --count main)"
+
+scenario "keeps a proxy the project already has"
+a_product
+mkdir -p apps/web/src
+echo "// the project's own" > apps/web/src/proxy.ts
+run "$sign_in" myapp
+expect_status 0
+[ "$(cat apps/web/src/proxy.ts)" = "// the project's own" ] || fail "expected the project's proxy to be kept"
+[ -f "$module/index.ts" ] || fail "expected the account module"
+
+scenario "commits the module and the package to main and pushes it, once the project has its first commit"
+a_product
+with_first_commit
+echo "the owner's note" > notes.txt
+run "$sign_in" myapp
+expect_status 0
+[ "$(on_origin log -1 --format=%s main)" = "feat: add the account module" ] || fail "expected origin's main to end with the module's commit"
+on_origin cat-file -e "main:$module/index.ts" 2>/dev/null || fail "expected the module on origin's main"
+on_origin cat-file -e main:apps/web/src/proxy.ts 2>/dev/null || fail "expected the proxy on origin's main"
+on_origin show main:apps/web/package.json | jq -e '.dependencies["@neondatabase/auth"]' >/dev/null || fail "expected the package on origin's main"
+[ -n "$(on_origin show main:pnpm-lock.yaml)" ] || fail "expected the lockfile pnpm changed on origin's main"
+! on_origin cat-file -e main:notes.txt 2>/dev/null || fail "expected a file that is not the module's to stay out of the commit"
+
+scenario "makes no second commit on a second run"
+a_product
+with_first_commit
+run "$sign_in" myapp
+run "$sign_in" myapp
+expect_status 0
+[ "$(on_origin rev-list --count main)" = 2 ] || fail "expected two commits on origin's main, got $(on_origin rev-list --count main)"
+
+scenario "stops, with nothing copied or committed, when a branch other than main is checked out"
+a_product
+with_first_commit
+git checkout -q -b feat/12-export
+run "$sign_in" myapp
+expect_failure
+expect_output "check out main and run this script again"
+[ ! -e apps/web/src ] || fail "expected no file of the account module"
+[ "$(git rev-list --count HEAD)" = 1 ] || fail "expected no commit on the branch"
+expect_no_call "pnpm"
+expect_no_call "vercel"
+
+scenario "stops when main cannot be pushed, and pushes it on the next run"
+a_product
+with_first_commit
+git remote set-url origin "$T/nowhere.git"
+run "$sign_in" myapp
+expect_failure
+expect_output "cannot push the account module to main"
+expect_no_call "vercel"
+git remote set-url origin "$T/origin.git"
+run "$sign_in" myapp
+expect_status 0
+on_origin cat-file -e "main:$module/index.ts" 2>/dev/null || fail "expected the module on origin's main"
 
 scenario "switches Neon Auth on for the production branch and sets the address and a secret in Vercel"
 a_product
