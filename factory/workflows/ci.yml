@@ -245,7 +245,7 @@ jobs:
           [[ "$count" =~ ^[0-9]+$ ]]
           echo "count=$count" >> "$GITHUB_OUTPUT"
       # Before any checkout and in no script, as the step above (decisions M15). After Vercel's build, and a failure
-      # fails the job (decisions M660a, M660c).
+      # fails the job (decisions M660a, M660c). It fails a preview Vercel built with no database branch (decisions M718).
       - name: Delete the people production holds from this preview's database branch
         if: vars.NEON_PROJECT_ID != ''
         env:
@@ -262,8 +262,9 @@ jobs:
           # (decisions M33), and a build that failed may still have made the branch.
           state=none
           for _ in $(seq 1 60); do   # up to 10 minutes, as wait-for-preview.sh waits
-            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses" \
-              --jq '[.[] | select(.context == "Vercel")][0].state // "none"')
+            status=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses" \
+              --jq '[.[] | select(.context == "Vercel")][0] | "\(.state // "none")\t\(.description // "")"')
+            state=${status%%$'\t'*}
             [ "$state" = none ] || [ "$state" = pending ] || break
             sleep 10
           done
@@ -276,6 +277,13 @@ jobs:
           branches=$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" "$api/branches")
           preview=$(jq -r --arg name "preview/$BRANCH" '.branches[] | select(.name == $name) | .id' <<<"$branches")
           if [ -z "$preview" ]; then
+            # Vercel calls a commit it did not build "Skipped" (decisions M33), and passed tests delete the branch (M672a).
+            passed=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --paginate \
+              --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"End-to-end tests passed for $HEAD_SHA \"))) | .id")
+            if [ "$state" = success ] && [[ "${status#*$'\t'}" != [Ss]kipped* ]] && [ -z "$passed" ]; then
+              echo "Vercel built ${HEAD_SHA:0:7} with no database branch preview/$BRANCH, so its preview uses production's database, or one Neon has deleted since. Run .claude/skills/bootstrap/scripts/database.sh again: it switches on \"Require Active Resource Before Deploy\" and \"Create Database Branch For Deployment: Preview\"."
+              exit 1
+            fi
             echo "preview/$BRANCH does not exist, so it holds nobody"
             exit 0
           fi
