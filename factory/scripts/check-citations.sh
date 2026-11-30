@@ -7,7 +7,7 @@ set -euo pipefail
 fix=0
 [ "${1:-}" != --fix ] || fix=1
 
-# A listing that failed is not a repo with no document in it (decisions H106). A new file is listed before it is added.
+# A listing that failed is not a repo with no document in it (decisions H106). A new file is listed before it is added: unlisted, it passed lint locally (#464).
 # git lists a file in conflict three times, and --fix would write it while reading it again.
 if ! documents=$(git -c core.quotePath=false ls-files --cached --others --exclude-standard '*.md' | sort -u); then
   echo "check-citations.sh must be run inside a git repository: it could not list the Markdown files with git ls-files, so nothing was checked."

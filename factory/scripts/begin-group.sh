@@ -13,7 +13,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 . "$script_dir/shipping.sh"
 
-# A fault that is no pull request's own: those that wait keep their place.
+# A fault that is no pull request's own may pass on a later try, so those that wait keep their place.
 die() { echo "$1" >&2; exit 1; }
 
 # A merged workflow change is installed by a commit to main some seconds later, and until then lint fails on main

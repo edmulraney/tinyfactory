@@ -83,7 +83,7 @@ done <<<"$cited"
 # Only an empty title is replaced, so no finding is lost; GitHub refuses one over 256 (decisions T14, A85a).
 title=$(jq -r '.lesson.title // "" | split("\n")[0] // "" | gsub("^\\s+|\\s+$"; "")' "$lesson" | cut -c1-256)
 [ -n "$title" ] || title=$(jq -r '.lesson.summary | split("\n")[0]' "$lesson" | cut -c1-60)
-# A proposal the template refuses would have its build refused, so it is checked as the gate checks it.
+# A proposal the template refuses would have its build refused, so it is checked as the gate checks it (#394).
 printf '%s\n' "$body" > "$work/body.md"
 refused=""
 check=0

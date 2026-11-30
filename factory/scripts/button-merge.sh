@@ -46,7 +46,7 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
     }
     view=$(retry gh pr view "$pr" --json state,author,mergedBy) \
       || stop "GitHub did not return this pull request, so whether the factory opened it is not known"
-    # Only the factory's own are tested and taken back. `app/claude` is how gh writes the app that
+    # Only the factory's own are tested and taken back, as the owner asked. `app/claude` is how gh writes the app that
     # opens them, and `app/github-actions` the workflows' own token, whose merge ship.sh finished.
     if [ "$(jq -r .state <<<"$view")" != MERGED ] || [ "$(jq -r .author.login <<<"$view")" != app/claude ] \
         || [ "$(jq -r '.mergedBy.login // ""' <<<"$view")" = app/github-actions ]; then
@@ -56,7 +56,7 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
     case "$main $before" in
       "success "*)
         status=0
-        # Each reviewer's latest verdict counts (decisions A55b). The button overrides them, and says so once.
+        # Each reviewer's latest verdict counts (decisions A55b). The button is the owner's approval and overrides them, saying so once.
         said="Merged with GitHub's merge button before both reviews had passed"
         # A verdict, and that line, is the factory's own comment, and the REST list names its account in full (decisions U563l).
         comments=$(retry gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
@@ -75,7 +75,7 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
         exit "$status" ;;
 
       "failure success")
-        # Nothing that follows a merge is done for a merge that is taken back.
+        # Nothing that follows a merge is done for a merge that is taken back: its ticket would read as deployed.
         message=$(FAILED="$printed" "$script_dir/revert.sh" button "$pr") \
           || stop "\`main\` failed once this pull request was merged, having passed before, and the ticket that takes it back could not be filed or its build started"
         echo "$message"

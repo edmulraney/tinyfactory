@@ -106,7 +106,7 @@ if [ "$kind" = build ]; then
   # With ready the ticket waits as one refused a place does, and usage-limit.sh starts it.
   again="Add the \`ready\` label again:"; label=needs-human
   [ -z "$until" ] || { again="Nothing to do: after the Claude usage limit resets on $until,"; label=ready; }
-  # A build stopped at its time limit starts again with nobody asked; the second in a row asks.
+  # A build stopped at its time limit starts again with nobody asked; the second in a row asks to split the ticket.
   marker=""; split=""
   if [ "$at_limit" = true ] && [ -z "$until" ]; then
     cause="the job reached its time limit"; marker="<!-- factory:time-limit -->"

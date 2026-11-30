@@ -21,7 +21,7 @@ unlisted() {
 }
 skills=""; scripts=""
 if [ "$only_over" = false ]; then
-  # A new file is listed before it is added.
+  # A new file is listed before it is added: unlisted, it passed lint locally (#464).
   skills=$(git ls-files --cached --others --exclude-standard '.claude/skills/*/SKILL.md') || unlisted "skills"
   # The tests' own files are left out (decisions H172d).
   scripts=$(git ls-files --cached --others --exclude-standard 'factory/scripts/*.sh' '.claude/skills/bootstrap/scripts/*.sh') || unlisted "scripts"
