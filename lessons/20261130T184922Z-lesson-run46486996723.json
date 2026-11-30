@@ -1,0 +1,94 @@
+{
+  "pr": 765,
+  "issue": 755,
+  "facts": {
+    "pr": 765,
+    "issue": 755,
+    "title": "feat: send agent jobs to GitHub when the owner's runner stops",
+    "branch": "feat/755-runner-fallback",
+    "outcome": "merged",
+    "merged_at": "2026-11-30T18:39:48Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 2
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 2,
+        "assumptions": [
+          {
+            "assumes": "GitHub reads `vars` for a job when it starts that job, not when it creates the run.",
+            "if_wrong": "A build or fix round that waited in its concurrency group behind another run reads an old heartbeat and runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          },
+          {
+            "assumes": "GitHub reads `vars` for a job when that job starts, not when it creates the run, as the new comment in ci.yml says.",
+            "if_wrong": "A build or fix round that waited in its concurrency group reads an old heartbeat and runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          },
+          {
+            "assumes": "GitHub reads `vars` for each job as that job starts, not once when it creates the run. The code still relies on this, though the ci.yml comment that claimed it is gone.",
+            "if_wrong": "`e2e` starts minutes after its run, behind `checks` and the preview, so every review runs, billed, on GitHub's runner while the owner's runner is up. A build that waited in its group does too. Nothing reports it."
+          }
+        ]
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": [
+          {
+            "assumes": "GitHub gives a job its `vars` when it sends the job to a runner, not when it creates the run, so the time `e2e`'s first step notes is when its heartbeat was read (A755d).",
+            "if_wrong": "An `e2e` that waited for a runner overstates the heartbeat's age, so its review runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          },
+          {
+            "assumes": "GitHub gives a job its `vars` when the job starts, not when the run is created, so the time `e2e`'s first step notes is when its heartbeat was read.",
+            "if_wrong": "An `e2e` that waited for a runner overstates the heartbeat's age, so its review runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          }
+        ]
+      }
+    },
+    "cost_usd": 7.54,
+    "turns": 151
+  },
+  "lesson": {
+    "summary": "Nothing in the factory needs changing. Like #679 and #746, #765 was built by hand from the owner's account, so the CI review was its first review. Its three rounds caught every fault before merge, at $3.32 of extra review. The merged code still relies on GitHub reading `vars` when a job starts, and only a run in a private project with `pnpm runner` can confirm that.",
+    "title": "",
+    "cause": "agent-ignored",
+    "detail": "The owner's account filed #755 at 17:04. At 17:53 it opened #765 ready for review, not as a draft, and the ticket never took `ready`. The facts hold no Fred session. So the CI review was the change's first review. Nothing shows that the factory-engineer skill's step 6 (finish the whole ticket) or step 7 (run both reviewers on the draft) was done.\n\nRound 1 failed on six findings:\n- `e2e` compared the heartbeat's age with the clock after its tests, not with the time it started.\n- The pull request's own code chose the runner for its own review.\n- The heartbeat kept being written after Docker ended, which is the ticket's own check.\n- The ticket's re-run half was deferred in the description; the owner then cut it into #766.\n- Two documents were wrong.\n\nRound 2 failed on one finding: row A755a packed three decisions into 30 words, and the header that check-decisions.sh checks says to split such a row. #679 and #746 were built the same way and took three and five rounds.\n\nThe reviewers caught every fault, and the merge needed no owner round. Five of the six reviewer sessions also searched the web for when GitHub reads `vars`. GitHub's documentation does not say. This public repository never runs `pnpm runner`, so the first-run retro cannot confirm it either, as with #752's runner assumption.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/765",
+      "https://github.com/edmulraney/tinyfactory/issues/755",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46478355900",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46482924158",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46484979831",
+      "https://github.com/edmulraney/tinyfactory/issues/766"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. The standard solution is a draft that its author reviews before asking for review. That is the factory-engineer skill's steps 6 and 7, which Fred takes on every ticket labelled `ready`. This build skipped them, as the builds of #679 and #746 did. Sending the ticket through Fred would add his build session, about $2.45 on #726, to save at most the $3.32 of extra rounds here. A check that refuses the owner's own pull requests would refuse work they chose to do. The unconfirmed `vars` timing is the kind #749 covers. GitHub's documentation does not say, so only a run in a private project with `pnpm runner` can settle it.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Two review rounds failed. Round 1 cost $4.22 over 885 s (Adam $1.68 in 391 s, Ryan $2.54 in 494 s). Round 2 cost $2.15 over 449 s (Adam $1.01 in 199 s, Ryan $1.14 in 250 s). The re-reviews they caused, rounds 2 and 3, cost $3.32 over 630 s of sessions. The three CI runs took the ticket to 64 Actions minutes, against a budget of 60. Fix rounds: 0. Owner rounds: 0.",
+      "minutes": 10.5,
+      "kind": []
+    },
+    "saves": "No change is proposed, so nothing is saved. A first push with no defects would have saved rounds 2 and 3, which cost $3.32 and 630 seconds of review, and kept the ticket under its budget of 60 Actions minutes; it used 64.",
+    "repeats": [
+      "20261123T110138Z-lesson-run45161015456.json",
+      "20261130T161936Z-lesson-run46460179597.json",
+      "20261130T181104Z-lesson-run46480784243.json",
+      "20261130T154555Z-lesson-run46453736517.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
