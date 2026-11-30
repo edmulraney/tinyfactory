@@ -9,7 +9,7 @@ pr="$1"; head="$2"; owner="$3"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 . "$script_dir/shipping.sh"
 
-# What the pull request changes is read from git: GitHub refuses the diff of a very large pull request.
+# What the pull request changes is read from git: GitHub refuses the whole diff of a very large pull request.
 # GitHub keeps the pull request's last commit at this ref.
 # A run that an older ci.yml started checks out main's last commit alone, so the rest is fetched too.
 whole=()
