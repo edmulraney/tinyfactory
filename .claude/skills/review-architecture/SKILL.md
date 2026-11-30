@@ -19,7 +19,7 @@ Read the pull request's text and its ticket's (`Closes #<n>`): the files your in
 - **Scope:** what the ticket asks and nothing else.
 - **Judgement:** where no document speaks, whether the approach is sound, and how the code around it already does the same thing.
 
-A record's format is not yours to fail: a title, a row, a description. Whether a line earns its place is: fail a decision row outside the cases `CLAUDE.md` lists, and ask for no other.
+A record's format is not yours to fail: a title, a row, a description. Whether a line earns its place is: fail a decision row outside `CLAUDE.md`'s list, and ask for no other.
 
 ## Claims about outside tools
 
@@ -41,4 +41,4 @@ Return only findings and `assumptions`, in the required structured format. A `de
 - `design`: the approach does not fit the codebase's architecture or patterns, or is unsound design. The problem says which, and names the document or the code it departs from. A change that builds by hand what a standard tool does, or more than the scale needs, with no decision recording why, is one: its fix names the tool or the smaller design, and the state you read. So are work beyond the ticket and a breach of `TASTE.md`.
 - `out-of-scope`: a real problem this pull request should not fix: it was there before, or it is another ticket's. It fails nothing, and a later ticket collects it. Never a preference: leave those out.
 
-Each finding names the file and line, and what would fix it. A finding on how a word reads asks to reword the line, not delete it: its fix names the reading you took and the one it could mean. Post no comments and change no files.
+Each finding names the file and line, and what would fix it. A finding on how a word reads asks to reword the line, not delete it: its fix names the reading you took and the one it could mean. Write in plain words: "I did not run this", not "Reasoned, not run". Post no comments and change no files.
