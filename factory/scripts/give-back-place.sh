@@ -19,7 +19,7 @@ die() { echo "$1" >&2; exit 1; }
 gh issue edit "$issue" --remove-label in-progress --add-label needs-human >/dev/null \
   || die "The build of issue #$issue never began, and in-progress could not be taken off it: it holds a place with no build until the label is removed by hand."
 
-# Only a ticket told why passes its place to one that waits (decisions T297a, T297b).
+# Only a ticket told why passes its place to one that waits: an outage or a usage limit would end each next build too.
 if [ "$notified" = true ]; then
   echo "gave back the place of issue #$issue, which was told why it was not built"
   "$script_dir/start-waiting.sh" \
@@ -29,7 +29,7 @@ fi
 
 run_link=""
 [ -z "${GITHUB_RUN_ID:-}" ] || run_link=" See $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-# The first line says what a person must do (decisions A371a).
+# The first line says what a person must do.
 gh issue comment "$issue" --body "Add the \`ready\` label again: the build starts when a place is free.
 
 The build of this ticket never began: its job ended before the engineer started. Nothing was built, and its place among the tickets in flight was given back.$run_link" >/dev/null \

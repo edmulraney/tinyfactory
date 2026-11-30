@@ -8,14 +8,14 @@
 #                            what frees a place, on one line; then each line of the list that holds one.
 set -euo pipefail
 
-# Each is a judgement, not a measurement (decisions T361a).
+# Each is a judgement, not a measurement.
 building_limit=5
 owner_limit=5
 
 if [ "${1:-}" = full ]; then
   # A ticket cut short that waits with `ready` holds no place, or the waiting tickets would fill the places they wait for.
   list=$(grep -v '^[0-9]* #[0-9]* (waiting with ready; ' || true)
-  # A ticket waits for the owner when each of its pull requests ready for review does (decisions T361b).
+  # A ticket waits for the owner when each of its pull requests ready for review does.
   waits='^([0-9]+ #[0-9]+ \((pull request #[0-9]+, waiting for a person(; |\)$))+|- pull request #[0-9]+, which names no ticket, waiting for a person)$'
   waiting=$(grep -E "$waits" <<<"$list" || true)
   building=$(grep -vE "$waits" <<<"$list" | grep . || true)
@@ -33,7 +33,7 @@ fi
 
 die() { echo "$1" >&2; exit 1; }
 
-# Each is read on a line of its own (decisions H7). The issues are listed, not searched (decisions T331).
+# Each is read on a line of its own (decisions H7). The issues are listed, not searched: search shows a label for seconds after it comes off.
 issues=$(gh api "repos/{owner}/{repo}/issues?state=open&labels=in-progress&per_page=100" --paginate \
     --jq '.[] | select(.pull_request == null) | .number') \
   || die "The issues labelled in-progress could not be read from GitHub, so it is not known what is in flight."

@@ -77,7 +77,7 @@ if ! workflows=$(git ls-files --cached --others --exclude-standard 'factory/work
 fi
 for file in $scripts $workflows; do
   case "$file" in factory/*) ;; *) continue ;; esac
-  # events.sh prints a workflow's first line as what it does (decisions H293a).
+  # events.sh prints a workflow's first line as what it does.
   needed=0
   case "$file" in factory/workflows/*) needed=1 ;; esac
   found=$(awk -v needed="$needed" '
@@ -96,7 +96,8 @@ for file in $scripts $workflows; do
     failed=1
   fi
 done
-# A reviewer's tools run only gh and git (decisions H293d, H300).
+# A reviewer's tools run only gh and git: the pull request's files sit beside the checkout, and a script run from them would be code nobody has reviewed;
+# on #299 both reviewers passed a list that allowed one (#300).
 for file in $workflows; do
   [ "$file" = factory/workflows/ci.yml ] || continue
   found=$(awk '
@@ -111,7 +112,7 @@ for file in $workflows; do
     }
   ' "$file")
   if [ -n "$found" ]; then
-    echo "$file: a reviewer's tools run no script from the repo (H293d). Each Bash entry in the review job's --allowedTools begins \`gh \` or \`git \`:"
+    echo "$file: a reviewer's tools run no script from the repo. Each Bash entry in the review job's --allowedTools begins \`gh \` or \`git \`:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi

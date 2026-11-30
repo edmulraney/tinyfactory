@@ -89,7 +89,7 @@ $printed
       "failure failure")
         status=0
         "$script_dir/ship.sh" --merged "$pr" || status=$?
-        # The first line says what a person must do (decisions A371a).
+        # The first line says what a person must do.
         retry gh pr comment "$pr" --body "Read below what the test of \`main\` printed, and file a ticket for what fails: the factory builds it.
 
 \`main\` failed once this pull request was merged with GitHub's merge button, and it already failed before the merge, so this pull request is not what broke it and nothing was taken back.
