@@ -3,12 +3,12 @@ import { defaultShouldDehydrateQuery, environmentManager, QueryClient } from "@t
 function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
-      // An answer the server read ahead is fresh when the page arrives, so the browser does not ask again at once.
+      // Data prefetched on the server stays fresh on arrival, so the browser does not refetch it at once.
       queries: { staleTime: 60_000 },
       dehydrate: {
-        // A server component starts a read and does not wait for it, so the read is handed to the browser still pending.
+        // Server components prefetch without awaiting, so pending queries are dehydrated too.
         shouldDehydrateQuery: (query) => defaultShouldDehydrateQuery(query) || query.state.status === "pending",
-        // Next.js reads its own errors to tell a dynamic page, and redacts what it shows the browser itself.
+        // Next.js inspects its own errors to detect dynamic rendering, and redacts errors itself.
         shouldRedactErrors: () => false,
       },
     },
@@ -17,11 +17,7 @@ function makeQueryClient() {
 
 let browserQueryClient: QueryClient | undefined;
 
-/**
- * The cache that client components read data through. The server makes a new one for each call, so
- * no answer crosses from one request into another; the browser keeps one for as long as the page is
- * open, so an answer read once is not read again by the next component that asks.
- */
+// A new client per server request, so no data leaks between requests; one shared client in the browser.
 export function getQueryClient(): QueryClient {
   if (environmentManager.isServer()) return makeQueryClient();
   browserQueryClient ??= makeQueryClient();

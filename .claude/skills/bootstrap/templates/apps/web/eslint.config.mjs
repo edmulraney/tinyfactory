@@ -7,20 +7,18 @@ import tailwind from "eslint-plugin-better-tailwindcss";
 const useTheIndex =
   "Import a module through its index.ts (@/domain/<module>). What several modules or screens share with no product knowledge goes in src/lib.";
 const pastTheIndex = { group: ["@/domain/*/**", "**/domain/*/**"], message: useTheIndex };
-// From one module's folder, a file in the folder beside it. A file of the module's own is imported
-// by its relative path (./key-cipher).
+// Matches `../other-module/file`. A module imports its own files by relative path (./key-cipher).
 const besideTheModule = { regex: "^\\.\\./[^./][^/]*/.+", message: useTheIndex };
 
 const folder = (name) => [`@/${name}`, `@/${name}/**`, `**/${name}`, `**/${name}/**`];
 
-// A later block for the same rule replaces an earlier one, so each folder's block carries every
-// pattern that holds for it.
+// A later block for the same rule replaces an earlier one, so each block lists every pattern for its files.
 const mayNotImport = (files, folders, message, ...more) => ({
   files,
   rules: { "no-restricted-imports": ["error", { patterns: [{ group: folders.flatMap(folder), message }, ...more] }] },
 });
 
-// Fails every file the block matches, for a file that is in no place the structure gives it.
+// Reports every file the block matches, by selecting its Program node.
 const misplaced = (files, ignores, message) => ({
   files,
   ignores,
@@ -30,17 +28,15 @@ const misplaced = (files, ignores, message) => ({
 const useTheClient =
   "Call outboundFetch in src/lib/outbound, which sets a time limit. fetch itself may only ask one of the app's own routes, by a path such as /api/races.";
 
-// A path that starts with one slash, as "/api/races" or `/api/races?query=${text}` does, asks the
-// app's own server. "//host" asks another host.
+// One leading slash ("/api/races", `/api/races?query=${text}`) is the app's own server; "//host" is another host.
 const ownRoute = (node) => {
   const start = node?.type === "Literal" ? node.value : node?.type === "TemplateLiteral" ? node.quasis[0].value.cooked : null;
   return typeof start === "string" && start.startsWith("/") && !start.startsWith("//");
 };
 
-// ARCHITECTURE.md, "External services": only the client may call fetch for an external service, so
-// none can be asked without its time limit; a component asks the app's own route with fetch
-// (decisions S688a). A selector cannot tell the global fetch from a variable of that name, so this
-// rule reads where each use of the name was declared.
+// Only outboundFetch may call an external service, so none is called without a timeout; fetch may
+// call the app's own routes (ARCHITECTURE.md, "External services"; decisions S688a). A selector
+// cannot tell the global fetch from a variable of that name, so this rule resolves each reference.
 const outboundOnly = {
   rules: {
     "fetch-own-routes-only": {
@@ -48,7 +44,7 @@ const outboundOnly = {
       create: (context) => ({
         "Program:exit"(program) {
           const global = context.sourceCode.getScope(program);
-          // A global the config declares, as the browser's are, resolves to it; one it does not stays unresolved.
+          // A global the config declares, as the browser's are, resolves to it; an undeclared one stays in `through`.
           const references = [...(global.set.get("fetch")?.references ?? []), ...global.through.filter(({ identifier }) => identifier.name === "fetch")];
           for (const { identifier } of references) {
             const call = identifier.parent;
@@ -61,16 +57,15 @@ const outboundOnly = {
   },
 };
 
-// ARCHITECTURE.md, "Types are the contract": an exported function of a module takes and returns
-// types that have a name. A type written inline in a signature is one a caller cannot name.
+// A caller cannot name a type written inline in an exported signature (ARCHITECTURE.md, "Types are the contract").
 const inlineObjectType = {
   selector:
     ":matches(ExportNamedDeclaration > FunctionDeclaration, ExportNamedDeclaration > VariableDeclaration > VariableDeclarator > ArrowFunctionExpression) > :matches(.params, .returnType) TSTypeLiteral",
   message: "An exported function of a module takes and returns named types. Declare this object type in the module's types.ts.",
 };
 
-// A selector cannot tell a function imported from a module from one such as setTimeout, so this
-// rule reads where the function's name was declared.
+// A selector cannot tell an imported function from a global such as setTimeout, so this rule resolves
+// the name's declaration.
 const namedContract = {
   rules: {
     "no-return-type-of-module": {
@@ -88,13 +83,12 @@ const namedContract = {
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
-  // src/proxy.ts is a screen's gate, which Next.js requires loose in src.
+  // src/proxy.ts guards the screens, and Next.js requires it directly in src.
   mayNotImport(
     ["src/app/**", "src/proxy.ts"],
     ["db"],
     "A screen does not touch the database. Call a use case of a module in src/domain.",
-    // A module's state.ts is pure, and a client component runs it in the browser, where the index
-    // would bring the database's code.
+    // A module's state.ts is pure and runs in the browser, where the index would bring the database's code.
     { group: [...pastTheIndex.group, "!@/domain/*/state"], message: useTheIndex },
   ),
   mayNotImport(
@@ -111,8 +105,7 @@ const eslintConfig = defineConfig([
     pastTheIndex,
     besideTheModule,
   ),
-  // A unit test has no database, so a module's test replaces the repository of each module its use
-  // cases call.
+  // A unit test has no database, so a module's test mocks the repository of each module its use cases call.
   mayNotImport(
     ["src/domain/**/*.test.ts"],
     ["app", "components"],
@@ -130,8 +123,7 @@ const eslintConfig = defineConfig([
     plugins: { "named-contract": namedContract },
     rules: { "named-contract/no-return-type-of-module": "error" },
   },
-  // A module's index says what the module answers in types of its own. A type or function forwarded
-  // from its repository or the database's folder would tie every caller to the table's shape.
+  // A type or function re-exported from a repository or src/db would tie every caller to the table's shape.
   {
     files: ["src/domain/*/index.ts"],
     rules: {
@@ -145,8 +137,8 @@ const eslintConfig = defineConfig([
       ],
     },
   },
-  // ARCHITECTURE.md, "Structure": a component has a file of its own, so a reader finds it by its
-  // name. shadcn ships several components in a file, and its files stay as generated.
+  // One component per file, so a reader finds it by name (ARCHITECTURE.md, "Structure"). shadcn ships
+  // several in a file, and its files stay as generated.
   {
     files: ["src/**/*.tsx"],
     ignores: ["src/components/ui/**"],
@@ -159,41 +151,35 @@ const eslintConfig = defineConfig([
   ),
   misplaced(["src/domain/*"], [], "A file of src/domain belongs to a module: move it to src/domain/<module>."),
   misplaced(["src/lib/*"], [], "Each helper in src/lib is a folder: move this file to src/lib/<name>/index.ts."),
-  // DESIGN.md as a failing check. The theme in src/app/globals.css defines the only colours and
-  // sizes that exist, and a screen composes shadcn's components without restyling them.
+  // DESIGN.md as a check: src/app/globals.css defines the only colours and sizes, and a screen
+  // composes shadcn's components without restyling them.
   {
     files: ["src/**/*.{ts,tsx}"],
     plugins: { shadcn, "better-tailwindcss": tailwind },
     settings: { "better-tailwindcss": { entryPoint: "src/app/globals.css" } },
     rules: {
-      // Any class on a shadcn/ui component but its place and width, such as p-4 on a Button.
       "shadcn/no-restyle": [
         "error",
         {
-          // Where a component sits and how wide it is belongs to the screen. Its colour, type,
-          // spacing, shape, effects and motion are its own.
+          // The screen owns a component's position and width; the component owns its colour,
+          // type, spacing, shape, effects and motion.
           allow: ["layout"],
           // DESIGN.md: a raised surface is white. shadcn ships the tooltip in the page's grey.
           contracts: [{ pattern: "^ChartTooltipContent$", allow: ["layout", "bg-card"] }],
         },
       ],
-      // A colour outside the theme's tokens, such as bg-blue-500.
       "shadcn/no-raw-colors": "error",
-      // A one-off value, such as w-[437px].
       "shadcn/no-arbitrary-values": "error",
-      // An inline style. A value computed as the page runs is a custom property that a class
-      // reads, such as w-(--share).
+      // Pass a runtime value as a custom property that a class reads, such as w-(--share).
       "shadcn/no-inline-styles": "error",
-      // A class Tailwind does not know, such as rounded-huge.
       "shadcn/no-unknown-classes": "error",
-      // A class built from a variable, such as `m-${size}`, which Tailwind never generates.
+      // Tailwind never generates a class built from a variable, such as `m-${size}`.
       "shadcn/require-static-classes": "error",
-      // Two classes that fight, such as p-2 p-4.
       "better-tailwindcss/no-conflicting-classes": "error",
     },
   },
-  // shadcn's components are written by its CLI, which uses one-off values and inline styles and
-  // styles one component inside another. Leave them as generated.
+  // shadcn's CLI writes these with one-off values, inline styles and restyled nested components.
+  // Leave them as generated.
   {
     files: ["src/components/ui/**"],
     rules: { "shadcn/no-restyle": "off", "shadcn/no-arbitrary-values": "off", "shadcn/no-inline-styles": "off" },

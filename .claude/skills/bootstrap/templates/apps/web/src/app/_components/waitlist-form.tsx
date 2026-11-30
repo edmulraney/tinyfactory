@@ -9,7 +9,7 @@ import type { JoinResult } from "@/domain/waitlist";
 
 import { join } from "../actions";
 
-const REFUSED: Record<Exclude<JoinResult["status"], "joined">, string> = {
+const ERROR_MESSAGES: Record<Exclude<JoinResult["status"], "joined">, string> = {
   "invalid email": "Enter an email address, such as name@example.com.",
   unavailable: "We could not save your address just now. Try again in a moment.",
 };
@@ -22,7 +22,7 @@ export function WaitlistForm() {
   }
 
   return (
-    // noValidate: the module decides what an email address is, and the browser's own check would answer first.
+    // noValidate: the module validates the address, and the browser's validation would run first.
     <form action={submit} noValidate className="flex w-full max-w-sm flex-col gap-3 text-left">
       <Label htmlFor="email">Email</Label>
       <Input
@@ -31,11 +31,11 @@ export function WaitlistForm() {
         type="email"
         autoComplete="email"
         aria-invalid={result?.status === "invalid email" ? true : undefined}
-        aria-describedby={result ? "email-refused" : undefined}
+        aria-describedby={result ? "email-error" : undefined}
       />
       {result && (
-        <p id="email-refused" role="alert" className="text-sm text-destructive">
-          {REFUSED[result.status]}
+        <p id="email-error" role="alert" className="text-sm text-destructive">
+          {ERROR_MESSAGES[result.status]}
         </p>
       )}
       <Button type="submit" disabled={pending}>

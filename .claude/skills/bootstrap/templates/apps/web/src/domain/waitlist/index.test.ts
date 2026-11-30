@@ -25,7 +25,7 @@ describe("joinWaitlist", () => {
     expect(recordUsage).toHaveBeenCalledExactlyOnceWith("waitlist joined");
   });
 
-  it("answers an address already on the list like a new one, and records nothing", async () => {
+  it("returns joined for an address already on the list, and records nothing", async () => {
     vi.mocked(insertEntry).mockResolvedValue(false);
     expect(await joinWaitlist("ada@example.com")).toEqual({ status: "joined" });
     expect(recordUsage).not.toHaveBeenCalled();
@@ -39,13 +39,13 @@ describe("joinWaitlist", () => {
     ["no dot after the @", "ada@example"],
     ["a space inside", "ada lovelace@example.com"],
     ["more than 254 characters", `${"a".repeat(243)}@example.com`],
-  ])("refuses %s and saves nothing", async (_, posted) => {
-    expect(await joinWaitlist(posted)).toEqual({ status: "invalid email" });
+  ])("rejects %s and saves nothing", async (_, input) => {
+    expect(await joinWaitlist(input)).toEqual({ status: "invalid email" });
     expect(insertEntry).not.toHaveBeenCalled();
     expect(recordUsage).not.toHaveBeenCalled();
   });
 
-  it("answers unavailable when the database cannot be reached, and logs why", async () => {
+  it("returns unavailable when the database cannot be reached, and logs the error", async () => {
     vi.mocked(insertEntry).mockRejectedValueOnce(new Error("connect ECONNREFUSED"));
     const log = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await joinWaitlist("ada@example.com")).toEqual({ status: "unavailable" });
