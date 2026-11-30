@@ -1,0 +1,72 @@
+{
+  "pr": 726,
+  "issue": 718,
+  "facts": {
+    "pr": 726,
+    "issue": 718,
+    "title": "feat: Check that a preview never uses production's database",
+    "branch": "feat/718-preview-never-uses-production-database",
+    "outcome": "merged",
+    "merged_at": "2026-11-30T15:43:27Z",
+    "fix_rounds": 0,
+    "owner_rounds": 1,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": [
+          {
+            "assumes": "When Neon's branching is off, Vercel's integration creates no database branch named `preview/<git branch>`, so a missing branch is a reliable sign that the preview used the project's DATABASE_URL.",
+            "if_wrong": "If Neon makes the branch under another name or also when branching is off, the new ci.yml check fails good previews or passes previews built on production's database. The second case would write test data into production without anyone noticing."
+          },
+          {
+            "assumes": "With \"Create Database Branch For Deployment: Preview\" on but \"Require Active Resource Before Deploy\" off, a preview still gets its branch's DATABASE_URL, not production's, so the missing-branch test in ci.yml (M718) covers every way a preview reaches production's database.",
+            "if_wrong": "Neon makes the branch late, so the check in ci.yml passes, while the build has already read production's DATABASE_URL. Playwright then writes into live data, and nothing reports it until setup is run again."
+          }
+        ]
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 4.38,
+    "turns": 114
+  },
+  "lesson": {
+    "summary": "Have Fred check a provider's documentation before he builds a check that depends on how that provider behaves. If the documentation doesn't settle it, he builds the rest and files a ticket for that step. #726's `ci.yml` step guessed how Neon names a preview's database branch, and the owner had it removed.",
+    "title": "Base a check on a provider's behaviour on its documentation",
+    "cause": "skill-missing",
+    "detail": "Ticket #718 asked for two things. First, setup checks Neon's two preview settings. Second, `ci.yml` fails a preview whose DATABASE_URL is production's. For the second half, Fred judged by whether a Neon branch named `preview/<git branch>` exists. That rule rests on two claims about Neon: what it names the branch, and when it creates it. Fred never checked either. His session made 54 tool calls and none were WebFetch or WebSearch. His tests used stand-in answers that matched his own guess, so they could not catch a wrong guess. Adam passed the change but listed both claims as assumptions. The factory showed them to the owner, as it should. The owner sent the pull request back: keep the setup half, and remove the `ci.yml` step, its test and its decision rows until it can be proven on a real project. Fred's fix round removed them, both reviewers passed again, and the owner approved. The factory's assumption gate worked. The waste came earlier: the factory-engineer skill never tells Fred to confirm a provider's behaviour before building on it.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/726",
+      "https://github.com/edmulraney/tinyfactory/pull/726#pullrequestreview-6114622346",
+      "https://github.com/edmulraney/tinyfactory/issues/718",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46446349826"
+    ],
+    "change": {
+      "kind": "skill",
+      "target": ".claude/skills/factory-engineer/SKILL.md",
+      "proposal": "Add a bullet under step 5 (Verify it): \"A step that judges by how an outside service behaves, such as a name the service gives or what a setting does, cites that service's documentation in its decision row. When the documentation does not say, build the rest and file a ticket for that step, as step 2 says.\" The standard engineering solution is to check the vendor's documentation, or to run a contract test against the real service. The factory cannot run a contract test here because it holds no Neon or Vercel credential, so this rule points Fred to the documentation.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "The owner's fix round cost $0.74 in 3 sessions: Fred's fix at $0.29 over 188 s, Adam at $0.21 over 21 s, and Ryan at $0.24 over 19 s. That is 228 s, about 3.8 minutes. On top of that came the share of Fred's $2.45 build session that went into the `ci.yml` half, which was then thrown away. The owner also reviewed twice, and the ticket used 68 Actions minutes against a budget of 60.",
+      "minutes": 3.8,
+      "kind": [
+        "lost-work",
+        "lost-money"
+      ]
+    },
+    "saves": "The fix round: $0.74 and about 3.8 minutes of sessions, plus the owner's second review, which ran from 15:11 to 15:41, about 30 minutes. It would also have saved the part of Fred's $2.45 session spent on the step that was dropped, and some of the 8 Actions minutes the ticket ran over its budget of 60.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
