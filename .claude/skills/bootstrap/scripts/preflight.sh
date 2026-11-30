@@ -34,7 +34,7 @@ if command -v gh >/dev/null; then
   for command in "variable set" "variable list" "project list" "project link"; do
     # Read whole before it is matched: a grep that stops at its first match would end gh with a broken pipe.
     # shellcheck disable=SC2086
-    help=$(gh $command --help 2>/dev/null) || true
+    help=$(gh $command --help 2>/dev/null)
     if ! grep -q "^ *gh $command " <<<"$help"; then
       bad "gh is too old for setup: it has no 'gh $command'" \
           "install a current gh from https://cli.github.com (on Debian or Ubuntu, from its apt repository, not the distribution's package)"
