@@ -1,0 +1,71 @@
+{
+  "pr": 725,
+  "issue": 721,
+  "facts": {
+    "run": 46440751305,
+    "workflow": "fix",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46440751305",
+    "conclusion": "success",
+    "pr": 725,
+    "issue": 721,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.29,
+    "turns": 10,
+    "changed_by": {
+      "pr": 711,
+      "issue": 694,
+      "title": "chore: bring in shorter documents and fewer style checks",
+      "assumptions": {
+        "adam": [],
+        "ryan": [
+          {
+            "assumes": "Neon's GET …/auth/domains returns `{\"domains\": []}` for a branch that trusts no address, not a null or missing `domains`.",
+            "if_wrong": "`jq '.domains[].domain'` fails on a fresh branch. sign-in.sh then stops on every run with \"Neon would not show the addresses\", and production's address is never trusted."
+          },
+          {
+            "assumes": "Neon's POST …/auth/domains accepts `domain` as a full origin with `https://` and `auth_provider`. This matches what vercel.sh stores and the list example in Neon's docs.",
+            "if_wrong": "Neon refuses the address, or stores it in a different form. Then the read-back match fails and setup stops, so nobody can sign in on production."
+          }
+        ]
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "fix",
+        "step": "Is there a round to run, and who built the pull request?",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The fix workflow's first run since #711 did what that pull request claimed for a round started by failed checks: begin-fix-round.sh took the new owner-review-file argument, the round began, and Fred's write through the new hook command went ahead. Nothing needs changing, but this run had no owner review, so the owner's-round path (owner-review.txt and the skill-write gate) is still untested.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #711 made two changes to fix.yml. It passes \"$RUNNER_TEMP/owner-review.txt\" as a fourth argument to begin-fix-round.sh, and it adds `--owner-review <file>` to the allow-skill-write.sh PermissionRequest hook in AGENT_SETTINGS. In run 46440751305 the step \"Is there a round to run, and who built the pull request?\" succeeded: it wrote 152 lines of failed checks, started fix round 1 of 3 on #725 for Fred, and set the status. The settings Fred's session ran with held the new hook command. That session wrote factory/decisions/721.md with no problem, pushed one commit and finished in 52 s for $0.29. The owner had not asked for changes, so begin-fix-round.sh had no owner review to write to owner-review.txt, and the hook never had to decide on a write to a skill file. That part of the change was not reached. Ryan's assumptions on #711 are about Neon in sign-in.sh, not this workflow.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46440751305",
+      "https://github.com/edmulraney/tinyfactory/pull/711",
+      "https://github.com/edmulraney/tinyfactory/pull/725"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Nothing: the round succeeded in one session of 52 s that cost $0.29.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing; there was no fault to save.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
