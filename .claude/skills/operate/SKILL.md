@@ -21,7 +21,7 @@ Comment only for what happened at one moment and stays true: a permission the ow
 
 ## Starting tickets
 
-1. **Start each ticket in the queue** with the `promote` skill as soon as the points below allow it. Five are built or checked at once, and none starts while five pull requests wait for the owner (`factory/scripts/in-flight.sh` lists both); the rest wait with `ready`, and the factory starts the one highest in the board's Backlog column when a place frees (`factory/decisions.md` [T335a](../../../factory/decisions/335.md)). One that misses its bar is brought to it, or, when what it misses is the owner's, waits for them in the state issue.
+1. **Start each ticket in the queue** with the `promote` skill as soon as the points below allow it. Those waiting with `ready` start, highest in the board's Backlog column first, when a place frees (`factory/decisions.md` [T335a](../../../factory/decisions/335.md)). One waiting for the owner goes in the state issue.
 2. **Choose tickets that share no file:** read each for the scripts, skills and documents it names, and start the second of two that share one when the first has merged.
 3. **Start alone** a ticket that rewrites what every merge goes through (the merge scripts, the workflow that runs the checks).
 4. **A fix for something in "What breaks" goes first.**
@@ -50,7 +50,7 @@ Then start the next ticket, and file a proof ticket (the `ticket` skill) for any
 
 **Telling the owner.** Only when something needs them, merged or broke. One message for one event: what happened, what you did about it, and what you need from them as one action ("approve #148").
 
-**When the owner has left you a queue,** leave work out only for a question that is theirs alone: the product's purpose, money, a secret, what cannot be undone. A comparison, a check or where a value is kept is work: do it, and write the choice and why in the ticket it shapes.
+**When the owner has left you a queue,** a comparison, a check or where a value is kept is work, not their question (`CLAUDE.md`, "Decide, then say"): do it, and write the choice and why in the ticket it shapes.
 
 ## What breaks
 
@@ -58,7 +58,7 @@ Each row's ticket was filed to remove the need for you to act; read whether its 
 
 | Symptom | How to confirm | What to do | Ticket |
 |---|---|---|---|
-| A build ends with no pull request ready for review | The comment on the ticket; the last entry's `terminal_reason` and `result` in `issue-<n>/` on the `sessions` branch | Do what the comment's first line says: nothing, add `ready` again, or split the ticket ([A467b](../../../factory/decisions/467.md)) | #69, #467 |
+| A build ends with no pull request ready for review | The comment on the ticket; the last entry's `terminal_reason` and `result` in `issue-<n>/` on the `sessions` branch | Do what the comment's first line says ([A467b](../../../factory/decisions/467.md)) | #69, #467 |
 | A pull request conflicts with `main` | `gh pr view <n> --json mergeable` | A merge starts its fix round, not one of the three. If none started: `gh workflow run fix.yml -f pr=<n>`, unless it waits to merge ([M485c](../../../factory/decisions/485.md)) | #89, #124 |
 | A fix round ran for seconds and pushed nothing | Its log says "Skipping action due to workflow validation" | `gh workflow run fix.yml -f pr=<n>` | #89, #142 |
 | A fix round was announced and never ran | The pull request's next comment starts "Start the fix round again", and the `fix` run failed at its first step | `gh workflow run fix.yml -f pr=<n>` | #433 |
@@ -80,11 +80,11 @@ Anything you do to the repo or a pull request that the factory should have done:
 
 **Merging a conflict by hand,** only when no fix round is left or one pushed nothing:
 
-1. Clone the repo into a new folder outside your working copy and check out the pull request's branch.
+1. In a new clone outside your working copy, check out the pull request's branch.
 2. `git merge origin/main`. Where both sides added lines, keep both.
 3. Run `pnpm lint` and `pnpm test`; fix only what the merge broke.
 4. Commit, and push to the pull request's branch. Never force-push.
 5. Correct what the merge made untrue: the pull request's description, and any ticket it lists that cites a decision or entry the merge changed.
-6. Delete the folder.
+6. Delete the clone.
 
 A pull request that waited for the owner still does.
