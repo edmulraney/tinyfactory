@@ -72,7 +72,7 @@ section() {
     | sed 's/<!--.*-->//g' | grep -v '^[[:space:]]*$' || true
 }
 
-# A ticket that does not follow its template is refused before a build (decisions H710c).
+# A ticket that does not follow its template is refused before a build.
 for heading in "${required[@]}"; do
   if [ -z "$(section "$heading")" ]; then
     echo "- Section \"## $heading\" is missing or empty."
