@@ -51,6 +51,13 @@ refused_in_part() {
   echo "[{\"id\":${1}1,\"conclusion\":\"success\",\"steps\":[{\"name\":\"Set up job\",\"conclusion\":\"success\"}]},{\"id\":${1}2,\"conclusion\":\"failure\",\"steps\":[]}]" > "$T/jobs-$1"
   printf '%s' "$refusal" > "$T/annotations-${1}2"
 }
+# chooser_refused <id> <workflow>: its first job, choose-runner (<id>1), never began and says why; its agent job (<id>2)
+# then ran on the owner's runner and passed.
+chooser_refused() {
+  a_run "$1" "$2" failure
+  echo "[{\"id\":${1}1,\"name\":\"choose-runner\",\"conclusion\":\"failure\",\"steps\":[]},{\"id\":${1}2,\"name\":\"$2\",\"conclusion\":\"success\",\"steps\":[{\"name\":\"Set up job\",\"conclusion\":\"success\"}]}]" > "$T/jobs-$1"
+  printf '%s' "$refusal" > "$T/annotations-${1}1"
+}
 reruns() { grep '^gh run rerun' "$T/calls" | sed 's/ --failed$//' | tr '\n' ';'; }
 
 scenario "runs each refused run again, oldest first, and no run that started"
@@ -80,6 +87,16 @@ run "$scripts/rerun-refused.sh"
 expect_status 0
 [ "$(reruns)" = "gh run rerun 504;gh run rerun 505;gh run rerun 506;" ] || fail "expected runs 504, 505 and 506 run again, got: $(reruns)"
 expect_call "gh run rerun 505 --failed"
+
+scenario "leaves a run whose refused job is choose-runner, as its agent job ran on the owner's runner, and searches on past it"
+github
+refused 506 retro
+chooser_refused 505 implement
+refused 504 approve-merge
+a_run 503 ci success
+run "$scripts/rerun-refused.sh"
+expect_status 0
+[ "$(reruns)" = "gh run rerun 504;gh run rerun 506;" ] || fail "expected runs 504 and 506 run again and not 505, got: $(reruns)"
 
 scenario "leaves an earlier outage when its runs are all that is refused"
 github
@@ -192,6 +209,17 @@ run "$scripts/rerun-refused.sh"
 expect_status 0
 expect_no_call "gh run rerun"
 expect_output "nothing to run again"
+
+scenario "does not end the search at a run whose jobs never began for another reason"
+github
+refused 506 retro
+refused 505 ci
+printf 'The job was not acquired by a runner.' > "$T/annotations-5051"
+refused 504 approve-merge
+a_run 503 ci success
+run "$scripts/rerun-refused.sh"
+expect_status 0
+[ "$(reruns)" = "gh run rerun 504;gh run rerun 506;" ] || fail "expected runs 504 and 506 run again, got: $(reruns)"
 
 scenario "leaves a refused run of flag-idle, the look that calls this, and runs again those refused with it"
 github
