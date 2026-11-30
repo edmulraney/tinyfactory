@@ -61,7 +61,7 @@ A ticket's rows go in a file of its own (`factory/decisions/<ticket>.md`), so th
 
 ## What a change here reaches
 
-A file listed in `.claude/skills/bootstrap/manifest.txt`, and every template, is copied into each project set up afterwards. Write it for a project: name no file, ticket or setting that only this repository has. What only this repository needs stays at the root, or is left out of a project by name in `scaffold.sh`.
+A file listed in `.claude/skills/bootstrap/manifest.txt`, and every template, is copied into each project set up afterwards; `templates/accounts/` only into a product with accounts. Write it for a project: name no file, ticket or setting that only this repository has. What only this repository needs stays at the root, or is left out of a project by name in `scaffold.sh`.
 
 ## Off limits
 

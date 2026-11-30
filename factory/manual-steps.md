@@ -26,7 +26,7 @@ When a merged pull request changes a setup script, `factory/scripts/apply-setup.
 | `github.sh` (repo settings, the ruleset on `main`) | Admin rights on the repo |
 | `preview-access.sh` | The owner's Vercel login, and admin rights on the repo to store the secret |
 | `database-key.sh` | The owner's Vercel login, a Neon sign-in approved in the browser, and admin rights on the repo to store the secret |
-| `sign-in.sh` | The owner's Vercel login, a Neon sign-in approved in the browser, and a GitHub login that reads the repo's variables |
+| `sign-in.sh` | The owner's Vercel login, a Neon sign-in approved in the browser, a GitHub login that reads the repo's variables, and admin rights on the repo to push the account module to `main` (decisions [S719e](decisions/719.md)) |
 | `agent-token.sh`, `board-token.sh`, `workflow-app.sh` | A browser approval by the owner, and admin rights on the repo to store the secret |
 
 ## Human-only (technical limits)

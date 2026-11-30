@@ -146,7 +146,11 @@ fi
 # Seed files start from the factory's templates; a project edits its copies afterwards. The app's
 # seeds go only into an app this run made: a project may since have replaced them (decisions S590d).
 (cd "$templates" && find . -type f | sed 's|^\./||') | while IFS= read -r seed; do
-  case "$seed" in apps/*) [ "$fresh" = yes ] || continue ;; esac
+  case "$seed" in
+    apps/*) [ "$fresh" = yes ] || continue ;;
+    # sign-in.sh copies these, into a product with accounts alone (decisions S719b).
+    accounts/*) continue ;;
+  esac
   if [ ! -e "$seed" ]; then
     mkdir -p "$(dirname "$seed")"
     sed "s/{{name}}/$name/g" "$templates/$seed" > "$seed"
