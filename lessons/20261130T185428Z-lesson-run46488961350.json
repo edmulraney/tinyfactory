@@ -1,0 +1,101 @@
+{
+  "pr": 771,
+  "issue": 767,
+  "facts": {
+    "run": 46488077885,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46488077885",
+    "conclusion": "success",
+    "pr": 771,
+    "issue": 767,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.63,
+    "turns": 32,
+    "changed_by": {
+      "pr": 765,
+      "issue": 755,
+      "title": "feat: send agent jobs to GitHub when the owner's runner stops",
+      "assumptions": {
+        "adam": [
+          {
+            "assumes": "GitHub reads `vars` for a job when it starts that job, not when it creates the run.",
+            "if_wrong": "A build or fix round that waited in its concurrency group behind another run reads an old heartbeat and runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          },
+          {
+            "assumes": "GitHub reads `vars` for a job when that job starts, not when it creates the run, as the new comment in ci.yml says.",
+            "if_wrong": "A build or fix round that waited in its concurrency group reads an old heartbeat and runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          },
+          {
+            "assumes": "GitHub reads `vars` for each job as that job starts, not once when it creates the run. The code still relies on this, though the ci.yml comment that claimed it is gone.",
+            "if_wrong": "`e2e` starts minutes after its run, behind `checks` and the preview, so every review runs, billed, on GitHub's runner while the owner's runner is up. A build that waited in its group does too. Nothing reports it."
+          }
+        ],
+        "ryan": [
+          {
+            "assumes": "GitHub gives a job its `vars` when it sends the job to a runner, not when it creates the run, so the time `e2e`'s first step notes is when its heartbeat was read (A755d).",
+            "if_wrong": "An `e2e` that waited for a runner overstates the heartbeat's age, so its review runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          },
+          {
+            "assumes": "GitHub gives a job its `vars` when the job starts, not when the run is created, so the time `e2e`'s first step notes is when its heartbeat was read.",
+            "if_wrong": "An `e2e` that waited for a runner overstates the heartbeat's age, so its review runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          }
+        ]
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "e2e",
+        "step": "Choose the owner's runner while its heartbeat is fresh, or GitHub's",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "e2e",
+        "step": "Note when the job started",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "review",
+        "step": "Give the job a home folder of its own on the owner's runner",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Nothing needs doing: run 46488077885 never reached #765's heartbeat check because tinyfactory is public, so all three changed steps were skipped and the review ran on GitHub's hosted runner, as #765 claims; only a private project running `pnpm runner` can confirm when GitHub reads `vars`.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#765 changed `ci.yml` so that `review` runs on the owner's runner only while its heartbeat, `AGENT_RUNNER_SEEN`, is under 180 seconds old. `e2e` notes when it started and chooses the runner. `review` trusts the label only when it equals `vars.AGENT_RUNNER`. Every new step runs only when `github.event.repository.private && vars.AGENT_RUNNER` holds, or on a self-hosted runner. tinyfactory has been public since flag-public run 45065373419. So in run 46488077885, on #771, `e2e` skipped \"Note when the job started\" and \"Choose the owner's runner while its heartbeat is fresh, or GitHub's\". The `runs-on` expression in `review` fell back to `ubuntu-latest`. Its log shows \"Hosted Compute Agent\" and the image `ubuntu-26.04`, and it skipped \"Give the job a home folder of its own on the owner's runner\". That is what #765 claims for a public repository. The run succeeded, and Adam and Ryan reviewed #771. The heartbeat path itself was never reached. All five reviewer assumptions on #765 say GitHub reads `vars` when a job starts, not when it creates the run. GitHub's documentation does not say, and this public repository never runs `pnpm runner`, so no run here can confirm it. The first runs after #752 had the same limit.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46488077885",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46488077885/job/142092907841",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46488077885/job/142092995320",
+      "https://github.com/edmulraney/tinyfactory/pull/765",
+      "https://github.com/edmulraney/tinyfactory/pull/771",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/45065373419"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "None. The run's two sessions, $0.63 over 70 seconds and 32 turns (Adam $0.29 in 35 s, Ryan $0.34 in 35 s), bought both reviews of #771, and #765's change caused no fault.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing. No change is proposed, and #765's change lost $0 and 0 minutes on this run.",
+    "repeats": [
+      "20261130T184922Z-lesson-run46486996723.json",
+      "20261130T181104Z-lesson-run46480784243.json",
+      "20261130T180942Z-lesson-run46480799386.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
