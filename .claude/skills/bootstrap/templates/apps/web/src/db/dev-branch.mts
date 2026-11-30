@@ -13,7 +13,7 @@ const OWN_ENV_FILE = ".env.local";
 const ROOT = resolve("../..");
 const VERCEL = ["--yes", "vercel@latest"];
 const NEONCTL = ["--yes", "neonctl@latest"];
-// Set by Neon's integration, for production's database, or by Vercel itself (decisions S717j).
+// Set by Neon's integration, for production's database, or by Vercel itself (decisions S717i).
 const PLATFORM_VARIABLE = /^(DATABASE_URL|PG|POSTGRES_|NEON_|VITE_NEON_|VERCEL)/;
 
 // Once the file exists, neither Vercel nor Neon is called (decisions S717d).
@@ -39,11 +39,8 @@ if (!existsSync(ENV_FILE)) {
   const project = development.NEON_PROJECT_ID;
   if (!project) throw new Error("The Vercel project's Development variables hold no NEON_PROJECT_ID");
 
-  // neonctl signs in with NEON_API_KEY when the Development variables hold one, and through the
-  // browser otherwise (decisions S717h). `me` is its only command that never starts a sign-in.
-  const key = development.NEON_API_KEY;
-  const env = { ...process.env, ...(key ? { NEON_API_KEY: key } : {}) };
-  const neonctl = (args: string[], stdio: StdioOptions) => execFileSync("npx", [...NEONCTL, ...args], { encoding: "utf8", stdio, env });
+  const neonctl = (args: string[], stdio: StdioOptions) => execFileSync("npx", [...NEONCTL, ...args], { encoding: "utf8", stdio });
+  // `me` is neonctl's only command that never starts a sign-in.
   try {
     neonctl(["me"], "ignore");
   } catch {
@@ -69,7 +66,7 @@ if (!existsSync(ENV_FILE)) {
   const missing = Object.keys(branch).filter((variable) => !branch[variable]);
   if (missing.length > 0) throw new Error(`Neon gave no value for ${missing.join(", ")}, so ${ENV_FILE} was not written`);
 
-  // `next dev` reads this file before `.env.local`, so a variable the developer set there is left out (decisions S717i).
+  // `next dev` reads this file before `.env.local`, so a variable the developer set there is left out (decisions S717h).
   const own = existsSync(OWN_ENV_FILE) ? parseEnv(readFileSync(OWN_ENV_FILE, "utf8")) : {};
   const copied = Object.entries(development).filter(([variable]) => !PLATFORM_VARIABLE.test(variable) && !(variable in own));
   writeFileSync(ENV_FILE, [...copied, ...Object.entries(branch)].map(([variable, value]) => `${variable}="${value}"\n`).join(""));

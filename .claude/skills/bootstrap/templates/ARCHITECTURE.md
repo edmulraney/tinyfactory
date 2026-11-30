@@ -100,7 +100,7 @@ The version under the waitlist is the example of data a client component reads.
 - **A preview never shares production's database.** Rejected, because a migration would run on live data before review, tests would write into real data, and two pull requests' schema changes would collide.
 - **Neon Auth** is inside the same database, switched on at setup by `sign-in.sh` ([S287a](factory/decisions/287.md)). The app reads its URL from `NEON_AUTH_BASE_URL` and signs cookies with `NEON_AUTH_COOKIE_SECRET`.
 - **`pnpm dev` keeps the Neon branch `dev/<username>`,** through `src/db/dev-branch.mts`, and migrates it on each run ([S717a](factory/decisions/717.md)). The first run signs in to Vercel and Neon and writes `.env.development.local`, which `next dev` alone reads ([S717b](factory/decisions/717.md)); delete the file to have it written again.
-- **A variable the app needs on a local run is set for Development on the Vercel project.** The first run copies it, unless the developer's `.env.local` holds one of that name ([S717i](factory/decisions/717.md)).
+- **A variable the app needs on a local run is set for Development on the Vercel project.** The first run copies it, unless the developer's `.env.local` holds one of that name ([S717h](factory/decisions/717.md)).
 - **`GET /api/health`** answers `{ "status": "ok", "commit": … }` in every environment, never cached. The factory reads `commit`, the SHA the deployment was built from, to learn that a merge is live. It is `"unknown"` where the platform provides none, as on a local run.
 
 ## Database

@@ -30,7 +30,7 @@ beforeEach(() => {
   mkdirSync(join(root, "apps/web"), { recursive: true });
   process.chdir(join(root, "apps/web"));
 
-  execFileSync.mockReset().mockImplementation((_npx: string, [, tool, ...args]: string[], options: { cwd: string; env: NodeJS.ProcessEnv }) => {
+  execFileSync.mockReset().mockImplementation((_npx: string, [, tool, ...args]: string[], options: { cwd: string }) => {
     const command = args.join(" ");
     calls.push(`${tool} ${command}`);
     if (tool === "vercel@latest") {
@@ -43,7 +43,7 @@ beforeEach(() => {
       return "";
     }
     if (command === "auth") neon.signedIn = true;
-    else if (!neon.signedIn && !options.env.NEON_API_KEY) throw new Error("Not signed in");
+    else if (!neon.signedIn) throw new Error("Not signed in");
     else if (command.startsWith("branches list")) return JSON.stringify(neon.branches.map((name) => ({ name })));
     else if (command.startsWith("branches create")) neon.branches.push(valueOf(args, "--name"));
     else if (command.startsWith("connection-string")) return `postgres://${args[1]}.example/app\n`;
@@ -139,14 +139,6 @@ it("signs in to Neon through the browser when nobody is signed in", async () => 
   neon.signedIn = false;
   await runScript();
   expect(calls).toContain("neonctl@latest auth");
-  expect(written().DATABASE_URL).toBe(`postgres://${branch}.example/app`);
-});
-
-it("signs in to Neon with the key the Development variables hold, and starts no browser sign-in", async () => {
-  neon.signedIn = false;
-  development.NEON_API_KEY = "key";
-  await runScript();
-  expect(calls).not.toContain("neonctl@latest auth");
   expect(written().DATABASE_URL).toBe(`postgres://${branch}.example/app`);
 });
 
