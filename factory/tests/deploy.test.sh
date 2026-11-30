@@ -20,7 +20,7 @@ a_project() {
     case "$*" in
       "api user "*) json "{\"login\":\"owner\"}" "$@" ;;
       "api repos/owner/shop/commits/main "*) json "{\"sha\":\"'"$main"'\"}" "$@" ;;
-      "variable get PRODUCTION_URL -R owner/shop") echo https://shop.example ;;
+      "api repos/owner/shop/actions/variables/PRODUCTION_URL "*) json "{\"value\":\"https://shop.example\"}" "$@" ;;
       "api repos/{owner}/{repo}/commits/'"$main"'/statuses "*) json "[]" "$@" ;;
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;
     esac'

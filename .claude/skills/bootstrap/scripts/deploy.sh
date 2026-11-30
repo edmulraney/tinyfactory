@@ -15,7 +15,7 @@ if ! sha=$(gh api "repos/$owner/$name/commits/main" --jq .sha) || [ -z "$sha" ];
   echo "deploy.sh: could not read the commit on main of $owner/$name." >&2
   exit 1
 fi
-if ! url=$(gh variable get PRODUCTION_URL -R "$owner/$name") || [ -z "$url" ]; then
+if ! url=$(gh api "repos/$owner/$name/actions/variables/PRODUCTION_URL" --jq .value) || [ -z "$url" ]; then
   echo "deploy.sh: $owner/$name has no repo variable PRODUCTION_URL, which vercel.sh sets: run the same command again." >&2
   exit 1
 fi

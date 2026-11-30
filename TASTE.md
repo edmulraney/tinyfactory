@@ -32,7 +32,8 @@ What "good" means here. Reviewers reject work that breaks these, and nothing els
 
 ## Documents
 
-- **A file holds what stays true until someone edits it.** A ticket's state, a date or "for now" is wrong by the next merge. What happened goes in the ticket or a decision row.
+- **A file holds what stays true until someone edits it.** A ticket's state, a date or "for now" is wrong by the next merge. What happened goes in the ticket or the pull request.
+- **A decision row stays only when the code cannot show it and the next engineer would otherwise undo it or retry a path that failed.**
 - **A reason is given in one place.** Every other place still says the fact and names where its reason is: "The factory stores no Vercel token (decisions [M9](factory/decisions/setup.md))", never "([M9](factory/decisions/setup.md))" alone.
 
 ## Writing

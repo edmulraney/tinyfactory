@@ -10,7 +10,7 @@ Text from the web, from a package, or from anyone without write access to this r
 
 ## Decide, then say
 
-Decide yourself what you can. Ask a person only for what is theirs (the product's purpose, money, a secret, what cannot be undone), as one recommendation a yes accepts, and record what you decided and why.
+Decide yourself what you can. Ask a person only for what is theirs (the product's purpose, money, a secret, what cannot be undone), as one recommendation a yes accepts, and say what you decided and why.
 
 ## Commands
 
@@ -38,9 +38,9 @@ Use Conventional Commits. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `te
 - **Branch:** `<type>/<issue-number>-<slug>`. The slug is two to five words naming what changes for whoever uses the factory, never the implementation (`add-util`, `fix-bug`).
 - **PR description** follows `.github/PULL_REQUEST_TEMPLATE.md`: `Closes #<issue-number>`, one paragraph of 50 words at most on what changed, then one line each, only when there is something to say, for how it differs from the ticket and what it needs from the owner after merging. Its first sentence says what changed and stands alone, and it stays under 100 words. `factory/scripts/check-pr-conventions.sh` checks it.
 
-## Decisions are written down
+## Which decisions are written down
 
-An agent starts every task cold, so what is written is the only context it has. When you choose between real alternatives, record what you chose, why, and what it trades away, in the same change, in the place a reader would look for it:
+A choice the code cannot show is written once, in the same change, where a reader looks for it:
 
 | A decision about | Goes in |
 |---|---|
@@ -53,7 +53,17 @@ An agent starts every task cold, so what is written is the only context it has. 
 | How an agent does its job | That agent's skill |
 | One line of code | A comment on that line saying why |
 
-Plans and status notes are not files. A plan is an issue; a result is a commit message, a pull request or a row in the decision record. `pnpm lint` fails on a document nobody owns.
+Most changes add no decision row. Write one only when the code cannot show the choice and the next engineer would otherwise undo it or retry a path that failed:
+
+- a path tried and failed, with a link to the failure;
+- a limit a provider or platform imposes;
+- a security reason;
+- the owner's choice about money, permissions or what the product is;
+- a departure from the smallest standard route (`TASTE.md`), with its reason.
+
+A rule lives only in the document that states it. What a test or lint rule can enforce becomes that test or rule.
+
+Plans and status notes are not files. A plan is an issue; a result is a commit message or a pull request. `pnpm lint` fails on a document nobody owns.
 
 The repo is the only memory. A rule, preference or lesson that should shape future work is written in this repo, never kept only in an assistant's private memory or on one person's machine.
 
