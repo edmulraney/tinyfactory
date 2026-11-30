@@ -50,7 +50,7 @@ Then start the next ticket, and file a proof ticket (the `ticket` skill) for any
 
 **Telling the owner.** Only when something needs them, merged or broke. One message for one event: what happened, what you did about it, and what you need from them as one action ("approve #148").
 
-**A run the owner handed over** leaves work out only for a question that is theirs alone: the product's purpose, money, a secret, what cannot be undone. A comparison, a check or where a value is kept is work: do it, and write the choice and why in the state issue.
+**A run the owner handed over** leaves work out only for a question that is theirs alone: the product's purpose, money, a secret, what cannot be undone. A comparison, a check or where a value is kept is work: do it, and write the choice and why in the ticket it shapes.
 
 ## What breaks
 
