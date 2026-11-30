@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs a pull request's reviews as Claude sessions side by side, and posts each verdict after (decisions A427a).
+# Runs a pull request's reviews as Claude sessions side by side, and posts each verdict after.
 # Usage: review.sh context <pr-number>
 #          Writes what a reviewer reads from GitHub to $RUNNER_TEMP/github, as thread.sh prints it: the pull request's
 #          title, description, comments and reviews as pull-request.md, and the text and comments of each ticket it

@@ -20,7 +20,7 @@ case "$whose" in
   owner)
     # The id goes into the filter below, so anything that is not one is refused.
     [[ "$head" =~ ^[0-9]*$ ]] || { echo "$usage" >&2; exit 2; }
-    # A record names the review its round was begun for (decisions A396b), so the marker without one matches every record.
+    # A record names the review its round was begun for, so the marker without one matches every record.
     marker="<!-- factory:owner-round ${head:+$head }" ;;
   # A round for only a conflict is in neither count above: one at a head refuses another there.
   conflict)

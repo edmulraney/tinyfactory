@@ -23,7 +23,7 @@ install_factory_files() {
   while IFS= read -r path; do
     case "$path" in '' | '#'*) continue ;; esac
     # A file the factory owns inside the app comes from this repo where it holds the app, and from
-    # the seeds where it holds none, as the repo the factory is published from does (decisions S420h).
+    # the seeds where it holds none, as the repo the factory is published from does.
     from="$factory_root"
     case "$path" in apps/*) [ -e "$factory_root/$path" ] || from="$templates" ;; esac
     if [ ! -e "$from/$path" ]; then

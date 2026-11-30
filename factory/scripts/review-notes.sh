@@ -38,7 +38,7 @@ case "${1:-}" in
     made=""
     if [ -z "$ticket" ]; then
       # The engineer is told here, in a ticket read once a week, not in a skill read on every build.
-      # It looks for a note's owner itself (decisions A453).
+      # It looks for a note's owner itself, so that no note is built twice.
       body="## Change
 Apply the reviewers' notes: each is in a comment on this ticket headed by a reviewer's name and a pull request's number (\`factory/scripts/thread.sh <this ticket>\`); skip any other comment.
 

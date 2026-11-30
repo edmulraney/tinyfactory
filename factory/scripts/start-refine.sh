@@ -61,7 +61,7 @@ elif [ "$label" = ready ]; then
   refuse "the ready label that started this run is no longer on issue #$issue"
 fi
 
-# Peta does not run while the Claude usage limit holds every agent: usage-limit.sh runs this run again (decisions A395b).
+# Peta does not run while the Claude usage limit holds every agent: usage-limit.sh runs this run again.
 limit=$("$script_dir/usage-limit.sh" wait "$issue" "Peta's run on this idea") \
   || die "Whether the Claude usage limit holds every agent is not known, so Peta did not run for issue #$issue."
 [ -z "$limit" ] || refuse "$limit"

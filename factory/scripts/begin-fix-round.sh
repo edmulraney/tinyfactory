@@ -13,7 +13,7 @@ outputs="${GITHUB_OUTPUT:-/dev/null}"
 
 skip() { echo "go=false" >> "$outputs"; echo "no fix round: $1"; exit 0; }
 die() { echo "go=false" >> "$outputs"; echo "$1" >&2; exit 1; }
-# not_begun <what GitHub did not do> <message>: the pull request was told a round began, so it is told that none did (decisions A433).
+# not_begun <what GitHub did not do> <message>: the pull request was told a round began, so it is told that none did.
 not_begun() {
   # The first line says what a person must do.
   retry gh pr comment "$pr" --body "Start the fix round again on $fix_page.
@@ -36,7 +36,7 @@ read -r state author head branch marked draft <<<"$pull"
 # The engineer pushes to the branch and runs its code with the factory's credentials.
 [ "$author" = app/claude ] || skip "pull request #$pr was not opened by the factory, and is its author's to fix"
 
-# No fix round begins while the Claude usage limit holds every agent: usage-limit.sh runs this run again (decisions A395b).
+# No fix round begins while the Claude usage limit holds every agent: usage-limit.sh runs this run again.
 limit=$("$script_dir/usage-limit.sh" wait "$pr" "a fix round") \
   || die "Whether the Claude usage limit holds every agent is not known, so no fix round was begun for pull request #$pr."
 [ -z "$limit" ] || skip "$limit"
@@ -54,7 +54,7 @@ if [ -n "$owner" ]; then
   [ -z "$requested" ] || [ -z "$review_file" ] || cat "$review_file" >> "$failures"
 fi
 if [ -n "$requested" ]; then
-  # A request gets one owner's round, refused here as a round started while that one ran is queued behind it (decisions A396b).
+  # A request gets one owner's round, refused here as a round started while that one ran is queued behind it.
   answered=$("$script_dir/fix-rounds.sh" "$pr" owner "$requested") \
     || die "The owner's fix rounds of pull request #$pr could not be counted, so no fix round was begun."
   [ "$answered" -eq 0 ] || skip "the owner's fix round already ran for what $owner asked for on pull request #$pr, and pushed nothing: it waits for its owner"
