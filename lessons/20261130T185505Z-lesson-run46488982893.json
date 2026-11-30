@@ -1,0 +1,93 @@
+{
+  "pr": 765,
+  "issue": 755,
+  "facts": {
+    "run": 46486996723,
+    "workflow": "retro",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46486996723",
+    "conclusion": "success",
+    "pr": 765,
+    "issue": 755,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 2.22,
+    "turns": 46,
+    "changed_by": {
+      "pr": 765,
+      "issue": 755,
+      "title": "feat: send agent jobs to GitHub when the owner's runner stops",
+      "assumptions": {
+        "adam": [
+          {
+            "assumes": "GitHub reads `vars` for a job when it starts that job, not when it creates the run.",
+            "if_wrong": "A build or fix round that waited in its concurrency group behind another run reads an old heartbeat and runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          },
+          {
+            "assumes": "GitHub reads `vars` for a job when that job starts, not when it creates the run, as the new comment in ci.yml says.",
+            "if_wrong": "A build or fix round that waited in its concurrency group reads an old heartbeat and runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          },
+          {
+            "assumes": "GitHub reads `vars` for each job as that job starts, not once when it creates the run. The code still relies on this, though the ci.yml comment that claimed it is gone.",
+            "if_wrong": "`e2e` starts minutes after its run, behind `checks` and the preview, so every review runs, billed, on GitHub's runner while the owner's runner is up. A build that waited in its group does too. Nothing reports it."
+          }
+        ],
+        "ryan": [
+          {
+            "assumes": "GitHub gives a job its `vars` when it sends the job to a runner, not when it creates the run, so the time `e2e`'s first step notes is when its heartbeat was read (A755d).",
+            "if_wrong": "An `e2e` that waited for a runner overstates the heartbeat's age, so its review runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          },
+          {
+            "assumes": "GitHub gives a job its `vars` when the job starts, not when the run is created, so the time `e2e`'s first step notes is when its heartbeat was read.",
+            "if_wrong": "An `e2e` that waited for a runner overstates the heartbeat's age, so its review runs, billed, on GitHub's runner while the owner's runner is up. Nothing reports it."
+          }
+        ]
+      }
+    },
+    "changed_steps": [
+      {
+        "job": null,
+        "step": "Choose the owner's runner while its heartbeat is fresh, or GitHub's",
+        "conclusion": null
+      },
+      {
+        "job": "retro",
+        "step": "Give the job a home folder of its own on the owner's runner",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "retro",
+        "step": "Stop unless the account that started this run may write to the repository",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The first retro.yml run after pull request #765 skipped `choose-runner` and still ran `retro` on GitHub's runner, which the change promised for a repository without the owner's runner set up, but it never reached the heartbeat choice in `agent-runner.sh`. Nothing needs doing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "Pull request #765 changed retro.yml in three ways. First, it added a `choose-runner` job that runs `agent-runner.sh` only in a private repository with `AGENT_RUNNER` set. Second, it gave `retro` the condition `!cancelled()`, so a skipped `choose-runner` does not skip it, and made `retro` take its runner from `choose-runner`'s output, or `ubuntu-latest` when there is none. Third, it moved the home-folder step's condition to `runner.environment == 'self-hosted'`. In run 46486996723, a workflow_dispatch retro of #765 sent by `github-actions[bot]`, `choose-runner` was skipped because its condition did not hold. `retro` still ran, so `!cancelled()` worked. Its log shows GitHub's hosted image ubuntu-26.04, and the home-folder step was skipped, as it should be there. The write-access step passed. The heartbeat choice never ran, so the reviewers' shared assumption that GitHub reads `vars` when a job starts is still unconfirmed. Separately, the session went past its 40-turn limit at 46 turns and its step failed. The next step read the lesson from the saved result and saved it, so nothing was lost. #765 did not cause this.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46486996723",
+      "https://github.com/edmulraney/tinyfactory/pull/765"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing: the steps the run reached did what pull request #765 claimed, and the heartbeat choice was not reached.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Nothing: the changed steps cost no fix round, no lost session and no stop. The run's one session, 466 seconds and $2.22, did its own retro of #765.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: there was no fault, so no change would have saved any of the run's $2.22 or 466 seconds.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
