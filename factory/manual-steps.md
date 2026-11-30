@@ -47,16 +47,22 @@ A script starts each of these and waits; the human approves in a browser, or at 
 
 ## Agent jobs on the owner's runner
 
-Four jobs that run an agent (`implement`, `fix`, `retro`, `review`) run on GitHub's hosted runner, billed by the minute in a private repo, unless the repository variable `AGENT_RUNNER` names the label of a self-hosted runner, which GitHub bills nothing (`free-tier.md` [entry #426](free-tier/426.md); decisions [A1](decisions/setup.md), [A426a](decisions/426.md)). It is for a private repo only: a public repo's minutes are free, and there a stranger's pull request would start a review on the owner's machine. Nothing sets it up, because it needs a machine of the owner's and admin rights on the repo:
+Four jobs that run an agent (`implement`, `fix`, `retro`, `review`) run on GitHub's hosted runner, billed by the minute in a private repo, unless the repository variable `AGENT_RUNNER` names the label of a self-hosted runner, which GitHub bills nothing (`free-tier.md` [entry #426](free-tier/426.md); decisions [A1](decisions/setup.md), [A426a](decisions/426.md)). `pnpm runner`, which is `factory/scripts/runner.sh`, runs those jobs on the owner's machine until it is stopped (decisions [A744a](decisions/744.md)). It needs:
 
-1. Take a Linux x64 machine or virtual machine that stays on and is used for nothing else: an agent runs any command on it as the runner's user, and what one job leaves outside its home folder is there for the next (decision [A426c](decisions/426.md)). It needs Ubuntu, as GitHub's runner has, with `git`, `gh`, `jq` and `curl` installed, and `sudo` with no password for the runner's user, because the Playwright install adds system packages.
-1. On GitHub open the repo's Settings → Actions → Runners → New self-hosted runner, choose Linux and x64, and run on that machine the download and `./config.sh` commands the page prints. Keep the labels it offers; `self-hosted` is one of them.
-1. `sudo ./svc.sh install && sudo ./svc.sh start` in the runner's folder, so the runner starts again when the machine does.
-1. `gh variable set AGENT_RUNNER --body self-hosted`, in a session with the owner's login.
+- Docker running;
+- a `gh` login that administers the repository;
+- a private repository. In a public one a stranger's pull request could name the runner, so `pnpm runner` refuses it, the workflows do not read `AGENT_RUNNER` there, and `publicize-repo.sh` removes every runner first (decisions [A744c](decisions/744.md)).
 
-A runner takes one job at a time and the others wait, unbilled. For jobs to run side by side, repeat the second and third steps in another folder on the machine: two reviews and three builds can be due at once. While the machine is off every agent job waits, and GitHub cancels one that waited 24 hours. `factory/scripts/minutes.sh <day> <day>` shows what the four jobs were billed on a day. `gh variable delete AGENT_RUNNER` puts them back on GitHub's runner.
+What it does:
 
-These steps were written from GitHub's documentation and have not been run.
+1. It builds an image from GitHub's runner image (`factory/runner/Dockerfile`; decisions [A744b](decisions/744.md)).
+1. It registers two runners, or as many as `pnpm runner <count>` names. Each runs in a container that holds none of the machine's files and takes one job. When the job ends the container is gone, and a new one registers in its place.
+1. It sets `AGENT_RUNNER`, so the four jobs come to the machine (decisions [A744d](decisions/744.md)).
+1. It stops by itself when GitHub no longer says the repository is private.
+
+Ctrl-C stops it. It then deletes `AGENT_RUNNER`, unless another machine's runner is online, kills its containers and removes its runners from GitHub, so the next agent job runs on GitHub's runner.
+
+A job queued for the runner while the machine sleeps waits, unbilled, and GitHub cancels it after 24 hours. Checks and tests stay on GitHub's runner (decisions [A426b](decisions/426.md)). `factory/scripts/minutes.sh <day> <day>` shows what the four jobs were billed on a day.
 
 ## Gotchas (each one cost us time)
 

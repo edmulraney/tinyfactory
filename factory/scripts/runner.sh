@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Runs the repository's agent jobs on this machine until stopped, each job in a new container that
-# holds nothing of the machine's. While it runs, the variable AGENT_RUNNER sends those jobs here.
+# Runs the repository's agent jobs on this machine until stopped, each in a new container that holds nothing of it.
 # Usage: runner.sh [count]   (count: the jobs that may run at once, 2 unless given)
 #        Needs Docker running and a gh login that administers the repository.
-#        Refuses a repository that is not private: there a stranger's pull request could name the runner.
+#        While it runs, the repository variable AGENT_RUNNER sends those jobs here (decisions A744a, A744d).
+#        Refuses a repository that is not private: there a stranger's pull request could name the runner (A744c).
 set -euo pipefail
 
 count="${1:-2}"
@@ -20,29 +20,33 @@ docker info >/dev/null 2>&1 || { echo "Docker is not running. Start it, then run
 echo "Building the runner's image"
 docker build --pull --quiet --tag "$image" "$here/../runner" >/dev/null
 
-# This machine's runners are told from another machine's by their name.
+# This machine's runners are told from another machine's by their name, which is the machine's and a number.
 host=$(hostname -s)
+own=".name | sub(\"-[0-9]+\$\"; \"\") == \"$host\""
 runners() { gh api "repos/$repo/actions/runners" --paginate --jq "$1"; }
 
 pids=""
 stop() {
-  trap - EXIT INT TERM
+  # pnpm sends the script the terminal's Ctrl-C a second time, which would end it here with its runners left.
+  trap '' INT TERM
   echo "Stopping: agent jobs go back to GitHub's runner"
   # shellcheck disable=SC2086
   [ -z "$pids" ] || kill $pids 2>/dev/null || true
   # The variable first, so a job queued from now on is not left waiting for a runner that has gone.
   # It stays while another machine's runner is online.
-  others=$(runners "[.runners[] | select(.status == \"online\" and (.name | startswith(\"$host-\") | not) and any(.labels[]; .name == \"$label\"))] | length")
+  others=$(runners "[.runners[] | select(.status == \"online\" and ($own | not) and any(.labels[]; .name == \"$label\"))] | length")
   [ "$others" -gt 0 ] || gh variable delete AGENT_RUNNER --repo "$repo" 2>/dev/null || true
   containers=$(docker ps --quiet --filter "label=$image=$repo")
   # shellcheck disable=SC2086
   [ -z "$containers" ] || docker kill $containers >/dev/null
   # A killed container's runner stays registered, offline, until it is removed.
-  for id in $(runners ".runners[] | select(.name | startswith(\"$host-\")) | .id"); do
+  for id in $(runners ".runners[] | select($own) | .id"); do
     gh api --method DELETE "repos/$repo/actions/runners/$id"
   done
 }
-trap stop EXIT INT TERM
+trap stop EXIT
+# A trap that ran stop and returned would leave the loop below going with no runner.
+trap 'exit 0' INT TERM
 
 # slot <number>: registers a runner that takes one job and leaves, again and again.
 slot() {
