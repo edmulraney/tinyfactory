@@ -58,7 +58,7 @@ if [ -n "$requested" ]; then
     || die "The owner's fix rounds of pull request #$pr could not be counted, so no fix round was begun."
   [ "$answered" -eq 0 ] || skip "the owner's fix round already ran for what $owner asked for on pull request #$pr, and pushed nothing: it waits for its owner"
 fi
-# Nothing failed where no ci run of the head ran its jobs, and the round starts them (decisions A543a); a draft is still being built (decisions A50b).
+# Nothing failed where no ci run of the head ran its jobs, and the round starts them; a draft is still being built (decisions A50b).
 unchecked=false
 if [ ! -s "$failures" ] && [ "$draft" != true ]; then
   run=$(retry "$script_dir/ci-run.sh" "$head" databaseId) \
@@ -151,7 +151,7 @@ elif [ "$retest" = true ]; then
 elif [ "$unchecked" = true ]; then
   counted=start-checks; label="fix round to start the checks"
   message="A fix round to start the checks: $name is marking this pull request ready for review again, which starts the checks its last commit ${head:0:7} never had. Nothing failed, so it is not one of the three fix rounds."
-  # The head stays the one the owner approved, which a push would not (decisions A543a).
+  # The head stays the one the owner approved, which a push would not.
   {
     echo "===== no checks ran ====="
     echo "No ci run of ${head:0:7}, the last commit of this pull request, ran its jobs, as when GitHub starts one only while it takes the pull request for a draft."

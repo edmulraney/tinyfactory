@@ -74,7 +74,7 @@ on_main() {
     --jq "[.[] | select(.commit.message | split(\"\n\")[0] | endswith(\" (#$1)\"))][0].sha // empty"
 }
 # settle <pr> <head>: pushes to the pull request's branch the merge with main that keeps the lines both added to a
-# marked list, and prints its commit (decisions M485a). Exit 1 when no such conflict is known to stand; exit 2, having
+# marked list, and prints its commit. Exit 1 when no such conflict is known to stand; exit 2, having
 # kept why in $state/<pr>.detail, when the merge could not be pushed.
 settle() {
   local pr="$1" head="$2" tip tree branch commit pushed whole=""
@@ -86,7 +86,7 @@ settle() {
     return 1
   fi
   tree=$("$script_dir/settle-conflict.sh" "$tip" "$head") && [ -n "$tree" ] || return 1
-  # The owner approved the commit they read, and the installer carries that approval to no merge that settles a list (decisions M485f).
+  # The owner approved the commit they read, and the installer carries that approval to no merge that settles a list.
   if ! git diff "$(git merge-base "$tip" "$head")" "$head" | "$script_dir/owner-decides.sh" >/dev/null 2>&1; then
     echo "It changes what only the repo's owner may decide, and they approved it as it reads at ${head:0:7}: the merge with \`$base\` that keeps the lines both added to a list is its engineer's to push, and the owner's to approve." > "$state/$pr.detail"
     return 2
@@ -134,7 +134,7 @@ merge() {
       break
     fi
     echo "$response" >&2
-    # GitHub's merge reads no .gitattributes, so it refuses what the test merged: that merge is pushed, once (decisions M485a).
+    # GitHub's merge reads no .gitattributes, so it refuses what the test merged: that merge is pushed, once.
     if [ -z "$settled" ]; then
       code=0
       settled=$(settle "$pr" "$head") || code=$?
@@ -183,7 +183,7 @@ send_back() {
     why="its checks failed when it was tested with \`$base\` and the pull requests merged before it"
   fi
   detail=$(jq -r --argjson pr "$pr" '.pulls[] | select(.number == $pr) | .detail // ""' "$result")
-  # The test passed it, and its merge was refused (decisions M485a).
+  # The test passed it, and its merge was refused.
   [ -n "$detail" ] || detail=$(of "$pr" detail)
   # A person's own gets no round, nor one with none left, as for any conflict (decisions A124c, A124g).
   # `app/claude` is how gh writes the app that opens the factory's pull requests.
@@ -314,13 +314,13 @@ else
       stopped="$pr"
       pushed=$(of "$pr" head)
       if [ -n "$fault" ] && [ -n "$pushed" ]; then
-        # Nothing else checks a commit a workflow pushed, so it waits to merge at that one (decisions M485d).
+        # Nothing else checks a commit a workflow pushed, so it waits to merge at that one.
         "$script_dir/merge-queue.sh" add "$pr" "$pushed" || status=1
         behind="$pr:$pushed "
       elif [ -n "$fault" ]; then
         behind="$pull "
       fi
-      # One whose settled merge could not be pushed goes back like one the test left out (decisions M485a).
+      # One whose settled merge could not be pushed goes back like one the test left out.
       [ ! -e "$state/$pr.detail" ] || left_out+="$pull:conflict "
     fi
   done
@@ -359,7 +359,7 @@ for pr in $shipped; do
   # Closed here, before the queue is read, not in GitHub's own time after the merge (decisions T359b).
   retry gh issue close "$issue" >/dev/null || unfinished "$pr" "ticket #$issue could not be closed"
   closed+="--closed $issue "
-  # Closing the ticket here starts no workflow, so the idea it is the last open slice of is closed here (decisions T569b).
+  # Closing the ticket here starts no workflow, so the idea it is the last open slice of is closed here.
   retry "$script_dir/close-idea.sh" "$issue" || unfinished "$pr" "whether ticket #$issue was the last open slice of an idea is not known, so no idea was closed; close the idea by hand if every ticket under its \"Sub-issues\" has closed"
 done
 
@@ -367,7 +367,7 @@ done
 "$script_dir/rerun-refused.sh" \
   || echo "The jobs GitHub refused for billing were not all run again (\`rerun-refused.sh\` failed); \`flag-idle.yml\` runs them again at its next look." >&2
 
-# Before start-waiting.sh, which starts the ticket this labels `ready`; a failure fails no merge (decisions H476c).
+# Before start-waiting.sh, which starts the ticket this labels `ready`; a failure fails no merge.
 "$script_dir/cut-rule-files.sh" \
   || echo "Not every rule file over its word budget got its ticket (\`cut-rule-files.sh\` failed); the next merge files it." >&2
 
@@ -438,7 +438,7 @@ fix_conflicting() {
     case " $left_out" in *" $number:"*) continue ;; esac
     case "$state" in
       CONFLICTING)
-        # The test of its group settles a conflict in a list, and sends any other back (decisions M485c).
+        # The test of its group settles a conflict in a list, and sends any other back.
         if grep -qxF "$number $head" <<<"$waiting"; then
           echo "pull request #$number conflicts with $base as GitHub merges it, and waits to merge: the test of its group says whether it fits; no fix round is started"
           continue

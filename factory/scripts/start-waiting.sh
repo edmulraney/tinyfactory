@@ -15,7 +15,7 @@
 #        with `ready` first (decisions T335b).
 #        A call to GitHub that fails stops it with a message and exit 1; a ticket not started keeps `ready` and waits.
 #        A ticket whose build was cut short at a draft, and that finds no place, is told which tickets hold the
-#        places (decisions T505b).
+#        places.
 #        A ticket that could not be told what it waits for stops nothing: the rest are started, then exit 1
 #        (decisions T339c).
 set -euo pipefail
@@ -67,13 +67,13 @@ free() { [ -z "$({ grep -v "^$1 " <<<"$in_flight" || true; } | "$script_dir/in-f
 
 # tell_no_place <ticket>: tells a ticket whose build was cut short, and that no place is left for, which tickets
 # hold the places. The factory's last comment on it promised a start, so it is told unless that comment already
-# says this (decisions T505b, T563m). It fails when the ticket could not be told.
+# says this. It fails when the ticket could not be told.
 tell_no_place() {
   local marker="<!-- factory:no-place -->" last taken
   # start-build.sh tells the caller's ticket why it waits.
   [ "$1" != "$mine" ] || return 0
   grep -q "^$1 #$1 (waiting with ready; " <<<"$in_flight" || return 0
-  # A marker counts only in the factory's own comment, named in full by the REST list (decisions U563l).
+  # A marker counts only in the factory's own comment, named in full by the REST list.
   last=$(gh api "repos/{owner}/{repo}/issues/$1/comments?per_page=100" --paginate \
       --jq ".[] | select(.user.login == \"github-actions[bot]\") | (.body // \"\") | startswith(\"$marker\")" | tail -n 1) \
     || return 1

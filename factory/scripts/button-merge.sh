@@ -58,7 +58,7 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
         status=0
         # Each reviewer's latest verdict counts (decisions A55b). The button overrides them, and says so once (decisions M439b).
         said="Merged with GitHub's merge button before both reviews had passed"
-        # A verdict, and that line, is the factory's own comment, and the REST list names its account in full (decisions U563l).
+        # A verdict, and that line, is the factory's own comment, and the REST list names its account in full.
         comments=$(retry gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
             --jq '.[] | select(.user.login == "github-actions[bot]") | {body: (.body // "")}') \
           || stop "GitHub did not return this pull request's comments, so whether both reviews had passed is not known"

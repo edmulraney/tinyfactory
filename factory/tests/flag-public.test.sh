@@ -45,7 +45,6 @@ expect_part "What anyone can now read" "the decision record"
 expect_part "What anyone can now read" "Every agent's transcript"
 expect_part "What anyone can now read" "open an issue or a pull request"
 expect_part "What the factory still refuses" "only for an account with write access"
-expect_part "What the factory still refuses" "decisions U563a"
 expect_part "What the factory still refuses" "starts no build, no agent and no merge"
 expect_part "What is left to you" '1. **Add a `SECURITY.md`**'
 expect_part "What is left to you" "2. **Ask an assistant to run the \`publicize-repo\` skill,**"

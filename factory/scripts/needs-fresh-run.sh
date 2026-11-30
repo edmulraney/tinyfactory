@@ -22,7 +22,7 @@ only=$(awk -v sentence="$behind" '
   /^===== / {
     if (jobs > 0 && !found) other = 1
     jobs++; found = 0
-    # Any job: a run from before an install has the jobs of its own ci.yml (decisions A541a).
+    # Any job: a run from before an install has the jobs of its own ci.yml.
     if ($0 !~ /^===== failed job: /) other = 1
     next
   }

@@ -3,7 +3,7 @@
 # Usage: settle-conflict.sh <into> <commit>   (in a repo that holds both; needs no token)
 #        Prints nothing when they merge with no conflict as GitHub merges them, which reads no .gitattributes.
 #        Prints the tree of the merge when every conflict was lines that both added to a file <into> marks
-#        `merge=list`, which this merge alone keeps (decisions M485a).
+#        `merge=list`, which this merge alone keeps.
 #        Exit 1, having printed the files in conflict, when an engineer must fit them; exit 2 when git could not say.
 set -euo pipefail
 
@@ -15,7 +15,7 @@ commit=$(git rev-parse --verify --quiet "${2:?$usage}^{commit}") || die "git hol
 # merged <tree whose .gitattributes are read>: prints the tree of the merge, then the files left in conflict.
 merged() {
   local found code=0
-  # Git knows no `list` driver but the one named here, so no other merge keeps both versions of a line (decisions M485b).
+  # Git knows no `list` driver but the one named here, so no other merge keeps both versions of a line.
   found=$(git -c merge.list.driver='git merge-file --union %A %O %B' --attr-source="$1" merge-tree --write-tree --name-only --no-messages "$into" "$commit" 2>&1) || code=$?
   # git exits 1 for a conflict and for a merge it refuses, and only a merge it made prints a tree.
   [ "$code" -le 1 ] && [[ "$(head -n 1 <<<"$found")" =~ ^[0-9a-f]{40,64}$ ]] \
@@ -35,7 +35,7 @@ if [ -n "$left" ]; then
   exit 1
 fi
 
-# The driver also keeps both versions of a line both changed, so a conflict that began with a line is no list's (decisions M485b).
+# The driver also keeps both versions of a line both changed, so a conflict that began with a line is no list's.
 base=$(git merge-base "$into" "$commit") || die "git found no commit that ${commit:0:7} and ${into:0:7} both began from, so what each changed is not known."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

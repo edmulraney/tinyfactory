@@ -302,7 +302,7 @@ rounds=$("$script_dir/fix-rounds.sh" "$pr") \
   || die "Could not count the fix rounds of pull request #$pr, so its facts are not known."
 owner_rounds=$("$script_dir/fix-rounds.sh" "$pr" owner) \
   || die "Could not count the owner's fix rounds of pull request #$pr, so its facts are not known."
-# A verdict is the factory's own comment, and the REST list names its account in full (decisions U563l).
+# A verdict is the factory's own comment, and the REST list names its account in full.
 bodies=$(gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
     --jq '.[] | select(.user.login == "github-actions[bot]") | {body: (.body // "")}' | jq -cs 'map(.body)') \
   || die "Could not read the comments of pull request #$pr from GitHub, so its reviewers' verdicts are not known."

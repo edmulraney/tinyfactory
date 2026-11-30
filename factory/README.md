@@ -2,7 +2,7 @@
 
 A ticket goes in; a reviewed, tested, deployed change comes out. A human decides what gets built and is asked only when the agents can't proceed.
 
-This file holds the mission and the principles. Each entry of the three lists under them is a file of its own, in the folder named after its list's heading: `README/known-gaps/` beside this file holds the known gaps. `factory/scripts/readme.sh` prints the whole guide ([H484a](decisions/484.md)).
+This file holds the mission and the principles. Each entry of the three lists under them is a file of its own, in the folder named after its list's heading: `README/known-gaps/` beside this file holds the known gaps. `factory/scripts/readme.sh` prints the whole guide.
 
 ## Mission
 

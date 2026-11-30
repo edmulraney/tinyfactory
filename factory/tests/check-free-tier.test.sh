@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for factory/scripts/check-free-tier.sh: the free-tier log's shape (decisions H105c, H130e, H132a, H132b, H483).
+# Tests for factory/scripts/check-free-tier.sh: the free-tier log's shape (decisions H105c, H130e, H132a, H132b).
 . "$(dirname "$0")/helpers.sh"
 
 # entry <n> [automated line]: an entry numbered in order, as free-tier/entry-<n>.md holds it.

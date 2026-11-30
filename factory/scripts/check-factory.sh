@@ -131,7 +131,7 @@ for file in $scripts $workflows; do
     failed=1
   fi
 done
-# Anyone can raise these five events, so a job one of them starts acts only for a trusted account (decisions W563b).
+# Anyone can raise these five events, so a job one of them starts acts only for a trusted account.
 for file in $workflows; do
   found=$(awk -v events="issues|issue_comment|pull_request_review|pull_request_review_comment|pull_request_target" '
     function close_job() {
@@ -159,12 +159,12 @@ for file in $workflows; do
     END { close_job(); if (outsiders) printf "%s", problems }
   ' "$file")
   if [ -n "$found" ]; then
-    echo "$file: \`issues\`, \`issue_comment\`, \`pull_request_review\`, \`pull_request_review_comment\` or \`pull_request_target\` starts it, and anyone can raise those. Each job's \`if:\` names the account the event vouches for (\`author_association\`, \`github.repository_owner\`, a bot's full login, or \`pull_request.merged == true\`, which only an account that may write makes true), and a step of it runs \`factory/scripts/trusted.sh\` (decisions W563b):"
+    echo "$file: \`issues\`, \`issue_comment\`, \`pull_request_review\`, \`pull_request_review_comment\` or \`pull_request_target\` starts it, and anyone can raise those. Each job's \`if:\` names the account the event vouches for (\`author_association\`, \`github.repository_owner\`, a bot's full login, or \`pull_request.merged == true\`, which only an account that may write makes true), and a step of it runs \`factory/scripts/trusted.sh\`:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi
 done
-# A merge keeps both of two items added to a marked list, so a number written by hand would be there twice (decisions M485e).
+# A merge keeps both of two items added to a marked list, so a number written by hand would be there twice.
 if ! marked=$(git ls-files --cached --others --exclude-standard | git check-attr --stdin merge | sed -n 's/: merge: list$//p'); then
   echo "check-factory.sh could not read from git which files .gitattributes marks as lists, so their lists were not checked."
   exit 1
@@ -172,7 +172,7 @@ fi
 while IFS= read -r file; do
   [ -f "$file" ] || continue
   if found=$(grep -nE '^[[:space:]]*([02-9]|[0-9]{2,})[.)] ' "$file"); then
-    echo "$file: .gitattributes marks it \`merge=list\`, so each item of an ordered list is written \`1.\`, which Markdown numbers in order when it is shown (decisions M485e):"
+    echo "$file: .gitattributes marks it \`merge=list\`, so each item of an ordered list is written \`1.\`, which Markdown numbers in order when it is shown:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi

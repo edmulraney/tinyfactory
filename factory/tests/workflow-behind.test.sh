@@ -100,7 +100,7 @@ expect_no_output "this run uses the workflow from before the install"
 only=$(env "$in_ci" GITHUB_WORKFLOW_SHA="$ran" GITHUB_BASE_REF=gone "$scripts/workflow-behind.sh" 2>/dev/null)
 [ -z "$only" ] || fail "expected nothing on its standard output, which is all its caller reads"
 
-# The review job's checkout keeps no token (decisions A541d); a local origin never asks for one, so only the words are checked.
+# The review job's checkout keeps no token; a local origin never asks for one, so only the words are checked.
 scenario "git is given the caller's token when GitHub asks for one, as the review job's own fetch is"
 # shellcheck disable=SC2016
 helper='git -c credential.helper= -c credential.helper='"'"'!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'"'"' fetch --quiet origin'

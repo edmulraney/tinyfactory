@@ -19,7 +19,7 @@ branch="${GITHUB_BASE_REF:-main}"
 # Not knowing is no answer: the caller then goes on as it would have without this, and asks for a person.
 # The run's file is in the commit GitHub ran it from, its merge of the pull request with main as main was at the push:
 # the review job checks out the base, which has main's file (decisions A427e).
-# The review job's checkout keeps no token, so git asks for the caller's when GitHub wants one (decisions A541d).
+# The review job's checkout keeps no token, so git asks for the caller's when GitHub wants one.
 fetch() {
   # shellcheck disable=SC2016
   git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' fetch --quiet origin "$1"
@@ -39,7 +39,7 @@ source="factory/workflows/${file##*/}"
 merged=$(id "FETCH_HEAD:$source")
 if [ "$(id "$run:$file")" != "$installed" ]; then
   change="has changed since this run began"
-# Merged, with its install still to come: the run has the file main holds, which is about to go (decisions A541a).
+# Merged, with its install still to come: the run has the file main holds, which is about to go.
 elif [ "$merged" != absent ] && [ "$merged" != "$installed" ]; then
   change="is about to be installed from $source"
 else

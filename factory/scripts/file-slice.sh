@@ -33,7 +33,7 @@ section() {
 }
 rows=$(tr -d '\r' < "$body" | section "States" | grep '^- ' || true)
 if [ -n "$rows" ]; then
-  # Peta's comments are the Claude app's (decisions A563e), so a map the owner quotes is not read as hers.
+  # Peta's comments are the Claude app's, so a map the owner quotes is not read as hers.
   proposals=$(gh api "repos/{owner}/{repo}/issues/$idea/comments?per_page=100" --paginate \
     --jq '.[] | select(.user.login == "claude[bot]" and .user.type == "Bot") | (.body // "") | select(test("(^|\n)## Journey\r?\n")) | @json') \
     || die "Could not read the comments on idea #$idea from GitHub, so the journey's map is not known and no ticket was filed."
@@ -66,7 +66,7 @@ number="${url##*/}"
 # The idea is what Peta's next run reads, so a run cut short files no slice twice (decisions A353g).
 gh issue comment "$idea" --body "Filed #$number: $title" >/dev/null \
   || die "Filed #$number, but could not say so on idea #$idea. Do not file \"$title\" again."
-# The idea then lists its slices, and close-idea.sh closes it with the last of them (decisions T569a).
+# The idea then lists its slices, and close-idea.sh closes it with the last of them.
 if ! { id=$(gh api "repos/{owner}/{repo}/issues/$number" --jq .id) \
     && gh api --method POST "repos/{owner}/{repo}/issues/$idea/sub_issues" -F sub_issue_id="$id" >/dev/null; }; then
   echo "Filed #$number, but GitHub did not add it to idea #$idea as a sub-issue." >&2

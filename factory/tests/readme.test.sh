@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for readme.sh, which prints the factory guide from its own file and each list's entries (decisions H484a).
+# Tests for readme.sh, which prints the factory guide from its own file and each list's entries.
 . "$(dirname "$0")/helpers.sh"
 
 # guide: the guide's own file, README.md, with a list that is a table and a list that is not.

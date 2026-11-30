@@ -45,7 +45,7 @@ if [ -n "$file" ] && [ -s "$file" ]; then
     echo "the fix round for a retest ran on pull request #$pr: it is not counted"
     exit 0
   fi
-  # No marker either: approve-merge.sh starts one for a commit (decisions M543b).
+  # No marker either: approve-merge.sh starts one for a commit.
   if [ "$counted" = start-checks ]; then
     echo "the fix round to start the checks ran on pull request #$pr: it is not counted"
     exit 0
