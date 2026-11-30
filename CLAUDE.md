@@ -40,7 +40,7 @@ Use Conventional Commits. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `te
 
 ## Decisions are written down
 
-An agent starts every task cold, so what is written is the only context it has. When you choose between real alternatives, record what you chose, why, and what you rejected, in the same change, in the place a reader would look for it:
+An agent starts every task cold, so what is written is the only context it has. When you choose between real alternatives, record what you chose, why, and what it trades away, in the same change, in the place a reader would look for it:
 
 | A decision about | Goes in |
 |---|---|
