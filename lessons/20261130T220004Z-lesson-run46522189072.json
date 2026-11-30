@@ -1,0 +1,75 @@
+{
+  "pr": 793,
+  "issue": 790,
+  "facts": {
+    "run": 46519100509,
+    "workflow": "fix",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46519100509",
+    "conclusion": "success",
+    "pr": 793,
+    "issue": 790,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.81,
+    "turns": 21,
+    "changed_by": {
+      "pr": 752,
+      "issue": 744,
+      "title": "feat: start a sandboxed agent runner with `pnpm runner`",
+      "assumptions": {
+        "adam": [],
+        "ryan": [
+          {
+            "assumes": "GitHub's REST DELETE of a self-hosted runner succeeds for an ephemeral runner just killed in the middle of a job, rather than refusing because it still looks busy.",
+            "if_wrong": "`stop` leaves that runner registered, and under set -e skips the remaining deletions, with nothing that reports it."
+          }
+        ]
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "fix",
+        "step": "Give the job a home folder of its own on the owner's runner",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Nothing needs doing: the first fix.yml run after #752 did what #752 claimed for a public repository. `choose-runner` was skipped, `fix` ran on GitHub's hosted runner, and the step \"Give the job a home folder of its own on the owner's runner\" was skipped. #765 had already replaced #752's two lines with its own by the time this run started.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#752 changed `fix.yml` in two places. `runs-on` became `(github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest'`, and the home-folder step became `if: github.event.repository.private && vars.AGENT_RUNNER` (A744c). Before run 46519100509 started, #765 had replaced both lines. `runs-on` now takes the output of a `choose-runner` job, which keeps #752's guard in its own `if`. The home-folder step now runs only when `runner.environment == 'self-hosted'`.\n\nIn this run, triggered by `workflow_dispatch` for a fix round on #793:\n- `choose-runner` was skipped.\n- The `fix` job's \"Set up job\" log shows the Hosted Compute Agent on the ubuntu-26.04 image.\n- The home-folder step was skipped.\n- Every later step succeeded: Fred's session completed in 802 s for $0.81, and #793 merged as baeda39.\n\nSo #752's claim held here: in a public repository, no agent job runs on the owner's machine. It held through #765's version of the lines. The first runs of ci.yml, retro.yml and implement.yml after #752 found the same.\n\nThe skip does not show which condition stopped `choose-runner`: the private-repository check, or `AGENT_RUNNER` being unset. Two things cannot be reached from this public repository:\n- the path for a private repository with a runner;\n- Ryan's assumption on #752 that GitHub's REST DELETE removes an ephemeral runner killed in the middle of a job, which only `runner.sh stop` exercises.\n\nThat assumption is an unchecked provider behaviour of the kind #749 covers.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46519100509",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46519100509/job/142202691380",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46519100509/job/142202756721",
+      "https://github.com/edmulraney/tinyfactory/pull/752",
+      "https://github.com/edmulraney/tinyfactory/pull/765",
+      "https://github.com/edmulraney/tinyfactory/pull/793"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "None. The run's $0.81 over one session (802 s, 21 turns) bought Fred's fix round on #793, which merged. The change being checked caused no fault.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: no change is proposed, and the run lost $0 and 0 minutes to a fault.",
+    "repeats": [
+      "20261130T180942Z-lesson-run46480799386.json",
+      "20261130T181104Z-lesson-run46480784243.json",
+      "20261130T185521Z-lesson-run46488994510.json",
+      "20261130T154555Z-lesson-run46453736517.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
