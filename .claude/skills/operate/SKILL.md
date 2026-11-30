@@ -21,7 +21,7 @@ Comment only for what happened at one moment and stays true: a permission the ow
 
 ## Starting tickets
 
-1. **Start each ticket in the queue** with the `promote` skill as soon as the points below allow it. Five are built or checked at once, and none starts while five pull requests wait for the owner (`factory/scripts/in-flight.sh` lists both); the rest wait with `ready`, and the factory starts the one highest in the board's Backlog column when a place frees (`factory/decisions.md` [T335a](../../../factory/decisions/335.md)). One that misses its bar is a question for the owner, in the state issue.
+1. **Start each ticket in the queue** with the `promote` skill as soon as the points below allow it. Five are built or checked at once, and none starts while five pull requests wait for the owner (`factory/scripts/in-flight.sh` lists both); the rest wait with `ready`, and the factory starts the one highest in the board's Backlog column when a place frees (`factory/decisions.md` [T335a](../../../factory/decisions/335.md)). One that misses its bar is brought to it, or, when what it misses is the owner's, waits for them in the state issue.
 2. **Choose tickets that share no file:** read each for the scripts, skills and documents it names, and start the second of two that share one when the first has merged.
 3. **Start alone** a ticket that rewrites what every merge goes through (the merge scripts, the workflow that runs the checks).
 4. **A fix for something in "What breaks" goes first.**
@@ -49,6 +49,8 @@ Then start the next ticket, and file a proof ticket (the `ticket` skill) for any
 **A failed run or a `needs-human` flag.** Read the comment the factory left on the ticket or pull request, then `gh run view <id> --log-failed`, and find the row in "What breaks". With no row, find the cause and file a ticket that also asks for its row. A failed check or review gets a fix round, three at most: do nothing until the third fails.
 
 **Telling the owner.** Only when something needs them, merged or broke. One message for one event: what happened, what you did about it, and what you need from them as one action ("approve #148").
+
+**When the owner has left you a queue,** leave work out only for a question that is theirs alone: the product's purpose, money, a secret, what cannot be undone. A comparison, a check or where a value is kept is work: do it, and write the choice and why in the ticket it shapes.
 
 ## What breaks
 
