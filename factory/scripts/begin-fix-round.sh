@@ -107,7 +107,7 @@ if [ -z "$requested" ] && [ "$retest" = false ] && [ -z "$workflow" ] && [ "$unc
   fi
 fi
 
-# Whoever built it fixes it, Rosa with the tools her build had (decisions A33a, A33b).
+# Whoever built it fixes it, Rosa with the tools her build had.
 issue=$("$script_dir/linked-issue.sh" "$pr") \
   || die "The ticket pull request #$pr closes could not be read, so who built it is not known."
 type=""

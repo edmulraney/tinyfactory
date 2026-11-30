@@ -13,7 +13,7 @@ for script in $scripts; do
   bash -n "$script" || failed=1
 done
 if command -v shellcheck >/dev/null; then
-  # Errors only: style findings are not worth a red build (decisions H20).
+  # Errors only: style findings are not worth a red build.
   # shellcheck disable=SC2086
   shellcheck --severity=error $scripts || failed=1
 else

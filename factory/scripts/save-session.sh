@@ -48,5 +48,5 @@ if push_to_sessions "session: $role $key" add_transcript; then
 else
   echo "could not save the $role session (push kept failing)"
 fi
-# A lost transcript should not block a merge (decisions A17).
+# A lost transcript should not block a merge.
 exit 0

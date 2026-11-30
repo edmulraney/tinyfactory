@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the facts of one finished run as JSON, computed from what GitHub and the sessions branch hold (decisions A15).
+# Prints the facts of one finished run as JSON, computed from what GitHub and the sessions branch hold.
 # Usage: run-facts.sh <pr-number> [sessions-dir]
 #        run-facts.sh --run <run-id> [sessions-dir]
 #        run-facts.sh --first-run <pr-number> <run-id> [sessions-dir]
@@ -54,7 +54,7 @@ sessions_of() {
 # shellcheck disable=SC2016
 totals='cost_usd: (($agents | map(.cost_usd // 0) | add // 0) * 100 | round / 100), turns: ($agents | map(.turns // 0) | add // 0)'
 
-# GitHub serves a job's log some time after the job ends, so it is asked for up to a minute (decisions A19).
+# GitHub serves a job's log some time after the job ends, so it is asked for up to a minute.
 job_log() {  # job_log <job-id>: sets $log, empty when it never came
   local try
   for try in 1 2 3 4 5 6; do

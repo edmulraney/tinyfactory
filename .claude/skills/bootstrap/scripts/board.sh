@@ -10,11 +10,11 @@ set -euo pipefail
 
 name="${1:-$(basename "$PWD")}"
 owner=$(gh api user --jq .login)
-# Only columns an automation can fill (decisions T5). GitHub's automations cannot react to a
+# Only columns an automation can fill. GitHub's automations cannot react to a
 # label, so nothing could move a card into a "Needs human" column; the "Needs you" view below
 # shows what is stuck or waiting for approval.
 columns='["Backlog","In progress","Deployed"]'
-# A column that had another name keeps its id under the new one (decisions T6).
+# A column that had another name keeps its id under the new one.
 renamed='{"In progress":"In review"}'
 # A new board is a copy of the template board these two name, when both are set (decisions S283a).
 template_owner="${FACTORY_BOARD_TEMPLATE_OWNER:-}"
@@ -148,7 +148,7 @@ fi
 
 # Three more views, each a list of open tickets with one label: what is stuck or waiting for
 # approval (the one thing the columns cannot show), what the factory suggests changing, and what
-# is left to confirm once a merged change has run (decisions T5, T85f). Tables, because each is a
+# is left to confirm once a merged change has run (decisions T85f). Tables, because each is a
 # list to work through, not stages to move between.
 while IFS='|' read -r view filter; do
   found=$(jq -c --arg name "$view" '.views.nodes[] | select(.name == $name)' <<<"$board" | head -1)
@@ -175,7 +175,7 @@ Proposals|label:proposal is:open
 Proofs|label:proof is:open
 LIST
 
-# GitHub's own automations add the tickets and move them, and no workflow moves a card (decisions T4).
+# GitHub's own automations add the tickets and move them, and no workflow moves a card.
 # GitHub's API can read whether each is on
 # but cannot switch one on or say what it is set to, so this is a step left for the human; the
 # script prints the clicks and confirms on its next run. A copied board lacks only the first.

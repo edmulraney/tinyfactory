@@ -14,7 +14,7 @@ set -euo pipefail
 usage="Usage: revert.sh start <ticket-number> <started-by> <owner-login> | revert.sh button <pr-number> | revert.sh shipped <ticket-number> <pr-number>"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 . "$script_dir/shipping.sh"
-# Both halves know the ticket by its title (decisions M19d).
+# Both halves know the ticket by its title.
 titled="Take back pull request #"
 # The title of one the factory started says so: its pull request merges unapproved, and its ticket is built again (decisions M439d).
 button_titled="Take back the button merge of pull request #"
@@ -38,7 +38,7 @@ case "${1:-}" in
     stop() { echo "$1" >&2; answer "$1" || true; exit 1; }
     die() { stop "Not started: $1. Nothing was changed."; }
 
-    # Decisions M19a.
+    # Its pull request can merge with no person's approval, so only the owner may start one.
     if [ "$how" = start ]; then
       by="${3:?$usage}"; owner="${4:?$usage}"
       [ "$by" = "$owner" ] || die "only the repo's owner, $owner, may take a ticket back, and $by asked for it"
@@ -73,7 +73,7 @@ case "${1:-}" in
       die "ticket #$(head -n 1 <<<"$earlier") already takes back pull request #$pr"
     fi
 
-    # A renamed file is listed under both its names. The type picks the engineer (decisions T19c).
+    # A renamed file is listed under both its names. The type picks the engineer.
     files=$(retry gh api "repos/{owner}/{repo}/pulls/$pr/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)') \
       || die "GitHub did not list the files pull request #$pr changed, so who takes it back is not known"
     if "$script_dir/protected-paths.sh" <<<"$files" >/dev/null; then type=chore; name=Esme; else type=factory; name=Fred; fi
@@ -150,7 +150,6 @@ None but what the revert puts back."
     failed=0
     retry gh issue reopen "$issue" >/dev/null || { echo "Ticket #$issue could not be reopened." >&2; failed=1; }
     if [ "$again" = no ]; then
-      # Decisions T19a.
       retry gh issue edit "$issue" --add-label reverted --remove-label deployed >/dev/null \
         || { echo "Ticket #$issue could not be labelled \`reverted\` in place of \`deployed\`." >&2; failed=1; }
       retry gh issue comment "$issue" --body "$body To build this ticket again, add \`ready\`." >/dev/null \

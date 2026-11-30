@@ -30,7 +30,7 @@ bugs=$(gh api "repos/{owner}/{repo}/issues?state=all&labels=bug&per_page=100" --
 of_github='
   def at: sub("\\.[0-9]+Z$"; "Z") | fromdate;
   (now | strftime("%G-W%V")) as $running
-  # revert.sh titles the ticket that takes a pull request back (decisions M19d).
+  # revert.sh titles the ticket that takes a pull request back.
   | [$pulls[].closingIssuesReferences.nodes[].title
      | capture("^Take back (the button merge of )?pull request #(?<pr>[0-9]+)$") | .pr | tonumber] as $reverted
   | ($rework | map({key: (.pr | tostring), value: .}) | from_entries) as $lines

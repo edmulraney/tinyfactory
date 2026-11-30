@@ -20,7 +20,7 @@ retry git fetch --quiet ${whole[@]+"${whole[@]}"} origin "refs/pull/$pr/head" \
 # A moved file is listed at the path it left too: to the installer, a workflow moved away is a workflow change.
 base=$(git merge-base HEAD "$head") && files=$(git diff --no-renames --name-only "$base" "$head") \
   || not_merged "Git could not list the files this pull request changes, so whether it needs a person is not known"
-# Any end of protected-paths.sh but a clean "none" is a change to the factory's files (decisions M2).
+# Any end of protected-paths.sh but a clean "none" is a change to the factory's files.
 if protected=$("$script_dir/protected-paths.sh" <<<"$files"); then touches=false; else touches=true; fi
 # The installer that runs is the installed copy, and an older one refuses what nobody approved.
 behind=false
