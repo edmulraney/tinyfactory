@@ -1,0 +1,1923 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "tools": [
+      "Task",
+      "Bash",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "DesignSync",
+      "Edit",
+      "EnterWorktree",
+      "ExitWorktree",
+      "Glob",
+      "Grep",
+      "ListAgents",
+      "Monitor",
+      "NotebookEdit",
+      "PushNotification",
+      "Read",
+      "RemoteTrigger",
+      "ReportFindings",
+      "ScheduleWakeup",
+      "SendMessage",
+      "Skill",
+      "StructuredOutput",
+      "TaskStop",
+      "ToolSearch",
+      "WebFetch",
+      "WebSearch",
+      "Workflow",
+      "Write"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "claude-code-guide",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "4954c249-a987-42a0-9213-d41f9cc9d0dd",
+    "memory_paths": {
+      "auto": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/memory/"
+    },
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/2950.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ24v5ua3dcLQ5w6owv",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_012Bxi75AxKHmAJ3xfwPay2C",
+          "name": "Bash",
+          "input": {
+            "command": "cat .claude/skills/retro/SKILL.md; echo ----; cat .sessions/facts.json; ls -R .sessions | head -50",
+            "description": "Read retro skill, facts, and session listing"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 25485,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 25485
+        },
+        "output_tokens": 21,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "e5d50131-0d32-4d5f-bd6b-a71aa0ff6479",
+    "timestamp": "2026-11-30T14:46:34.294Z",
+    "request_id": "req_011ChZJ24kuvp3BZAwEcv3EH",
+    "wire_tool_inputs": {
+      "toolu_012Bxi75AxKHmAJ3xfwPay2C": {
+        "command": "cat .claude/skills/retro/SKILL.md; echo ----; cat .sessions/facts.json; ls -R .sessions | head -50",
+        "description": "Read retro skill, facts, and session listing"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled_until",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.03,
+          "resetsAt": 1796641200,
+          "status": "allowed"
+        }
+      }
+    },
+    "uuid": "59c18231-27ea-4b81-98d5-39e00a3f2f4e",
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_012Bxi75AxKHmAJ3xfwPay2C",
+          "type": "tool_result",
+          "content": "---\nname: retro\ndescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n---\n\n# Retro\n\nFind the cause of the run's friction and write it down. Fix nothing and change no files.\n\n## What you are given\n\n- **The facts** as JSON, at the path the prompt gives. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n- `factory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n\n## Steps\n\n1. **Read the facts** for where the friction was. A merged pull request with none went over its budget: the cost comment on its ticket says which, and the cause is what spent it.\n2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (4 and 5 below) is proposed only when there is none. Otherwise prefer the earliest that works:\n   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);\n   2. a script, lint rule or check that fails earlier;\n   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n   4. removing or rewording an instruction in a skill;\n   5. adding an instruction to a skill.\n\n   For a failure outside the factory, first consider trying the failed call again after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n\n   \"Nothing\" is a valid answer for a one-off the factory handled well.\n6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:\n   - `lost-work`: as in step 3;\n   - `lost-money`: a session's cost bought nothing;\n   - `stopped`: the run stopped for a person.\n\n## A changed workflow's first run, or a request for help\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n\n## A defect met in use\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n\n## When to propose\n\nFor every kind of retro (`factory/decisions.md` [A223a](../../../factory/decisions/223.md)), `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n\n- `cost.kind` is not empty;\n- step 4 lists a lesson.\n\nA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n\n## Output\n\n- `summary`: one sentence a person can act on.\n- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n- `repeats`: the file names of step 4's lessons.\n- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n----\n{\n  \"run\": 46440751305,\n  \"workflow\": \"fix\",\n  \"event\": \"workflow_dispatch\",\n  \"attempt\": 1,\n  \"url\": \"https://github.com/edmulraney/tinyfactory/actions/runs/46440751305\",\n  \"conclusion\": \"success\",\n  \"pr\": 725,\n  \"issue\": 721,\n  \"failed\": [],\n  \"factory_failure\": false,\n  \"agents\": [\n    {\n      \"role\": \"fred-fix\",\n      \"file\": \"pr-725/20261130T143743Z-fred-fix-run46440751305.json\",\n      \"model\": \"claude-opus-5-5\",\n      \"cost_usd\": 0.28634069999999995,\n      \"turns\": 10,\n      \"seconds\": 52,\n      \"error\": false,\n      \"terminal_reason\": \"completed\",\n      \"api_error_status\": null,\n      \"api_retries\": 0,\n      \"result\": null\n    }\n  ],\n  \"cost_usd\": 0.29,\n  \"turns\": 10,\n  \"changed_by\": {\n    \"pr\": 711,\n    \"issue\": 694,\n    \"title\": \"chore: bring in shorter documents and fewer style checks\",\n    \"assumptions\": {\n      \"adam\": [],\n      \"ryan\": [\n        {\n          \"assumes\": \"Neon's GET …/auth/domains returns `{\\\"domains\\\": []}` for a branch that trusts no address, not a null or missing `domains`.\",\n          \"if_wrong\": \"`jq '.domains[].domain'` fails on a fresh branch. sign-in.sh then stops on every run with \\\"Neon would not show the addresses\\\", and production's address is never trusted.\"\n        },\n        {\n          \"assumes\": \"Neon's POST …/auth/domains accepts `domain` as a full origin with `https://` and `auth_provider`. This matches what vercel.sh stores and the list example in Neon's docs.\",\n          \"if_wrong\": \"Neon refuses the address, or stores it in a different form. Then the read-back match fails and setup stops, so nobody can sign in on production.\"\n        }\n      ]\n    }\n  },\n  \"changed_steps\": [\n    {\n      \"job\": \"fix\",\n      \"step\": \"Is there a round to run, and who built the pull request?\",\n      \"conclusion\": \"success\",\n      \"log\": \"  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  PR: 725\\n  OWNER: edmulraney\\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\"},\\\"hooks\\\":{\\\"PermissionRequest\\\":[{\\\"matcher\\\":\\\"Edit|Write\\\",\\\"hooks\\\":[{\\\"type\\\":\\\"command\\\",\\\"command\\\":\\\"\\\\\\\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\\\\\\\" --owner-review \\\\\\\"$RUNNER_TEMP/owner-review.txt\\\\\\\"\\\"}]}]}}\\n  GH_TOKEN: ***\\nwrote 152 lines to /home/runner/work/_temp/failed-checks.txt\\nfix round 1 of 3 for pull request #725: Fred fixes chore/721-agent-maintains-codebase at 706d899\\n\\\"$RUNNER_TEMP/factory-scripts/fix-round-status.sh\\\" \\\"$HEAD\\\" \\\"$LABEL\\\" working \\\"$NAME\\\"\\nshell: /usr/bin/bash -e {0}\\nenv:\\n  AGENT_MODEL: claude-opus-5-5\\n  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  PR: 725\\n  OWNER: edmulraney\\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\"},\\\"hooks\\\":{\\\"PermissionRequest\\\":[{\\\"matcher\\\":\\\"Edit|Write\\\",\\\"hooks\\\":[{\\\"type\\\":\\\"command\\\",\\\"command\\\":\\\"\\\\\\\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\\\\\\\" --owner-review \\\\\\\"$RUNNER_TEMP/owner-review.txt\\\\\\\"\\\"}]}]}}\\n  MODEL: claude-opus-5-5\\n  GH_TOKEN: ***\\n  HEAD: 706d899d387f5966a34c22632741af3e27e79e20\\n  LABEL: fix round 1 of 3\\n  NAME: Fred\\nset the status on 706d899: fix round 1 of 3: Fred is working\\nwith:\\n  ref: chore/721-agent-maintains-codebase\\n  fetch-depth: 0\\n  repository: edmulraney/tinyfactory\\n  token: ***\\n  ssh-strict: true\\n  ssh-user: git\\n  persist-credentials: true\\n  clean: true\\n  sparse-checkout-cone-mode: true\\n  fetch-tags: false\\n  show-progress: true\\n  lfs: false\\n  submodules: false\\n  set-safe-directory: true\\n  allow-unsafe-pr-checkout: false\\nenv:\\n  AGENT_MODEL: claude-opus-5-5\\n  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  PR: 725\\n  OWNER: edmulraney\\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\"},\\\"hooks\\\":{\\\"PermissionRequest\\\":[{\\\"matcher\\\":\\\"Edit|Write\\\",\\\"hooks\\\":[{\\\"type\\\":\\\"command\\\",\\\"command\\\":\\\"\\\\\\\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\\\\\\\" --owner-review \\\\\\\"$RUNNER_TEMP/owner-review.txt\\\\\\\"\\\"}]}]}}\\n  MODEL: claude-opus-5-5\\nSyncing repository: edmulraney/tinyfactory\\nWorking directory is '/home/runner/work/tinyfactory/tinyfactory'\\n[command]/usr/bin/git version\\ngit version 2.56.1\\nTemporarily overriding HOME='/home/runner/work/_temp/628a4582-e4f9-4ff9-9291-87a7be299427' before making global git config changes\\nAdding repository directory to the temporary git global config as a safe directory\\n[command]/usr/bin/git config --global --add safe.directory /home/runner/work/tinyfactory/tinyfactory\\n[command]/usr/bin/git config --local --get remote.origin.url\\nhttps://github.com/edmulraney/tinyfactory\\n[command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD\\nrefs/heads/main\\n[command]/usr/bin/git checkout --detach\\nHEAD is now at c776f0d docs: Say where a change every project should have goes (#728)\\n[command]/usr/bin/git branch --delete --force main\\nDeleted branch main (was c776f0d).\\n[command]/usr/bin/git submodule status\"\n    }\n  ]\n}\n.sessions:\napps\nfacts.json\nissue-564\nissue-567\nissue-592\nissue-626\nissue-627\nissue-680\nissue-718\nissue-721\nissue-722\nissue-723\nissue-724\nissue-735\nlessons\nmeasures.jsonl\nmetrics.md\npr-565\npr-568\npr-586\npr-588\npr-591\npr-594\npr-603\npr-625\npr-639\npr-648\npr-650\npr-651\npr-655\npr-658\npr-679\npr-685\npr-686\npr-689\npr-693\npr-711\npr-712\npr-714\npr-716\npr-725\npr-726\npr-727\npr-728\npr-729\npr-730\npr-733\npr-736\ntickets.json",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "fc75a3d1-3bbc-49c6-97e8-d0ea025d1747",
+    "timestamp": "2026-11-30T14:46:34.644Z",
+    "tool_use_result": {
+      "stdout": "---\nname: retro\ndescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n---\n\n# Retro\n\nFind the cause of the run's friction and write it down. Fix nothing and change no files.\n\n## What you are given\n\n- **The facts** as JSON, at the path the prompt gives. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n- `factory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n\n## Steps\n\n1. **Read the facts** for where the friction was. A merged pull request with none went over its budget: the cost comment on its ticket says which, and the cause is what spent it.\n2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (4 and 5 below) is proposed only when there is none. Otherwise prefer the earliest that works:\n   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);\n   2. a script, lint rule or check that fails earlier;\n   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n   4. removing or rewording an instruction in a skill;\n   5. adding an instruction to a skill.\n\n   For a failure outside the factory, first consider trying the failed call again after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n\n   \"Nothing\" is a valid answer for a one-off the factory handled well.\n6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:\n   - `lost-work`: as in step 3;\n   - `lost-money`: a session's cost bought nothing;\n   - `stopped`: the run stopped for a person.\n\n## A changed workflow's first run, or a request for help\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n\n## A defect met in use\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n\n## When to propose\n\nFor every kind of retro (`factory/decisions.md` [A223a](../../../factory/decisions/223.md)), `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n\n- `cost.kind` is not empty;\n- step 4 lists a lesson.\n\nA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n\n## Output\n\n- `summary`: one sentence a person can act on.\n- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n- `repeats`: the file names of step 4's lessons.\n- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n----\n{\n  \"run\": 46440751305,\n  \"workflow\": \"fix\",\n  \"event\": \"workflow_dispatch\",\n  \"attempt\": 1,\n  \"url\": \"https://github.com/edmulraney/tinyfactory/actions/runs/46440751305\",\n  \"conclusion\": \"success\",\n  \"pr\": 725,\n  \"issue\": 721,\n  \"failed\": [],\n  \"factory_failure\": false,\n  \"agents\": [\n    {\n      \"role\": \"fred-fix\",\n      \"file\": \"pr-725/20261130T143743Z-fred-fix-run46440751305.json\",\n      \"model\": \"claude-opus-5-5\",\n      \"cost_usd\": 0.28634069999999995,\n      \"turns\": 10,\n      \"seconds\": 52,\n      \"error\": false,\n      \"terminal_reason\": \"completed\",\n      \"api_error_status\": null,\n      \"api_retries\": 0,\n      \"result\": null\n    }\n  ],\n  \"cost_usd\": 0.29,\n  \"turns\": 10,\n  \"changed_by\": {\n    \"pr\": 711,\n    \"issue\": 694,\n    \"title\": \"chore: bring in shorter documents and fewer style checks\",\n    \"assumptions\": {\n      \"adam\": [],\n      \"ryan\": [\n        {\n          \"assumes\": \"Neon's GET …/auth/domains returns `{\\\"domains\\\": []}` for a branch that trusts no address, not a null or missing `domains`.\",\n          \"if_wrong\": \"`jq '.domains[].domain'` fails on a fresh branch. sign-in.sh then stops on every run with \\\"Neon would not show the addresses\\\", and production's address is never trusted.\"\n        },\n        {\n          \"assumes\": \"Neon's POST …/auth/domains accepts `domain` as a full origin with `https://` and `auth_provider`. This matches what vercel.sh stores and the list example in Neon's docs.\",\n          \"if_wrong\": \"Neon refuses the address, or stores it in a different form. Then the read-back match fails and setup stops, so nobody can sign in on production.\"\n        }\n      ]\n    }\n  },\n  \"changed_steps\": [\n    {\n      \"job\": \"fix\",\n      \"step\": \"Is there a round to run, and who built the pull request?\",\n      \"conclusion\": \"success\",\n      \"log\": \"  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  PR: 725\\n  OWNER: edmulraney\\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\"},\\\"hooks\\\":{\\\"PermissionRequest\\\":[{\\\"matcher\\\":\\\"Edit|Write\\\",\\\"hooks\\\":[{\\\"type\\\":\\\"command\\\",\\\"command\\\":\\\"\\\\\\\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\\\\\\\" --owner-review \\\\\\\"$RUNNER_TEMP/owner-review.txt\\\\\\\"\\\"}]}]}}\\n  GH_TOKEN: ***\\nwrote 152 lines to /home/runner/work/_temp/failed-checks.txt\\nfix round 1 of 3 for pull request #725: Fred fixes chore/721-agent-maintains-codebase at 706d899\\n\\\"$RUNNER_TEMP/factory-scripts/fix-round-status.sh\\\" \\\"$HEAD\\\" \\\"$LABEL\\\" working \\\"$NAME\\\"\\nshell: /usr/bin/bash -e {0}\\nenv:\\n  AGENT_MODEL: claude-opus-5-5\\n  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  PR: 725\\n  OWNER: edmulraney\\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\"},\\\"hooks\\\":{\\\"PermissionRequest\\\":[{\\\"matcher\\\":\\\"Edit|Write\\\",\\\"hooks\\\":[{\\\"type\\\":\\\"command\\\",\\\"command\\\":\\\"\\\\\\\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\\\\\\\" --owner-review \\\\\\\"$RUNNER_TEMP/owner-review.txt\\\\\\\"\\\"}]}]}}\\n  MODEL: claude-opus-5-5\\n  GH_TOKEN: ***\\n  HEAD: 706d899d387f5966a34c22632741af3e27e79e20\\n  LABEL: fix round 1 of 3\\n  NAME: Fred\\nset the status on 706d899: fix round 1 of 3: Fred is working\\nwith:\\n  ref: chore/721-agent-maintains-codebase\\n  fetch-depth: 0\\n  repository: edmulraney/tinyfactory\\n  token: ***\\n  ssh-strict: true\\n  ssh-user: git\\n  persist-credentials: true\\n  clean: true\\n  sparse-checkout-cone-mode: true\\n  fetch-tags: false\\n  show-progress: true\\n  lfs: false\\n  submodules: false\\n  set-safe-directory: true\\n  allow-unsafe-pr-checkout: false\\nenv:\\n  AGENT_MODEL: claude-opus-5-5\\n  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  PR: 725\\n  OWNER: edmulraney\\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\"},\\\"hooks\\\":{\\\"PermissionRequest\\\":[{\\\"matcher\\\":\\\"Edit|Write\\\",\\\"hooks\\\":[{\\\"type\\\":\\\"command\\\",\\\"command\\\":\\\"\\\\\\\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\\\\\\\" --owner-review \\\\\\\"$RUNNER_TEMP/owner-review.txt\\\\\\\"\\\"}]}]}}\\n  MODEL: claude-opus-5-5\\nSyncing repository: edmulraney/tinyfactory\\nWorking directory is '/home/runner/work/tinyfactory/tinyfactory'\\n[command]/usr/bin/git version\\ngit version 2.56.1\\nTemporarily overriding HOME='/home/runner/work/_temp/628a4582-e4f9-4ff9-9291-87a7be299427' before making global git config changes\\nAdding repository directory to the temporary git global config as a safe directory\\n[command]/usr/bin/git config --global --add safe.directory /home/runner/work/tinyfactory/tinyfactory\\n[command]/usr/bin/git config --local --get remote.origin.url\\nhttps://github.com/edmulraney/tinyfactory\\n[command]/usr/bin/git rev-parse --symbolic-full-name --verify --quiet HEAD\\nrefs/heads/main\\n[command]/usr/bin/git checkout --detach\\nHEAD is now at c776f0d docs: Say where a change every project should have goes (#728)\\n[command]/usr/bin/git branch --delete --force main\\nDeleted branch main (was c776f0d).\\n[command]/usr/bin/git submodule status\"\n    }\n  ]\n}\n.sessions:\napps\nfacts.json\nissue-564\nissue-567\nissue-592\nissue-626\nissue-627\nissue-680\nissue-718\nissue-721\nissue-722\nissue-723\nissue-724\nissue-735\nlessons\nmeasures.jsonl\nmetrics.md\npr-565\npr-568\npr-586\npr-588\npr-591\npr-594\npr-603\npr-625\npr-639\npr-648\npr-650\npr-651\npr-655\npr-658\npr-679\npr-685\npr-686\npr-689\npr-693\npr-711\npr-712\npr-714\npr-716\npr-725\npr-726\npr-727\npr-728\npr-729\npr-730\npr-733\npr-736\ntickets.json",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_012Bxi75AxKHmAJ3xfwPay2C",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ2HC2iikhdVFDURa4J",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_0143HD4A5wTyNHeJR9qD4tLi",
+          "name": "Bash",
+          "input": {
+            "command": "cat .claude/skills/retro/first-run-and-help.md; ls .sessions/pr-725 .sessions/lessons | head -80; git show --stat 198a48e | head; gh pr view 711 --json files -q '.files[].path' 2>&1 | head -40",
+            "description": "Read first-run guide and list files"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4941,
+        "cache_read_input_tokens": 25485,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4941
+        },
+        "output_tokens": 20,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "dbc2699a-cc5b-47ee-aa4f-a3d3d2babae2",
+    "timestamp": "2026-11-30T14:46:37.085Z",
+    "request_id": "req_011ChZJ2H3Lfg69q62YGEStp",
+    "wire_tool_inputs": {
+      "toolu_0143HD4A5wTyNHeJR9qD4tLi": {
+        "command": "cat .claude/skills/retro/first-run-and-help.md; ls .sessions/pr-725 .sessions/lessons | head -80; git show --stat 198a48e | head; gh pr view 711 --json files -q '.files[].path' 2>&1 | head -40",
+        "description": "Read first-run guide and list files"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_0143HD4A5wTyNHeJR9qD4tLi",
+    "decision_reason_type": "subcommandResults",
+    "message": "This Bash command contains multiple operations. The following part requires approval: head; gh pr view 711 --json files -q '.files[].path' 2>&1",
+    "uuid": "9d3d4fc5-1bd7-4b70-9b44-a123bd70c874",
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This Bash command contains multiple operations. The following part requires approval: head; gh pr view 711 --json files -q '.files[].path' 2>&1",
+          "is_error": true,
+          "tool_use_id": "toolu_0143HD4A5wTyNHeJR9qD4tLi"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "1d0a2087-ae74-4f42-a670-d9bd185d89af",
+    "timestamp": "2026-11-30T14:46:37.102Z",
+    "tool_use_result": "Error: This Bash command contains multiple operations. The following part requires approval: head; gh pr view 711 --json files -q '.files[].path' 2>&1",
+    "tool_result_meta": [
+      {
+        "id": "toolu_0143HD4A5wTyNHeJR9qD4tLi",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ2TfZeF65EzgNcD5pC",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_0145qCfVDnfaFt3TrZitKmwk",
+          "name": "Bash",
+          "input": {
+            "command": "cat .claude/skills/retro/first-run-and-help.md; ls .sessions/pr-725 .sessions/lessons",
+            "description": "Read first-run guide and list files"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 225,
+        "cache_read_input_tokens": 30426,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 225
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "afd7c700-cead-403e-88fb-0aa49ed1b0b6",
+    "timestamp": "2026-11-30T14:46:38.688Z",
+    "request_id": "req_011ChZJ2TWdX7M2gH2YiJDaj",
+    "wire_tool_inputs": {
+      "toolu_0145qCfVDnfaFt3TrZitKmwk": {
+        "command": "cat .claude/skills/retro/first-run-and-help.md; ls .sessions/pr-725 .sessions/lessons",
+        "description": "Read first-run guide and list files"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_0145qCfVDnfaFt3TrZitKmwk",
+          "type": "tool_result",
+          "content": "# The retro of a changed workflow's first run, or of a request for help\n\nIn place of steps 2 and 3 of the `retro` skill, follow the section for the run you were given.\n\n## A changed workflow's first run\n\nIn the facts, `changed_by` holds the pull request that changed the workflow and its reviewers' assumptions, and `changed_steps` holds each step its diff names in that workflow: its job, its conclusion and the end of its log, or none of them when the run never reached it.\n\nCompare what the pull request in `changed_by` claimed (`gh pr diff`) with what the run did (`changed_steps`). `summary` says whether it did, did not, or never reached the change. Only \"did not\" has a `change`. One that did has `cause` `one-off`, no `handling` and `retry` `not-applicable`.\n\n## A request for help\n\nIn the facts, `ask` holds the comment that asked `@claude` and its link.\n\nThe owner asked `@claude` for what the factory did not do by itself. Find what would have made the ask unneeded: the event that should have started the work, the script that should have done it, or what a comment should have told the owner. An ask that cost the owner time and is likely to come again has `cost.kind` `stopped`. A one-off, such as a setup step, has `cause` `one-off` and proposes nothing.\n.sessions/lessons:\n20261121T115710Z-lesson-run44901406884.json\n20261121T115710Z-lesson-run44901415445.json\n20261121T115715Z-lesson-run44901421212.json\n20261121T115720Z-lesson-run44901411090.json\n20261121T192953Z-lesson-run44941119423.json\n20261121T193001Z-lesson-run44941126149.json\n20261121T213812Z-lesson-run44952433006.json\n20261121T213820Z-lesson-run44952439090.json\n20261122T002807Z-lesson-run44966640304.json\n20261122T100955Z-lesson-run45010965977.json\n20261122T175945Z-lesson-run45052437960.json\n20261122T175949Z-lesson-run45052442857.json\n20261122T180003Z-lesson-run45052431661.json\n20261122T180049Z-lesson-run45052426449.json\n20261122T181839Z-lesson-run45054239451.json\n20261122T181848Z-lesson-run45054234586.json\n20261122T181925Z-lesson-run45054245806.json\n20261122T181958Z-lesson-run45054254056.json\n20261122T183129Z-lesson-run45055469382.json\n20261122T183206Z-lesson-run45055478297.json\n20261123T101015Z-lesson-run45153469958.json\n20261123T101016Z-lesson-run45153460798.json\n20261123T101045Z-lesson-run45153487207.json\n20261123T105947Z-lesson-run45160932050.json\n20261123T110138Z-lesson-run45161015456.json\n20261123T122147Z-lesson-run45173360070.json\n20261123T122152Z-lesson-run45173388204.json\n20261123T122252Z-lesson-run45173376081.json\n20261123T123035Z-lesson-run45174787645.json\n20261123T123038Z-lesson-run45174797674.json\n20261123T123043Z-lesson-run45174776105.json\n20261123T123121Z-lesson-run45174818400.json\n20261123T123136Z-lesson-run45174807786.json\n20261125T050351Z-lesson-run45550851664.json\n20261127T165453Z-lesson-run46037417371.json\n20261127T165504Z-lesson-run46037427445.json\n20261127T165512Z-lesson-run46037456480.json\n20261127T165519Z-lesson-run46037442086.json\n20261129T223353Z-lesson-run46318339589.json\n\n.sessions/pr-725:\n20261130T143410Z-adam-run46439927386.json\n20261130T143412Z-adam-run46439927386.json\n20261130T143414Z-adam-run46439927386.json\n20261130T143418Z-ryan-run46439927386.json\n20261130T143743Z-fred-fix-run46440751305.json\n20261130T143842Z-adam-run46441078158.json\n20261130T143846Z-ryan-run46441078158.json",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "46325608-46ce-4cf6-9728-6a00e18eb77c",
+    "timestamp": "2026-11-30T14:46:38.727Z",
+    "tool_use_result": {
+      "stdout": "# The retro of a changed workflow's first run, or of a request for help\n\nIn place of steps 2 and 3 of the `retro` skill, follow the section for the run you were given.\n\n## A changed workflow's first run\n\nIn the facts, `changed_by` holds the pull request that changed the workflow and its reviewers' assumptions, and `changed_steps` holds each step its diff names in that workflow: its job, its conclusion and the end of its log, or none of them when the run never reached it.\n\nCompare what the pull request in `changed_by` claimed (`gh pr diff`) with what the run did (`changed_steps`). `summary` says whether it did, did not, or never reached the change. Only \"did not\" has a `change`. One that did has `cause` `one-off`, no `handling` and `retry` `not-applicable`.\n\n## A request for help\n\nIn the facts, `ask` holds the comment that asked `@claude` and its link.\n\nThe owner asked `@claude` for what the factory did not do by itself. Find what would have made the ask unneeded: the event that should have started the work, the script that should have done it, or what a comment should have told the owner. An ask that cost the owner time and is likely to come again has `cost.kind` `stopped`. A one-off, such as a setup step, has `cause` `one-off` and proposes nothing.\n.sessions/lessons:\n20261121T115710Z-lesson-run44901406884.json\n20261121T115710Z-lesson-run44901415445.json\n20261121T115715Z-lesson-run44901421212.json\n20261121T115720Z-lesson-run44901411090.json\n20261121T192953Z-lesson-run44941119423.json\n20261121T193001Z-lesson-run44941126149.json\n20261121T213812Z-lesson-run44952433006.json\n20261121T213820Z-lesson-run44952439090.json\n20261122T002807Z-lesson-run44966640304.json\n20261122T100955Z-lesson-run45010965977.json\n20261122T175945Z-lesson-run45052437960.json\n20261122T175949Z-lesson-run45052442857.json\n20261122T180003Z-lesson-run45052431661.json\n20261122T180049Z-lesson-run45052426449.json\n20261122T181839Z-lesson-run45054239451.json\n20261122T181848Z-lesson-run45054234586.json\n20261122T181925Z-lesson-run45054245806.json\n20261122T181958Z-lesson-run45054254056.json\n20261122T183129Z-lesson-run45055469382.json\n20261122T183206Z-lesson-run45055478297.json\n20261123T101015Z-lesson-run45153469958.json\n20261123T101016Z-lesson-run45153460798.json\n20261123T101045Z-lesson-run45153487207.json\n20261123T105947Z-lesson-run45160932050.json\n20261123T110138Z-lesson-run45161015456.json\n20261123T122147Z-lesson-run45173360070.json\n20261123T122152Z-lesson-run45173388204.json\n20261123T122252Z-lesson-run45173376081.json\n20261123T123035Z-lesson-run45174787645.json\n20261123T123038Z-lesson-run45174797674.json\n20261123T123043Z-lesson-run45174776105.json\n20261123T123121Z-lesson-run45174818400.json\n20261123T123136Z-lesson-run45174807786.json\n20261125T050351Z-lesson-run45550851664.json\n20261127T165453Z-lesson-run46037417371.json\n20261127T165504Z-lesson-run46037427445.json\n20261127T165512Z-lesson-run46037456480.json\n20261127T165519Z-lesson-run46037442086.json\n20261129T223353Z-lesson-run46318339589.json\n\n.sessions/pr-725:\n20261130T143410Z-adam-run46439927386.json\n20261130T143412Z-adam-run46439927386.json\n20261130T143414Z-adam-run46439927386.json\n20261130T143418Z-ryan-run46439927386.json\n20261130T143743Z-fred-fix-run46440751305.json\n20261130T143842Z-adam-run46441078158.json\n20261130T143846Z-ryan-run46441078158.json",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_0145qCfVDnfaFt3TrZitKmwk",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ2afVa2GgQs13u9P4N",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Now the diff of PR 711 for the fix workflow."
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1526,
+        "cache_read_input_tokens": 30651,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1526
+        },
+        "output_tokens": 36,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "0f034e9f-c1f9-43b7-bd6d-1ee6e1f3f5de",
+    "timestamp": "2026-11-30T14:46:39.723Z",
+    "request_id": "req_011ChZJ2aW4vaU6L942EiCry"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ2afVa2GgQs13u9P4N",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01QhZSPXqdPaVLzoqRLTNxXA",
+          "name": "Bash",
+          "input": {
+            "command": "gh pr diff 711 --name-only",
+            "description": "List files PR 711 changed"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1526,
+        "cache_read_input_tokens": 30651,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1526
+        },
+        "output_tokens": 36,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "99191f2d-f69b-415c-82de-3586bf0fec04",
+    "timestamp": "2026-11-30T14:46:40.265Z",
+    "request_id": "req_011ChZJ2aW4vaU6L942EiCry",
+    "wire_tool_inputs": {
+      "toolu_01QhZSPXqdPaVLzoqRLTNxXA": {
+        "command": "gh pr diff 711 --name-only",
+        "description": "List files PR 711 changed"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01QhZSPXqdPaVLzoqRLTNxXA",
+          "type": "tool_result",
+          "content": ".claude/skills/bootstrap/scripts/present.sh\n.claude/skills/bootstrap/scripts/sign-in.sh\n.claude/skills/bootstrap/templates/ARCHITECTURE.md\n.claude/skills/bootstrap/templates/CLAUDE.md\n.claude/skills/bootstrap/templates/TASTE.md\n.claude/skills/bootstrap/templates/apps/web/e2e/acceptance/README.md\n.claude/skills/bootstrap/templates/apps/web/eslint.config.mjs\n.claude/skills/bootstrap/templates/architecture/decisions.md\n.claude/skills/bootstrap/templates/product/decisions.md\n.claude/skills/bootstrap/templates/product/decisions/705.md\n.claude/skills/refine/file.md\n.claude/skills/research/SKILL.md\n.claude/skills/retro/SKILL.md\n.claude/skills/review-code/SKILL.md\n.claude/skills/ticket/SKILL.md\n.github/ISSUE_TEMPLATE/bug.md\n.github/ISSUE_TEMPLATE/chore.md\n.github/ISSUE_TEMPLATE/factory.md\n.github/ISSUE_TEMPLATE/initiative.md\n.github/ISSUE_TEMPLATE/research.md\n.github/ISSUE_TEMPLATE/tweak.md\nARCHITECTURE.md\nCLAUDE.md\nTASTE.md\narchitecture/decisions.md\nfactory/README.md\nfactory/decisions.md\nfactory/decisions/170.md\nfactory/decisions/19.md\nfactory/decisions/381.md\nfactory/decisions/47.md\nfactory/decisions/53.md\nfactory/decisions/600.md\nfactory/decisions/607.md\nfactory/decisions/62.md\nfactory/decisions/695.md\nfactory/decisions/696.md\nfactory/decisions/697.md\nfactory/decisions/698.md\nfactory/decisions/699.md\nfactory/decisions/700.md\nfactory/decisions/701.md\nfactory/decisions/702.md\nfactory/decisions/703.md\nfactory/decisions/704.md\nfactory/decisions/705.md\nfactory/decisions/706.md\nfactory/decisions/707.md\nfactory/decisions/708.md\nfactory/decisions/709.md\nfactory/decisions/710.md\nfactory/decisions/setup.md\nfactory/manual-steps.md\nfactory/rule-files.txt\nfactory/scripts/allow-skill-write.sh\nfactory/scripts/begin-fix-round.sh\nfactory/scripts/check-acceptance.sh\nfactory/scripts/check-citations.sh\nfactory/scripts/check-decisions.sh\nfactory/scripts/check-factory.sh\nfactory/scripts/check-free-tier.sh\nfactory/scripts/check-inventory.sh\nfactory/scripts/check-pr-conventions.sh\nfactory/scripts/check-research.sh\nfactory/scripts/check-rule-files.sh\nfactory/scripts/check-ticket.sh\nfactory/scripts/first-runs.sh\nfactory/scripts/test-factory.sh\nfactory/tests/allow-skill-write.test.sh\nfactory/tests/begin-fix-round.test.sh\nfactory/tests/bootstrap.test.sh\nfactory/tests/check-acceptance.test.sh\nfactory/tests/check-citations.test.sh\nfactory/tests/check-factory.test.sh\nfactory/tests/check-free-tier.test.sh\nfactory/tests/check-pr-conventions.test.sh\nfactory/tests/check-research.test.sh\nfactory/tests/check-ticket.test.sh\nfactory/tests/ci-job-order.test.sh\nfactory/tests/file-proposal.test.sh\nfactory/tests/first-runs.test.sh\nfactory/tests/helpers.sh\nfactory/tests/helpers.test.sh\nfactory/tests/post-designs.test.sh\nfactory/tests/post-screenshots.test.sh\nfactory/tests/preview-database.test.sh\nfactory/tests/ready-to-ship.sh\nfactory/tests/scaffold.test.sh\nfactory/tests/sign-in.test.sh\nfactory/tests/test-factory.test.sh\nfactory/workflows/ci.yml\nfactory/workflows/fix.yml\nfactory/workflows/retro.yml\nproduct/decisions.md",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "c344382a-210b-4b6b-9254-454b82334239",
+    "timestamp": "2026-11-30T14:46:40.912Z",
+    "tool_use_result": {
+      "stdout": ".claude/skills/bootstrap/scripts/present.sh\n.claude/skills/bootstrap/scripts/sign-in.sh\n.claude/skills/bootstrap/templates/ARCHITECTURE.md\n.claude/skills/bootstrap/templates/CLAUDE.md\n.claude/skills/bootstrap/templates/TASTE.md\n.claude/skills/bootstrap/templates/apps/web/e2e/acceptance/README.md\n.claude/skills/bootstrap/templates/apps/web/eslint.config.mjs\n.claude/skills/bootstrap/templates/architecture/decisions.md\n.claude/skills/bootstrap/templates/product/decisions.md\n.claude/skills/bootstrap/templates/product/decisions/705.md\n.claude/skills/refine/file.md\n.claude/skills/research/SKILL.md\n.claude/skills/retro/SKILL.md\n.claude/skills/review-code/SKILL.md\n.claude/skills/ticket/SKILL.md\n.github/ISSUE_TEMPLATE/bug.md\n.github/ISSUE_TEMPLATE/chore.md\n.github/ISSUE_TEMPLATE/factory.md\n.github/ISSUE_TEMPLATE/initiative.md\n.github/ISSUE_TEMPLATE/research.md\n.github/ISSUE_TEMPLATE/tweak.md\nARCHITECTURE.md\nCLAUDE.md\nTASTE.md\narchitecture/decisions.md\nfactory/README.md\nfactory/decisions.md\nfactory/decisions/170.md\nfactory/decisions/19.md\nfactory/decisions/381.md\nfactory/decisions/47.md\nfactory/decisions/53.md\nfactory/decisions/600.md\nfactory/decisions/607.md\nfactory/decisions/62.md\nfactory/decisions/695.md\nfactory/decisions/696.md\nfactory/decisions/697.md\nfactory/decisions/698.md\nfactory/decisions/699.md\nfactory/decisions/700.md\nfactory/decisions/701.md\nfactory/decisions/702.md\nfactory/decisions/703.md\nfactory/decisions/704.md\nfactory/decisions/705.md\nfactory/decisions/706.md\nfactory/decisions/707.md\nfactory/decisions/708.md\nfactory/decisions/709.md\nfactory/decisions/710.md\nfactory/decisions/setup.md\nfactory/manual-steps.md\nfactory/rule-files.txt\nfactory/scripts/allow-skill-write.sh\nfactory/scripts/begin-fix-round.sh\nfactory/scripts/check-acceptance.sh\nfactory/scripts/check-citations.sh\nfactory/scripts/check-decisions.sh\nfactory/scripts/check-factory.sh\nfactory/scripts/check-free-tier.sh\nfactory/scripts/check-inventory.sh\nfactory/scripts/check-pr-conventions.sh\nfactory/scripts/check-research.sh\nfactory/scripts/check-rule-files.sh\nfactory/scripts/check-ticket.sh\nfactory/scripts/first-runs.sh\nfactory/scripts/test-factory.sh\nfactory/tests/allow-skill-write.test.sh\nfactory/tests/begin-fix-round.test.sh\nfactory/tests/bootstrap.test.sh\nfactory/tests/check-acceptance.test.sh\nfactory/tests/check-citations.test.sh\nfactory/tests/check-factory.test.sh\nfactory/tests/check-free-tier.test.sh\nfactory/tests/check-pr-conventions.test.sh\nfactory/tests/check-research.test.sh\nfactory/tests/check-ticket.test.sh\nfactory/tests/ci-job-order.test.sh\nfactory/tests/file-proposal.test.sh\nfactory/tests/first-runs.test.sh\nfactory/tests/helpers.sh\nfactory/tests/helpers.test.sh\nfactory/tests/post-designs.test.sh\nfactory/tests/post-screenshots.test.sh\nfactory/tests/preview-database.test.sh\nfactory/tests/ready-to-ship.sh\nfactory/tests/scaffold.test.sh\nfactory/tests/sign-in.test.sh\nfactory/tests/test-factory.test.sh\nfactory/workflows/ci.yml\nfactory/workflows/fix.yml\nfactory/workflows/retro.yml\nproduct/decisions.md",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01QhZSPXqdPaVLzoqRLTNxXA",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ2jxbZp7rfE7MLvUvG",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01FMDcf24tPfiALCjJwZv9Tj",
+          "name": "Bash",
+          "input": {
+            "command": "gh pr diff 711 > /tmp/d711.txt; awk '/^diff --git a\\/factory\\/workflows\\/fix.yml/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt; awk '/^diff --git a\\/factory\\/scripts\\/begin-fix-round.sh/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt",
+            "description": "Show PR 711's changes to fix workflow and begin-fix-round"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1588,
+        "cache_read_input_tokens": 32177,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1588
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "69a5fd77-5690-4379-8513-a507b60e12f3",
+    "timestamp": "2026-11-30T14:46:43.489Z",
+    "request_id": "req_011ChZJ2jovC5Be35VkBRkNJ",
+    "wire_tool_inputs": {
+      "toolu_01FMDcf24tPfiALCjJwZv9Tj": {
+        "command": "gh pr diff 711 > /tmp/d711.txt; awk '/^diff --git a\\/factory\\/workflows\\/fix.yml/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt; awk '/^diff --git a\\/factory\\/scripts\\/begin-fix-round.sh/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt",
+        "description": "Show PR 711's changes to fix workflow and begin-fix-round"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01FMDcf24tPfiALCjJwZv9Tj",
+    "decision_reason_type": "subcommandResults",
+    "message": "This Bash command contains multiple operations. The following parts require approval: gh pr diff 711, awk '/^diff --git a\\/factory\\/workflows\\/fix.yml/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt, awk '/^diff --git a\\/factory\\/scripts\\/begin-fix-round.sh/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt",
+    "uuid": "3121e222-528e-4b55-967f-005855624235",
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This Bash command contains multiple operations. The following parts require approval: gh pr diff 711, awk '/^diff --git a\\/factory\\/workflows\\/fix.yml/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt, awk '/^diff --git a\\/factory\\/scripts\\/begin-fix-round.sh/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt",
+          "is_error": true,
+          "tool_use_id": "toolu_01FMDcf24tPfiALCjJwZv9Tj"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "85fff56f-fbdd-44c1-9b40-68c1d17ebfdb",
+    "timestamp": "2026-11-30T14:46:43.510Z",
+    "tool_use_result": "Error: This Bash command contains multiple operations. The following parts require approval: gh pr diff 711, awk '/^diff --git a\\/factory\\/workflows\\/fix.yml/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt, awk '/^diff --git a\\/factory\\/scripts\\/begin-fix-round.sh/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01FMDcf24tPfiALCjJwZv9Tj",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ2w55RDPMWbv42A6ED",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_0136FsATYjREM1KkUM1TYKkQ",
+          "name": "Bash",
+          "input": {
+            "command": "gh pr diff 711",
+            "description": "Fetch PR 711 diff"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 403,
+        "cache_read_input_tokens": 33765,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 403
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "ce231d02-104f-4f13-8903-ab380dcb7a11",
+    "timestamp": "2026-11-30T14:46:44.918Z",
+    "request_id": "req_011ChZJ2vw9fu7H4Y2DrMH9n",
+    "wire_tool_inputs": {
+      "toolu_0136FsATYjREM1KkUM1TYKkQ": {
+        "command": "gh pr diff 711",
+        "description": "Fetch PR 711 diff"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_0136FsATYjREM1KkUM1TYKkQ",
+          "type": "tool_result",
+          "content": "<persisted-output>\nOutput too large (251.5KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/4968540e-706c-4ddb-88a4-a3d8a54f5228/tool-results/b61azt5t8.txt\n\nPreview (first 2KB):\ndiff --git a/.claude/skills/bootstrap/scripts/present.sh b/.claude/skills/bootstrap/scripts/present.sh\nindex 8c91303..1a99d8f 100644\n--- a/.claude/skills/bootstrap/scripts/present.sh\n+++ b/.claude/skills/bootstrap/scripts/present.sh\n@@ -5,6 +5,9 @@\n #        mark done|needs-owner|failed \"<what happened>\"\n #        owner_block   (stdin: the action on the first line, then the link and any one-time code on lines of their own)\n \n+# No setup step's gh opens a pager, run by bootstrap.sh or by itself (decisions S697).\n+export GH_PAGER=cat\n+\n # Decided once, where the script's output is still the terminal: a block made inside $( ) is styled the same (decisions S421b).\n present_styled=\"\"\n [ ! -t 1 ] || [ -n \"${NO_COLOR:-}\" ] || present_styled=1\ndiff --git a/.claude/skills/bootstrap/scripts/sign-in.sh b/.claude/skills/bootstrap/scripts/sign-in.sh\nindex e93ac6a..5e58ff3 100755\n--- a/.claude/skills/bootstrap/scripts/sign-in.sh\n+++ b/.claude/skills/bootstrap/scripts/sign-in.sh\n@@ -1,9 +1,10 @@\n #!/usr/bin/env bash\n-# Switches Neon Auth on for the database's production branch, and sets on Vercel what the app needs to use it.\n-# Usage: sign-in.sh [name]   (name defaults to the directory name; run after database-key.sh)\n+# Switches Neon Auth on for production's branch, has it trust the app's address, and sets on Vercel what the app needs.\n+# Usage: sign-in.sh [name]   (name defaults to the directory name; run after vercel.sh and database-key.sh)\n #        Sets NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET on the Vercel project.\n #        Does nothing for a product whose PURPOSE.md says it has no accounts.\n-#        Safe to re-run: a branch that has auth, a variable Vercel lists and settings already so are left alone.\n+#        Safe to re-run: a branch that has auth, an address Neon trusts, a variable Vercel lists and settings\n+#        already so are left alone.\n set -euo pipefail\n . \"$(dirname \"$0\")/present.sh\"\n \n...\n</persisted-output>",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "743f93d1-ff7d-4b19-bb36-6f5f38445c6d",
+    "timestamp": "2026-11-30T14:46:45.730Z",
+    "tool_use_result": {
+      "stdout": "diff --git a/.claude/skills/bootstrap/scripts/present.sh b/.claude/skills/bootstrap/scripts/present.sh\nindex 8c91303..1a99d8f 100644\n--- a/.claude/skills/bootstrap/scripts/present.sh\n+++ b/.claude/skills/bootstrap/scripts/present.sh\n@@ -5,6 +5,9 @@\n #        mark done|needs-owner|failed \"<what happened>\"\n #        owner_block   (stdin: the action on the first line, then the link and any one-time code on lines of their own)\n \n+# No setup step's gh opens a pager, run by bootstrap.sh or by itself (decisions S697).\n+export GH_PAGER=cat\n+\n # Decided once, where the script's output is still the terminal: a block made inside $( ) is styled the same (decisions S421b).\n present_styled=\"\"\n [ ! -t 1 ] || [ -n \"${NO_COLOR:-}\" ] || present_styled=1\ndiff --git a/.claude/skills/bootstrap/scripts/sign-in.sh b/.claude/skills/bootstrap/scripts/sign-in.sh\nindex e93ac6a..5e58ff3 100755\n--- a/.claude/skills/bootstrap/scripts/sign-in.sh\n+++ b/.claude/skills/bootstrap/scripts/sign-in.sh\n@@ -1,9 +1,10 @@\n #!/usr/bin/env bash\n-# Switches Neon Auth on for the database's production branch, and sets on Vercel what the app needs to use it.\n-# Usage: sign-in.sh [name]   (name defaults to the directory name; run after database-key.sh)\n+# Switches Neon Auth on for production's branch, has it trust the app's address, and sets on Vercel what the app needs.\n+# Usage: sign-in.sh [name]   (name defaults to the directory name; run after vercel.sh and database-key.sh)\n #        Sets NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET on the Vercel project.\n #        Does nothing for a product whose PURPOSE.md says it has no accounts.\n-#        Safe to re-run: a branch that has auth, a variable Vercel lists and settings already so are left alone.\n+#        Safe to re-run: a branch that has auth, an address Neon trusts, a variable Vercel lists and settings\n+#        already so are left alone.\n set -euo pipefail\n . \"$(dirname \"$0\")/present.sh\"\n \n@@ -31,6 +32,9 @@ owner=$(gh api user --jq .login) || { echo \"cannot ask GitHub who is signed in:\n project=$(gh variable get NEON_PROJECT_ID -R \"$owner/$name\") \\\n   || { echo \"cannot read the variable NEON_PROJECT_ID of $owner/$name; run database-key.sh first\"; exit 1; }\n [ -n \"$project\" ] || { echo \"the variable NEON_PROJECT_ID of $owner/$name is empty; run database-key.sh first\"; exit 1; }\n+address=$(gh variable get PRODUCTION_URL -R \"$owner/$name\") \\\n+  || { echo \"cannot read the variable PRODUCTION_URL of $owner/$name; run vercel.sh first\"; exit 1; }\n+[ -n \"$address\" ] || { echo \"the variable PRODUCTION_URL of $owner/$name is empty; run vercel.sh first\"; exit 1; }\n \n # As database-key.sh does: `me` is the one command that never starts the sign-in itself.\n if ! neon me >/dev/null 2>&1; then\n@@ -84,6 +88,22 @@ by_link_only() {\n # Before the variables, so that a product whose address is set already takes no password.\n by_link_only \"$branch\" \"the production branch\"\n \n+# Neon Auth refuses a sign-in from an address production's branch does not trust, and trusts none\n+# until told. The one address is added, and no pattern (decisions S704).\n+# trusted: the addresses the production branch trusts, one a line.\n+trusted() { neon api \"/projects/$project/branches/$branch/auth/domains\" | jq -r '.domains[].domain'; }\n+domains=$(trusted) || { echo \"Neon would not show the addresses the production branch ($branch) trusts; run this script again\"; exit 1; }\n+if grep -qxF -- \"$address\" <<<\"$domains\"; then\n+  echo \"Neon Auth already trusts the production address $address\"\n+else\n+  neon api \"/projects/$project/branches/$branch/auth/domains\" -X POST -f \"domain=$address\" -f auth_provider=better_auth >/dev/null \\\n+    || { echo \"Neon refused to trust the production address $address, so nobody can sign in there; run this script again\"; exit 1; }\n+  domains=$(trusted) || { echo \"cannot read the addresses the production branch ($branch) trusts back from Neon; run this script again\"; exit 1; }\n+  grep -qxF -- \"$address\" <<<\"$domains\" \\\n+    || { echo \"Neon does not list the production address $address as trusted after it was added, so nobody can sign in there; run this script again\"; exit 1; }\n+  echo \"Neon Auth now trusts the production address $address\"\n+fi\n+\n # Read again: once auth is on, Neon's integration may add the address itself, and Vercel refuses\n # a variable it already lists.\n vars=$(envs) || { echo \"cannot read the environment variables of '$name' from Vercel now that sign-in is on; run this script again\"; exit 1; }\n@@ -144,4 +164,4 @@ while IFS=$'\\t' read -r id preview <&3; do\n   fi\n   by_link_only \"$id\" \"the preview's branch $preview\"\n done 3< <(jq -r '.[] | select(.name // \"\" | startswith(\"preview/\")) | [.id, .name] | @tsv' <<<\"$branches\")\n-mark done \"sign-in ok: Neon Auth on, by emailed link and no password, NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET set on Vercel project '$name'\"\n+mark done \"sign-in ok: Neon Auth on, by emailed link and no password, the production address trusted, NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET set on Vercel project '$name'\"\ndiff --git a/.claude/skills/bootstrap/templates/ARCHITECTURE.md b/.claude/skills/bootstrap/templates/ARCHITECTURE.md\nindex 9f73bb6..ddeac20 100644\n--- a/.claude/skills/bootstrap/templates/ARCHITECTURE.md\n+++ b/.claude/skills/bootstrap/templates/ARCHITECTURE.md\n@@ -2,123 +2,130 @@\n \n > Draft generated by the factory bootstrap. Revise it once `PURPOSE.md` exists.\n \n-The names used in code, tickets and UI copy, the domain language, are in `GLOSSARY.md`.\n+Where code goes and what constrains it: a rule that spans the codebase, a limit with its number, a choice with what it rejected. The code shows the rest: this file describes no module, table or function. A product rule goes in `product/decisions.md`, a term in `GLOSSARY.md`.\n \n ## Principles\n \n - **One deployable.** A modular monolith: one Next.js app, one Postgres database. Split only when a measured problem demands it.\n-- **Five folders, each importing only some of the others.** \"Structure\" says which, and ESLint enforces it (`apps/web/eslint.config.mjs`).\n-- **Deep modules.** A module exposes a small interface and hides its complexity. Callers never need to know how it works inside. \"Modules\" says how a module is one.\n-- **Simple for today's scale.** No queues, caches, or abstractions for load or variation we don't have.\n+- **Deep modules.** A small interface over a substantial implementation (Modules).\n+- **Simple for today's scale.** No queue, cache or abstraction for load or variation the product does not have.\n \n ## Structure\n \n ```\n apps/web/src/\n-  domain/              what the product knows and does. No React and no Next.js.\n-    <module>/\n-      index.ts         the module's door: its use cases and types, nothing else\n-      types.ts         the module's entity, value objects, states and events\n-      state.ts         pure state transitions, where the module has a process\n-      <use-case>.ts    one use case in each file\n-      repository.ts    the only code that reads or writes the module's tables\n-      *.test.ts        tests of what the door promises\n-  components/          the design system. No product knowledge.\n-    ui/                shadcn's components, as shadcn ships them\n-  app/                 the web screens\n-    _components/       product components that two or more routes use, one in each file\n-    <route>/\n-      page.tsx         the page and nothing else\n-      actions.ts       server actions: read the session, call a use case\n-      _components/     this route's own components, one in each file\n-  lib/                 helpers with no product knowledge, each a folder: outbound/, query/\n+  domain/<module>/     what the product knows and does. No React and no Next.js.\n+    index.ts           the module's interface: its use cases and types\n+    types.ts           its entity, value objects, states and events\n+    state.ts           pure state transitions\n+    <use-case>.ts      one use case in each file\n+    repository.ts      the only code that reads or writes its tables\n+  components/          the design system: ui/ is shadcn's, as shipped. No product knowledge.\n+  app/                 the web UI\n+    _components/       product components that several routes use\n+    <route>/           page.tsx, actions.ts and its own _components/\n+  lib/                 helpers with no product knowledge, each a folder\n   db/                  the database client, the schema and the migrations\n ```\n \n-- **Which folder may import which.** `app` imports `domain`, `components` and `lib`. `domain` imports `lib` and `db`, and another module only through that module's `index.ts`. `components`, `lib` and `db` import nothing above them. A client component imports from a module only its `types.ts` and `state.ts`. No file sits loose in `src/` but what Next.js requires there.\n-- **What a module is.** An entity: something the product stores, with an identity. A service: it works something out from entities and stores nothing. A source: it talks to an outside system and fills an entity.\n-- **Types are the contract.** A module's `types.ts` defines what it works with, and every exported function takes and returns those named types: no object type written inline, and no `ReturnType` of another module's function. An answer that can be one of several cases says which with a `status` field. A module answers real values, such as seconds or a ratio; formatting one is the screen's work.\n-- **Where state lives.** The highest of these that fits: the server, through a module; the address; one component; and a shared client store only when two unrelated components need state that lives nowhere above.\n-- **A client component reads data with TanStack Query,** through a route handler, never a server action, which Next.js runs one at a time, and never with an effect or a check of its own for which answer is the newest (`factory/decisions.md` [S669a](factory/decisions/669.md)). Its `queryFn` calls `fetch` with the route's path, which lint allows for the app's own routes alone ([S688a](factory/decisions/688.md)). The cache is `getQueryClient` in `src/lib/query`: a new one for each request on the server, so no answer crosses from one request to another, and one in the browser for as long as the page is open. It leaves Next.js's errors to Next.js, which reads them to tell a dynamic page and redacts them itself. `QueryProvider` in `src/lib/query/query-provider.tsx` gives it to every page from `src/app/layout.tsx`. A server component that has the data starts the query inside `<Suspense>`, with `queryClient.query` on its own `getQueryClient()`, and does not await it: `void queryClient.query(options).catch(noop)`. Its `queryFn` there is the domain's function, under the same key ([S688b](factory/decisions/688.md)). It hands the pending query to the browser in a `HydrationBoundary`, and the client component reads it with `useSuspenseQuery` and the same `queryOptions`. That client component sits inside the `<Suspense>` and inside an error boundary made with Next.js's `catchError`, so a failed read costs the page that part alone ([S692a](factory/decisions/692.md)). A server component never renders data it prefetched, because the browser's cache would change it and the server's copy would not. A change still goes through a server action. The version under the waitlist is the example (see \"Reference feature\").\n-- **A process is a state machine in `domain`:** a state type and a pure transition function in `state.ts`, unit-tested, and a component that shows the state and sends it events.\n-- **Errors.** A failure the product expects is a value with a `status`. One it does not expect reaches the route's error boundary.\n-- **The test for where a rule goes:** were the web screens replaced by a mobile app, no rule would be lost.\n+- **Imports.** `app` imports `domain`, `components` and `lib`. `domain` imports `lib`, `db`, and another module through its `index.ts` alone. `components` and `db` import `lib`. `lib` imports nothing of the product's. A client component imports from a module only its `types.ts` and `state.ts`.\n+- **Lint fails a breach** (`apps/web/eslint.config.mjs`): of the imports, of a module's index, of a file loose in `src/` that Next.js does not require there, of one React component in each file outside `src/components/ui`, of Types are the contract, and of the one `fetch` (External services).\n+- **A module is one of three kinds.** An entity stores something that has an identity. A service works something out from entities and stores nothing. A source calls an external system and fills an entity.\n+- **Types are the contract.** Every exported function of a module takes and returns types its `types.ts` names: no object type written inline, no `ReturnType` of a module's function. A module answers real values, such as seconds or a ratio, and the UI formats them.\n+- **State lives in the highest of these that fits:** the server, read through `domain` and changed through server actions; the URL; one component; a shared client store, only when two unrelated components need state that fits nowhere above.\n+- **A client component reads data with TanStack Query,** as `src/app/_components/commit.tsx` does:\n+  - through a route handler, never a server action, an effect or its own check for the newest answer (`factory/decisions.md` [S669a](factory/decisions/669.md));\n+  - its `queryFn` calls `fetch` with the route's path in the browser ([S688a](factory/decisions/688.md)), and is the module's function under the same key on the server ([S688b](factory/decisions/688.md));\n+  - `getQueryClient` in `src/lib/query` is the cache: one for each request on the server, one for the page in the browser;\n+  - a server component starts the query inside `<Suspense>` without awaiting it (`void queryClient.query(options).catch(noop)`), hands it on in a `HydrationBoundary`, and never renders that data itself;\n+  - the client component reads it with `useSuspenseQuery`, inside the `<Suspense>` and an error boundary made with Next.js's `catchError` ([S692a](factory/decisions/692.md)).\n+- **A process is a state machine:** a state type and a pure transition function in `state.ts`, unit-tested, and a component that shows the state and sends it events.\n+- **Errors.** A failure the product expects is a value with a `status`. Any other reaches the route's error boundary.\n \n ## Modules\n \n-A module of `src/domain` is a deep module (`TASTE.md`). These rules shape one.\n+A module of `src/domain` is a deep module (`TASTE.md`).\n \n-- **A module is one concept of the product.** Its `index.ts` is its only door, and its `repository.ts` alone reads and writes its tables. ESLint fails an import of any other file in its folder from outside it.\n-- **A module that needs another's data asks that module's use case.** It never reads the other's tables or inner files, so a rule about that data is decided once.\n-- **A business rule lives in a module.** A page or component only shows what a use case answered.\n-- **A source of data, such as an outside service, and the data itself are two modules.** A second source then fills the same data, and no reader of the data changes.\n-- **A module's `index.ts` is small and what is behind it is substantial.** A use case that only forwards calls is not written.\n-- **A helper is shared at its second use, in one place.** Two copies drift apart, and a helper with one use is an abstraction nobody has needed.\n+- **A module is one concept of the product.** Its `index.ts` is its only interface, and its `repository.ts` alone reads and writes its tables.\n+- **A module that needs another's data asks that module's use case,** so a rule about that data is decided once.\n+- **A business rule lives in a module.** A page or component only shows what a use case answered. The test: were the web UI replaced by a mobile app, no rule would be lost.\n+- **A use case that answers more than one shape puts a `status` on every answer,** and a caller reads the `status`.\n+- **A source of data and the data itself are two modules.** A second source fills the same data, and no reader changes.\n+- **A module is tested through its `index.ts`,** never a file behind it.\n+- **A use case that only forwards calls is not written.**\n+- **A helper is shared at its second use, in one module.**\n \n ## Reference feature\n \n-The waitlist on the home page, from its page down to its table, is the example of a feature shaped by \"Structure\" and \"Modules\". Read each file below before building a feature, and shape the new one the same way. Each path is written from the repo root, and `pnpm lint` fails when one names no file. When the product no longer has a waitlist, this section names another feature's files in its place.\n-\n-- **A page that only shows.** `apps/web/src/app/page.tsx` renders the heading, the form and, inside `<Suspense>`, the version. It decides nothing.\n-- **Data read ahead on the server.** `apps/web/src/app/_components/prefetched-version.tsx` starts reading the health for each visit with `queryClient.query`, does not await it, and hands the pending read to the browser in a `HydrationBoundary`. It renders none of the health itself.\n-- **A component that shows a state.** `apps/web/src/app/_components/waitlist-form.tsx` shows what the use case answered, by its `status`. It takes from the module only a type.\n-- **A component that reads data.** `apps/web/src/app/_components/commit.tsx` reads the health with `useSuspenseQuery`, through the options in `apps/web/src/app/_components/health-query.ts`, whose `queryFn` asks the route in `apps/web/src/app/api/health/route.ts`. It shows the commit the deployment was built from. `apps/web/src/app/_components/version.test.tsx` proves that the page shows what the server read.\n-- **A failed read caught.** `apps/web/src/app/_components/version.tsx` wraps that component in an error boundary that shows nothing. `apps/web/src/app/_components/version.browser.test.tsx` renders it in `happy-dom`, as a browser does, and proves that the rest of the page stays when the read fails ([S692b](factory/decisions/692.md)).\n-- **A server action.** `join` in `apps/web/src/app/actions.ts` hands what the browser posted to the use case unchecked.\n-- **A module's door.** `apps/web/src/domain/waitlist/index.ts` exports the use case and the type of its answer, and nothing else.\n-- **The module's types.** `apps/web/src/domain/waitlist/types.ts` names each answer the use case can give, told apart by `status`.\n-- **A use case deciding a rule.** `joinWaitlist` in `apps/web/src/domain/waitlist/join.ts` decides what an email address is, and answers a database that cannot be reached as a value the page shows.\n-- **An event recorded where it happens.** The same use case calls `recordUsage` from `apps/web/src/domain/usage/index.ts` once an address is added, with the name `apps/web/src/domain/usage/types.ts` holds (\"Usage\").\n-- **The file that owns a table.** `apps/web/src/domain/waitlist/repository.ts` alone reads and writes `waitlist_entries`, which `apps/web/src/db/schema.ts` defines.\n-- **A migration.** `apps/web/src/db/migrations/0000_waitlist.sql`, generated as \"Database\" says and committed with Drizzle's record of the schema.\n-- **A unit test.** `apps/web/src/domain/waitlist/index.test.ts` tests each rule through the module's index, with its repository replaced, and with it failing. It proves that the event is recorded for an address added, and not for one already on the list.\n-- **An acceptance test.** `apps/web/e2e/acceptance/0-join-waitlist.spec.ts` holds one test for each criterion and uses the page as a visitor does. `apps/web/e2e/acceptance/README.md` says how a ticket's acceptance tests are written.\n-- **A route handler that only answers.** `apps/web/src/app/api/health/route.ts` returns what `getHealth` in `apps/web/src/domain/health/index.ts` answered.\n+Read each file below before building a feature, and shape the new one the same way. `pnpm lint` fails a path here that names no file. When the product no longer has a waitlist, this section names another feature's files.\n+\n+The waitlist on the home page is the example of a feature.\n+\n+| What it shows | File |\n+|---|---|\n+| A page and nothing else | `apps/web/src/app/page.tsx` |\n+| A component that shows what a module answered and decides nothing | `apps/web/src/app/_components/waitlist-form.tsx` |\n+| A server action | `apps/web/src/app/actions.ts` |\n+| A module's interface | `apps/web/src/domain/waitlist/index.ts` |\n+| Types as the contract | `apps/web/src/domain/waitlist/types.ts` |\n+| A use case deciding a rule, and recording a usage event | `apps/web/src/domain/waitlist/join.ts`, which asks `apps/web/src/domain/usage/index.ts` |\n+| The file that owns a table | `apps/web/src/domain/waitlist/repository.ts`, for a table in `apps/web/src/db/schema.ts` |\n+| A migration | `apps/web/src/db/migrations/0000_waitlist.sql` |\n+| A unit test through the index, with the repository replaced and failing | `apps/web/src/domain/waitlist/index.test.ts` |\n+| An acceptance test | `apps/web/e2e/acceptance/0-join-waitlist.spec.ts`, written as `apps/web/e2e/acceptance/README.md` says |\n+\n+The version under the waitlist is the example of data a client component reads.\n+\n+| What it shows | File |\n+|---|---|\n+| A query started on the server and not awaited | `apps/web/src/app/_components/prefetched-version.tsx` |\n+| The query's options | `apps/web/src/app/_components/health-query.ts` |\n+| A route handler that only answers | `apps/web/src/app/api/health/route.ts`, over `apps/web/src/domain/health/index.ts` |\n+| A client component that reads the query | `apps/web/src/app/_components/commit.tsx` |\n+| An error boundary around it | `apps/web/src/app/_components/version.tsx` |\n+| A test that the page shows what the server read | `apps/web/src/app/_components/version.test.tsx` |\n+| A test, in `happy-dom`, that the page stays when the read fails ([S692b](factory/decisions/692.md)) | `apps/web/src/app/_components/version.browser.test.tsx` |\n \n ## Environments\n \n-- **Production:** `main`, deployed by Vercel on every merge that changes the app. A merge that changes only the factory's own folders (`factory/`, `.claude/`, `.github/`) is not built.\n-- **Preview:** every pull request that changes the app gets its own Vercel URL and its own branch of the database: a copy of production's that it can change freely. Neon copies the rows too, so before the end-to-end tests run against it, `ci.yml` deletes every row of the app's tables and every person Neon Auth holds there, and keeps the schema (`factory/decisions.md` [M660a](factory/decisions/660.md)). Its database branch is deleted once those tests pass, and the next build of the app makes it again (`factory/decisions.md` [M672a](factory/decisions/672.md)); its Vercel URL is gone a day later. A local run has no database to copy into.\n-- **Sign-in:** a product with accounts keeps them in Neon Auth, inside the same database, switched on at setup (`sign-in.sh`; `factory/decisions.md` [S287a](factory/decisions/287.md)). The app reads its address from `NEON_AUTH_BASE_URL` and signs cookies with `NEON_AUTH_COOKIE_SECRET`. A preview's database branch holds its own Neon Auth, with none of production's users, so a test signs nobody up in production.\n+| Environment | Deployed from | Database | Neon Auth, in a product with accounts |\n+|---|---|---|---|\n+| Production | `main`, on each merge that changes the app | production's | production's |\n+| Preview | each pull request that changes the app, at its own Vercel URL | its own branch, a copy of production's | the branch's own, with none of production's users |\n+| Local | nothing | none | none |\n \n-Why a preview never shares the production database:\n-\n-- **Migrations would run before review.** A pull request that drops or renames a column would do it to live data the moment its preview builds, whether or not it ever merges.\n-- **Tests would write into real data.** The end-to-end run on each preview creates and deletes records.\n-- **Pull requests would collide.** Two open pull requests with different schema changes would fight over one database.\n-\n-So a migration is always exercised on a preview's branch first, and reaches production only by merging.\n-\n-Every environment answers `GET /api/health` with `{ \"status\": \"ok\", \"commit\": … }`, never cached. `commit` is the git SHA the deployment was built from (`VERCEL_GIT_COMMIT_SHA`), or `\"unknown\"` where the platform provides none, such as a local run. Compare it with the merged commit to confirm a merge is live.\n+- **A merge that changes only the factory's folders** (`factory/`, `.claude/`, `.github/`) is not built.\n+- **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run (`factory/decisions.md` [M660a](factory/decisions/660.md)). The branch is deleted once they pass, and the next build makes it again ([M672a](factory/decisions/672.md)).\n+- **A preview never shares production's database.** Rejected, because a migration would run on live data before review, tests would write into real data, and two pull requests' schema changes would collide.\n+- **Neon Auth** is inside the same database, switched on at setup by `sign-in.sh` ([S287a](factory/decisions/287.md)). The app reads its URL from `NEON_AUTH_BASE_URL` and signs cookies with `NEON_AUTH_COOKIE_SECRET`.\n+- **`GET /api/health`** answers `{ \"status\": \"ok\", \"commit\": … }` in every environment, never cached. The factory reads `commit`, the SHA the deployment was built from, to learn that a merge is live. It is `\"unknown\"` where the platform provides none, as on a local run.\n \n ## Database\n \n-- **Where it is.** Vercel sets `DATABASE_URL` on every deployment: production's database, or the preview's own branch. A local run has none.\n-- **Tools.** Drizzle ORM over Neon's serverless driver in its HTTP mode (`drizzle-orm/neon-http`). Every query goes through `db()` in `src/db/client.ts`; nothing else in the app reads `DATABASE_URL` to connect. The client imports `server-only`, so `pnpm build` fails when code that runs in the browser imports it, or imports a module that queries the database.\n-- **The tables.** `src/db/schema.ts` defines them. `waitlist_entries` is the first: one row for each email address left on the home page, keyed by the address, with when it was left. `usage_events` is the `usage` module's (see Usage): one row each time a user does something the product counts, with the `event`'s name, `occurred_at`, the time the database wrote the row, and the `account_id` of the account that did it, which is empty when no account did. It has no key, because a user does the same thing many times and nothing names one row.\n-- **Add or change a table.** Edit `src/db/schema.ts`, run `pnpm db:generate --name <what-changes>` in `apps/web`, and commit the migration it writes to `src/db/migrations`: the SQL and Drizzle's record of the schema beside it. A table's queries go in the `repository.ts` of the module that owns it.\n-- **How a migration reaches a preview and production.** `pnpm build` runs `src/db/migrate.mts` before it builds the app. The script applies every migration the deployment's database has not had, in order. Vercel runs that build for every deployment, so a pull request's migration runs on its preview's own database branch, and on production's database when the merge to `main` builds. A migration that fails fails the build, and the deployment before it keeps serving. With no `DATABASE_URL`, as on a local run or in CI's build, the script runs nothing.\n-- **A migration merged out of order fails the build.** Drizzle's migrator skips, without saying so, a migration dated before the newest one the database has had. The script then throws, naming it. Delete that migration's SQL, snapshot and journal entry, run `pnpm db:generate` again so that it is dated the newest, and merge that. The preview's database branch has had the migration under its old date, so `ci.yml` resets that branch from production's when the pull request's checks run (`factory/decisions.md` [M665a](factory/decisions/665.md)). A build that had not migrated yet then applies the migration again. A preview that had already migrated fails its end-to-end tests once, and the pull request's next push that changes the app builds it again ([M665b](factory/decisions/665.md)).\n-- **A migration must suit the code already running.** Production's migration runs before the new deployment takes over. Add a table or a column in one pull request; remove or rename one only after no deployed code reads it.\n-- **A migration is not one transaction.** The HTTP driver runs its statements one at a time, so one that fails partway leaves the statements before it applied. Put right by hand what the half-run left, then build again.\n-- **Several statements that must succeed together** go in one `db().batch()`: `db().transaction()` is not available over HTTP.\n+- **One client.** Every query goes through `db()` in `src/db/client.ts`: Drizzle ORM over Neon's HTTP driver (`factory/decisions.md` [S590b](factory/decisions/590.md)). Nothing else reads `DATABASE_URL`, which Vercel sets on every deployment.\n+- **The client imports `server-only`,** so `pnpm build` fails when code that runs in the browser imports it, or imports a module that queries the database.\n+- **HTTP, not a connection pool.** `db().transaction()` is not available; statements that must succeed together go in one `db().batch()`.\n+- **Each table has one module,** whose `repository.ts` alone names it. `src/db/schema.ts` defines the tables.\n+- **Add or change a table.** Edit `src/db/schema.ts`, run `pnpm db:generate --name <what-changes>` in `apps/web`, and commit what it writes to `src/db/migrations`.\n+- **A migration runs in the build.** `pnpm build` runs `src/db/migrate.mts` first: on the preview's database branch when a preview builds, and on production's when the merge builds. A migration that fails fails the build, and",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false,
+      "persistedOutputPath": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/4968540e-706c-4ddb-88a4-a3d8a54f5228/tool-results/b61azt5t8.txt",
+      "persistedOutputSize": 257512
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_0136FsATYjREM1KkUM1TYKkQ",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ36aaHhLHd4Mv1SQxJ",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01S8y5Z8cUSrKrwkVeDd9G5X",
+          "name": "Grep",
+          "input": {
+            "pattern": "^diff --git a/factory/(workflows/fix.yml|scripts/begin-fix-round.sh)",
+            "path": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/4968540e-706c-4ddb-88a4-a3d8a54f5228/tool-results/b61azt5t8.txt",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1084,
+        "cache_read_input_tokens": 34168,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1084
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "c8df4044-f157-4f9d-84e0-975afb994dad",
+    "timestamp": "2026-11-30T14:46:47.996Z",
+    "request_id": "req_011ChZJ36R9pUTjmQG3Punq4",
+    "wire_tool_inputs": {
+      "toolu_01S8y5Z8cUSrKrwkVeDd9G5X": {
+        "pattern": "^diff --git a/factory/(workflows/fix.yml|scripts/begin-fix-round.sh)",
+        "path": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/4968540e-706c-4ddb-88a4-a3d8a54f5228/tool-results/b61azt5t8.txt",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01S8y5Z8cUSrKrwkVeDd9G5X",
+          "type": "tool_result",
+          "content": "1075:diff --git a/factory/scripts/begin-fix-round.sh b/factory/scripts/begin-fix-round.sh\n3543:diff --git a/factory/workflows/fix.yml b/factory/workflows/fix.yml"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "5bfdbb53-f360-4948-acf6-80e7fb3a3345",
+    "timestamp": "2026-11-30T14:46:48.017Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "1075:diff --git a/factory/scripts/begin-fix-round.sh b/factory/scripts/begin-fix-round.sh\n3543:diff --git a/factory/workflows/fix.yml b/factory/workflows/fix.yml",
+      "numLines": 2,
+      "totalLines": 2
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01S8y5Z8cUSrKrwkVeDd9G5X",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ3GLxgG1cNWPUW6mKX",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Snfd9XfpN1BJxTSRfduhjw",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/4968540e-706c-4ddb-88a4-a3d8a54f5228/tool-results/b61azt5t8.txt",
+            "offset": 3543,
+            "limit": 60
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 291,
+        "cache_read_input_tokens": 35252,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 291
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "1e8c3204-2a87-4326-9f99-1dd97aec294d",
+    "timestamp": "2026-11-30T14:46:50.329Z",
+    "request_id": "req_011ChZJ3GBXjYTycpjfJcVUF",
+    "wire_tool_inputs": {
+      "toolu_01Snfd9XfpN1BJxTSRfduhjw": {
+        "file_path": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/4968540e-706c-4ddb-88a4-a3d8a54f5228/tool-results/b61azt5t8.txt",
+        "offset": 3543,
+        "limit": 60
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01Snfd9XfpN1BJxTSRfduhjw",
+          "type": "tool_result",
+          "content": "3543\tdiff --git a/factory/workflows/fix.yml b/factory/workflows/fix.yml\n3544\tindex 67ce5bc..c6149ab 100644\n3545\t--- a/factory/workflows/fix.yml\n3546\t+++ b/factory/workflows/fix.yml\n3547\t@@ -19,8 +19,8 @@ env:\n3548\t   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}\n3549\t   PR: ${{ inputs.pr }}\n3550\t   OWNER: ${{ github.repository_owner }}\n3551\t-  # No background commands in a session with nobody in it (decisions A69f). The hook answers a write to a skill file (decisions A475b).\n3552\t-  AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\"},\"hooks\":{\"PermissionRequest\":[{\"matcher\":\"Edit|Write\",\"hooks\":[{\"type\":\"command\",\"command\":\"\\\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\\\"\"}]}]}}'\n3553\t+  # No background commands in a session with nobody in it (decisions A69f). The hook answers a write to a skill file (decisions A475b, A695a).\n3554\t+  AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\"},\"hooks\":{\"PermissionRequest\":[{\"matcher\":\"Edit|Write\",\"hooks\":[{\"type\":\"command\",\"command\":\"\\\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\\\" --owner-review \\\"$RUNNER_TEMP/owner-review.txt\\\"\"}]}]}}'\n3555\t \n3556\t jobs:\n3557\t   fix:\n3558\t@@ -53,7 +53,7 @@ jobs:\n3559\t         env:\n3560\t           GH_TOKEN: ${{ github.token }}\n3561\t         run: |\n3562\t-          \"$RUNNER_TEMP/factory-scripts/begin-fix-round.sh\" \"$PR\" \"$RUNNER_TEMP/failed-checks.txt\" \"$OWNER\"\n3563\t+          \"$RUNNER_TEMP/factory-scripts/begin-fix-round.sh\" \"$PR\" \"$RUNNER_TEMP/failed-checks.txt\" \"$OWNER\" \"$RUNNER_TEMP/owner-review.txt\"\n3564\t       # A status that could not be set does not stop the round (decisions A124e).\n3565\t       - name: Show in the pull request's checks that the round is running\n3566\t         if: steps.round.outputs.go == 'true'\n3567\tdiff --git a/factory/workflows/retro.yml b/factory/workflows/retro.yml\n3568\tindex cd20dc8..1a5bec1 100644\n3569\t--- a/factory/workflows/retro.yml\n3570\t+++ b/factory/workflows/retro.yml\n3571\t@@ -29,7 +29,7 @@ env:\n3572\t   COMMENT: ${{ inputs.comment }}\n3573\t   # No background commands in a session with nobody in it (decisions A69f).\n3574\t   AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\"}}'\n3575\t-  LESSON_SCHEMA: '{\"type\":\"object\",\"properties\":{\"summary\":{\"type\":\"string\"},\"title\":{\"type\":\"string\",\"description\":\"A ticket title for the proposed change: an imperative verb, then what changes. One clause, no colon, no comma, 60 characters or fewer, sentence case, no full stop.\"},\"cause\":{\"type\":\"string\",\"enum\":[\"ticket\",\"skill-missing\",\"skill-wrong\",\"check-missing\",\"agent-ignored\",\"process\",\"outside\",\"one-off\"]},\"detail\":{\"type\":\"string\"},\"evidence\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"change\":{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"enum\":[\"script\",\"check\",\"template\",\"skill\",\"none\"]},\"target\":{\"type\":\"string\"},\"proposal\":{\"type\":\"string\"},\"removes\":{\"type\":\"string\",\"description\":\"The rule, check, step or instruction the change takes away, or nothing.\"}},\"required\":[\"kind\",\"target\",\"proposal\",\"removes\"]},\"cost\":{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"string\",\"description\":\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\"},\"minutes\":{\"type\":\"number\",\"description\":\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\"},\"kind\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"lost-money\",\"stopped\"]}}},\"required\":[\"amount\",\"minutes\",\"kind\"]},\"saves\":{\"type\":\"string\",\"description\":\"What the change would have saved on this run, with a figure from its facts.\"},\"repeats\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"handling\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"left-wrong\",\"told-nobody\"]}},\"retry\":{\"type\":\"string\",\"enum\":[\"enough\",\"not-enough\",\"harmful\",\"not-applicable\"]},\"propose\":{\"type\":\"boolean\"},\"held_by\":{\"type\":\"integer\",\"description\":\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\"}},\"required\":[\"summary\",\"title\",\"cause\",\"detail\",\"evidence\",\"change\",\"cost\",\"saves\",\"repeats\",\"handling\",\"retry\",\"propose\",\"held_by\"]}'\n3576\t+  LESSON_SCHEMA: '{\"type\":\"object\",\"properties\":{\"summary\":{\"type\":\"string\"},\"title\":{\"type\":\"string\",\"description\":\"A ticket title for the proposed change: an imperative verb, then what changes, in 60 characters or fewer.\"},\"cause\":{\"type\":\"string\",\"enum\":[\"ticket\",\"skill-missing\",\"skill-wrong\",\"check-missing\",\"agent-ignored\",\"process\",\"outside\",\"one-off\"]},\"detail\":{\"type\":\"string\"},\"evidence\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"change\":{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"enum\":[\"script\",\"check\",\"template\",\"skill\",\"none\"]},\"target\":{\"type\":\"string\"},\"proposal\":{\"type\":\"string\"},\"removes\":{\"type\":\"string\",\"description\":\"The rule, check, step or instruction the change takes away, or nothing.\"}},\"required\":[\"kind\",\"target\",\"proposal\",\"removes\"]},\"cost\":{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"string\",\"description\":\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\"},\"minutes\":{\"type\":\"number\",\"description\":\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\"},\"kind\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"lost-money\",\"stopped\"]}}},\"required\":[\"amount\",\"minutes\",\"kind\"]},\"saves\":{\"type\":\"string\",\"description\":\"What the change would have saved on this run, with a figure from its facts.\"},\"repeats\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"handling\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"left-wrong\",\"told-nobody\"]}},\"retry\":{\"type\":\"string\",\"enum\":[\"enough\",\"not-enough\",\"harmful\",\"not-applicable\"]},\"propose\":{\"type\":\"boolean\"},\"held_by\":{\"type\":\"integer\",\"description\":\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\"}},\"required\":[\"summary\",\"title\",\"cause\",\"detail\",\"evidence\",\"change\",\"cost\",\"saves\",\"repeats\",\"handling\",\"retry\",\"propose\",\"held_by\"]}'\n3577\t \n3578\t jobs:\n3579\t   retro:\n3580\tdiff --git a/product/decisions.md b/product/decisions.md\n3581\tindex c68fce3..44358be 100644\n3582\t--- a/product/decisions.md\n3583\t+++ b/product/decisions.md\n3584\t@@ -5,7 +5,7 @@\n3585\t - **ID:** the section's letter and the number of the ticket adding the row (`T62`), with a letter after it when the ticket adds several to one section (`A69a`, `A69b`); never renumbered or reused. Rows numbered in order (`T4`) came first and keep their IDs. Everything cites a decision by its ID.\n3586\t - **Decision:** what is true now, in one present-tense sentence of 25 words or fewer. **Why:** the one reason to keep it, in one sentence of 30 or fewer.\n3587\t - **Rejected:** each alternative turned down, with its reason, in 30 words or fewer; never empty, or the row is a description and belongs in a comment.\n3588\t-- **Source:** the tickets that hold the story (`#47`), or `setup`. The row alone gives the reason; a row over a limit is several decisions, so split it.\n3589\t+- **Source:** the tickets that hold the story (`#47`), or `setup`. A row that adds a check links here to the failure the check prevents: the ticket or pull request where it happened. The row alone gives the reason; a row over a limit is several decisions, so split it.\n3590\t - A changed decision is rewritten in the file it lives in and keeps its ID; its old choice moves to Rejected. \"To revisit\" rows (Idea, Parked because, Revisit when) keep the same limits.\n3591\t \n3592\t ## D: Decisions\n3593\t"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "e07837ce-e842-4507-9636-caaf43fbed5a",
+    "timestamp": "2026-11-30T14:46:50.345Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/4968540e-706c-4ddb-88a4-a3d8a54f5228/tool-results/b61azt5t8.txt",
+        "content": "diff --git a/factory/workflows/fix.yml b/factory/workflows/fix.yml\nindex 67ce5bc..c6149ab 100644\n--- a/factory/workflows/fix.yml\n+++ b/factory/workflows/fix.yml\n@@ -19,8 +19,8 @@ env:\n   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}\n   PR: ${{ inputs.pr }}\n   OWNER: ${{ github.repository_owner }}\n-  # No background commands in a session with nobody in it (decisions A69f). The hook answers a write to a skill file (decisions A475b).\n-  AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\"},\"hooks\":{\"PermissionRequest\":[{\"matcher\":\"Edit|Write\",\"hooks\":[{\"type\":\"command\",\"command\":\"\\\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\\\"\"}]}]}}'\n+  # No background commands in a session with nobody in it (decisions A69f). The hook answers a write to a skill file (decisions A475b, A695a).\n+  AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\"},\"hooks\":{\"PermissionRequest\":[{\"matcher\":\"Edit|Write\",\"hooks\":[{\"type\":\"command\",\"command\":\"\\\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\\\" --owner-review \\\"$RUNNER_TEMP/owner-review.txt\\\"\"}]}]}}'\n \n jobs:\n   fix:\n@@ -53,7 +53,7 @@ jobs:\n         env:\n           GH_TOKEN: ${{ github.token }}\n         run: |\n-          \"$RUNNER_TEMP/factory-scripts/begin-fix-round.sh\" \"$PR\" \"$RUNNER_TEMP/failed-checks.txt\" \"$OWNER\"\n+          \"$RUNNER_TEMP/factory-scripts/begin-fix-round.sh\" \"$PR\" \"$RUNNER_TEMP/failed-checks.txt\" \"$OWNER\" \"$RUNNER_TEMP/owner-review.txt\"\n       # A status that could not be set does not stop the round (decisions A124e).\n       - name: Show in the pull request's checks that the round is running\n         if: steps.round.outputs.go == 'true'\ndiff --git a/factory/workflows/retro.yml b/factory/workflows/retro.yml\nindex cd20dc8..1a5bec1 100644\n--- a/factory/workflows/retro.yml\n+++ b/factory/workflows/retro.yml\n@@ -29,7 +29,7 @@ env:\n   COMMENT: ${{ inputs.comment }}\n   # No background commands in a session with nobody in it (decisions A69f).\n   AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\"}}'\n-  LESSON_SCHEMA: '{\"type\":\"object\",\"properties\":{\"summary\":{\"type\":\"string\"},\"title\":{\"type\":\"string\",\"description\":\"A ticket title for the proposed change: an imperative verb, then what changes. One clause, no colon, no comma, 60 characters or fewer, sentence case, no full stop.\"},\"cause\":{\"type\":\"string\",\"enum\":[\"ticket\",\"skill-missing\",\"skill-wrong\",\"check-missing\",\"agent-ignored\",\"process\",\"outside\",\"one-off\"]},\"detail\":{\"type\":\"string\"},\"evidence\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"change\":{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"enum\":[\"script\",\"check\",\"template\",\"skill\",\"none\"]},\"target\":{\"type\":\"string\"},\"proposal\":{\"type\":\"string\"},\"removes\":{\"type\":\"string\",\"description\":\"The rule, check, step or instruction the change takes away, or nothing.\"}},\"required\":[\"kind\",\"target\",\"proposal\",\"removes\"]},\"cost\":{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"string\",\"description\":\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\"},\"minutes\":{\"type\":\"number\",\"description\":\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\"},\"kind\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"lost-money\",\"stopped\"]}}},\"required\":[\"amount\",\"minutes\",\"kind\"]},\"saves\":{\"type\":\"string\",\"description\":\"What the change would have saved on this run, with a figure from its facts.\"},\"repeats\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"handling\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"left-wrong\",\"told-nobody\"]}},\"retry\":{\"type\":\"string\",\"enum\":[\"enough\",\"not-enough\",\"harmful\",\"not-applicable\"]},\"propose\":{\"type\":\"boolean\"},\"held_by\":{\"type\":\"integer\",\"description\":\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\"}},\"required\":[\"summary\",\"title\",\"cause\",\"detail\",\"evidence\",\"change\",\"cost\",\"saves\",\"repeats\",\"handling\",\"retry\",\"propose\",\"held_by\"]}'\n+  LESSON_SCHEMA: '{\"type\":\"object\",\"properties\":{\"summary\":{\"type\":\"string\"},\"title\":{\"type\":\"string\",\"description\":\"A ticket title for the proposed change: an imperative verb, then what changes, in 60 characters or fewer.\"},\"cause\":{\"type\":\"string\",\"enum\":[\"ticket\",\"skill-missing\",\"skill-wrong\",\"check-missing\",\"agent-ignored\",\"process\",\"outside\",\"one-off\"]},\"detail\":{\"type\":\"string\"},\"evidence\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"change\":{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"enum\":[\"script\",\"check\",\"template\",\"skill\",\"none\"]},\"target\":{\"type\":\"string\"},\"proposal\":{\"type\":\"string\"},\"removes\":{\"type\":\"string\",\"description\":\"The rule, check, step or instruction the change takes away, or nothing.\"}},\"required\":[\"kind\",\"target\",\"proposal\",\"removes\"]},\"cost\":{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"string\",\"description\":\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\"},\"minutes\":{\"type\":\"number\",\"description\":\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\"},\"kind\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"lost-money\",\"stopped\"]}}},\"required\":[\"amount\",\"minutes\",\"kind\"]},\"saves\":{\"type\":\"string\",\"description\":\"What the change would have saved on this run, with a figure from its facts.\"},\"repeats\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"handling\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"left-wrong\",\"told-nobody\"]}},\"retry\":{\"type\":\"string\",\"enum\":[\"enough\",\"not-enough\",\"harmful\",\"not-applicable\"]},\"propose\":{\"type\":\"boolean\"},\"held_by\":{\"type\":\"integer\",\"description\":\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\"}},\"required\":[\"summary\",\"title\",\"cause\",\"detail\",\"evidence\",\"change\",\"cost\",\"saves\",\"repeats\",\"handling\",\"retry\",\"propose\",\"held_by\"]}'\n \n jobs:\n   retro:\ndiff --git a/product/decisions.md b/product/decisions.md\nindex c68fce3..44358be 100644\n--- a/product/decisions.md\n+++ b/product/decisions.md\n@@ -5,7 +5,7 @@\n - **ID:** the section's letter and the number of the ticket adding the row (`T62`), with a letter after it when the ticket adds several to one section (`A69a`, `A69b`); never renumbered or reused. Rows numbered in order (`T4`) came first and keep their IDs. Everything cites a decision by its ID.\n - **Decision:** what is true now, in one present-tense sentence of 25 words or fewer. **Why:** the one reason to keep it, in one sentence of 30 or fewer.\n - **Rejected:** each alternative turned down, with its reason, in 30 words or fewer; never empty, or the row is a description and belongs in a comment.\n-- **Source:** the tickets that hold the story (`#47`), or `setup`. The row alone gives the reason; a row over a limit is several decisions, so split it.\n+- **Source:** the tickets that hold the story (`#47`), or `setup`. A row that adds a check links here to the failure the check prevents: the ticket or pull request where it happened. The row alone gives the reason; a row over a limit is several decisions, so split it.\n - A changed decision is rewritten in the file it lives in and keeps its ID; its old choice moves to Rejected. \"To revisit\" rows (Idea, Parked because, Revisit when) keep the same limits.\n \n ## D: Decisions\n",
+        "numLines": 51,
+        "startLine": 3543,
+        "totalLines": 3593
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01Snfd9XfpN1BJxTSRfduhjw",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ3GLxgG1cNWPUW6mKX",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01SRHjcJykoXyTQZogtSTcbd",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/4968540e-706c-4ddb-88a4-a3d8a54f5228/tool-results/b61azt5t8.txt",
+            "offset": 1075,
+            "limit": 70
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 291,
+        "cache_read_input_tokens": 35252,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 291
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "15b39159-c311-43f6-bf96-079edbfdbc3a",
+    "timestamp": "2026-11-30T14:46:51.335Z",
+    "request_id": "req_011ChZJ3GBXjYTycpjfJcVUF",
+    "wire_tool_inputs": {
+      "toolu_01SRHjcJykoXyTQZogtSTcbd": {
+        "file_path": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/4968540e-706c-4ddb-88a4-a3d8a54f5228/tool-results/b61azt5t8.txt",
+        "offset": 1075,
+        "limit": 70
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01SRHjcJykoXyTQZogtSTcbd",
+          "type": "tool_result",
+          "content": "1075\tdiff --git a/factory/scripts/begin-fix-round.sh b/factory/scripts/begin-fix-round.sh\n1076\tindex f0cc2d2..464881a 100755\n1077\t--- a/factory/scripts/begin-fix-round.sh\n1078\t+++ b/factory/scripts/begin-fix-round.sh\n1079\t@@ -1,11 +1,12 @@\n1080\t #!/usr/bin/env bash\n1081\t # Decides, as the first step of a fix round (fix.yml), whether the round goes ahead and for whom.\n1082\t-# Usage: begin-fix-round.sh <pr-number> <failures-file> [owner-login]\n1083\t+# Usage: begin-fix-round.sh <pr-number> <failures-file> [owner-login] [owner-review-file]\n1084\t+#        owner-review-file  Left holding what the owner asked for, in the owner's round alone: allow-skill-write.sh reads it.\n1085\t #        Needs GH_TOKEN (pull-requests, issues, actions and contents: write) and GITHUB_REPOSITORY.\n1086\t set -euo pipefail\n1087\t \n1088\t-usage=\"Usage: begin-fix-round.sh <pr-number> <failures-file> [owner-login]\"\n1089\t-pr=\"${1:?$usage}\"; failures=\"${2:?$usage}\"; owner=\"${3:-}\"\n1090\t+usage=\"Usage: begin-fix-round.sh <pr-number> <failures-file> [owner-login] [owner-review-file]\"\n1091\t+pr=\"${1:?$usage}\"; failures=\"${2:?$usage}\"; owner=\"${3:-}\"; review_file=\"${4:-}\"\n1092\t script_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n1093\t outputs=\"${GITHUB_OUTPUT:-/dev/null}\"\n1094\t . \"$script_dir/shipping.sh\"\n1095\t@@ -44,8 +45,12 @@ limit=$(\"$script_dir/usage-limit.sh\" wait \"$pr\" \"a fix round\") \\\n1096\t requested=\"\"\n1097\t if [ -n \"$owner\" ]; then\n1098\t   # The file is deleted when the owner's review cannot be read: the engineer must not get half the evidence.\n1099\t-  requested=$(\"$script_dir/owner-review.sh\" \"$pr\" \"$owner\" \"$failures\") \\\n1100\t+  # A file an earlier run left would read as this round's.\n1101\t+  [ -z \"$review_file\" ] || rm -f \"$review_file\"\n1102\t+  # Written apart from the log tails, which the owner did not write, then given to the engineer with them (decisions A695b).\n1103\t+  requested=$(\"$script_dir/owner-review.sh\" \"$pr\" \"$owner\" \"${review_file:-$failures}\") \\\n1104\t     || { rm -f \"$failures\"; die \"What $owner asked for on pull request #$pr could not be read, so no fix round was begun.\"; }\n1105\t+  [ -z \"$requested\" ] || [ -z \"$review_file\" ] || cat \"$review_file\" >> \"$failures\"\n1106\t fi\n1107\t if [ -n \"$requested\" ]; then\n1108\t   # A request gets one owner's round, refused here as a round started while that one ran is queued behind it (decisions A396b).\n1109\tdiff --git a/factory/scripts/check-acceptance.sh b/factory/scripts/check-acceptance.sh\n1110\tindex f55c4c1..6b4664b 100755\n1111\t--- a/factory/scripts/check-acceptance.sh\n1112\t+++ b/factory/scripts/check-acceptance.sh\n1113\t@@ -1,9 +1,9 @@\n1114\t #!/usr/bin/env bash\n1115\t-# Checks that every acceptance criterion in a ticket has a test in the ticket's one acceptance file.\n1116\t-# Usage: check-acceptance.sh <issue-number> [branch]\n1117\t+# Checks that every acceptance criterion in a ticket has a test in the ticket's acceptance files.\n1118\t+# Usage: check-acceptance.sh <issue-number>\n1119\t set -euo pipefail\n1120\t \n1121\t-issue=\"$1\"; branch=\"${2:-}\"\n1122\t+issue=\"$1\"\n1123\t dir=\"apps/web/e2e/acceptance\"\n1124\t # Read on a line of its own: piped into the filters below, a failed read would pass as \"no acceptance criteria\".\n1125\t body=$(gh issue view \"$issue\" --json body --jq '.body // \"\"') \\\n1126\t@@ -14,38 +14,41 @@ criteria=$(tr -d '\\r' <<<\"$body\" \\\n1127\t \n1128\t [ -n \"$criteria\" ] || { echo \"Issue #$issue has no acceptance criteria to check.\"; exit 0; }\n1129\t \n1130\t+# A criterion with no test is not proven (decisions T9).\n1131\t specs=$(find \"$dir\" -maxdepth 1 -name \"$issue-*.spec.ts\" | sort)\n1132\t [ -n \"$specs\" ] || { echo \"Missing $dir/$issue-<slug>.spec.ts: issue #$issue has acceptance criteria but no acceptance tests.\"; exit 1; }\n1133\t-[ \"$(wc -l <<<\"$specs\")\" -eq 1 ] || { printf 'Issue #%s must have exactly one acceptance file, found:\\n%s\\n' \"$issue\" \"$specs\"; exit 1; }\n1134\t-spec=\"$specs\"\n1135\t+files=()\n1136\t+while IFS= read -r spec; do files+=(\"$spec\"); done <<<\"$specs\"\n1137\t+named=$(paste -sd, - <<<\"$specs\" | sed 's/,/, /g')\n1138\t \n1139\t missing=0\n1140\t-if [ -n \"$branch\" ] && [ \"$(basename \"$spec\")\" != \"${branch#*/}.spec.ts\" ]; then\n1141\t-  echo \"$spec should be named ${branch#*/}.spec.ts, after the branch $branch\"\n1142\t-  missing=1\n1143\t-fi\n1144\t-if ! grep -qE \"from [\\\"']\\.\\./test[\\\"']\" \"$spec\"; then"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "08797043-ab4d-4132-b571-1777c7282ac8",
+    "timestamp": "2026-11-30T14:46:51.349Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/4968540e-706c-4ddb-88a4-a3d8a54f5228/tool-results/b61azt5t8.txt",
+        "content": "diff --git a/factory/scripts/begin-fix-round.sh b/factory/scripts/begin-fix-round.sh\nindex f0cc2d2..464881a 100755\n--- a/factory/scripts/begin-fix-round.sh\n+++ b/factory/scripts/begin-fix-round.sh\n@@ -1,11 +1,12 @@\n #!/usr/bin/env bash\n # Decides, as the first step of a fix round (fix.yml), whether the round goes ahead and for whom.\n-# Usage: begin-fix-round.sh <pr-number> <failures-file> [owner-login]\n+# Usage: begin-fix-round.sh <pr-number> <failures-file> [owner-login] [owner-review-file]\n+#        owner-review-file  Left holding what the owner asked for, in the owner's round alone: allow-skill-write.sh reads it.\n #        Needs GH_TOKEN (pull-requests, issues, actions and contents: write) and GITHUB_REPOSITORY.\n set -euo pipefail\n \n-usage=\"Usage: begin-fix-round.sh <pr-number> <failures-file> [owner-login]\"\n-pr=\"${1:?$usage}\"; failures=\"${2:?$usage}\"; owner=\"${3:-}\"\n+usage=\"Usage: begin-fix-round.sh <pr-number> <failures-file> [owner-login] [owner-review-file]\"\n+pr=\"${1:?$usage}\"; failures=\"${2:?$usage}\"; owner=\"${3:-}\"; review_file=\"${4:-}\"\n script_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n outputs=\"${GITHUB_OUTPUT:-/dev/null}\"\n . \"$script_dir/shipping.sh\"\n@@ -44,8 +45,12 @@ limit=$(\"$script_dir/usage-limit.sh\" wait \"$pr\" \"a fix round\") \\\n requested=\"\"\n if [ -n \"$owner\" ]; then\n   # The file is deleted when the owner's review cannot be read: the engineer must not get half the evidence.\n-  requested=$(\"$script_dir/owner-review.sh\" \"$pr\" \"$owner\" \"$failures\") \\\n+  # A file an earlier run left would read as this round's.\n+  [ -z \"$review_file\" ] || rm -f \"$review_file\"\n+  # Written apart from the log tails, which the owner did not write, then given to the engineer with them (decisions A695b).\n+  requested=$(\"$script_dir/owner-review.sh\" \"$pr\" \"$owner\" \"${review_file:-$failures}\") \\\n     || { rm -f \"$failures\"; die \"What $owner asked for on pull request #$pr could not be read, so no fix round was begun.\"; }\n+  [ -z \"$requested\" ] || [ -z \"$review_file\" ] || cat \"$review_file\" >> \"$failures\"\n fi\n if [ -n \"$requested\" ]; then\n   # A request gets one owner's round, refused here as a round started while that one ran is queued behind it (decisions A396b).\ndiff --git a/factory/scripts/check-acceptance.sh b/factory/scripts/check-acceptance.sh\nindex f55c4c1..6b4664b 100755\n--- a/factory/scripts/check-acceptance.sh\n+++ b/factory/scripts/check-acceptance.sh\n@@ -1,9 +1,9 @@\n #!/usr/bin/env bash\n-# Checks that every acceptance criterion in a ticket has a test in the ticket's one acceptance file.\n-# Usage: check-acceptance.sh <issue-number> [branch]\n+# Checks that every acceptance criterion in a ticket has a test in the ticket's acceptance files.\n+# Usage: check-acceptance.sh <issue-number>\n set -euo pipefail\n \n-issue=\"$1\"; branch=\"${2:-}\"\n+issue=\"$1\"\n dir=\"apps/web/e2e/acceptance\"\n # Read on a line of its own: piped into the filters below, a failed read would pass as \"no acceptance criteria\".\n body=$(gh issue view \"$issue\" --json body --jq '.body // \"\"') \\\n@@ -14,38 +14,41 @@ criteria=$(tr -d '\\r' <<<\"$body\" \\\n \n [ -n \"$criteria\" ] || { echo \"Issue #$issue has no acceptance criteria to check.\"; exit 0; }\n \n+# A criterion with no test is not proven (decisions T9).\n specs=$(find \"$dir\" -maxdepth 1 -name \"$issue-*.spec.ts\" | sort)\n [ -n \"$specs\" ] || { echo \"Missing $dir/$issue-<slug>.spec.ts: issue #$issue has acceptance criteria but no acceptance tests.\"; exit 1; }\n-[ \"$(wc -l <<<\"$specs\")\" -eq 1 ] || { printf 'Issue #%s must have exactly one acceptance file, found:\\n%s\\n' \"$issue\" \"$specs\"; exit 1; }\n-spec=\"$specs\"\n+files=()\n+while IFS= read -r spec; do files+=(\"$spec\"); done <<<\"$specs\"\n+named=$(paste -sd, - <<<\"$specs\" | sed 's/,/, /g')\n \n missing=0\n-if [ -n \"$branch\" ] && [ \"$(basename \"$spec\")\" != \"${branch#*/}.spec.ts\" ]; then\n-  echo \"$spec should be named ${branch#*/}.spec.ts, after the branch $branch\"\n-  missing=1\n-fi\n-if ! grep -qE \"from [\\\"']\\.\\./test[\\\"']\" \"$spec\"; then",
+        "numLines": 70,
+        "startLine": 1075,
+        "totalLines": 3593
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01SRHjcJykoXyTQZogtSTcbd",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "3c3638b0-d514-4f00-b824-1e4b8d7b2678"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 297,
+    "estimated_tokens_delta": 247,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "ed881bbe-d77c-4c58-a68a-c1e2dc5a99df"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ3WbD3J4q8nndE1xRR",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSmAkKEAgUGAI4AUIIdGhpbmtpbmcSDLLBec0bg/NBAcs8ZxoMtV18Z8SwFFQkBkUkIjDP5RQ1hYAE0EeGHssdNLheWkqYeHpE0LCAyhuKhYoLfcubDJJYpuvay2fUw+t4ZpYqtQjc171U/l66+pust2e/ZKYg3vYAWXT13bwTUiZIqakkJSJX+sZ3ZecwBzLaGSUUm9/XASemNOjjFmSaVXSza2GHvsORO8uo7YFhfywYrazg2NqO+w4beP5rqKLADysd9oiCgOf+2UCUupRCRj3uloHeXGiDVEdLTdRURrBew74FEg72DjOASJJymtxOn9wFgApckLJbEuaNTI0fDuvQ0yTqNzw2tDSmNU2FYZgs4s/d8ogUgarNQT/XH+uUT7HiveWb3PhJhRSjkSH0DbA3EmPPkxht2Vka1K22qvTvCuFBw08gOJjVxCOU08F8kn8lWwij5pLylI9t7zIIknUavuP2z9i7uSuBYscPej59MnSsc7ZYhDlP9h3oxB7Dv+bI5RontY/xji6hqCaVT0zxMHpDwxE5ENZh/Fl1UQxRGPG7aryOt0xVmCGf9O8Ampc0ZmNWjIsnRX+qDxkWw1bmxc/FLdLM3R9JBm6KPGkgPjcYGyCO5NBFCDtD5gDbpIwB0Fb2A54BcSnUW0E4/IxbXVptyea4nrkml/mUo8zh+MMydf8fbFNZEYvTMZ7eHRhHHglN8i/aW2trVSqjD1WUknGqSfDHVvTPkiNSH/5kMMo+Jjno901r4RgBMouM9d4r+Z9EmW+mz04FOITjmaCsbOoDW7tyVxPm94jidXfTNEAlAEvOTvZJJhpqfSBserF8AyL9HAekiVClG4l6X7Hmdkr+BObDYg1AWfGA2F5V3C3T4Mx9J312eVCQuGgUAuR89acOvmFBqb8j7RGs1uQuSGiZwFM22TRMKR6e2Othdu0ziMDM0TUaGESWuPUGqTpukGfrmWNV4FPWtaom8q5dKPRnTzDa13MYIouzYyjm5aa7+5oFeKSTKZmyC29zFwAoSc+7iuvR9juq6fWy3YXIGgID8nV1Z3jqyrBA26yblMIqGyXv0SEZDXmLMXgQyokm6YX7pI/qYUTi2X7T7AJ+B7r4pbp0a27SU5ZI+KAmh1igUhiA0GXY8jXd0a7zzt1V24ogfVMaD6CpLlPPsUyoThf2J+O1UOwwPuFMIrnjrb/qojk3XoFWIK3b5ALfd1LzEy8Y2y2OZLQqBqvZWFe8UuYSOz9OsL9SyMq4gCEzcrfeinCjmfpKg3tv8yBX+PJuFjPqYuTxhsD+UmQQc8+s9y5n4r76nB6+F8NFVdB828aqzB02ieZnjka3wp1Kq/iyDl98qQOa++SLGVAqrihh6h4EOGcVCNByvTP5/CQmCj+EUgiLvv0P+QCs0OXimSCEdGjnIuWeey6npV3bHVMyPHjcx6co6f1S12PYobfH8WKjYDkhf2vmMnrrU4Vpx+MVgSxHHyyCHjFCHbOA/r6FQo/6oqQGDLYhGZJbi2BL57p0FTV/+x+5CmiaSqZ7WAnqobiG67iqMviDuHFf8YumxcIoX/Isn7IYAQ=="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 5755,
+        "cache_read_input_tokens": 35543,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5755
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "34047dd2-085a-4e7b-ab88-7090c795c4e2",
+    "timestamp": "2026-11-30T14:46:54.071Z",
+    "request_id": "req_011ChZJ3WSmZzdsFgNL2HJyK",
+    "thinking_duration_ms": 1121,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ3WbD3J4q8nndE1xRR",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Fn8nDzyZk2Hmo9srJw2wfQ",
+          "name": "Grep",
+          "input": {
+            "pattern": "owner-review|permission|denied|SKILL\\.md|allow-skill-write",
+            "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-725/20261130T143743Z-fred-fix-run46440751305.json",
+            "output_mode": "content",
+            "head_limit": 20
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 5755,
+        "cache_read_input_tokens": 35543,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5755
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "ef93a62c-1001-4dcf-a8d7-61413c1ee345",
+    "timestamp": "2026-11-30T14:46:55.379Z",
+    "request_id": "req_011ChZJ3WSmZzdsFgNL2HJyK",
+    "wire_tool_inputs": {
+      "toolu_01Fn8nDzyZk2Hmo9srJw2wfQ": {
+        "pattern": "owner-review|permission|denied|SKILL\\.md|allow-skill-write",
+        "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-725/20261130T143743Z-fred-fix-run46440751305.json",
+        "output_mode": "content",
+        "head_limit": 20
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01Fn8nDzyZk2Hmo9srJw2wfQ",
+          "type": "tool_result",
+          "content": "38:    \"permissionMode\": \"default\",\n66:      \"fewer-permission-prompts\",\n154:      \"fewer-permission-prompts\",\n201:      \"mcp_call_check_permissions_v1\",\n240:            \"command\": \"cd /home/runner/work/tinyfactory/tinyfactory; sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md; echo ----; cat /home/runner/work/_temp/failed-checks.txt\",\n276:        \"command\": \"cd /home/runner/work/tinyfactory/tinyfactory; sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md; echo ----; cat /home/runner/work/_temp/failed-checks.txt\",\n283:    \"subtype\": \"permission_denied\",\n287:    \"message\": \"This Bash command contains multiple operations. The following parts require approval: sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md, cat /home/runner/work/_temp/failed-checks.txt\",\n298:          \"content\": \"This Bash command contains multiple operations. The following parts require approval: sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md, cat /home/runner/work/_temp/failed-checks.txt\",\n308:    \"tool_use_result\": \"Error: This Bash command contains multiple operations. The following parts require approval: sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md, cat /home/runner/work/_temp/failed-checks.txt\",\n313:        \"permission_decision\": {\n353:            \"file_path\": \"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/factory-engineer/SKILL.md\"\n388:        \"file_path\": \"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/factory-engineer/SKILL.md\"\n400:[Omitted long matching line]\n411:        \"filePath\": \"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/factory-engineer/SKILL.md\",\n412:[Omitted long matching line]\n421:        \"permission_decision\": {\n489:[Omitted long matching line]\n501:[Omitted long matching line]\n510:        \"permission_decision\": {\n\n[Showing results with pagination = limit: 20]"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "8c6d37b0-0f0f-4983-a289-8735f55268ad",
+    "timestamp": "2026-11-30T14:46:55.398Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "38:    \"permissionMode\": \"default\",\n66:      \"fewer-permission-prompts\",\n154:      \"fewer-permission-prompts\",\n201:      \"mcp_call_check_permissions_v1\",\n240:            \"command\": \"cd /home/runner/work/tinyfactory/tinyfactory; sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md; echo ----; cat /home/runner/work/_temp/failed-checks.txt\",\n276:        \"command\": \"cd /home/runner/work/tinyfactory/tinyfactory; sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md; echo ----; cat /home/runner/work/_temp/failed-checks.txt\",\n283:    \"subtype\": \"permission_denied\",\n287:    \"message\": \"This Bash command contains multiple operations. The following parts require approval: sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md, cat /home/runner/work/_temp/failed-checks.txt\",\n298:          \"content\": \"This Bash command contains multiple operations. The following parts require approval: sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md, cat /home/runner/work/_temp/failed-checks.txt\",\n308:    \"tool_use_result\": \"Error: This Bash command contains multiple operations. The following parts require approval: sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md, cat /home/runner/work/_temp/failed-checks.txt\",\n313:        \"permission_decision\": {\n353:            \"file_path\": \"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/factory-engineer/SKILL.md\"\n388:        \"file_path\": \"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/factory-engineer/SKILL.md\"\n400:[Omitted long matching line]\n411:        \"filePath\": \"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/factory-engineer/SKILL.md\",\n412:[Omitted long matching line]\n421:        \"permission_decision\": {\n489:[Omitted long matching line]\n501:[Omitted long matching line]\n510:        \"permission_decision\": {",
+      "numLines": 20,
+      "totalLines": 28,
+      "appliedLimit": 20
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01Fn8nDzyZk2Hmo9srJw2wfQ",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ3ovVjsiSzrkZqkYdx",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS0gYKEAgUGAI4AUIIdGhpbmtpbmcSDLeiejU+zJ1kUArCqxoMqPAvGcRaDsgpjv8WIjBrU1TBXKIA3CVDk43IOi9dIJDEDhZw5Oa1kvXxmAWSogMqbkyGHY0WJPeUc3xHx6cq7wVfrC5GuqoQXqCi92hhOzMpu07pRiFu/VTKhfFS4zB3tGSBzLqcz1YjB5MMVsBeR/Z0pX9Cye7CCjSwbPbmqu3x2pVWEI1/SJVty4t+PhYOXEuQT9x9pErEchSsaE84gFhSOsjNtqlm3jOG5gQgLt/Db8hVT0Z18OMpjmehBYfFerEsuvPUuooT+eiiGexjP2Zty19hB0BzsWSKCldAEx8OCdLELgAClsG2SnKyMkmMfllDGChJlsfEJ/Un371FYhxNSKNOR8pvInUrG9YkkyHpPMoW+xrm1vwT5yue6mixPNs3iYm4TDEyL/nwdMDhef1Zztx9OcV3A2NfB0DdI0O1PF8o8u1Vi45O3zx/J2J7HlQMJPWIcdZ73nfwSrAVAXw23R5kdHgQL0vH8yRVtNg5XYZJcaGWuorgqqeiDeZfaKBauDNa6lIk9dkvph4W8sWpaQ9Pu0rsDnEZkbTyIv1MaTycTtCYVZ/iKtTziBQ00+7jhgUQF3SntiDax8iJiIRCZn5hAv3WDQBmcu/nvEtXix4fm7S0maERIQWASsY8ON2U0U6B3dHeHNQa7mmIBPUfxTI9u4rNdANsGGxI3kUNS2LHk4vcdvs1YdHIWenUWLPEyCfqPHei+CgNqhFWXAm4lEM5Ui0fOhFbbcpCuHYPe37YBLUvYSp+dkeMfp7CVmkOVToCozg0zqqZ/fq0q4Jty/BpuSkRePlfc5bC/bSbSgBB8YmgR17zLF+gKUI3pNc5e9cHo3hv0g3lWS9UOHDc+dJs6ieUqnfurhL2i1b3M2UO0A9qnIpkwQj6EXbVtx8V7uz5Wu5z3HMzVQF7PHCGxfDAT9tKjnef3lLQ3okYHj3qMWYsU5LPH3sXMjN5s9SxFIr1ymi7awvtqvJsM89NQ/rphez8iN4BsElZwgX7n3vLj1FN7FBpAnNQCl7DmEtGm2xqBjMlnlKxZ6R8fUgK4vTgYKEOCalwgaXyKALbFQJ/VVSQjdmfETX1E87bGAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1268,
+        "cache_read_input_tokens": 41298,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1268
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "d1d0aeca-d211-4553-a534-41e5670bc5a7",
+    "timestamp": "2026-11-30T14:46:57.240Z",
+    "request_id": "req_011ChZJ3on59JKcHUERro768",
+    "thinking_duration_ms": 553,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ3ovVjsiSzrkZqkYdx",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "I'm checking whether Fred's session wrote any file, which is what the changed hook guards."
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1268,
+        "cache_read_input_tokens": 41298,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1268
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "35bf6d62-b9b7-41e4-b0b3-5026bd0a91e0",
+    "timestamp": "2026-11-30T14:46:57.241Z",
+    "request_id": "req_011ChZJ3on59JKcHUERro768"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ3ovVjsiSzrkZqkYdx",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_016aMYJcUhBHkoZDDeyxQYkg",
+          "name": "Grep",
+          "input": {
+            "pattern": "\"name\": \"(Edit|Write)\"|git push|\"result\":",
+            "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-725/20261130T143743Z-fred-fix-run46440751305.json",
+            "output_mode": "content",
+            "head_limit": 20
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1268,
+        "cache_read_input_tokens": 41298,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1268
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "c33d97dc-4a22-4a86-ac49-47e71a9dbd18",
+    "timestamp": "2026-11-30T14:46:58.410Z",
+    "request_id": "req_011ChZJ3on59JKcHUERro768",
+    "wire_tool_inputs": {
+      "toolu_016aMYJcUhBHkoZDDeyxQYkg": {
+        "pattern": "\"name\": \"(Edit|Write)\"|git push|\"result\":",
+        "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-725/20261130T143743Z-fred-fix-run46440751305.json",
+        "output_mode": "content",
+        "head_limit": 20
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_016aMYJcUhBHkoZDDeyxQYkg",
+          "type": "tool_result",
+          "content": "980:          \"name\": \"Write\",\n1224:            \"command\": \"git add factory/decisions/721.md && git commit -q -m \\\"fix: record why the opening line says how its code is built\\n\\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\\\" && git push -q origin HEAD 2>&1 | tail -3; git log --oneline -1\",\n1260:        \"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && git add factory/decisions/721.md && git commit -q -m \\\"fix: record why the opening line says how its code is built\\n\\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\\\" && git push -q origin HEAD 2>&1 | tail -3; git log --oneline -1\",\n1479:[Omitted long matching line]"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "20fce3db-e88b-4a4e-8bb6-e7ba7a55b592",
+    "timestamp": "2026-11-30T14:46:58.428Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "980:          \"name\": \"Write\",\n1224:            \"command\": \"git add factory/decisions/721.md && git commit -q -m \\\"fix: record why the opening line says how its code is built\\n\\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\\\" && git push -q origin HEAD 2>&1 | tail -3; git log --oneline -1\",\n1260:        \"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && git add factory/decisions/721.md && git commit -q -m \\\"fix: record why the opening line says how its code is built\\n\\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\\\" && git push -q origin HEAD 2>&1 | tail -3; git log --oneline -1\",\n1479:[Omitted long matching line]",
+      "numLines": 4,
+      "totalLines": 4
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_016aMYJcUhBHkoZDDeyxQYkg",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ42t7WMNTYggfRHXoA",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Amdw6DTw3a4T7bVpkcPsZh",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-725/20261130T143743Z-fred-fix-run46440751305.json",
+            "offset": 975,
+            "limit": 60
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 531,
+        "cache_read_input_tokens": 42566,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 531
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "fc5bb26c-d03f-45bf-ac73-7406a90932cf",
+    "timestamp": "2026-11-30T14:47:00.317Z",
+    "request_id": "req_011ChZJ42jRUMQdgj4zMi8vi",
+    "wire_tool_inputs": {
+      "toolu_01Amdw6DTw3a4T7bVpkcPsZh": {
+        "file_path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-725/20261130T143743Z-fred-fix-run46440751305.json",
+        "offset": 975,
+        "limit": 60
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01Amdw6DTw3a4T7bVpkcPsZh",
+          "type": "tool_result",
+          "content": "975\t      \"role\": \"assistant\",\n976\t      \"content\": [\n977\t        {\n978\t          \"type\": \"tool_use\",\n979\t          \"id\": \"toolu_01XMuqzH7fWxTg23F8exbUyd\",\n980\t          \"name\": \"Write\",\n981\t          \"input\": {\n982\t            \"file_path\": \"/home/runner/work/tinyfactory/tinyfactory/factory/decisions/721.md\",\n983\t            \"content\": \"| ID | Decision | Why | Rejected | Source |\\n|---|---|---|---|---|\\n| A721 | A project's `CLAUDE.md` opens with \\\"You maintain this codebase for the long term, and how its code is built is up to you.\\\" | An agent told it maintains the codebase weighs a shortcut against later changes; \\\"how its code is built\\\" leaves the interface to Dara's mocks. | \\\"Its design is up to you\\\": it also read as the interface's design, which the owner accepts from Dara's mocks, so #716 dropped it. | #721, #716 |\\n\"\n984\t          },\n985\t          \"caller\": {\n986\t            \"type\": \"direct\"\n987\t          }\n988\t        }\n989\t      ],\n990\t      \"container\": null,\n991\t      \"stop_reason\": null,\n992\t      \"stop_sequence\": null,\n993\t      \"stop_details\": null,\n994\t      \"usage\": {\n995\t        \"input_tokens\": 2,\n996\t        \"cache_creation_input_tokens\": 1232,\n997\t        \"cache_read_input_tokens\": 35237,\n998\t        \"cache_creation\": {\n999\t          \"ephemeral_5m_input_tokens\": 0,\n1000\t          \"ephemeral_1h_input_tokens\": 1232\n1001\t        },\n1002\t        \"output_tokens\": 4,\n1003\t        \"service_tier\": \"standard\",\n1004\t        \"inference_geo\": \"global\",\n1005\t        \"speed\": \"standard\"\n1006\t      },\n1007\t      \"input_transformations\": [],\n1008\t      \"diagnostics\": null,\n1009\t      \"context_management\": null\n1010\t    },\n1011\t    \"parent_tool_use_id\": null,\n1012\t    \"session_id\": \"4ac9a0fe-1f6d-4d8d-94eb-b823b283fe7a\",\n1013\t    \"uuid\": \"48281fa0-4a4f-41b3-b861-ce4a8545bd95\",\n1014\t    \"timestamp\": \"2026-11-30T14:37:10.087Z\",\n1015\t    \"request_id\": \"req_011ChZHJRA5sUgELzjvPd9Wu\",\n1016\t    \"wire_tool_inputs\": {\n1017\t      \"toolu_01XMuqzH7fWxTg23F8exbUyd\": {\n1018\t        \"file_path\": \"/home/runner/work/tinyfactory/tinyfactory/factory/decisions/721.md\",\n1019\t        \"content\": \"| ID | Decision | Why | Rejected | Source |\\n|---|---|---|---|---|\\n| A721 | A project's `CLAUDE.md` opens with \\\"You maintain this codebase for the long term, and how its code is built is up to you.\\\" | An agent told it maintains the codebase weighs a shortcut against later changes; \\\"how its code is built\\\" leaves the interface to Dara's mocks. | \\\"Its design is up to you\\\": it also read as the interface's design, which the owner accepts from Dara's mocks, so #716 dropped it. | #721, #716 |\\n\"\n1020\t      }\n1021\t    }\n1022\t  },\n1023\t  {\n1024\t    \"type\": \"user\",\n1025\t    \"message\": {\n1026\t      \"role\": \"user\",\n1027\t      \"content\": [\n1028\t        {\n1029\t          \"tool_use_id\": \"toolu_01XMuqzH7fWxTg23F8exbUyd\",\n1030\t          \"type\": \"tool_result\",\n1031\t          \"content\": \"File created successfully at: /home/runner/work/tinyfactory/tinyfactory/factory/decisions/721.md (file state is current in your context — no need to Read it back)\"\n1032\t        }\n1033\t      ]\n1034\t    },"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "8cf05678-b01e-4ced-91ab-2199c2e3c1e4",
+    "timestamp": "2026-11-30T14:47:00.329Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-725/20261130T143743Z-fred-fix-run46440751305.json",
+        "content": "      \"role\": \"assistant\",\n      \"content\": [\n        {\n          \"type\": \"tool_use\",\n          \"id\": \"toolu_01XMuqzH7fWxTg23F8exbUyd\",\n          \"name\": \"Write\",\n          \"input\": {\n            \"file_path\": \"/home/runner/work/tinyfactory/tinyfactory/factory/decisions/721.md\",\n            \"content\": \"| ID | Decision | Why | Rejected | Source |\\n|---|---|---|---|---|\\n| A721 | A project's `CLAUDE.md` opens with \\\"You maintain this codebase for the long term, and how its code is built is up to you.\\\" | An agent told it maintains the codebase weighs a shortcut against later changes; \\\"how its code is built\\\" leaves the interface to Dara's mocks. | \\\"Its design is up to you\\\": it also read as the interface's design, which the owner accepts from Dara's mocks, so #716 dropped it. | #721, #716 |\\n\"\n          },\n          \"caller\": {\n            \"type\": \"direct\"\n          }\n        }\n      ],\n      \"container\": null,\n      \"stop_reason\": null,\n      \"stop_sequence\": null,\n      \"stop_details\": null,\n      \"usage\": {\n        \"input_tokens\": 2,\n        \"cache_creation_input_tokens\": 1232,\n        \"cache_read_input_tokens\": 35237,\n        \"cache_creation\": {\n          \"ephemeral_5m_input_tokens\": 0,\n          \"ephemeral_1h_input_tokens\": 1232\n        },\n        \"output_tokens\": 4,\n        \"service_tier\": \"standard\",\n        \"inference_geo\": \"global\",\n        \"speed\": \"standard\"\n      },\n      \"input_transformations\": [],\n      \"diagnostics\": null,\n      \"context_management\": null\n    },\n    \"parent_tool_use_id\": null,\n    \"session_id\": \"4ac9a0fe-1f6d-4d8d-94eb-b823b283fe7a\",\n    \"uuid\": \"48281fa0-4a4f-41b3-b861-ce4a8545bd95\",\n    \"timestamp\": \"2026-11-30T14:37:10.087Z\",\n    \"request_id\": \"req_011ChZHJRA5sUgELzjvPd9Wu\",\n    \"wire_tool_inputs\": {\n      \"toolu_01XMuqzH7fWxTg23F8exbUyd\": {\n        \"file_path\": \"/home/runner/work/tinyfactory/tinyfactory/factory/decisions/721.md\",\n        \"content\": \"| ID | Decision | Why | Rejected | Source |\\n|---|---|---|---|---|\\n| A721 | A project's `CLAUDE.md` opens with \\\"You maintain this codebase for the long term, and how its code is built is up to you.\\\" | An agent told it maintains the codebase weighs a shortcut against later changes; \\\"how its code is built\\\" leaves the interface to Dara's mocks. | \\\"Its design is up to you\\\": it also read as the interface's design, which the owner accepts from Dara's mocks, so #716 dropped it. | #721, #716 |\\n\"\n      }\n    }\n  },\n  {\n    \"type\": \"user\",\n    \"message\": {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"tool_use_id\": \"toolu_01XMuqzH7fWxTg23F8exbUyd\",\n          \"type\": \"tool_result\",\n          \"content\": \"File created successfully at: /home/runner/work/tinyfactory/tinyfactory/factory/decisions/721.md (file state is current in your context — no need to Read it back)\"\n        }\n      ]\n    },",
+        "numLines": 60,
+        "startLine": 975,
+        "totalLines": 1524
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01Amdw6DTw3a4T7bVpkcPsZh",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "d8e4d919-fd0a-4923-8798-29164e060f9e"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "c97f6960-40ad-4d94-8369-107a54feaeb1"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 400,
+    "estimated_tokens_delta": 250,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "1f38f518-27a6-40a5-9bff-905b638d857d"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ4B2Vy3cFGhCBGrug4",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQStwwKEAgUGAI4AUIIdGhpbmtpbmcSDGs6kNflcjrk7xXpAxoMAKqmUIHQyKlqVxgXIjDZN9r6cC240A03AAke2jypI+kKyf+mwyBWOJQYWUOj2jyF7pKCMz0oENx2S5unYncq1AtIfzzg9RSUx+e6tj9vwzg+jt3uhZ5wbEKSGOz8OketS7Rv0vRBv8le++g1mk/ZoYKbHm5zzAWWA/3awaYpVpCIvlg2JDbKKC/Cy8ZkFs+je933DKtMh3mOWbO/oHSP/5FUg96rR77XuCTCfu9Mip3PKeoNia2vOfiCy7aXgM0GzDk0ubIvqhxXi8Hkl08CRDBHML+aIfb++sSomGrtmh6PSvx8bAmVQpphlqMKzf8ae59r2hBWRws+ijkmq4Hj1/Hc467EhJJFrtFV883NfG7ly6LxnYb5h2gj7YTwMa1swV/b39GGJ092dmyoMnLQtSxlA/gcvFWFPjbo/pXsyOF90G/Ok27R/hNdXKWM/Kab5e3Fng49a6A/P/SuZD2xQlreDlSZfxdyDSdju41RQcPUFVcbtIySpGfe/RW8pXYl6q+SQ52SIywo4yQCvzg/0seg4x8DpK4g/s9wqhldsWsFK/N57NleUsM8Ol2PGWt4Lga8ReQwLZWeXMwsAA4H6naFirm3qnC4E2HLOOw395jQi3dpNKu3Lw/2UxIPT8yxxAqFKLzdK2TsqwzFY0w5dYtS4qpOcdkw55pONx2mRWTm2ObMr6tr7eYkfSQqCiGIEw0+s79H2eTjL7cpKbEQdSQKqoT1CVrHmhUI56Z5MRBufbyd4lYnjtqTI+tcK66JaAqMOT8Jac2FpqC6hqdziuggCxMNt5VFOaPnKEBnHq41ycE1MYNXSaV7gY92glTXW7WrJQ4k2k8ISBGNPC8ZCENRSzknOTPt7Pm6tKir6Yspihy/a5vOSt06mblCQEY2ZqBlNNOi9T2EZP2kZWCY5OCWJPE6JmaiIkN8cPdS/R3T4uxxvnCjieGKS4ssUuQ2Xxn2YKeuk6vt4GGYBDAhTy0g2dGe6JOASucik5H4efDUYq5CrpP0UWQJF36pjPpkHU7k9gBaQfemFMqEhDnUDtv1lM/jme80X66vepVx573awRUgnZ4A0M1dHOFYhP0ghhrE5z+NCFZa/tiD7O6n9zCZqCMQB+3gadLtWdPyCR1PLdKzbDwHI+kBO8xvlU04KTuA50kRZSq+orXEVG+T00WkOhbY1/nLXQ5UInI/ABvPzFpIzE2xGY1XY/XhoaA0A/ieW6ZefZnjBted668d9kE62jj16nCAhCG1r2aA73b1spkYJuccUGpITN1Iz4DpuL4o4QC7HMnCZt1Iu/u7mKyPuc1VtNpwlByMlMaCzouQs4htnNDoFsYVoFJiMnUluAVHWoo/PdYyunM+0QvxWh4SzFwG4JYekrOVlwDCu2JKvpCPxSAckcpYIWtYmuqV+hw8VV0kmJF8ns12CMfH3xNmIBKWQTIq/kyMpIsczsWFC68+M1mIn3QEN/b6lTMK/brD6IcHklNZCC7oeBOpwmiv3XcY3tA4xocDh5kt8K38gUq0OepWggJnzDK085eYqL5TMjm3JrxcBj54r+ZDan7MC1mCEAXWk+2kpmf6VgzpZPHAgO6ck4n6KvA3g22teqXp9okGfycM3Jt6OPFQBNftQX+KHl8luCFqzUZXF/6mdOqqeY6pISmcowl3CN4dfX7UAZiN6E0JXeprGY8SvQBJ1Xqtcn9GNatgY3OSwurOXI6AAtDKyraUPnjM9ONMnUMZrv3qo4D0F3Jp0uQ+epAnEd4xyu18H/CeZ5mB2npRrkumwNTpvX1VuEHiBv0qAw9lat0Qk6utKEMIwwl4DKQXtnCoD8uMxwst+Fk2i8cNGdCx9c8QnDmzCVtwJiakF2RbqhwklZnH2EBtPaPI9EwbeRuGt6ygjasla449rfrkf6tQ1dXe+CrFgLuTExQSm/q5I5zxd7atd5I8DPg8U+XBvt+4tEGfpzmUwK5OwlN5Z9WBD4xzC3YABmmIy/QUTPXnzVIZGdjqmz348L67V67SXrQP+LMchntkaPfy7riOUVCGmnEIPNg2Gg+UKeNzSv/F/ru258tFJJKBybcfANPtvO3JGAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1477,
+        "cache_read_input_tokens": 43097,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1477
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "761541e1-beb6-42f2-91dc-b311d3dbe5e1",
+    "timestamp": "2026-11-30T14:47:04.848Z",
+    "request_id": "req_011ChZJ4At4zKVZYVXMkM1FH",
+    "thinking_duration_ms": 2588,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChZJ4B2Vy3cFGhCBGrug4",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01K3gr8pKxFA7LByLeYahgwy",
+          "name": "StructuredOutput",
+          "input": {
+            "summary": "The fix workflow's first run since #711 did what that pull request claimed for a round started by failed checks: begin-fix-round.sh took the new owner-review-file argument, the round began, and Fred's write through the new hook command went ahead. Nothing needs changing, but this run had no owner review, so the owner's-round path (owner-review.txt and the skill-write gate) is still untested.",
+            "title": "",
+            "cause": "one-off",
+            "detail": "PR #711 made two changes to fix.yml. It passes \"$RUNNER_TEMP/owner-review.txt\" as a fourth argument to begin-fix-round.sh, and it adds `--owner-review <file>` to the allow-skill-write.sh PermissionRequest hook in AGENT_SETTINGS. In run 46440751305 the step \"Is there a round to run, and who built the pull request?\" succeeded: it wrote 152 lines of failed checks, started fix round 1 of 3 on #725 for Fred, and set the status. The settings Fred's session ran with held the new hook command. That session wrote factory/decisions/721.md with no problem, pushed one commit and finished in 52 s for $0.29. The owner had not asked for changes, so begin-fix-round.sh had no owner review to write to owner-review.txt, and the hook never had to decide on a write to a skill file. That part of the change was not reached. Ryan's assumptions on #711 are about Neon in sign-in.sh, not this workflow.",
+            "evidence": [
+              "https://github.com/edmulraney/tinyfactory/actions/runs/46440751305",
+              "https://github.com/edmulraney/tinyfactory/pull/711",
+              "https://github.com/edmulraney/tinyfactory/pull/725"
+            ],
+            "change": {
+              "kind": "none",
+              "target": "",
+              "proposal": "",
+              "removes": "nothing"
+            },
+            "cost": {
+              "amount": "Nothing: the round succeeded in one session of 52 s that cost $0.29.",
+              "minutes": 0,
+              "kind": []
+            },
+            "saves": "Nothing; there was no fault to save.",
+            "repeats": [],
+            "handling": [],
+            "retry": "not-applicable",
+            "propose": false,
+            "held_by": 0
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1477,
+        "cache_read_input_tokens": 43097,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1477
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "80d33593-445f-46e4-b348-d74bcda9cd33",
+    "timestamp": "2026-11-30T14:47:12.358Z",
+    "request_id": "req_011ChZJ4At4zKVZYVXMkM1FH",
+    "wire_tool_inputs": {
+      "toolu_01K3gr8pKxFA7LByLeYahgwy": {
+        "summary": "The fix workflow's first run since #711 did what that pull request claimed for a round started by failed checks: begin-fix-round.sh took the new owner-review-file argument, the round began, and Fred's write through the new hook command went ahead. Nothing needs changing, but this run had no owner review, so the owner's-round path (owner-review.txt and the skill-write gate) is still untested.",
+        "title": "",
+        "cause": "one-off",
+        "detail": "PR #711 made two changes to fix.yml. It passes \"$RUNNER_TEMP/owner-review.txt\" as a fourth argument to begin-fix-round.sh, and it adds `--owner-review <file>` to the allow-skill-write.sh PermissionRequest hook in AGENT_SETTINGS. In run 46440751305 the step \"Is there a round to run, and who built the pull request?\" succeeded: it wrote 152 lines of failed checks, started fix round 1 of 3 on #725 for Fred, and set the status. The settings Fred's session ran with held the new hook command. That session wrote factory/decisions/721.md with no problem, pushed one commit and finished in 52 s for $0.29. The owner had not asked for changes, so begin-fix-round.sh had no owner review to write to owner-review.txt, and the hook never had to decide on a write to a skill file. That part of the change was not reached. Ryan's assumptions on #711 are about Neon in sign-in.sh, not this workflow.",
+        "evidence": [
+          "https://github.com/edmulraney/tinyfactory/actions/runs/46440751305",
+          "https://github.com/edmulraney/tinyfactory/pull/711",
+          "https://github.com/edmulraney/tinyfactory/pull/725"
+        ],
+        "change": {
+          "kind": "none",
+          "target": "",
+          "proposal": "",
+          "removes": "nothing"
+        },
+        "cost": {
+          "amount": "Nothing: the round succeeded in one session of 52 s that cost $0.29.",
+          "minutes": 0,
+          "kind": []
+        },
+        "saves": "Nothing; there was no fault to save.",
+        "repeats": [],
+        "handling": [],
+        "retry": "not-applicable",
+        "propose": false,
+        "held_by": 0
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01K3gr8pKxFA7LByLeYahgwy",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "uuid": "4c3ed86b-9566-4ca8-a976-e05952ae9022",
+    "timestamp": "2026-11-30T14:47:12.364Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01K3gr8pKxFA7LByLeYahgwy",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 39212,
+    "stop_reason": "tool_use",
+    "session_id": "4968540e-706c-4ddb-88a4-a3d8a54f5228",
+    "total_cost_usd": 0.5006356000000001,
+    "usage": {
+      "input_tokens": 24,
+      "cache_creation_input_tokens": 44574,
+      "cache_read_input_tokens": 384428,
+      "output_tokens": 3346,
+      "output_tokens_details": {
+        "thinking_tokens": 451
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 44574,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1216,
+          "cache_read_input_tokens": 43097,
+          "cache_creation_input_tokens": 1477,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1477
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1310,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.000142,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-opus-5-5": {
+        "inputTokens": 24,
+        "outputTokens": 3346,
+        "cacheReadInputTokens": 384428,
+        "cacheCreationInputTokens": 44574,
+        "webSearchRequests": 0,
+        "costUSD": 0.5004936,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 451,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 44574,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_0143HD4A5wTyNHeJR9qD4tLi",
+        "tool_input": {
+          "command": "cat .claude/skills/retro/first-run-and-help.md; ls .sessions/pr-725 .sessions/lessons | head -80; git show --stat 198a48e | head; gh pr view 711 --json files -q '.files[].path' 2>&1 | head -40",
+          "description": "Read first-run guide and list files"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01FMDcf24tPfiALCjJwZv9Tj",
+        "tool_input": {
+          "command": "gh pr diff 711 > /tmp/d711.txt; awk '/^diff --git a\\/factory\\/workflows\\/fix.yml/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt; awk '/^diff --git a\\/factory\\/scripts\\/begin-fix-round.sh/{p=1;print;next} /^diff --git/{p=0} p' /tmp/d711.txt",
+          "description": "Show PR 711's changes to fix workflow and begin-fix-round"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 14,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"summary\":\"The fix workflow's first run since #711 did what that pull request claimed for a round started by failed checks: begin-fix-round.sh took the new owner-review-file argument, the round began, and Fred's write through the new hook command went ahead. Nothing needs changing, but this run had no owner review, so the owner's-round path (owner-review.txt and the skill-write gate) is still untested.\",\"title\":\"\",\"cause\":\"one-off\",\"detail\":\"PR #711 made two changes to fix.yml. It passes \\\"$RUNNER_TEMP/owner-review.txt\\\" as a fourth argument to begin-fix-round.sh, and it adds `--owner-review <file>` to the allow-skill-write.sh PermissionRequest hook in AGENT_SETTINGS. In run 46440751305 the step \\\"Is there a round to run, and who built the pull request?\\\" succeeded: it wrote 152 lines of failed checks, started fix round 1 of 3 on #725 for Fred, and set the status. The settings Fred's session ran with held the new hook command. That session wrote factory/decisions/721.md with no problem, pushed one commit and finished in 52 s for $0.29. The owner had not asked for changes, so begin-fix-round.sh had no owner review to write to owner-review.txt, and the hook never had to decide on a write to a skill file. That part of the change was not reached. Ryan's assumptions on #711 are about Neon in sign-in.sh, not this workflow.\",\"evidence\":[\"https://github.com/edmulraney/tinyfactory/actions/runs/46440751305\",\"https://github.com/edmulraney/tinyfactory/pull/711\",\"https://github.com/edmulraney/tinyfactory/pull/725\"],\"change\":{\"kind\":\"none\",\"target\":\"\",\"proposal\":\"\",\"removes\":\"nothing\"},\"cost\":{\"amount\":\"Nothing: the round succeeded in one session of 52 s that cost $0.29.\",\"minutes\":0,\"kind\":[]},\"saves\":\"Nothing; there was no fault to save.\",\"repeats\":[],\"handling\":[],\"retry\":\"not-applicable\",\"propose\":false,\"held_by\":0}",
+    "structured_output": {
+      "summary": "The fix workflow's first run since #711 did what that pull request claimed for a round started by failed checks: begin-fix-round.sh took the new owner-review-file argument, the round began, and Fred's write through the new hook command went ahead. Nothing needs changing, but this run had no owner review, so the owner's-round path (owner-review.txt and the skill-write gate) is still untested.",
+      "title": "",
+      "cause": "one-off",
+      "detail": "PR #711 made two changes to fix.yml. It passes \"$RUNNER_TEMP/owner-review.txt\" as a fourth argument to begin-fix-round.sh, and it adds `--owner-review <file>` to the allow-skill-write.sh PermissionRequest hook in AGENT_SETTINGS. In run 46440751305 the step \"Is there a round to run, and who built the pull request?\" succeeded: it wrote 152 lines of failed checks, started fix round 1 of 3 on #725 for Fred, and set the status. The settings Fred's session ran with held the new hook command. That session wrote factory/decisions/721.md with no problem, pushed one commit and finished in 52 s for $0.29. The owner had not asked for changes, so begin-fix-round.sh had no owner review to write to owner-review.txt, and the hook never had to decide on a write to a skill file. That part of the change was not reached. Ryan's assumptions on #711 are about Neon in sign-in.sh, not this workflow.",
+      "evidence": [
+        "https://github.com/edmulraney/tinyfactory/actions/runs/46440751305",
+        "https://github.com/edmulraney/tinyfactory/pull/711",
+        "https://github.com/edmulraney/tinyfactory/pull/725"
+      ],
+      "change": {
+        "kind": "none",
+        "target": "",
+        "proposal": "",
+        "removes": "nothing"
+      },
+      "cost": {
+        "amount": "Nothing: the round succeeded in one session of 52 s that cost $0.29.",
+        "minutes": 0,
+        "kind": []
+      },
+      "saves": "Nothing; there was no fault to save.",
+      "repeats": [],
+      "handling": [],
+      "retry": "not-applicable",
+      "propose": false,
+      "held_by": 0
+    },
+    "ttft_ms": 2637,
+    "type": "result",
+    "duration_ms": 40713,
+    "uuid": "b5755331-a080-41ff-a263-f6904df006a3",
+    "ttft_stream_ms": 1592,
+    "time_to_request_ms": 126,
+    "first_content_frame_ms": 1592,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1310,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.000142,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-opus-5-5": {
+        "inputTokens": 24,
+        "outputTokens": 3346,
+        "cacheReadInputTokens": 384428,
+        "cacheCreationInputTokens": 44574,
+        "webSearchRequests": 0,
+        "costUSD": 0.5004936,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 451,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 44574,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
