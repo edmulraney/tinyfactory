@@ -69,7 +69,7 @@ $proves"
     filed="$file holds $words words and its budget is $budget, for the third time in $month: a proposal waits for the owner,"
   else
     body="## Change
-\`$file\` holds $words words on \`main\`, and its budget in \`factory/rule-files.txt\` is $budget words. Cut the file to its budget: move what only some tasks need to the document those tasks read, and delete what no agent needs to do its work well, to avoid a mistake or to save tokens (\`TASTE.md\`, \"Writing\"). Do not raise the budget.
+\`$file\` holds $words words on \`main\`, and its budget in \`factory/rule-files.txt\` is $budget words. Cut the file to its budget: move what only some tasks need to the document those tasks read, and delete what no agent needs to do its work well, to avoid a mistake or to save tokens (the \`write\` skill, pattern 1). Do not raise the budget.
 
 $proves"
     # ready at filing: start-waiting.sh, which ship.sh runs next, starts it in its turn (decisions H476c).

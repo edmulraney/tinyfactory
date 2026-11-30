@@ -29,7 +29,8 @@ exec awk '
         path == "factory/scripts/allow-skill-write.sh")
       hold("secrets or permissions", path)
     # These wait for the owner whoever changes them, on any type of ticket (decisions M272e).
-    if (path ~ "^(TASTE|DESIGN)\\.md$" ||
+    # TASTE.md imports the write skill (decisions H330a).
+    if (path ~ "^(TASTE|DESIGN)\\.md$" || path == ".claude/skills/write/SKILL.md" ||
         path ~ "(^|/)(eslint\\.config\\.[a-z]+|tsconfig[^/]*\\.json|vitest\\.config\\.[a-z]+|playwright\\.config\\.[a-z]+|globals\\.css|components\\.json|e2e/test\\.ts)$")
       hold("the product\047s bar", path)
     # What a pull request may cost (decisions M612).
