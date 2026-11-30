@@ -1,0 +1,61 @@
+{
+  "pr": null,
+  "issue": 799,
+  "facts": {
+    "run": 46524628246,
+    "workflow": "implement",
+    "event": "issues",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46524628246",
+    "conclusion": "success",
+    "pr": null,
+    "issue": 799,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 1.83,
+    "turns": 27,
+    "changed_by": {
+      "pr": 792,
+      "issue": 789,
+      "title": "fix: Use the owner's runner when the chooser job is refused",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": []
+  },
+  "lesson": {
+    "summary": "Nothing needs doing. Implement run 46524628246 never reached #792's change. In this public repository `choose-runner` was skipped by its own condition, not refused by GitHub, so `implement` ran on GitHub's `ubuntu-latest` runner as it did before. Only a private project that has spent its Actions minutes can show the fallback to AGENT_RUNNER.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #792 changed the `runs-on` of `implement`, `fix` and `retro` so that a failed `choose-runner` in a private repository with AGENT_RUNNER set sends the agent job to the owner's runner. In run 46524628246 the `choose-runner` job was `skipped`, because its `if` holds only in a private repository with AGENT_RUNNER set, and tinyfactory is public. With a result of `skipped` and no output, the new expression evaluated to 'ubuntu-latest'. The `implement` job's log shows GitHub's hosted image (Runner Image Provisioner, ubuntu-26.04). The job succeeded: Fred built #799 in 298 seconds for $1.83, and that build merged as #800. The run took the unchanged path for a public repository and never reached the refused-job path, which is the case #792 changed. The facts list no changed steps and no reviewer assumptions.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46524628246",
+      "https://github.com/edmulraney/tinyfactory/pull/792",
+      "https://github.com/edmulraney/tinyfactory/pull/800"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None. The changed expression sends a job to AGENT_RUNNER only when GitHub refuses `choose-runner` in a private repository with AGENT_RUNNER set. tinyfactory is public, so no run here can reach that path. This run took the public-repository path, and that path still gave GitHub's runner.",
+      "removes": "Nothing"
+    },
+    "cost": {
+      "amount": "None. The run succeeded in 298 seconds for $1.83, and Fred's build of #799 merged as #800.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing, because no change is proposed.",
+    "repeats": [
+      "20261130T185428Z-lesson-run46488961350.json",
+      "20261130T185505Z-lesson-run46488982893.json",
+      "20261130T185538Z-lesson-run46488973181.json",
+      "20261130T220022Z-lesson-run46522175332.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
