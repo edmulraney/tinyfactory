@@ -106,6 +106,7 @@ if [ "$touches" = true ]; then
   factory=false
   [ -z "$issue" ] || factory=$(retry gh issue view "$issue" --json labels --jq '[.labels[].name] | index("factory") != null') \
     || not_merged "GitHub did not return the labels of ticket #$issue, so whether it is a \`factory\` ticket, which may change the factory's files, is not known"
+  # Only a `factory` ticket may change the factory's files, and nothing but this hold enforces it.
   [ "$factory" = true ] || { hold="changes files only a \`factory\` ticket may change, and it closes none"; shown="$protected"; }
 fi
 if [ -z "$hold" ]; then

@@ -68,7 +68,7 @@ done < <("$script_dir/session-outcome.sh" "$file")
 case "$ended" in
   none) skip "$cause, so there is no session to continue" ;;
   max_turns) skip "$cause" ;;
-  # The usage limit outlasts the job, so a continued session would meet it again.
+  # The usage limit lasts days, so a continued session would meet it again.
   usage_limit) skip "$cause" ;;
 esac
 [ -n "$session" ] || skip "the result names no session to continue"
