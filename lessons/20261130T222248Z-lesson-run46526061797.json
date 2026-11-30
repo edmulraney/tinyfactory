@@ -1,0 +1,61 @@
+{
+  "pr": null,
+  "issue": null,
+  "facts": {
+    "run": 46524400063,
+    "workflow": "install-workflows",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46524400063",
+    "conclusion": "success",
+    "pr": null,
+    "issue": null,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0,
+    "turns": 0,
+    "changed_by": {
+      "pr": 781,
+      "issue": 758,
+      "title": "feat: Add a writing skill with the patterns to cut",
+      "assumptions": {
+        "adam": [],
+        "ryan": [
+          {
+            "assumes": "Claude Code expands `@.claude/skills/write/SKILL.md`, a path starting with a dot and placed after a colon mid-line, from TASTE.md, which CLAUDE.md imports. The docs confirm mid-line and nested imports, not dot-led paths.",
+            "if_wrong": "Every session, in this repository and in each new project, silently loses all the writing rules, because TASTE.md now holds only the pointer line, and no check reports an unexpanded import."
+          }
+        ]
+      }
+    },
+    "changed_steps": []
+  },
+  "lesson": {
+    "summary": "Nothing needs doing: install-workflows run 46524400063 never reached #781's new `RULE` pin, because the owner approved #792 at its head commit and the installer reads `RULE` only for a change nobody approved; the pin does match `owner-decides.sh` on `main` (5bba874).",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#781 changed one line of install-workflows.yml: `RULE`, the git id of `owner-decides.sh`, from 91dcb38 to 5bba874, to match its own edit to that script. Run 46524400063 installed #792's changes to fix.yml, implement.yml and retro.yml. The owner approved #792 at 11085ab, the commit that merged, so the check step set `approved=true` and skipped the block that compares `RULE` with `main` and runs the pinned script. If that block had run, `owner-decides.sh` would have refused #792, which it holds for spend and rule changes. No refusal was logged, so the block never ran. `git rev-parse HEAD:factory/scripts/owner-decides.sh` gives 5bba874, so an unapproved install from the merge gate will pass the pin comparison. Ryan's assumption on #781 also held: this retro session received the write skill's text through TASTE.md's `@.claude/skills/write/SKILL.md` line, so Claude Code expands a dot-led import placed mid-line.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46524400063",
+      "https://github.com/edmulraney/tinyfactory/pull/781",
+      "https://github.com/edmulraney/tinyfactory/pull/792"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. The run succeeded and never reached the changed line, and the pin equals the git id of `owner-decides.sh` on `main`. The next install of a change merged by the merge gate without the owner's approval will be the first to read it.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "$0 and 0 minutes: the run succeeded in 18 seconds with no agent session, and nobody had to step in.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the run cost $0 and lost no minutes to friction.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
