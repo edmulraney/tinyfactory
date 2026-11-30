@@ -28,21 +28,21 @@ What "good" means here. Reviewers reject work that breaks these, and nothing els
 ## Pull requests
 
 - **One ticket, one pull request, as small as the ticket allows.** Unrelated cleanups go in their own ticket.
-- **Docs move with the code.** The docs named in the ticket are updated in the same pull request.
+- **The docs named in the ticket are updated in the same pull request.**
 
 ## Documents
 
 - **A file holds what stays true until someone edits it.** A ticket's state, a date or "for now" is wrong by the next merge. What happened goes in the ticket or the pull request.
 - **A decision row stays only when the code cannot show it and the next engineer would otherwise undo it or retry a path that failed.**
-- **A reason is given in one place.** Every other place still says the fact and names where its reason is: "The factory stores no Vercel token (decisions [M9](factory/decisions/setup.md))", never "([M9](factory/decisions/setup.md))" alone.
+- **A reason is given in one place.** Elsewhere, state the fact and link its reason, never a bare citation: "The factory stores no Vercel token (decisions [M9](factory/decisions/setup.md))".
 
 ## Writing
 
 These rules apply to everything written, code comments and commit messages included.
 
-- **Every written line earns its place.** A line stays only when an agent needs it to do its work well, to avoid a mistake or to save tokens. A fact that only some tasks need goes in the document those tasks read.
+- **A written line stays only when an agent needs it to do its work well, to avoid a mistake or to save tokens.** A fact that only some tasks need goes in the document those tasks read.
 - **The shortest text that lets the next reader act.** A list or a table before a paragraph, one line for each thing a file lists. Leave out filler and a reason given elsewhere.
 - **Say the thing itself.** Do not point at it.
 - **Name a thing by what it is, and keep that name.**
 - **One idea in each sentence, in the active voice, with its articles.**
-- **A number is written with what it measures, and with the limit it is judged against when there is one.** "A contrast ratio of 5.5:1 on the destructive button on hover, where the accessibility standard asks for at least 4.5:1", never "(5.5:1)" alone.
+- **A number is written with what it measures, and with its limit when there is one:** "a contrast ratio of 5.5:1, where the standard asks for 4.5:1", never "(5.5:1)" alone.
