@@ -14,7 +14,7 @@ Where code goes and what constrains it: a rule that spans the codebase, a limit 
 
 ```
 apps/web/src/
-  domain/<module>/     what the product knows and does. No React and no Next.js, but the account module (Accounts).
+  domain/<module>/     what the product knows and does. No React and no Next.js, except in the account module (Accounts).
     index.ts           the module's interface: its use cases and types
     types.ts           its entity, value objects, states and events
     state.ts           pure state transitions
@@ -29,9 +29,9 @@ apps/web/src/
 ```
 
 - **Imports.** `app` imports `domain`, `components` and `lib`. `domain` imports `lib`, `db`, and another module through its `index.ts` alone. `components` and `db` import `lib`. `lib` imports nothing of the product's. A client component imports from a module only its `types.ts` and `state.ts`.
-- **Lint fails a breach** (`apps/web/eslint.config.mjs`): of the imports, of a module's index, of a file loose in `src/` that Next.js does not require there, of one React component in each file outside `src/components/ui`, of Types are the contract, and of the one `fetch` (External services).
+- **Lint fails** (`apps/web/eslint.config.mjs`) a breach of the imports, of a module's index or of Types are the contract; a file loose in `src/` that Next.js does not require there; a file outside `src/components/ui` with more than one React component; and a `fetch` that External services does not allow.
 - **A module is one of three kinds.** An entity stores something that has an identity. A service works something out from entities and stores nothing. A source calls an external system and fills an entity.
-- **Types are the contract.** Every exported function of a module takes and returns types its `types.ts` names: no object type written inline, no `ReturnType` of a module's function. A module answers real values, such as seconds or a ratio, and the UI formats them.
+- **Types are the contract.** Every exported function of a module takes and returns types its `types.ts` names: no object type written inline, no `ReturnType` of a module's function. A module returns real values, such as seconds or a ratio, and the UI formats them.
 - **State lives in the highest of these that fits:** the server, read through `domain` and changed through server actions; the URL; one component; a shared client store, only when two unrelated components need state that fits nowhere above.
 - **A client component reads data with TanStack Query,** as `src/app/_components/commit.tsx` does:
   - through a route handler, never a server action, an effect or its own check for the newest answer;
@@ -48,8 +48,8 @@ A module of `src/domain` is a deep module (`TASTE.md`).
 
 - **A module is one concept of the product.** Its `index.ts` is its only interface, and its `repository.ts` alone reads and writes its tables.
 - **A module that needs another's data asks that module's use case,** so a rule about that data is decided once.
-- **A business rule lives in a module.** A page or component only shows what a use case answered. The test: were the web UI replaced by a mobile app, no rule would be lost.
-- **A use case that answers more than one shape puts a `status` on every answer,** and a caller reads the `status`.
+- **A business rule lives in a module.** A page or component only shows what a use case returned. The test: were the web UI replaced by a mobile app, no rule would be lost.
+- **A use case that returns more than one shape puts a `status` on each,** and a caller reads the `status`.
 - **A source of data and the data itself are two modules.** A second source fills the same data, and no reader changes.
 - **A module is tested through its `index.ts`,** never a file behind it.
 - **A use case that only forwards calls is not written.**
@@ -57,14 +57,14 @@ A module of `src/domain` is a deep module (`TASTE.md`).
 
 ## Reference feature
 
-Read each file below before building a feature, and shape the new one the same way. `pnpm lint` fails a path here that names no file. When the product no longer has a waitlist, this section names another feature's files.
+Read these files before building a feature, and shape the new one the same way. `pnpm lint` fails a path here that names no file. When the product no longer has a waitlist, this section names another feature's files.
 
 The waitlist on the home page is the example of a feature.
 
 | What it shows | File |
 |---|---|
 | A page and nothing else | `apps/web/src/app/page.tsx` |
-| A component that shows what a module answered and decides nothing | `apps/web/src/app/_components/waitlist-form.tsx` |
+| A component that shows what a module returned and decides nothing | `apps/web/src/app/_components/waitlist-form.tsx` |
 | A server action | `apps/web/src/app/actions.ts` |
 | A module's interface | `apps/web/src/domain/waitlist/index.ts` |
 | Types as the contract | `apps/web/src/domain/waitlist/types.ts` |
@@ -124,11 +124,11 @@ Every request to an external service goes through `outboundFetch` or `outboundCa
 - **A call that needs longer passes `timeoutMs`** and is listed here with its reason.
 - **An SDK that makes its own requests** is called through `outboundCall`, which gives it the same timeout.
 - **Two errors.** A request that fails throws an `OutboundError`, and one that times out throws an `OutboundTimeout`, which is an `OutboundError`. A response with an error status is returned for the caller to read.
-- **Lint fails a `fetch` anywhere else** in `src`, but one that asks the app's own route by its path.
+- **Lint fails a `fetch` anywhere else** in `src`, except one that calls the app's own route by its path.
 
 ## Accounts
 
-A product with accounts gets `src/domain/account` and `src/proxy.ts` at setup. People sign in by an emailed link ([S342a](factory/decisions/342.md)). The sign-in page, at `/sign-in`, is the project's first accounts ticket.
+A product with accounts gets `src/domain/account` and `src/proxy.ts` at setup. People sign in by an emailed link (`factory/decisions.md` [S342a](factory/decisions/342.md)). The sign-in page, at `/sign-in`, is the project's first accounts ticket.
 
 - **Only `src/domain/account` reads the session.** It is the one module that imports Next.js and React, because the session is read from the request.
 - **`getAccount()`** returns the `Account` or `null`, for code that accepts a signed-out visitor. A route handler answers 401 from it.
@@ -145,4 +145,4 @@ A product with accounts gets `src/domain/account` and `src/proxy.ts` at setup. P
 - **A product with accounts passes the account's id as a second argument.** An event with no account is recorded with none, and the table holds nothing that names the visitor.
 - **Recording never fails what the user did.**
 - **Page views and visitors are Vercel's Web Analytics',** whose free plan records no custom events.
-- **Read the counts** in `metrics.md` on the `sessions` branch, which gains each event's times and people every Friday. A new event appears there with no other change.
+- **Read the counts** in `metrics.md` on the `sessions` branch, which adds each event's count of times and of people every Friday. A new event appears there with no other change.

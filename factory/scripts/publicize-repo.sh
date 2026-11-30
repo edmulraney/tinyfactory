@@ -99,7 +99,7 @@ set_if() {
   "$@" >/dev/null || die "GitHub refused to set $what, so it and every setting after it were left as they were."
   changed=$((changed + 1))
 }
-# A public repository keeps nothing that sends a job to the owner's machine (decisions A744c).
+# A public repository keeps nothing that sends a job to the owner's machine: a stranger's pull request could run there.
 runners() {
   gh api 'repos/{owner}/{repo}/actions/variables' --paginate \
     --jq '.variables[] | select(.name == "AGENT_RUNNER") | "variables/\(.name)"' \

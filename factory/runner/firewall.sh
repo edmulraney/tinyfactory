@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Shuts a runner's container out of private addresses and the machine, then runs a command as the runner's user.
 # Usage: firewall <command> [argument]...   (as root, in a container given NET_ADMIN, as runner.sh starts each runner)
-#        Exits with iptables's error, and runs nothing, when a rule cannot be set (decisions A790a, A790b).
+#        Exits with iptables's error, and runs nothing, when a rule cannot be set (decisions A790a).
 set -euo pipefail
 
 iptables -A OUTPUT -o lo -j ACCEPT

@@ -2,9 +2,9 @@
 # Runs the repository's agent jobs on this machine until stopped, each in a new container off its files and network.
 # Usage: runner.sh [count]   (count: the jobs that may run at once, 2 unless given)
 #        Needs Docker running and a gh login that administers the repository.
-#        While it runs, the repository variable AGENT_RUNNER sends those jobs here (decisions A744a, A744d), and
+#        While it runs, the repository variable AGENT_RUNNER sends those jobs here (decisions A744a), and
 #        AGENT_RUNNER_SEEN holds the time it last wrote, which keeps them coming (decisions A755a).
-#        Refuses a repository that is not private: there a stranger's pull request could name the runner (A744c).
+#        Refuses a repository that is not private: there a stranger's pull request could name the runner.
 set -euo pipefail
 
 count="${1:-2}"
@@ -22,7 +22,7 @@ echo "Building the runner's image"
 docker build --pull --quiet --tag "$image" "$here/../runner" >/dev/null
 container=(--cap-add NET_ADMIN --user root "$image" firewall)
 if ! docker run --rm "${container[@]}" true; then
-  # The owner takes the exposure factory/runner/README.md records over no runner at all (decisions A790b).
+  # The owner takes the exposure factory/runner/README.md records over no runner at all.
   echo "Docker here cannot shut a runner's container out of private addresses and this machine, so an agent job can reach both." >&2
   container=("$image")
 fi
@@ -83,7 +83,7 @@ for number in $(seq 1 "$count"); do
   pids="$pids $!"
 done
 # heartbeat: writes the time, which an agent job reads to choose this machine's runners over GitHub's, while GitHub
-# lists one of them online (decisions A755c).
+# lists one of them online. Written while Docker was stopped, or no runner could register, it sent jobs to a label no runner served (#765).
 heartbeat() {
   local online
   online=$(runners ".runners[] | select(($own) and .status == \"online\") | .id") || {
