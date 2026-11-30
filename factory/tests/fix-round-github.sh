@@ -99,7 +99,7 @@ left_out() {
   jq --arg body "<!-- factory:merge-queue removed $head -->$1" '. + [{id: 90, user: {login: "github-actions[bot]"}, body: $body}]' "$T/comments.json" > "$T/comments.new"
   mv "$T/comments.new" "$T/comments.json"
 }
-# Its engineer found that what failed lies outside it, and labelled it (decisions A368a).
+# Its engineer found that what failed lies outside it, and labelled it.
 waits_for_main() { jq '.labels = [{name: "needs-human"}, {name: "waits-for-main"}]' "$T/pull" > "$T/pull.new" && mv "$T/pull.new" "$T/pull"; }
 nothing_failed() { echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"},{"id":31,"name":"e2e","conclusion":"success"}]}' > "$T/jobs"; }
 # GitHub started no ci run for the head: it was pushed while it conflicted.

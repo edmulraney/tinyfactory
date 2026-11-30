@@ -51,7 +51,7 @@ NOTE
   created=yes
   # iad1 is where Vercel runs functions by default, so the database sits next to the code that queries it.
   # auth=false: sign-in.sh switches Neon's auth on, only for a product with accounts, and for a
-  # database that already exists too (decisions S287a).
+  # database that already exists too.
   vc integration add neon --name "$name" --billing-plan free_v3 \
     --meta region=iad1 --meta auth=false --no-env-pull --json </dev/null >/dev/null 2>&1
   echo "created database '$name' (Neon free plan, region iad1)"

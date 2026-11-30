@@ -18,7 +18,7 @@ is_open_idea=$(gh api "repos/{owner}/{repo}/issues/$idea" --jq '.state == "open"
   || die "Could not read issue #$idea, the parent of #$slice, from GitHub, so it was not closed."
 [ "$is_open_idea" = true ] || { echo "issue #$idea, the parent of #$slice, is not an open idea: nothing was closed"; exit 0; }
 
-# GitHub can still list a ticket as open seconds after it closed (decisions T359a), so the closed one is not counted.
+# GitHub can still list a ticket as open seconds after it closed, so the closed one is not counted.
 open=$(gh api "repos/{owner}/{repo}/issues/$idea/sub_issues?per_page=100" --paginate \
     --jq ".[] | select(.state == \"open\" and .number != $slice) | \"#\(.number)\"") \
   || die "Could not read the slices of idea #$idea from GitHub, so it was not closed."

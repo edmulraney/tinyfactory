@@ -13,7 +13,7 @@ repo="$owner/$name"
 api="https://api.github.com"
 
 # pass_ruleset <slug>: puts the app on the bypass list of the ruleset on main, when there is one.
-# Where GitHub locks main with the ruleset github.sh sets, it would refuse the installer's push (decisions S385c).
+# Where GitHub locks main with the ruleset github.sh sets, it would refuse the installer's push.
 pass_ruleset() {
   local rulesets id app ruleset
   if ! rulesets=$(gh api "repos/$repo/rulesets" 2>&1); then

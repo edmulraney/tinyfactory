@@ -2,22 +2,21 @@
 # Starts the build of each ticket that waits with `ready` while a place is free, the top card of Backlog first.
 # Usage: start-waiting.sh [--closed <merged issue>]... [issue]
 #        With an issue, start-build.sh asks for the ticket it is about to build: in its turn that ticket takes a place
-#        and no build is started for it or for any ticket behind it, and exit 3 says that no place was left for it
-#        (decisions T323). Exit 4 says that it waits for a ticket its body names, and was told so.
+#        and no build is started for it or for any ticket behind it, and exit 3 says that no place was left for it.
+#        Exit 4 says that it waits for a ticket its body names, and was told so.
 #        A ticket whose body has a line `After #<n>` is not started while issue or pull request #<n> is open: it
-#        keeps `ready`, and one comment tells it which ticket it waits for (decisions T339a).
+#        keeps `ready`, and one comment tells it which ticket it waits for.
 #        --closed names the ticket of a pull request ship.sh has just merged, which counts as closed and holds
-#        no place though GitHub may still list it as open and in flight (decisions T339f, T359a).
+#        no place though GitHub may still list it as open and in flight.
 #        Needs GH_TOKEN (issues: write; pull requests: read; actions: write) and GITHUB_REPOSITORY.
-#        BOARD_TOKEN reads the board, which is named as the repo is (decisions T269a, T335a), and is shown each
+#        BOARD_TOKEN reads the board, which is named as the repo is (decisions T269a), and is shown each
 #        card's title and no ticket number: a Backlog card places the waiting ticket that alone has its title
 #        (decisions T523). Without it, or when the board cannot be read, it says so and starts the tickets longest
-#        with `ready` first (decisions T335b).
+#        with `ready` first.
 #        A call to GitHub that fails stops it with a message and exit 1; a ticket not started keeps `ready` and waits.
 #        A ticket whose build was cut short at a draft, and that finds no place, is told which tickets hold the
 #        places (decisions T505b).
-#        A ticket that could not be told what it waits for stops nothing: the rest are started, then exit 1
-#        (decisions T339c).
+#        A ticket that could not be told what it waits for stops nothing: the rest are started, then exit 1.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -28,7 +27,7 @@ die() { echo "$1" >&2; exit 1; }
 # none <message>: nothing was started, which leaves the caller's ticket without a place.
 none() { echo "$1"; [ -z "$mine" ] || exit 3; exit 0; }
 
-# A ticket's number, the number of each ticket a line of its body says it comes after (decisions T339a), then a tab
+# A ticket's number, the number of each ticket a line of its body says it comes after, then a tab
 # and its title, which is all of the ticket that its card shows BOARD_TOKEN (decisions T523).
 after='"\(.number)" + ([(.body // "") | split("\n")[] | capture("^After #(?<n>[0-9]+)\\s*$").n | " " + .] | join("")) + "\t" + .title'
 # Listed: a search would miss a label seconds old. On an idea the label starts Peta, and no build (decisions A611b).
@@ -54,7 +53,7 @@ limit=$(MODEL="" AGENT_MODEL="" "$script_dir/usage-limit.sh" held) \
 
 in_flight=$("$script_dir/in-flight.sh") \
   || die "No waiting ticket was started: what is in flight could not be read from GitHub."
-# A ticket ship.sh has just merged holds no place (decisions T359a); awk reads them from the environment (H632a).
+# A ticket ship.sh has just merged holds no place; awk reads them from the environment (H632a).
 [ -z "$closed" ] || in_flight=$(CLOSED="$closed" awk 'BEGIN { split(ENVIRON["CLOSED"], list, "\n"); for (i in list) merged[list[i]] } !($1 in merged)' <<<"$in_flight")
 # A draft left unfinished is built again from its ticket (decisions T64h); start-build.sh answers any other in flight.
 held=$(sed -n '/left unfinished)$/!s/ .*//p' <<<"$in_flight")
@@ -133,7 +132,7 @@ backlog() {
 }
 
 # A Backlog card places the waiting ticket that alone has its title, when no other Backlog card has that title
-# (decisions T523); the rest follow, longest with ready first (decisions T335c). awk reads the waiting tickets
+# (decisions T523); the rest follow, longest with ready first. awk reads the waiting tickets
 # from the environment (decisions H632a).
 placed=""
 if order=$(backlog); then
@@ -156,7 +155,7 @@ while read -r ticket; do
   at=$(gh api "repos/{owner}/{repo}/issues/$ticket/events?per_page=100" --paginate \
       --jq '.[] | select(.event == "labeled" and .label.name == "ready") | .id') \
     || die "No waiting ticket was started: when issue #$ticket was labelled ready could not be read from GitHub."
-  # With no such event listed, the caller's ticket sorts behind every other (decisions T336).
+  # With no such event listed, the caller's ticket sorts behind every other: GitHub can list the event late.
   late=0
   [ -n "$at" ] || [ "$ticket" != "$mine" ] || late=1
   since+="$late $(tail -n 1 <<<"${at:-0}") $ticket"$'\n'
@@ -180,13 +179,13 @@ while read -r ticket; do
   free "$ticket" || { tell_no_place "$ticket" || unplaced+=" #$ticket"; continue; }
   named=$(sed -n "s/^$ticket //p" <<<"$listed" | tr ' ' '\n')
   if [ -n "$named" ]; then
-    # Read here, after the board, and once: GitHub closes a ticket seconds after its pull request merges (decisions T339b).
+    # Read here, after the board, and once: GitHub closes a ticket seconds after its pull request merges.
     [ -n "$open" ] || open=$(gh api "repos/{owner}/{repo}/issues?state=open&per_page=100" --paginate --jq '.[].number') \
       || die "Issue #$ticket was not started: whether the ticket it comes after is still open could not be read from GitHub. It keeps the ready label, and no ticket behind it was started."
     first=$(grep -xF -e "$named" <<<"$open" | grep -vxF -m 1 -e "$closed" || true)
     if [ -n "$first" ]; then
       echo "issue #$ticket waits with ready for #$first to close"
-      # The ticket waits whether or not it was told, and those behind it are still started (decisions T339c).
+      # The ticket waits whether or not it was told, and those behind it are still started.
       tell "$ticket" "$first" || untold+=" #$ticket"
       [ "$ticket" != "$mine" ] || { blocked=yes; break; }
       continue
@@ -197,7 +196,7 @@ while read -r ticket; do
     started=$((started + 1)) turn=yes
     echo "issue #$ticket takes a place in its turn"
     # No ticket behind it is started: one labelled later has its own run, and the run that freed the place starts
-    # the others (decisions T323).
+    # the others.
     break
   elif gh workflow run implement.yml -f issue="$ticket" >/dev/null; then
     started=$((started + 1))

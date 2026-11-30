@@ -17,7 +17,7 @@ if [ ! -f PURPOSE.md ]; then
   mark needs-owner "sign-in skipped: there is no PURPOSE.md, so nobody has said whether people sign in. Run the purpose skill, then this script again."
   exit 0
 fi
-# A product has accounts unless its PURPOSE.md says not, and keeps them in the database it already has (decisions S287a).
+# A product has accounts unless its PURPOSE.md says not, and keeps them in the database it already has.
 if grep -qF -- '- **Have accounts.**' PURPOSE.md; then
   mark done "sign-in skipped: PURPOSE.md says the product has no accounts"
   exit 0
@@ -147,7 +147,7 @@ add() { vc api "/v10/projects/$name/env" -X POST --input - --raw >/dev/null 2>&1
 
 # The address is set for production only. A preview has auth of its own, on its own database
 # branch, and Neon's integration gives it that address when it builds; production's address set
-# here for previews would have every pull request's tests sign users up in production (S287b).
+# here for previews would have every pull request's tests sign users up in production.
 if listed NEON_AUTH_BASE_URL production; then
   echo "NEON_AUTH_BASE_URL is already set for production"
 else
@@ -162,7 +162,7 @@ else
 fi
 
 # A secret for each, so the one that previews hold, where unreviewed code runs, signs nothing
-# production accepts (S287c). It goes from openssl to Vercel through pipes alone: no variable,
+# production accepts. It goes from openssl to Vercel through pipes alone: no variable,
 # no argument, no file. "sensitive" means Vercel never shows it again either.
 for target in production preview; do
   if listed NEON_AUTH_COOKIE_SECRET "$target"; then
@@ -192,7 +192,7 @@ while IFS=$'\t' read -r id preview <&3; do
   # when Neon answers anything but "there is none" (neonctl 9.6.3).
   auth=$(neon neon-auth status --project-id "$project" --branch "$id" --output json) \
     || { echo "Neon would not say whether the preview's branch $preview ($id) has Neon Auth; run this script again"; exit 1; }
-  # A branch made before Neon Auth was on has none, and is passed over (decisions S384).
+  # A branch made before Neon Auth was on has none, and is passed over.
   if grep -qF 'Neon Auth is not configured for this branch' <<<"$auth"; then
     echo "passed over the preview's branch $preview ($id): it has no Neon Auth, so nobody can sign in there, by a password or otherwise"
     continue

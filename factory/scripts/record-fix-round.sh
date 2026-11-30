@@ -40,7 +40,7 @@ if [ -n "$file" ] && [ -s "$file" ]; then
     echo "the fix round for a conflict ran on pull request #$pr at ${head:0:7}: it is recorded, and not counted"
     exit 0
   fi
-  # No marker: the label that began it came off as it began, and only another mark begins another (decisions A368a).
+  # No marker: the label that began it came off as it began, and only another mark begins another.
   if [ "$counted" = retest ]; then
     echo "the fix round for a retest ran on pull request #$pr: it is not counted"
     exit 0
@@ -71,7 +71,7 @@ fi
 run_link=""
 [ -z "${GITHUB_RUN_ID:-}" ] || run_link=" The log says which: ${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-}/actions/runs/$GITHUB_RUN_ID"
 fix_page=$("$script_dir/workflow-page.sh" fix.yml pr="$pr")
-# The first line says what a person must do (decisions A371a).
+# The first line says what a person must do.
 message="Start a new fix round on $fix_page.
 
 The fix round did not run: no engineer's session began, so nothing was fixed and the round is not counted. The Claude action skipped itself, or it or a step before it failed.$run_link"

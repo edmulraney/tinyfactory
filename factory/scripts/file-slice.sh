@@ -13,12 +13,12 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 die() { echo "$1" >&2; exit 1; }
 
-# gh reads commas in a label as several, so the type is one word and the only label: never `ready` (decisions A353b).
+# gh reads commas in a label as several, so the type is one word and the only label: never `ready`.
 [[ "$idea" =~ ^[0-9]+$ ]] || die "\"$idea\" is not an idea's number."
 [[ "$type" =~ ^[a-z]+$ ]] || die "\"$type\" is not a ticket type."
 [ -f "$body" ] || die "$body is not a file, so no ticket was filed."
 
-# Checked before it is filed: GitHub deletes no issue for an agent, so a refused one would stay (decisions T353b).
+# Checked before it is filed: GitHub deletes no issue for an agent, so a refused one would stay.
 status=0
 problems=$("$script_dir/check-ticket.sh" --draft "$type" "$title" "$body") || status=$?
 [ "$status" -le 1 ] || die "check-ticket.sh could not check the draft, so no ticket was filed."
@@ -63,7 +63,7 @@ fi
 url=$(gh issue create --title "$title" --label "$type" --body-file "$body") \
   || die "Could not file \"$title\" on GitHub."
 number="${url##*/}"
-# The idea is what Peta's next run reads, so a run cut short files no slice twice (decisions A353g).
+# The idea is what Peta's next run reads, so a run cut short files no slice twice.
 gh issue comment "$idea" --body "Filed #$number: $title" >/dev/null \
   || die "Filed #$number, but could not say so on idea #$idea. Do not file \"$title\" again."
 # The idea then lists its slices, and close-idea.sh closes it with the last of them (decisions T569a).

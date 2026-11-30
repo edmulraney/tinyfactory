@@ -54,7 +54,7 @@ case "$kind" in
     esac
     if [ -n "$stopped" ]; then
       echo "the engineer stopped on purpose and $stopped"
-      # The place it gave back goes to a ticket that waits (decisions T297a).
+      # The place it gave back goes to a ticket that waits.
       "$script_dir/start-waiting.sh" \
         || die "Issue #$number gave its place back, and the tickets that wait with ready were not all started; each is started when a place next frees."
       exit 0
@@ -101,7 +101,7 @@ lost="What the engineer had could not be pushed, and is lost with the runner."
 until=""
 [ -z "$resets" ] || until=$("$script_dir/usage-limit.sh" hold "$resets") || until=""
 
-# Each comment's first line says what a person must do (decisions A371a).
+# Each comment's first line says what a person must do.
 if [ "$kind" = build ]; then
   # With ready the ticket waits as one refused a place does, and usage-limit.sh starts it (decisions A395c).
   again="Add the \`ready\` label again:"; label=needs-human
@@ -140,7 +140,7 @@ The build ended with no pull request ready for review: $cause. $message$run_link
   gh issue edit "$number" --add-label "$label" --remove-label in-progress >/dev/null \
     || die "Could not add $label to issue #$number."
   echo "the build ended with no pull request ready for review: $cause"
-  # The place goes to a ticket that waits, when the ending was this ticket's own (decisions T297a, T297b).
+  # The place goes to a ticket that waits, when the ending was this ticket's own.
   # A build that starts again is started here, as any ticket that waits with ready is (decisions A467a).
   [ -z "$marker" ] || ended=time_limit
   case "$ended" in
@@ -179,7 +179,7 @@ case "$kept" in
     message="The fix round ended without handing over a fix: $cause. $lost" ;;
   nothing)
     if [ "$ended" = completed ] && [ "$marked" = true ]; then
-      # Flagged all the same, so that it holds no place while it waits (decisions A368b).
+      # Flagged all the same, so that it holds no place while it waits.
       todo="Nothing to do: the next merge to \`main\` tests this pull request again."
       message="The fix round pushed nothing: the engineer labelled this pull request \`waits-for-main\`, as what failed lies outside it, and the comment above says what it waits for."
       asks_person=false
@@ -188,7 +188,7 @@ case "$kept" in
       todo="Convert this pull request to a draft, then mark it ready for review: that starts its checks."
       message="The fix round to start the checks started none: no ci run of ${head:0:7}, the last commit of this pull request, ran its jobs."
     elif [ "$ended" = completed ]; then
-      # The engineer stopped on purpose, so its answer says what it needs (decisions A371b).
+      # The engineer stopped on purpose, so its answer says what it needs.
       todo=${answer:-"Read the engineer's comment above, then submit a \"Request changes\" review saying what to change: that starts a fix round that is not one of the three."}
       message="The fix round pushed nothing: the engineer ended the session with no change to the pull request, which is as the checks and reviews last saw it. If the findings were rebutted, the reasons are in the comments above."
     else

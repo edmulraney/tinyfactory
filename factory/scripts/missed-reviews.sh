@@ -63,7 +63,7 @@ GitHub runs no workflow for a review of a pull request in conflict with \`main\`
     started=$((started + 1))
   else
     page=$("$script_dir/workflow-page.sh" "$workflow" pr="$pr")
-    # The first line says what a person must do (decisions A371a).
+    # The first line says what a person must do.
     gh api "repos/{owner}/{repo}/issues/$pr/comments" -f body="Start $what on $page.
 
 GitHub did not start it, though the comment before this one says the factory was starting it." >/dev/null \

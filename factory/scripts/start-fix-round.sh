@@ -30,7 +30,7 @@ if [ -n "$owner" ]; then
   fi
   whose="the owner's fix round"
 else
-  # What failed lies outside it, so a round would fix nothing; flagged, it holds no place (decisions A368b, T361b).
+  # What failed lies outside it, so a round would fix nothing; flagged, it holds no place.
   if [ "$marked" = true ]; then
     gh pr edit "$pr" --add-label needs-human >/dev/null \
       || die "Pull request #$pr is labelled waits-for-main, and needs-human could not be added to it, so it still holds a place among the tickets being built."

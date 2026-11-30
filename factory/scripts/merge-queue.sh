@@ -45,7 +45,7 @@ case "$action" in
     start_merge_group || started=$?
     if [ "$started" -eq 2 ]; then
       group_page=$("$script_dir/workflow-page.sh" merge-group.yml)
-      # The owner's hold, so the job passes (decisions M713a). The first line says what a person must do (decisions A371a).
+      # The owner's hold, so the job passes (decisions M713a). The first line says what a person must do.
       retry gh pr comment "$pr" --body "Review this pull request, then enable the workflow on $group_page.
 
 \`merge-group.yml\` is disabled, and the factory does not enable it. This pull request waits to merge, and that run tests and merges it." >/dev/null \
@@ -57,7 +57,7 @@ case "$action" in
     fi
     if [ "$started" -ne 0 ]; then
       group_page=$("$script_dir/workflow-page.sh" merge-group.yml)
-      # It keeps its place. The first line says what a person must do (decisions A371a, M455j).
+      # It keeps its place. The first line says what a person must do (decisions M455j).
       body="Start the test of this pull request's group on $group_page. This pull request waits to merge, and that run tests and merges it.
 
 \`merge-group.yml\` could not be started.$(run_log)"

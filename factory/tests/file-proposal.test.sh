@@ -143,7 +143,6 @@ expect_status 0
 expect_call "gh issue edit 50 --add-label ready"
 expect_call "gh workflow run implement.yml -f issue=50"
 expect_call "gh issue comment 50 --body Started without asking: this proposal cites an earlier lesson and a cost in minutes"
-expect_call "A369a"
 [ "$(stdout)" = "It proposes a change to the factory, and started its build, as the owner's rule for a repeated fault allows: https://github.example/50" ] \
   || fail "expected the sentence for the run's ticket to say the build was started"
 
