@@ -7,7 +7,7 @@
 #        <head>       after start-checks, counts the times approve-merge.sh started the checks of that commit.
 #        <review-id>  after review-started, counts the times missed-reviews.sh acted on that review of the owner's.
 #        <head>       after conflict-started, counts the times flag-idle.sh started a round for a conflict at that commit;
-#                     the number is then the ticket's, which holds that record (decisions A691b).
+#                     the number is then the ticket's, which holds that record.
 #        Needs GH_TOKEN (pull-requests: read).
 set -euo pipefail
 
@@ -20,7 +20,7 @@ case "$whose" in
   owner)
     # The id goes into the filter below, so anything that is not one is refused.
     [[ "$head" =~ ^[0-9]*$ ]] || { echo "$usage" >&2; exit 2; }
-    # A record names the review its round was begun for (decisions A396b), so the marker without one matches every record.
+    # A record names the review its round was begun for, so the marker without one matches every record.
     marker="<!-- factory:owner-round ${head:+$head }" ;;
   # A round for only a conflict is in neither count above: one at a head refuses another there.
   conflict)
@@ -32,15 +32,15 @@ case "$whose" in
   fresh-run)
     [[ "$head" =~ ^[0-9a-f]{40,64}$ ]] || { echo "$usage" >&2; exit 2; }
     marker="<!-- factory:fresh-run-round $head -->" ;;
-  # A start of the checks is a comment approve-merge.sh posted, which names the commit (decisions M543b).
+  # A start of the checks is a comment approve-merge.sh posted, which names the commit.
   start-checks)
     [[ "$head" =~ ^[0-9a-f]{40,64}$ ]] || { echo "$usage" >&2; exit 2; }
     marker="<!-- factory:checks-started $head -->" ;;
-  # A review GitHub ran nothing for is acted on once, recorded by a comment naming it (decisions A675b).
+  # A review GitHub ran nothing for is acted on once, recorded by a comment naming it.
   review-started)
     [[ "$head" =~ ^[0-9]+$ ]] || { echo "$usage" >&2; exit 2; }
     marker="<!-- factory:review-started $head -->" ;;
-  # A conflict nothing works on gets one round from flag-idle.sh for a commit, recorded by a comment naming it (decisions A691b).
+  # A conflict nothing works on gets one round from flag-idle.sh for a commit, recorded by a comment naming it.
   conflict-started)
     [[ "$head" =~ ^[0-9a-f]{40,64}$ ]] || { echo "$usage" >&2; exit 2; }
     marker="<!-- factory:conflict-started $head -->" ;;

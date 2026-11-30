@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the words that link a workflow's page on GitHub, where "Run workflow" starts it (decisions A691a).
+# Prints the words that link a workflow's page on GitHub, where "Run workflow" starts it.
 # Usage: workflow-page.sh <workflow-file> [<input>=<value>]...
 #        Prints one phrase to end a sentence with: the link, then each input to fill in. Needs GITHUB_REPOSITORY.
 set -euo pipefail

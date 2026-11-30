@@ -11,11 +11,11 @@ app='^(apps/|packages/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$)'
 # GitHub lists at most this many of a pull request's files, so a list this long may be cut short.
 max_files=3000
 
-# The comment in ci.yml about skipped tests carries the reason (decisions M608).
+# The comment in ci.yml about skipped tests carries the reason.
 emit() { echo "$2" >&2; echo "run=$1"; echo "reason=$2"; exit 0; }
 
 # Skips when the newest commit ci.yml said passed differs from HEAD_SHA in no app file, and returns otherwise. Only a
-# workflow comments as github-actions[bot], and passed tests deleted the preview's database (decisions M672c).
+# workflow comments as github-actions[bot], and passed tests deleted the preview's database.
 passed_on_same_app() {
   local passed since
   [ -n "${HEAD_SHA:-}" ] || return 0
@@ -35,7 +35,7 @@ passed_on_same_app() {
   emit false "Pull request #$pr's end-to-end tests passed for ${passed:0:7}, and no app file has changed since, so they passed on the app this commit holds."
 }
 
-# The folder is looked for beside the script, so the caller's folder changes nothing (decisions M501).
+# The folder is looked for beside the script, so the caller's folder changes nothing.
 [ -d "$(dirname "$0")/../../apps" ] \
   || emit false "This repository holds no apps folder, so it has no end-to-end tests to run for pull request #$pr."
 

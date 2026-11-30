@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Writes metrics.md on the `sessions` branch: nine delivery measures and the product's usage by week (decisions H613a).
+# Writes metrics.md on the `sessions` branch: nine delivery measures and the product's usage by week.
 # Usage: metrics.sh   (in a clone whose `origin` is the repo on GitHub; the history of `main` is fetched)
 #        A week is an ISO week that has ended, UTC, and holds the pull requests merged in it.
 #        With USAGE_ROWS, the file review-notes.yml read from production's database, the page ends with usage.sh's section.
@@ -25,7 +25,7 @@ bugs=$(gh api "repos/{owner}/{repo}/issues?state=all&labels=bug&per_page=100" --
     --jq '.[] | select(.pull_request == null) | {number, names: [(.body // "") | scan("#([0-9]+)") | .[0] | tonumber] | unique} | tojson') \
   || die "Could not list the tickets labelled \`bug\` from GitHub, so which merges a bug followed is not known and metrics.md is not written."
 
-# What GitHub and the history of main say of each pull request merged in a week that has ended (decisions H613b).
+# What GitHub and the history of main say of each pull request merged in a week that has ended.
 # shellcheck disable=SC2016
 of_github='
   def at: sub("\\.[0-9]+Z$"; "Z") | fromdate;
@@ -129,7 +129,8 @@ fi
 # shellcheck source=factory/scripts/sessions-branch.sh
 . "$script_dir/sessions-branch.sh"
 problem=""
-# write_page <clone>: what push_to_sessions runs in each fresh clone; a record it cannot read is said in $problem (decisions H613d).
+# write_page <clone>: what push_to_sessions runs in each fresh clone; a record it cannot read is said in $problem,
+# as a failure would read as a lost race and clone the branch again.
 write_page() {
   local clone="$1" record="" folders folder file count turns="" text
   [ ! -f "$clone/measures.jsonl" ] || record=$(cat "$clone/measures.jsonl")
@@ -138,7 +139,7 @@ write_page() {
     problem="measures.jsonl on the sessions branch holds a line that could not be read, so metrics.md is not written."
     return 0
   fi
-  # The record holds no turns, and the transcripts hold those of every week (decisions H613c).
+  # The record holds no turns, and the transcripts hold those of every week.
   for folder in $folders; do
     for file in "$clone/$folder"/*.json; do
       [ -f "$file" ] || continue

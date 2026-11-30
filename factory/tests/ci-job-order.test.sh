@@ -31,22 +31,22 @@ for first in checks e2e; do
   job "$first" | grep -q "^    if: $draft" || fail "expected $first to be skipped for a draft"
 done
 
-# Tests of GitHub's merge with main fail against a preview that lacks main's newer features (decisions M442).
+# Tests of GitHub's merge with main fail against a preview that lacks main's newer features.
 scenario "ci.yml runs the end-to-end tests of the commit whose preview it waits for"
 tested=$(job e2e | sed -n '/^      - uses: actions\/checkout@/,/^      - /s/^          ref: //p')
 deployed=$(job e2e | sed -n '/^      - name: Wait for the Vercel preview$/,/^      - name: /s/^          HEAD_SHA: //p')
 [ -n "$deployed" ] || fail "expected the step that waits for the preview to name the commit it waits for"
 [ "$tested" = "$deployed" ] || fail "expected e2e to check out the commit whose preview it waits for ($deployed), got: ${tested:-no ref, which is the merge with main}"
 
-# needs-e2e.sh answers that a change to one page runs the end-to-end tests; this is which of them run (decisions M640a).
+# needs-e2e.sh answers that a change to one page runs the end-to-end tests; this is which of them run.
 scenario "ci.yml runs every end-to-end test for a change to one page, four files at a time"
 command=$(job e2e | sed -n '/^      - name: Playwright against the preview$/,/^      - /s/^        run: //p')
 grep -qE -- '(^| )--workers=4( |$)' <<<"$command" || fail "expected the end-to-end tests to run on four workers, got: ${command:-no command}"
 # Playwright lists what the command would run, and needs no browser or preview to do it.
-# The repository the factory is published from has no app to list (decisions S420h).
+# The repository the factory is published from has no app to list.
 if [ -f "$root/apps/web/package.json" ]; then
   real pnpm node
-  # Read from the file by its path, so a change to the script starts this test file (decisions H713b).
+  # Read from the file by its path, so a change to the script starts this test file.
   script=$(awk '{ print $2 }' <<<"$command")
   jq -e --arg script "$script" '.scripts[$script]' "$root/package.json" > /dev/null \
     || fail "expected the root's package.json to hold the script $script, which ci.yml runs"

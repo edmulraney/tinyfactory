@@ -3,7 +3,7 @@
 # Usage: check-action-pins.sh   (from the repo root; GH_TOKEN, GITHUB_TOKEN or a `gh` login lets zizmor ask GitHub)
 set -euo pipefail
 
-# Where zizmor is not installed, ci checks the pins (decisions S676b).
+# Where zizmor is not installed, ci checks the pins.
 if ! command -v zizmor >/dev/null; then
   echo "zizmor is not installed; no pinned action was checked against its repository"
   exit 0
@@ -16,7 +16,7 @@ if [ -z "$files" ]; then
   echo "no workflow or action to check"
   exit 0
 fi
-# Without a token zizmor would skip both audits and pass (decisions S676b).
+# Without a token zizmor would skip both audits and pass.
 token=${GH_TOKEN:-${GITHUB_TOKEN:-}}
 if [ -z "$token" ] && command -v gh >/dev/null; then
   token=$(gh auth token 2>/dev/null || true)
@@ -50,7 +50,7 @@ if ! found=$(jq -r '
   exit 1
 fi
 if [ -n "$found" ]; then
-  echo "A pinned action's commit is not in the action's repository, or is not the commit behind the tag its comment names. Pin the commit the tag points at, and name that tag in the comment (decisions S668a, S676a):"
+  echo "A pinned action's commit is not in the action's repository, or is not the commit behind the tag its comment names. Pin the commit the tag points at, and name that tag in the comment (decisions S668a):"
   echo "$found"
   exit 1
 fi

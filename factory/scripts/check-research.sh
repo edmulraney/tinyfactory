@@ -78,7 +78,7 @@ if [ -n "$pr" ]; then
     problem "Pull request #$pr changes $file. A research ticket's pull request changes only files under product/."
   done < <(grep -vE '^product/' <<<"$changed" || true)
 
-  # Only a file the pull request adds has a limit (decisions T707).
+  # Only an added file has a limit, so an older one fails no pull request. A 1,730-word file said what 356 words could (#707).
   max_words=500
   while IFS= read -r file; do
     [ -n "$file" ] || continue

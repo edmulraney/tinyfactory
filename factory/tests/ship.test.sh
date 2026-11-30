@@ -1448,7 +1448,7 @@ expect_no_call "gh pr merge"
 expect_output "GitHub did not say which pull requests still wait to merge"
 expect_calls 1 "gh workflow run merge-group.yml -f try=2"
 
-# The owner pressed GitHub's merge button, and approve-merge.yml runs this for the merged pull request (decisions M435a).
+# The owner pressed GitHub's merge button, and approve-merge.yml runs this for the merged pull request.
 finish() { run env GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp PRODUCTION_URL=https://myapp.example/ "$scripts/ship.sh" --merged 7; }
 
 scenario "after the merge button, does once everything that follows a merge, merges nothing and leaves the installer to the button"
