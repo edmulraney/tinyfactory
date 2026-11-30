@@ -79,14 +79,13 @@ since=$(jq -rs --arg found "" "$from"'map(ready) | min | todate' <<<"$lines")
 found=$(naming "$since") \
   || die "Could not list the issues changed since $since, so the tickets opened from those merged in $period, and the bugs traced to them, are not known."
 
-# Decisions H476f.
 cuts=""
 if [[ "$period" != *W* ]]; then
   cuts=$("$script_dir/cut-rule-files.sh" count "$period") \
     || die "Could not count the tickets opened in $period to cut a rule file to its word budget, so the measures of $period are not printed."
 fi
 
-# Counted now, so a week recorded before the measure was added holds it too (decisions H481).
+# Counted now, so a week recorded before the measure was added holds it too.
 conflict_rounds=0
 for pr in $(jq -r .pr <<<"$lines"); do
   rounds=$("$script_dir/fix-rounds.sh" "$pr" conflict all) \

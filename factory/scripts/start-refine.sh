@@ -29,7 +29,7 @@ jq -e 'has("pull_request") | not' <<<"$idea" >/dev/null || refuse "#$issue is a 
 [ "$(jq -r .state <<<"$idea")" = open ] || refuse "issue #$issue is closed"
 jq -e 'any(.labels[]; .name == "idea")' <<<"$idea" >/dev/null || refuse "issue #$issue is not labelled idea"
 
-# An idea is its author's to edit, so Peta reads one only a trusted account opened; a refusal writes nothing to it (decisions A563e).
+# An idea is its author's to edit, so Peta reads one only a trusted account opened; a refusal writes nothing to it.
 author=$(jq -r '.user.login // ""' <<<"$idea")
 trusted=0
 "$script_dir/trusted.sh" "$author" || trusted=$?
@@ -66,7 +66,7 @@ limit=$("$script_dir/usage-limit.sh" wait "$issue" "Peta's run on this idea") \
   || die "Whether the Claude usage limit holds every agent is not known, so Peta did not run for issue #$issue."
 [ -z "$limit" ] || refuse "$limit"
 
-# Her own comments, and each `Filed #<n>` file-slice.sh writes in her session, are the Claude app's (decisions A563e).
+# Her own comments, and each `Filed #<n>` file-slice.sh writes in her session, are the Claude app's.
 # Anyone else's is left out, so she cannot act on it, as is the owner's that holds @claude.
 comments=$(gh api "repos/{owner}/{repo}/issues/$issue/comments?per_page=100" --paginate \
     --jq ".[] | select((.user.login == \"$owner\" and ((.body // \"\") | ascii_downcase | contains(\"@claude\") | not))

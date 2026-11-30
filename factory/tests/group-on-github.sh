@@ -6,7 +6,7 @@
 #                                         writes the file, or with `--first-line <text>` or `--last-line <text>` changes
 #                                         that line of it, or with `--add-after <line> <text>` adds a line after that one
 #        merge_on_github <number>         squash-merges it into main there, as `gh pr merge --squash` does: GitHub
-#                                         reads no .gitattributes (decisions M485a)
+#                                         reads no .gitattributes
 #        factory/list.md holds a table and an ordered list, and main's .gitattributes marks it `merge=list`.
 #        test_group <number>...           runs test-group.sh on those pull requests, in that order; $T/result.json holds what it found
 #        The checks pass unless $T/lint, which `pnpm lint` runs in the checkout, fails.

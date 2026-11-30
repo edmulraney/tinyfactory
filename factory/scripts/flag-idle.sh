@@ -47,7 +47,7 @@ while IFS= read -r line; do
     echo "left: $what"
     continue
   fi
-  # A ticket that waits with ready for a place is started by start-waiting.sh (decisions T505a).
+  # A ticket that waits with ready for a place is started by start-waiting.sh.
   if [[ "$what" == "#$ticket (waiting with ready; "* ]]; then
     echo "left: #$ticket waits with ready for a place"
     continue

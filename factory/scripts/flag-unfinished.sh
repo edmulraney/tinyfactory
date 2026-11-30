@@ -66,7 +66,7 @@ case "$kind" in
       || die "Pull request #$number could not be read from GitHub, so it is not known whether a fix was pushed."
     read -r head marked <<<"$pull"
     if [ "$head" != "$before" ]; then echo "handed over: a fix was pushed to pull request #$number"; exit 0; fi
-    # A round to start the checks pushes nothing: it hands over a ci run of the head that runs its jobs (decisions A543b).
+    # A round to start the checks pushes nothing: it hands over a ci run of the head that runs its jobs.
     if [ "$counted" = start-checks ]; then
       run=$("$script_dir/ci-run.sh" "$head" databaseId) \
         || die "The ci runs for ${head:0:7}, the head of pull request #$number, could not be listed, so it is not known whether its checks were started."
@@ -184,7 +184,7 @@ case "$kept" in
       message="The fix round pushed nothing: the engineer labelled this pull request \`waits-for-main\`, as what failed lies outside it, and the comment above says what it waits for."
       asks_person=false
     elif [ "$ended" = completed ] && [ "$counted" = start-checks ]; then
-      # The answer this round's engineer is told to give says the checks are running, and none is (decisions A543b).
+      # The answer this round's engineer is told to give says the checks are running, and none is.
       todo="Convert this pull request to a draft, then mark it ready for review: that starts its checks."
       message="The fix round to start the checks started none: no ci run of ${head:0:7}, the last commit of this pull request, ran its jobs."
     elif [ "$ended" = completed ]; then

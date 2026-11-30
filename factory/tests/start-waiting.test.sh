@@ -1036,7 +1036,7 @@ scenario "start-waiting.yml runs rerun-refused.sh first, and start-waiting.sh ev
 steps=$(grep 'run: factory/scripts/' "$workflow" | sed 's/.*run: //' | tr '\n' ';')
 [ "$steps" = 'factory/scripts/trusted.sh "$SENDER";factory/scripts/rerun-refused.sh;factory/scripts/start-waiting.sh;' ] \
   || fail "expected trusted.sh, then rerun-refused.sh, then start-waiting.sh, got: $steps"
-# Not after the step that refuses an account that is not trusted (decisions W563c).
+# Not after the step that refuses an account that is not trusted.
 grep -B5 'run: factory/scripts/start-waiting.sh' "$workflow" | grep -qF "if: steps.trusted.outcome != 'failure' && !cancelled()" \
   || fail "expected the start-waiting.sh step to run after a failed step"
 

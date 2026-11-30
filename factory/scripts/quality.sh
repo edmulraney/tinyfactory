@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints each merged pull request of a product ticket, in merge order, with its fix rounds and rework (decisions H573a).
+# Prints each merged pull request of a product ticket, in merge order, with its fix rounds and rework.
 # Usage: quality.sh          (in a clone whose `origin` is the repo on GitHub; the history of `main` is fetched)
 #        quality.sh --json   a line of JSON for each such pull request, which metrics.sh reads: its number, the lines it
 #                            added, and how many of them were reworked, null while no pull request has merged since
@@ -40,7 +40,7 @@ while IFS=$'\t' read -r _ _ commit _; do
   commits+=("$commit")
 done <<<"$merged"
 
-# own_lines <commit> <at>: how many lines of the files at <at> git blame gives to <commit> (decisions H573b).
+# own_lines <commit> <at>: how many lines of the files at <at> git blame gives to <commit>.
 own_lines() {
   local files added path blamed lines=0
   files=$(git -c core.quotePath=false diff --numstat --no-renames --diff-filter=AM "$1^" "$2") \
@@ -82,7 +82,6 @@ while IFS=$'\t' read -r at pr commit product title; do
   comments=$(gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
       --jq '.[] | select(.user.login == "github-actions[bot]") | {body: (.body // "")}') \
     || die "Could not read the comments of pull request #$pr from GitHub, so its fix rounds are not known."
-  # Decisions H573c.
   rounds=$(jq -rs 'reduce .[].body as $body ({rounds: [], failed: []};
       ($body | split("\n")[0] | rtrimstr("\r") | capture("^\\*\\*(?<who>[A-Za-z]+)[^*]*: FAIL\\*\\*$") // null) as $verdict
       | if $verdict then .failed |= (. + [$verdict.who] | unique)

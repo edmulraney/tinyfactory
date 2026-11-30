@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that a Markdown file links each decision and free-tier entry it cites to its file (decisions H531a).
+# Checks that a Markdown file links each decision and free-tier entry it cites to its file.
 # Usage: check-citations.sh         (from the repo root)
 #        check-citations.sh --fix   writes each missing or wrong link, and fails nothing it could write
 set -euo pipefail
@@ -130,7 +130,7 @@ entries=$(grep -E '^factory/free-tier/[^/]+\.md$' <<<"$present" || true)
     current = FILENAME
     fence = 0
     files++
-    # A seed is linked from the place scaffold.sh copies it to (decisions H531c).
+    # A seed is linked from the place scaffold.sh copies it to, the copy a project reads and lints.
     place = FILENAME
     sub(/^\.claude\/skills\/bootstrap\/templates\//, "", place)
     holds_rows = place ~ /^(factory|product|architecture)\/decisions\/[^\/]+\.md$/
@@ -156,7 +156,8 @@ entries=$(grep -E '^factory/free-tier/[^/]+\.md$' <<<"$present" || true)
     close_file()
     if (fix && found) print "check-citations.sh linked " found " citations in " written " files"
     else if (found) {
-      print "A decision or a free-tier entry cited in a Markdown file is a link to the file that holds it (decisions H531a). `factory/scripts/check-citations.sh --fix` writes each link. A word that only reads like one (\"S3\", the store) goes in a code span."
+      # A bare ID sent a reader searching 187 files for its row (#531).
+      print "A decision or a free-tier entry cited in a Markdown file is a link to the file that holds it. `factory/scripts/check-citations.sh --fix` writes each link. A word that only reads like one (\"S3\", the store) goes in a code span."
       bad = 1
     }
     if (!bad) print "citations ok: " (links + (fix ? found : 0)) " links in " (files + 0) " Markdown files"

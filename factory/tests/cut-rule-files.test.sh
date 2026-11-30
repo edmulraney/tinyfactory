@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for cut-rule-files.sh, which files the ticket that cuts a rule file over its word budget (decisions H476a).
+# Tests for cut-rule-files.sh, which files the ticket that cuts a rule file over its word budget.
 . "$(dirname "$0")/helpers.sh"
 
 main_holds() {
