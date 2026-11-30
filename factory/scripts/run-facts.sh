@@ -44,10 +44,29 @@ session() {
 
 sessions_of() {
   local sessions="$1" file; shift
+  declare -A session_costs
+  local session_ids=()
+  local incremental_costs=()
+  
   for file in "$@"; do
     [ -f "$file" ] || continue
-    session "$file" "$sessions"
-  done | jq -sc .
+    local facts=$(session "$file" "$sessions")
+    local session_id=$(echo "$facts" | jq -r .session_id)
+    local total_cost_usd=$(echo "$facts" | jq -r .total_cost_usd)
+    
+    if [[ -n "${session_costs[$session_id]}" ]]; then
+      # Calculate incremental cost
+      local incremental=$(echo "$total_cost_usd - ${session_costs[$session_id]}" | bc)
+      incremental_costs+=("$incremental")
+    else
+      incremental_costs+=("$total_cost_usd")
+    fi
+    
+    session_costs[$session_id]="$total_cost_usd"
+    session_ids+=("$session_id")
+  done
+  
+  printf "%s\n" "${session_ids[@]}" "${incremental_costs[@]}"
 }
 
 # Spliced into the jq programs below, where $agents is jq's.
