@@ -1,0 +1,103 @@
+{
+  "pr": null,
+  "issue": null,
+  "facts": {
+    "run": 46460205128,
+    "workflow": "scaffold",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46460205128",
+    "conclusion": "success",
+    "pr": null,
+    "issue": null,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0,
+    "turns": 0,
+    "changed_by": {
+      "pr": 746,
+      "issue": 719,
+      "title": "feat: give a product with accounts its account module",
+      "assumptions": {
+        "adam": [
+          {
+            "assumes": "On Vercel, a proxy with `matcher: []` runs on no request. scaffold.yml checks this only under `next start` on the latest Next.js. Nothing checks Vercel's builder, and the Next.js docs say nothing about an empty matcher.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production would then redirect every signed-out visitor to /sign-in, which has no page yet. No check runs before that deploy."
+          },
+          {
+            "assumes": "On Vercel, a proxy with `matcher: []` runs on no request. scaffold.yml checks this under `next start` on the latest Next.js, but nothing checks Vercel's builder. The Next.js docs say nothing about an empty matcher.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production then redirects every signed-out visitor to /sign-in, which has no page yet, and no check runs before that deploy."
+          },
+          {
+            "assumes": "On Vercel, and on the latest Next.js that scaffold.sh installs, a proxy with matcher: [] runs on no request. Next.js docs say a missing matcher means every request, and say nothing about an empty one. S719f saw 16.4.6 alone.",
+            "if_wrong": "sign-in.sh pushes straight to main, and production redirects every signed-out visitor to /sign-in. No page exists there yet, so the home page breaks before any end-to-end test runs."
+          },
+          {
+            "assumes": "On the latest Next.js that scaffold.sh installs, and on Vercel, a proxy with `matcher: []` runs on no request. S719f saw this on 16.4.6 only. The Next.js docs say nothing about an empty matcher.",
+            "if_wrong": "sign-in.sh pushes straight to main, and production redirects every signed-out visitor to /sign-in, where no page exists yet. scaffold.yml's build would not show it."
+          },
+          {
+            "assumes": "On the latest Next.js that scaffold.sh installs, and on Vercel, a proxy with `matcher: []` runs on no request. S719f saw this only on 16.4.6, and the Next.js docs say nothing about an empty matcher.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production then redirects every signed-out visitor to /sign-in, which has no page yet. Locally, scaffold.yml's curl check catches it, but Vercel's builder is never tested."
+          }
+        ],
+        "ryan": [
+          {
+            "assumes": "The latest Next.js that scaffold.sh installs, and Vercel's builder, still run a proxy with `matcher: []` on no request. S719f saw this only on 16.4.6. I did not check it on a newer version.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production then redirects every signed-out visitor to /sign-in, a page that does not exist yet, and no check runs before production does."
+          },
+          {
+            "assumes": "The pinned @neondatabase/auth@0.7.0-beta's createNeonAuth returns getSession() as {data,error} and middleware({loginUrl}) as a request handler. I confirmed only that the version and its ./next/server export exist.",
+            "if_wrong": "A project's sign-in would read every visitor as signed out, or its proxy would fail. The unit tests mock the SDK, so they would not show it."
+          },
+          {
+            "assumes": "Vercel's builder runs a proxy with `matcher: []` on no request. scaffold.yml now proves this for `next start` on the latest Next.js, but not on Vercel. I did not check Vercel.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production then sends every visitor to /sign-in, a page that does not exist yet, and no check runs before that deploy."
+          },
+          {
+            "assumes": "Vercel's builder runs a proxy with `matcher: []` on no request. scaffold.yml proves this for `next start` on the latest Next.js, but not on Vercel. I did not check Vercel.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production then sends every visitor to /sign-in, a page that does not exist yet, and no check runs before that deploy."
+          }
+        ]
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "scaffold",
+        "step": "Prove the account module in the new project",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Run 46460205128 did what #746 claimed: it ran sign-in.sh in a new project, and the project passed lint, typecheck, tests and build with the account module, then served its home page with status 200 under the proxy's empty matcher on Next.js 16.4.6. Nothing needs changing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#746 added the step \"Prove the account module in the new project\" to scaffold.yml. Its first run came on the pull request for #717, and the step passed. These are its claims and what the log shows:\n- sign-in.sh copies the module, then stops at Vercel: the log says \"copied the account module to apps/web/src/domain/account\", then \"cannot read the environment variables of the Vercel project 'demo'\".\n- index.test.ts exists, and its 14 tests passed, with 9 of 9 test files passing.\n- lint, typecheck and build passed, and the build compiled \"ƒ Proxy (Middleware)\".\n- The home page answers 200 under `next start`: with no Neon Auth set, a proxy that ran on `/` would have redirected, so the 200 shows the empty matcher kept it off that request.\n\nThe log also shows one \"curl: (7) Failed to connect\" line. It was curl's first try at 16:25:45.9, before the server was ready at 16:25:46.4. `--retry-connrefused` tried again, and the step's last command, the check for 200, passed. This is not a fault. The run confirms the reviewers' \"latest Next.js\" half of the matcher assumption, because scaffold.sh installed 16.4.6 as the latest. It cannot confirm the Vercel half, because the factory holds no Vercel credential. Open ticket #749 already proposes the documentation route for that kind of assumption.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46460205128/job/141994027856",
+      "https://github.com/edmulraney/tinyfactory/pull/746",
+      "https://github.com/edmulraney/tinyfactory/issues/749"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. The changed step ran and proved what #746 claimed, so this first run has no fault to prevent. Vercel's builder is still unchecked. There is no standard way to confirm that without a Vercel credential, which the factory does not hold, and #749 already proposes that a check on a provider's behaviour cite the provider's documentation.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Nothing: the run succeeded, ran no agent sessions ($0, 0 turns) and stopped for no one.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the run cost $0 in sessions and did not fail.",
+    "repeats": [
+      "20261130T154555Z-lesson-run46453736517.json",
+      "20261130T161936Z-lesson-run46460179597.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
