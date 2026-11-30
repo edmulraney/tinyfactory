@@ -16,21 +16,21 @@ Find the cause of the run's friction and write it down. Fix nothing and change n
 
 ## Steps
 
-1. **Read the facts** for where the friction was. A merged pull request with none went over its budget: the cost comment on its ticket says which, and the cause is what spent it.
+1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget: the cost comment on its ticket says which, and the cause is what spent it.
 2. **Find the cause, not the symptom.** "The type check failed" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).
 3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:
    - `lost-work`: finished work was thrown away, such as a session's changes never pushed;
    - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;
    - `told-nobody`: it stopped without a comment or label that tells a person what happened.
 4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.
-5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (4 and 5 below) is proposed only when there is none. Otherwise prefer the earliest that works:
-   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);
+5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:
+   1. for `process`, removing or loosening what caused it: a check that rejected good work is deleted or loosened, never given an exception (`TASTE.md`);
    2. a script, lint rule or check that fails earlier;
    3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;
    4. removing or rewording an instruction in a skill;
    5. adding an instruction to a skill.
 
-   For a failure outside the factory, first consider trying the failed call again after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.
+   For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.
 
    "Nothing" is a valid answer for a one-off the factory handled well.
 6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:
