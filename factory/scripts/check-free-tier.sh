@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the shape of the free-tier log: its own file and each file of the folder beside it (decisions H105c, H483).
+# Checks the shape of the free-tier log: its own file and each file of the folder beside it (decisions H483).
 # Usage: check-free-tier.sh [file]   (from the repo root; default: factory/free-tier.md)
 set -euo pipefail
 
@@ -10,7 +10,7 @@ if [ ! -f "$file" ]; then
 fi
 folder="${file%.md}"
 
-# Main says which numbered entries are new. Unread, that one rule is skipped with a note (decisions H105b).
+# Main says which numbered entries are new. Unread, that one rule is skipped with a note.
 branch="${GITHUB_BASE_REF:-main}"
 tip=""
 if git rev-parse --git-dir >/dev/null 2>&1 \
@@ -132,9 +132,9 @@ HELD="$held" awk -v file="$file" -v folder="$folder" -v main_read="${tip:+1}" -v
     else if (id in used) problem(FNR, "entry " id " is already at " used[id])
     else {
       used[id] = FILENAME ":" FNR
-      # An entry main does not hold is named after the ticket that adds it (decisions H132b).
+      # An entry main does not hold is named after the ticket that adds it: tickets built together took the same next number.
       if (kind == "numbered" && main_read && !(number in on_main))
-        problem(FNR, "entry " number " is new, and a new entry is named after the ticket that adds it: it goes in " folder "/<ticket>.md, headed \"### #<ticket>. <title>\"; decisions H132a")
+        problem(FNR, "entry " number " is new, and a new entry is named after the ticket that adds it: it goes in " folder "/<ticket>.md, headed \"### #<ticket>. <title>\"")
     }
     open_entry(id)
     next

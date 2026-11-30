@@ -7,7 +7,7 @@ set -euo pipefail
 # The repo is an argument, because a workflow's token cannot ask who the logged-in user is.
 repo="$1"
 
-# Which labels, and why: decisions T85a to T85e, T33a, T218, T19a, T353a, M443b.
+# Which labels, and why: decisions T33a, T218, T19a, T353a, M443b.
 gh label create ready       -R "$repo" --force --color 0E8A16 --description "Approved for an agent to build"
 gh label create needs-human -R "$repo" --force --color D93F0B --description "Agents stopped; a human must decide"
 gh label create factory     -R "$repo" --force --color 5319E7 --description "A change to the factory itself; Fred builds it"
@@ -26,7 +26,7 @@ gh label create waits-for-main -R "$repo" --force --color C2E0C6 --description "
 gh label create proof       -R "$repo" --force --color FEF2C0 --description "Something to confirm once a merged change has run; nothing to build"
 gh label create idea        -R "$repo" --force --color F9D0C4 --description "A rough idea; Peta turns it into tickets with the owner"
 
-# GitHub's default labels sit beside the real ones in every picker (decisions T85e). One that an
+# GitHub's default labels sit beside the real ones in every picker. One that an
 # open ticket or pull request carries is left, and said, because deleting a label takes it off
 # everything that has it.
 have=$(gh label list -R "$repo" --limit 1000 --json name --jq '.[].name') \

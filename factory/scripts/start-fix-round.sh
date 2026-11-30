@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts a fix round for a pull request, or the owner's round when given the owner's login (decisions A89b).
+# Starts a fix round for a pull request, or the owner's round when given the owner's login.
 # Usage: start-fix-round.sh <pr-number> [owner-login]
 #        Needs GH_TOKEN (actions, pull-requests and issues: write; for the owner's round, actions: write and
 #        pull-requests: read) and, unless it is the owner's round, GITHUB_REPOSITORY.
@@ -41,14 +41,14 @@ else
     || die "No fix round was started for pull request #$pr: its fix rounds could not be counted."
 
   if [ "$rounds" -ge 3 ]; then
-    # A failure no engineer can fix must not stop it: begin-fix-round.sh runs checks again in fix.yml (decisions A134a).
+    # A failure no engineer can fix must not stop it: begin-fix-round.sh runs checks again in fix.yml.
     failures=$(mktemp)
     trap 'rm -f "$failures"' EXIT
     "$script_dir/collect-failures.sh" "$failures" "$pr" >&2 \
       || die "Pull request #$pr has used its three fix rounds, and what failed on it could not be read, so it was neither stopped nor checked again."
     alarm=$("$script_dir/false-alarm.sh" "$pr" "$failures") \
       || die "Pull request #$pr has used its three fix rounds, and whether an engineer can fix what failed is not known, so it was neither stopped nor checked again."
-    # Nor must a ci.yml main no longer holds: begin-fix-round.sh begins the round for a fresh run (decisions A142a).
+    # Nor must a ci.yml main no longer holds: begin-fix-round.sh begins the round for a fresh run.
     fresh=false
     [ "$alarm" = true ] || fresh=$("$script_dir/needs-fresh-run.sh" "$pr" "$failures") \
       || die "Pull request #$pr has used its three fix rounds, and whether it needs only a fresh ci run is not known, so it was neither stopped nor given one."

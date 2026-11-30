@@ -80,7 +80,7 @@ while IFS= read -r name; do
 done <<<"$cited"
 [ "$seen_before" = true ] || accepted=false
 
-# Only an empty title is replaced, so no finding is lost; GitHub refuses one over 256 (decisions T14, A85a).
+# Only an empty title is replaced, so no finding is lost; GitHub refuses one over 256 (decisions T14).
 title=$(jq -r '.lesson.title // "" | split("\n")[0] // "" | gsub("^\\s+|\\s+$"; "")' "$lesson" | cut -c1-256)
 [ -n "$title" ] || title=$(jq -r '.lesson.summary | split("\n")[0]' "$lesson" | cut -c1-60)
 # A proposal the template refuses would have its build refused, so it is checked as the gate checks it (decisions A394a).
@@ -119,7 +119,7 @@ elif [ "$check" -ne 0 ]; then
   die "The proposal of the lesson in $saved could not be checked against the ticket template, so nothing is filed. The lesson is saved."
 fi
 
-# `retro` stays for good (decisions T218). Until setup has made the labels GitHub refuses them (decisions A85b).
+# `retro` stays for good (decisions T218). Until setup has made the labels GitHub refuses them.
 labels=(--label factory --label proposal --label retro)
 # A ticket flagged for a person says first what they must do (decisions A371a), and no build of it is started here.
 flagged="Add the \`ready\` label to have this proposal built, or close it: nothing is built until then.

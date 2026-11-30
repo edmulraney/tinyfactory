@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for factory/scripts/check-decisions.sh: the format of decision records (decisions H10 to H12, H130a to H130c).
+# Tests for factory/scripts/check-decisions.sh: the format of decision records (decisions H10 to H12).
 . "$(dirname "$0")/helpers.sh"
 
 # Taken from the factory's own record, so the tests and the script cannot both be wrong about it in the same way.
@@ -301,7 +301,7 @@ refuses "decisions/21.md: a ticket's file holds at least one row"
 check
 refuses "decisions/21.md: a ticket's file holds at least one row"
 
-# A row lives in the file of a ticket its Source names (decisions H130c).
+# A row lives in the file of a ticket its Source names.
 scenario "refuses a row in the file of a ticket its Source does not name"
 record
 rows 21 "$good"
@@ -386,7 +386,7 @@ run "$scripts/check-decisions.sh"
 expect_status 0
 expect_output "decision records ok: 2 rows in 3 records"
 
-# on_main <ticket> <rows>: a repository whose origin/main holds these rows, for new rows (decisions H105a, H105b).
+# on_main <ticket> <rows>: a repository whose origin/main holds these rows, for new rows.
 on_main() {
   git init --quiet --initial-branch=main .
   record
@@ -409,7 +409,7 @@ scenario "refuses a new row numbered in order, naming the ID its file gives it"
 on_main 20 "$good"
 rows 69 "| T30 | Decision. | Why. | Costs: none. | Other: no. | #69 |"
 check
-refuses "decisions/69.md:3: T30: a new row is named after the ticket that adds it (it is in 69.md, so T69, or T69a, T69b for several); decisions H95a"
+refuses "decisions/69.md:3: T30: a new row is named after the ticket that adds it (it is in 69.md, so T69, or T69a, T69b for several)"
 
 scenario "passes new rows named after their ticket, lettered or not, written and not yet committed"
 on_main 20 "$good"
@@ -454,7 +454,7 @@ scenario "refuses a new row named after another ticket in its Source than its fi
 on_main 20 "$good"
 rows 71 "| T89 | Decision. | Why. | Costs: none. | Other: no. | #71, #89 |"
 check
-refuses "T89: $new_row_message (it is in 71.md, so T71, or T71a, T71b for several); decisions H95a"
+refuses "T89: $new_row_message (it is in 71.md, so T71, or T71a, T71b for several)"
 mv decisions/71.md decisions/89.md
 check
 expect_status 0
@@ -469,7 +469,7 @@ scenario "refuses a new row in setup.md"
 on_main 20 "$good"
 rows setup "| T2 | Decision. | Why. | Costs: none. | Other: no. | setup |"
 check
-refuses "decisions/setup.md:3: T2: a new row goes in the file of the ticket that adds it and is named after it, and setup.md takes no new row; decisions H95a"
+refuses "decisions/setup.md:3: T2: a new row goes in the file of the ticket that adds it and is named after it, and setup.md takes no new row"
 
 scenario "takes every row of a record main does not hold as new"
 on_main 20 "$good"

@@ -185,7 +185,7 @@ send_back() {
   detail=$(jq -r --argjson pr "$pr" '.pulls[] | select(.number == $pr) | .detail // ""' "$result")
   # The test passed it, and its merge was refused (decisions M485a).
   [ -n "$detail" ] || detail=$(of "$pr" detail)
-  # A person's own gets no round, nor one with none left, as for any conflict (decisions A124c, A124g).
+  # A person's own gets no round, nor one with none left, as for any conflict.
   # `app/claude` is how gh writes the app that opens the factory's pull requests.
   if ! rounds=$(retry "$script_dir/fix-rounds.sh" "$pr") || ! before=$(retry "$script_dir/fix-rounds.sh" "$pr" conflict "$head") \
     || ! author=$(retry gh pr view "$pr" --json author --jq .author.login); then
@@ -214,7 +214,7 @@ Not merged: $why. It gets no fix round, because $person."
     test_again "$((try + 1))" "pull request #$pr was left out, because $why, and could not be told so" "$pr:$head"
   elif [ -n "$person" ]; then
     retry gh pr edit "$pr" --add-label needs-human >/dev/null || { echo "needs-human could not be added to pull request #$pr" >&2; status=1; }
-  # Asked again when it fails: a second round for one commit is refused when it begins (decisions M455k, A124g).
+  # Asked again when it fails: a second round for one commit is refused when it begins (decisions M455k).
   elif ! retry "$script_dir/start-fix-round.sh" "$pr"; then
     fix_page=$("$script_dir/workflow-page.sh" fix.yml pr="$pr")
     retry gh pr comment "$pr" --body "Start the fix round on $fix_page. The fix round the comment before this one names could not be started.$(run_log)" >/dev/null \
@@ -382,7 +382,7 @@ done
 changed_workflows=""
 for pr in $shipped; do
   issue=$(of "$pr" issue); commit=$(of "$pr" commit)
-  # A retro only after two fix rounds or an owner's round; a conflict's are in neither count (decisions A430a, A48d, A124b).
+  # A retro only after two fix rounds or an owner's round; a conflict's are in neither count (decisions A430a, A48d).
   if rounds=$(retry "$script_dir/fix-rounds.sh" "$pr") && owner_rounds=$(retry "$script_dir/fix-rounds.sh" "$pr" owner); then
     if [ "$rounds" -ge 2 ] || [ "$owner_rounds" -gt 0 ]; then
       # Kept, so a pull request also over its budget gets no second retro (decisions M612).
@@ -443,7 +443,7 @@ fix_conflicting() {
           echo "pull request #$number conflicts with $base as GitHub merges it, and waits to merge: the test of its group says whether it fits; no fix round is started"
           continue
         fi
-        # Three rounds used (decisions A5), or a conflict round run at this head (A124g): a start would only be refused.
+        # Three rounds used (decisions A5), or a conflict round run at this head: a start would only be refused.
         if ! rounds=$("$script_dir/fix-rounds.sh" "$number") || ! before=$("$script_dir/fix-rounds.sh" "$number" conflict "$head"); then
           result=1
         elif [ "$rounds" -ge 3 ]; then

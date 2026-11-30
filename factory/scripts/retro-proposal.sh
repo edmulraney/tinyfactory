@@ -28,7 +28,7 @@ if [ -n "$below" ]; then
   exit 0
 fi
 
-# The body follows the factory ticket template, so Fred can build the ticket as it is (decisions A184b, A173).
+# The body follows the factory ticket template, so Fred can build the ticket as it is.
 body=$(jq -r '
   (if .facts.changed_by then "the first run of `\(.facts.workflow)` since pull request #\(.facts.changed_by.pr) changed it, \(.facts.url)"
    elif .facts.ask then "the request for help \(.facts.ask.url), which the `claude` run \(.facts.url) answered"

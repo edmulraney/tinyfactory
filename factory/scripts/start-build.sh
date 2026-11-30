@@ -113,7 +113,7 @@ if [ "${GITHUB_EVENT_NAME:-}" != workflow_dispatch ]; then
     || die "Issue #$issue was not started: start-waiting.sh could not settle its turn in the queue, for the reason it gives above. It keeps the ready label; take it off and add it again to start the build."
 fi
 
-# gh refuses an edit naming a label the repo does not have, so proposal is named only for a ticket that carries it (decisions T158).
+# gh refuses an edit naming a label the repo does not have, so proposal is named only for a ticket that carries it.
 # Each is expanded as ${name[@]+"${name[@]}"}: a Mac's bash 3.2 takes an empty array for an unset variable under `set -u`.
 accepted=() unaccepted=()
 [[ " $labels " != *" proposal "* ]] || { accepted=(--remove-label proposal); unaccepted=(--add-label proposal); }

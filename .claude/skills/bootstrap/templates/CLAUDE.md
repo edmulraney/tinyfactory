@@ -85,4 +85,4 @@ The repo is the only memory. A rule, preference or lesson that should shape futu
 
 ## Every change is a ticket
 
-When the owner asks for something, do not make the change yourself. Write the ticket of the right type (the `ticket` skill) and start it (the `promote` skill); the factory builds it. That holds for the product and for the factory, workflows included. The two exceptions are a setup step that needs the owner's own logins, and a hand step to unstick the factory, as the `operate` skill limits it (`factory/decisions.md` [A120b](factory/decisions/120.md)).
+When the owner asks for something, do not make the change yourself. Write the ticket of the right type (the `ticket` skill) and start it (the `promote` skill); the factory builds it. That holds for the product and for the factory, workflows included. The two exceptions are a setup step that needs the owner's own logins, and a hand step to unstick the factory, as the `operate` skill limits it.

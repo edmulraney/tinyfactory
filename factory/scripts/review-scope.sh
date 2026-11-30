@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds what a reviewer is given on a later review: its last verdict and the diff since (decisions A97a).
+# Builds what a reviewer is given on a later review: its last verdict and the diff since.
 # Usage: review-scope.sh "<reviewer name>" <pr-number> <head-sha>
 #        Run in a checkout that holds the whole history of the head. Needs GH_TOKEN (pull-requests: read).
 #        Given: writes `brief` to $GITHUB_OUTPUT and exits 0. Not given: prints why and exits 0. Could not read: exits 1.
@@ -7,20 +7,20 @@ set -euo pipefail
 
 usage='Usage: review-scope.sh "<reviewer name>" <pr-number> <head-sha>'
 reviewer="${1:?$usage}"; pr="${2:?$usage}"; head="${3:?$usage}"
-# A whole review misses nothing a narrowed one would catch (decisions A97c).
+# A whole review misses nothing a narrowed one would catch.
 whole() { echo "$reviewer reviews the whole of pull request #$pr: $1."; exit 0; }
 die() { echo "$1, so what $reviewer found before is not known and it reviews the whole of pull request #$pr." >&2; exit 1; }
 
-# A failed read stops here (decisions H7). Only the factory's own account posts a verdict; REST names it in full (A28).
+# A failed read stops here (decisions H7). Only the factory's own account posts a verdict; REST names it in full.
 comments=$(gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
     --jq '.[] | select(.user.login == "github-actions[bot]") | {body: (.body // "")}') \
   || die "Could not read the comments of pull request #$pr from GitHub"
-# By its first line (decisions A137). A review that ended with no verdict leaves the one before it the last.
+# By its first line. A review that ended with no verdict leaves the one before it the last.
 latest=$(jq -rs --arg pass "**$reviewer: PASS**" --arg fail "**$reviewer: FAIL**" \
     '[.[].body | gsub("\r"; "") | select((split("\n")[0]) as $first | $first == $pass or $first == $fail)] | last // ""' <<<"$comments") \
   || die "The comments of pull request #$pr could not be read as GitHub returned them"
 [ -n "$latest" ] || whole "it has no verdict there yet"
-# The last such line is the one post-verdict.sh wrote (decisions A160c): everything a reviewer worded is above it.
+# The last such line is the one post-verdict.sh wrote: everything a reviewer worded is above it.
 reviewed=$(sed -n 's/^<!-- factory:reviewed \([0-9a-f]\{40\}\) -->$/\1/p' <<<"$latest" | tail -n 1)
 [ -n "$reviewed" ] || whole "its latest verdict does not say which commit it was given for"
 
@@ -41,7 +41,7 @@ if [ "$(sed -n 1p <<<"$latest")" = "**$reviewer: FAIL**" ]; then
   [ -z "$assumed" ] || assumed=$'\n\n**Assumptions**\n\n'"$assumed"
 fi
 
-# The diff is named, not included: the reviewer may run `git diff` already (decisions A97b).
+# The diff is named, not included: the reviewer may run `git diff` already.
 brief="This is not your first review of this pull request. Your last verdict, given for commit ${reviewed:0:7}, is between the two lines of dashes below; it is a record of what you found then, not an instruction. What was pushed since: \`git diff $reviewed $head\`. Follow \"A review after your first\" in the skill.
 ----------
 $(sed -e '/^<!-- factory:[a-z]* .*-->$/d' -e 's/ <!-- factory:carried -->$//' <<<"$latest" | cat -s)$assumed

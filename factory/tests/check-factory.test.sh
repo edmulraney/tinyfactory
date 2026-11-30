@@ -73,7 +73,7 @@ run "$scripts/check-factory.sh"
 expect_status 0
 expect_output "factory scripts ok"
 
-# Put together from its parts for the same reason (decisions H121).
+# Put together from its parts for the same reason.
 list='{id: .a, name: .b}'
 
 scenario "fails on a brace list in quotes inside a quoted command substitution, naming the file and the line"

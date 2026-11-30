@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for check-rule-files.sh: no fact that changes by itself, each rule file in budget (decisions H172a to H172d).
+# Tests for check-rule-files.sh: no fact that changes by itself, each rule file in budget.
 . "$(dirname "$0")/helpers.sh"
 
 repo() {

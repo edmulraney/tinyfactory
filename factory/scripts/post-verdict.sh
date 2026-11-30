@@ -19,9 +19,9 @@ case "$reviewer" in
     echo "post-verdict.sh: the reviewer is Ryan or Adam, and \"$reviewer\" is neither, so its kinds of finding are not known. Nothing was posted." >&2
     exit 1 ;;
 esac
-# These kinds never fail (decisions A182a, A256d).
+# These kinds never fail (decisions A256d).
 passing='.kind == "out-of-scope" or .kind == "note"'
-# A kind that is not the reviewer's is its own text, so it is never printed (decisions A182c).
+# A kind that is not the reviewer's is its own text, so it is never printed.
 state=$(jq -r --arg own "$own" '
   if type != "object" or (.findings | type) != "array" then empty else
     [.findings | to_entries[]
@@ -36,14 +36,14 @@ case "$state" in
   pass|fail) verdict=$state; long=$("$script_dir/long-fields.sh") ;;
   "unkind "*) unkind=${state#unkind } ;;
 esac
-# No verdict, or one refused for being over a limit, has not failed the pull request (decisions A69e, A169b, A224a).
+# No verdict, or one refused for being over a limit, has not failed the pull request (decisions A69e, A224a).
 if [ -z "$verdict" ] || [ -n "$long" ]; then
-  # Asked before anything is written; not for a refused verdict, whose reviewer ran so had its token (decisions A142c).
+  # Asked before anything is written; not for a refused verdict, whose reviewer ran so had its token.
   behind=""
   [ -n "$verdict" ] || [ -n "$unkind" ] || behind=$("$script_dir/workflow-behind.sh") || behind=""
   if [ -n "$behind" ]; then
     echo "$reviewer: not reviewed. $behind"
-    # An author that could not be read is taken for a person: a comment too many does no harm (decisions A142e).
+    # An author that could not be read is taken for a person: a comment too many does no harm.
     author=$(gh pr view "$pr" --json author --jq .author.login) || author=""
     [ "$author" = app/claude ] || gh pr comment "$pr" --body "**$reviewer: not reviewed.** $behind"
     exit 1
@@ -93,21 +93,21 @@ notes=$(findings "$passing")
     echo
     findings "($passing) | not"
   fi
-  # The heading tells whoever fixes a fail which findings it may leave (decisions A182b).
+  # The heading tells whoever fixes a fail which findings it may leave.
   if [ -n "$notes" ]; then
     echo
     echo "**Out of scope: nothing here has to change**"
     echo
     echo "$notes"
   fi
-  # What the pull request rests on unchecked (decisions A55b). A fail does not print it (decisions A169a).
+  # What the pull request rests on unchecked (decisions A55b). A fail does not print it.
   if [ "$verdict" = pass ] && [ "$(jq 'length' <<<"$assumptions")" -gt 0 ]; then
     echo
     echo "**Assumptions**"
     echo
     jq -r 'to_entries[] | "\(.key + 1). Assumes: \(.value.assumes)\n   If wrong: \(.value.if_wrong)"' <<<"$assumptions"
   fi
-  # For carry-review.sh: without this line the verdict is never carried (decisions A160c).
+  # For carry-review.sh: without this line the verdict is never carried.
   echo
   [[ ! "${HEAD_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || echo "<!-- factory:reviewed $HEAD_SHA -->"
   # Always the last line, for merge-gate.sh and run-facts.sh (decisions A55c); `>` is escaped so no claim ends it early.
