@@ -12,7 +12,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
 usage="Usage: measures.sh record | --week <yyyy>-W<ww> [sessions-dir] | --month <yyyy-mm> [sessions-dir]"
 
-# naming <since>: the issues changed since then whose description names another by number (decisions H246e).
+# naming <since>: the issues changed since then whose description names another by number.
 naming() {
   gh api --method GET "repos/{owner}/{repo}/issues" -f state=all -f since="$1" -f per_page=100 --paginate \
     --jq '.[] | select(.pull_request == null)
@@ -45,7 +45,7 @@ case "${1:-}" in
     # add_line <clone>: what push_to_sessions runs in each fresh clone of the branch.
     add_line() {
       local file="$1/measures.jsonl"
-      # Decisions H246b.
+      # Recording a ticket again replaces its line, so it counts once in every mean.
       if [ -f "$file" ]; then
         jq -c --argjson pr "$pr" 'select(.pr != $pr)' "$file" > "$file.kept" && mv "$file.kept" "$file" || return 1
       fi
@@ -74,7 +74,7 @@ lines=$(jq -c --arg period "$period" "$from"'
   || die "measures.jsonl holds a line that could not be read, so the measures of $period are not known."
 [ -n "$lines" ] || { echo "No recorded ticket merged in $period."; exit 0; }
 
-# A retro opens its proposal after the merge, and a bug comes later still, so GitHub is asked again (decisions H246e).
+# A retro opens its proposal after the merge, and a bug comes later still, so GitHub is asked again.
 since=$(jq -rs --arg found "" "$from"'map(ready) | min | todate' <<<"$lines")
 found=$(naming "$since") \
   || die "Could not list the issues changed since $since, so the tickets opened from those merged in $period, and the bugs traced to them, are not known."
@@ -94,7 +94,6 @@ for pr in $(jq -r .pr <<<"$lines"); do
   conflict_rounds=$((conflict_rounds + rounds))
 done
 
-# Decisions H246f.
 jq -rs --arg period "$period" --arg found "$found" --argjson conflict_rounds "$conflict_rounds" "$from"'
   def plural(word): "\(.) \(word)" + (if . == 1 then "" else "s" end);
   def mean(f): (map(f) | add) / length;

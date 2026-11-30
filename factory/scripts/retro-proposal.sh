@@ -9,7 +9,7 @@ die() { echo "$1" >&2; exit 1; }
 jq -e '(.lesson | type == "object") and (.facts | type == "object")' "$file" >/dev/null 2>&1 \
   || die "The lesson in $file could not be read, so whether it files a proposal is not known."
 
-# A figure in the cost and the saving, and a loss, a stop or a repeat (decisions A223a, A223b).
+# A figure in the cost and the saving, and a loss, a stop or a repeat.
 below=$(jq -r '
   # A link or the number of an issue holds a digit and is no figure.
   def figure: (. // "" | tostring | gsub("https?://[^ ]+|#[0-9]+"; "") | test("[0-9]"));

@@ -72,7 +72,7 @@ expect_output "all five automations are on"
 expect_output "board ok: https://github.com/users/owner/projects/4"
 expect_no_call "mutation"
 expect_no_call "template: projectV2("
-# A token that holds only `project` is refused `gh project` commands, so the script makes none (decisions U222).
+# A token that holds only `project` is refused `gh project` commands, so the script makes none.
 expect_no_call "gh project "
 
 scenario "renames In review to In progress with its id unchanged, and keeps the other columns' ids"
