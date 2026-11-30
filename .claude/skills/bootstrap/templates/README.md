@@ -13,6 +13,8 @@ pnpm install
 pnpm dev        # http://localhost:3000
 ```
 
+The first `pnpm dev` asks you to sign in to Vercel and Neon, and makes a copy of the database for you alone: the Neon branch `dev/<your username>`.
+
 Every pull request has to pass `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`. `pnpm test:e2e` runs the end-to-end tests.
 
 ## How a change gets made

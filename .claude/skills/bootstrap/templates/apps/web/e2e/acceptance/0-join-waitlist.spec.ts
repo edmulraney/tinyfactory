@@ -1,6 +1,6 @@
 import { expect, test } from "../test";
 
-// A deployment (BASE_URL, as CI sets it to the preview) has a database; a local run has none.
+// A deployment (BASE_URL, as CI sets it to the preview) has a database; the app these tests start themselves has none.
 const saved = process.env.BASE_URL
   ? "You are on the list. We will email you when it opens."
   : "We could not save your address just now. Try again in a moment.";
