@@ -1,12 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { OutboundError, outboundFetch } from "./index";
+import { DEFAULT_TIMEOUT_MS, OutboundError, OutboundTimeout, outboundCall, outboundFetch } from "./index";
 
-// Like the real fetch: settles only when the caller's signal aborts it.
-const never = (_url: unknown, init?: RequestInit) =>
+const hangingFetch = (_url: unknown, init?: RequestInit) =>
   new Promise<Response>((_, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal?.reason)));
 
-// Settled either way, so a test can advance the clock and then ask what happened.
-const outcome = (call: Promise<Response>) => call.then(() => "answered", (error: unknown) => error);
+const settle = (call: Promise<Response>) => call.then(() => "resolved", (error: unknown) => error);
 
 describe("outboundFetch", () => {
   afterEach(() => {
@@ -14,47 +12,48 @@ describe("outboundFetch", () => {
     vi.useRealTimers();
   });
 
-  it("hands back the service's answer, error status and all", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ message: "no such runner" }, { status: 404 })));
-    const response = await outboundFetch("https://service.example/runners/1");
+  it("returns the response, including an error status", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ message: "not found" }, { status: 404 })));
+    const response = await outboundFetch("https://service.example/items/1");
     expect(response.status).toBe(404);
-    expect(await response.json()).toEqual({ message: "no such runner" });
+    expect(await response.json()).toEqual({ message: "not found" });
   });
 
-  it("hands back an answer that has no body", async () => {
+  it("returns a response with no body", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 204 })));
-    expect((await outboundFetch("https://service.example/runners/1")).status).toBe(204);
+    expect((await outboundFetch("https://service.example/items/1")).status).toBe(204);
   });
 
-  it("fails with an OutboundError when the request fails", async () => {
-    const refused = new TypeError("fetch failed");
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(refused));
-    const error = await outcome(outboundFetch("https://service.example/runners"));
+  it("throws an OutboundError when the request fails", async () => {
+    const networkError = new TypeError("fetch failed");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(networkError));
+    const error = await settle(outboundFetch("https://service.example/items"));
     expect(error).toBeInstanceOf(OutboundError);
-    expect(error).toMatchObject({ message: "The request to service.example failed", cause: refused });
+    expect(error).not.toBeInstanceOf(OutboundTimeout);
+    expect(error).toMatchObject({ message: "The request to service.example failed", cause: networkError });
   });
 
-  it("fails with an OutboundError when the request to a relative URL fails", async () => {
-    const refused = new TypeError("fetch failed");
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(refused));
-    const error = await outcome(outboundFetch("/api/runners"));
+  it("throws an OutboundError naming a relative URL when its request fails", async () => {
+    const networkError = new TypeError("fetch failed");
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(networkError));
+    const error = await settle(outboundFetch("/api/items"));
     expect(error).toBeInstanceOf(OutboundError);
-    expect(error).toMatchObject({ message: "The request to /api/runners failed", cause: refused });
+    expect(error).toMatchObject({ message: "The request to /api/items failed", cause: networkError });
   });
 
-  it("fails with an OutboundError when the service has not answered within 5 seconds", async () => {
+  it("throws an OutboundTimeout when the service does not respond within 5 seconds", async () => {
     vi.useFakeTimers();
-    vi.stubGlobal("fetch", vi.fn(never));
-    const call = outcome(outboundFetch("https://service.example/runners"));
+    vi.stubGlobal("fetch", vi.fn(hangingFetch));
+    const call = settle(outboundFetch("https://service.example/items"));
     await vi.advanceTimersByTimeAsync(4_999);
     await expect(Promise.race([call, "waiting"])).resolves.toBe("waiting");
     await vi.advanceTimersByTimeAsync(1);
     const error = await call;
-    expect(error).toBeInstanceOf(OutboundError);
-    expect(error).toMatchObject({ message: "No answer from service.example within 5000 ms" });
+    expect(error).toBeInstanceOf(OutboundTimeout);
+    expect(error).toMatchObject({ message: "service.example did not respond within 5000 ms" });
   });
 
-  it("fails with an OutboundError when the answer's body stalls past the time limit", async () => {
+  it("throws an OutboundError when the body stalls past the timeout", async () => {
     vi.useFakeTimers();
     const stalled = (_url: unknown, init?: RequestInit) => {
       const body = new ReadableStream({
@@ -63,8 +62,49 @@ describe("outboundFetch", () => {
       return Promise.resolve(new Response(body));
     };
     vi.stubGlobal("fetch", vi.fn(stalled));
-    const call = outcome(outboundFetch("https://service.example/runners"));
+    const call = settle(outboundFetch("https://service.example/items"));
     await vi.advanceTimersByTimeAsync(5_000);
     expect(await call).toBeInstanceOf(OutboundError);
+  });
+
+  it("applies a shorter timeoutMs", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn(hangingFetch));
+    const call = settle(outboundFetch("https://service.example/items", { timeoutMs: 1_000 }));
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(await call).toMatchObject({ message: "service.example did not respond within 1000 ms" });
+  });
+
+  it("applies a longer timeoutMs", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("fetch", vi.fn(hangingFetch));
+    const call = settle(outboundFetch("https://service.example/items", { timeoutMs: 30_000 }));
+    await vi.advanceTimersByTimeAsync(29_999);
+    await expect(Promise.race([call, "waiting"])).resolves.toBe("waiting");
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await call).toMatchObject({ message: "service.example did not respond within 30000 ms" });
+  });
+});
+
+describe("outboundCall", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("returns the client's result", async () => {
+    expect(await outboundCall("Service", Promise.resolve({ items: 3 }))).toEqual({ items: 3 });
+  });
+
+  it("rethrows the client's error", async () => {
+    const clientError = new Error("not found");
+    await expect(outboundCall("Service", Promise.reject(clientError))).rejects.toBe(clientError);
+  });
+
+  it("throws an OutboundTimeout when the client does not settle within the timeout", async () => {
+    vi.useFakeTimers();
+    const error = outboundCall("Service", new Promise(() => {})).catch((cause: unknown) => cause);
+    await vi.advanceTimersByTimeAsync(DEFAULT_TIMEOUT_MS);
+    expect(await error).toBeInstanceOf(OutboundTimeout);
+    expect(await error).toMatchObject({ message: `Service did not respond within ${DEFAULT_TIMEOUT_MS} ms` });
   });
 });
