@@ -19,7 +19,7 @@ die() { echo "$1" >&2; exit 1; }
 gh issue edit "$issue" --remove-label in-progress --add-label needs-human >/dev/null \
   || die "The build of issue #$issue never began, and in-progress could not be taken off it: it holds a place with no build until the label is removed by hand."
 
-# Only a ticket told why passes its place to one that waits.
+# Only a ticket told why passes its place to one that waits: an outage or a usage limit would end each next build too.
 if [ "$notified" = true ]; then
   echo "gave back the place of issue #$issue, which was told why it was not built"
   "$script_dir/start-waiting.sh" \

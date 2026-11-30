@@ -16,7 +16,7 @@ owner=$(gh api user --jq .login)
 columns='["Backlog","In progress","Deployed"]'
 # A column that had another name keeps its id under the new one (decisions T6).
 renamed='{"In progress":"In review"}'
-# A new board is a copy of the template board these two name, when both are set.
+# A new board is a copy of the template board these two name, when both are set: a copy keeps automations no API switches on.
 template_owner="${FACTORY_BOARD_TEMPLATE_OWNER:-}"
 template_number="${FACTORY_BOARD_TEMPLATE_NUMBER:-}"
 
@@ -33,7 +33,7 @@ number=$(jq -rs --arg name "$name" \
 if [ -z "$number" ]; then
   template=""
   if [ -n "$template_owner" ] && [ -n "$template_number" ]; then
-    # Only an answer that the template is hidden builds from nothing; any other failure stops.
+    # Only an answer that the template is hidden builds from nothing; any other failure stops, so a dropped connection costs no automation.
     template=$(gh api graphql -f owner="$template_owner" -F number="$template_number" -f query='
       query($owner: String!, $number: Int!) {
         user(login: $owner) { template: projectV2(number: $number) { id } }

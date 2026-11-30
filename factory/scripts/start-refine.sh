@@ -36,7 +36,7 @@ trusted=0
 [ "$trusted" -ne 1 ] || refuse "issue #$issue was opened by ${author:-an account GitHub no longer names}, and Peta runs only for an idea opened by an account that may write to this repository"
 [ "$trusted" -eq 0 ] || die "Whether $author, who opened issue #$issue, may write to this repository is not known, so Peta did not run."
 
-# Peta acts on nobody's comment but the owner's, and on none that asks the mention agent.
+# Peta acts on nobody's comment but the owner's, so nobody else can steer her, and on none that asks the mention agent.
 # In lower case, because GitHub's `contains`, which starts the mention agent, ignores case.
 if [ -n "$comment" ]; then
   started_by=$(gh api "repos/{owner}/{repo}/issues/comments/$comment") \

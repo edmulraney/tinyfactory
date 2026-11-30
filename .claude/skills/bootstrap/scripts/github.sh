@@ -10,7 +10,7 @@ owner=$(gh api user --jq .login)
 repo="$owner/$name"
 
 git rev-parse --git-dir >/dev/null 2>&1 || git init -b main
-# A repo made here is private (decisions S3), and one that exists keeps the visibility it has.
+# A repo made here is private (decisions S3), and one that exists keeps the visibility it has: its owner may have made it public.
 gh repo view "$repo" >/dev/null 2>&1 || gh repo create "$repo" --private
 git remote get-url origin >/dev/null 2>&1 || git remote add origin "git@github.com:$repo.git"
 

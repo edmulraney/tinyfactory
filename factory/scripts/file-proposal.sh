@@ -62,11 +62,11 @@ if [ "$held" -gt 0 ]; then
   echo "the lesson names issue #$held, which the open tickets in $tickets do not show: the proposal is filed" >&2
 fi
 
-# A fault seen before that cost time.
+# The owner's rule: a fault seen before that cost time starts its build unasked.
 accepted=$(jq -r '.lesson.cost.minutes | type == "number" and . > 0' "$lesson") \
   && cited=$(jq -r '.lesson.repeats // [] | .[] | tostring | split("\n")[0] // ""' "$lesson") \
   || die "Whether the lesson in $saved repeats an earlier one could not be read, so nothing is filed."
-# Only a cited lesson from another pull request, ticket and run counts.
+# Only a cited lesson from another pull request, ticket and run counts: a pull request retroed twice cites its own.
 seen_before=false
 while IFS= read -r name; do
   [ -n "$name" ] || continue
@@ -138,7 +138,7 @@ url=$(gh issue create --title "$title" "${labels[@]}" --body "$body") \
 
 number=${url##*/}
 if [ "$accepted" = true ] && [[ "$number" =~ ^[0-9]+$ ]]; then
-  # ready, then the build by its number.
+  # ready, then the build by its number: a label this job's token adds starts no workflow.
   if ! gh issue edit "$number" --add-label ready >/dev/null; then
     echo "Issue #$number, a proposal for a repeated fault, could not be labelled ready: it waits for a person to add the label." >&2
   elif gh workflow run implement.yml -f issue="$number" >/dev/null; then

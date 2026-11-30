@@ -96,7 +96,8 @@ for file in $scripts $workflows; do
     failed=1
   fi
 done
-# A reviewer's tools run only gh and git: the pull request's files sit beside the checkout, and a script run from them would be code nobody has reviewed.
+# A reviewer's tools run only gh and git: the pull request's files sit beside the checkout, and a script run from them would be code nobody has reviewed;
+# on #299 both reviewers passed a list that allowed one (#300).
 for file in $workflows; do
   [ "$file" = factory/workflows/ci.yml ] || continue
   found=$(awk '

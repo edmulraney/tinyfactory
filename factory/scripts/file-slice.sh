@@ -13,7 +13,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 die() { echo "$1" >&2; exit 1; }
 
-# gh reads commas in a label as several, so the type is one word and the only label: never `ready`.
+# gh reads commas in a label as several, so the type is one word and the only label: never `ready`, so a build stays the owner's to start.
 [[ "$idea" =~ ^[0-9]+$ ]] || die "\"$idea\" is not an idea's number."
 [[ "$type" =~ ^[a-z]+$ ]] || die "\"$type\" is not a ticket type."
 [ -f "$body" ] || die "$body is not a file, so no ticket was filed."

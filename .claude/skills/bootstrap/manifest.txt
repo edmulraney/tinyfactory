@@ -4,7 +4,8 @@
 # One path per line, as it is in a project; a directory means everything under it.
 # A path under apps/ is copied from this repo where it holds the app, and from templates/ where it
 # holds none, over whatever a generator wrote there.
-# A file listed under apps/ imports nothing but a package, a listed file or a seed.
+# A file listed under apps/ imports nothing but a package, a listed file or a seed: a copied file that imports
+# the project's own code breaks the scaffold.
 # It names no project and cites no product or architecture decision; check-inventory.sh fails one that does (decisions H614).
 # .github/workflows is not listed: scaffold.sh makes it from factory/workflows.
 .gitattributes
