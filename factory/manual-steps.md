@@ -58,7 +58,7 @@ What it does:
 1. It builds an image from GitHub's runner image (`factory/runner/Dockerfile`; decisions [A744b](decisions/744.md)).
 1. It registers two runners, or as many as `pnpm runner <count>` names. Each runs in a container that holds none of the machine's files and takes one job. When the job ends the container is gone, and a new one registers in its place.
 1. It sets `AGENT_RUNNER`, so the four jobs come to the machine (decisions [A744d](decisions/744.md)).
-1. It stops by itself when GitHub no longer says the repository is private.
+1. It stops by itself when GitHub says the repository is public.
 
 Ctrl-C stops it. It then deletes `AGENT_RUNNER`, unless another machine's runner is online, kills its containers and removes its runners from GitHub, so the next agent job runs on GitHub's runner.
 
