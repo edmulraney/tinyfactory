@@ -6,11 +6,11 @@
 repo() {
   git init --quiet --initial-branch=main .
   mkdir -p factory/decisions factory/free-tier product/decisions .claude/skills/ticket
-  printf '%s\n' '| ID | Decision | Why | Rejected | Source |' '|---|---|---|---|---|' \
+  printf '%s\n' '| ID | Decision | Why | Tradeoffs | Source |' '|---|---|---|---|---|' \
     '| M9 | The factory stores no token. | It could leak. | Storing one: it could leak. | setup |' > factory/decisions/setup.md
-  printf '%s\n' '| ID | Decision | Why | Rejected | Source |' '|---|---|---|---|---|' \
+  printf '%s\n' '| ID | Decision | Why | Tradeoffs | Source |' '|---|---|---|---|---|' \
     '| A62a | An agent asks nothing. | Nobody is watching. | Asking: nobody answers. | #62 |' > factory/decisions/62.md
-  printf '%s\n' '| ID | Decision | Why | Rejected | Source |' '|---|---|---|---|---|' \
+  printf '%s\n' '| ID | Decision | Why | Tradeoffs | Source |' '|---|---|---|---|---|' \
     '| D7 | The forecast is one number. | A range reads as doubt. | A range: as above. | #7 |' > product/decisions/7.md
   printf '### 8. Free the branch\n\n- **Automated:** yes.\n' > factory/free-tier/entry-8.md
   printf '### #62a. Skip the job\n\n- **Automated:** yes.\n' > factory/free-tier/62.md
@@ -71,7 +71,7 @@ expect_output "citations ok: 7 links in 7 Markdown files"
 
 scenario "links a row's citation of another row, and leaves the ID a row defines"
 repo
-printf '%s\n' '| ID | Decision | Why | Rejected | Source |' '|---|---|---|---|---|' \
+printf '%s\n' '| ID | Decision | Why | Tradeoffs | Source |' '|---|---|---|---|---|' \
   '| M70 | A token is read when needed. | M9 stores none. | Storing one: M9. | #70 |' > factory/decisions/70.md
 check --fix
 expect_status 0
@@ -117,7 +117,7 @@ expect_status 0
 scenario "leaves the ID that a seed's row defines, in a project that holds the seed's copy, and links what the row cites"
 repo
 mkdir -p .claude/skills/bootstrap/templates/product/decisions
-printf '%s\n' '| ID | Decision | Why | Rejected | Source |' '|---|---|---|---|---|' \
+printf '%s\n' '| ID | Decision | Why | Tradeoffs | Source |' '|---|---|---|---|---|' \
   '| D7 | The forecast is one number. | A range reads as doubt (A62a). | A range: as above. | #7 |' > .claude/skills/bootstrap/templates/product/decisions/7.md
 check --fix
 expect_status 0
@@ -134,7 +134,7 @@ expect_status 0
 
 scenario "refuses an ID that both records hold, which a citation could not tell apart"
 repo
-printf '%s\n' '| ID | Decision | Why | Rejected | Source |' '|---|---|---|---|---|' \
+printf '%s\n' '| ID | Decision | Why | Tradeoffs | Source |' '|---|---|---|---|---|' \
   '| M9 | The product stores no token. | It could leak. | Storing one: it could leak. | #9 |' > product/decisions/9.md
 check
 expect_status 1
@@ -144,7 +144,7 @@ expect_no_output "citations ok"
 scenario "links a row of the architecture record, and refuses its ID in the product record too"
 repo
 mkdir -p architecture/decisions
-printf '%s\n' '| ID | Decision | Why | Rejected | Source |' '|---|---|---|---|---|' \
+printf '%s\n' '| ID | Decision | Why | Tradeoffs | Source |' '|---|---|---|---|---|' \
   '| D8 | The forecast is not stored. | It serves D7. | Storing it: nothing reads it. | #8 |' > architecture/decisions/8.md
 echo 'Nothing is stored (D8).' > README.md
 check --fix
@@ -152,7 +152,7 @@ expect_status 0
 [ "$(cat README.md)" = 'Nothing is stored ([D8](architecture/decisions/8.md)).' ] || fail "README.md was left as: $(cat README.md)"
 [ "$(sed -n 3p architecture/decisions/8.md)" = '| D8 | The forecast is not stored. | It serves [D7](../../product/decisions/7.md). | Storing it: nothing reads it. | #8 |' ] \
   || fail "the row was left as: $(sed -n 3p architecture/decisions/8.md)"
-printf '%s\n' '| ID | Decision | Why | Rejected | Source |' '|---|---|---|---|---|' \
+printf '%s\n' '| ID | Decision | Why | Tradeoffs | Source |' '|---|---|---|---|---|' \
   '| D8 | The forecast is a table. | It reads well. | A chart: none exists. | #8 |' > product/decisions/8.md
 check
 expect_status 1
