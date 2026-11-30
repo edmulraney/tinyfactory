@@ -2,9 +2,9 @@
 # Tests for factory/scripts/decisions.sh: a decision record, or the rows asked for (decisions H130a, H130b, H579).
 . "$(dirname "$0")/helpers.sh"
 
-header=$(sed -n '3,9p' "$root/factory/decisions.md")
-columns='| ID | Decision | Why | Tradeoffs | Source |
-|---|---|---|---|---|'
+header=$(sed -n '3,10p' "$root/factory/decisions.md")
+columns='| ID | Decision | Why | Tradeoffs | Rejected | Source |
+|---|---|---|---|---|---|'
 revisit='| ID | Idea | Parked because | Revisit when | Source |
 |---|---|---|---|---|'
 
@@ -16,7 +16,7 @@ rows() {
   mkdir -p decisions
   printf '%s\n%s\n' "$columns" "$2" > "decisions/$1.md"
 }
-row() { printf '| %s | Decision %s. | Why. | Other: no. | %s |' "$1" "$1" "$2"; }
+row() { printf '| %s | Decision %s. | Why. | Costs: none. | Other: no. | %s |' "$1" "$1" "$2"; }
 ids() { awk -F'|' '/^\| [A-Z][0-9]/ { gsub(/ /, "", $2); printf "%s ", $2 }' <<<"$out"; }
 
 show() { run "$scripts/decisions.sh" decisions.md; }
@@ -128,9 +128,9 @@ pick() { run "$scripts/decisions.sh" decisions.md "$@"; }
 chosen() {
   record
   rows 20 "$(row T4 '#20')
-| T40 | Fix rounds are counted. | Each costs Actions minutes. | Polling: [T4](20.md). | #20 |
+| T40 | Fix rounds are counted. | Each costs Actions minutes. | Costs: none. | Polling: [T4](20.md). | #20 |
 $(row A5 '#20')"
-  rows 31 "| A31a | A reviewer reads the diff. | A FIX ROUND is billed. | No review: slop. | #31 |
+  rows 31 "| A31a | A reviewer reads the diff. | A FIX ROUND is billed. | Costs: none. | No review: slop. | #31 |
 $(row A31b '#31')"
   printf '\n%s\n| R3 | An idea. | Parked. | Some day. | #31 |\n' "$revisit" >> decisions/31.md
 }
