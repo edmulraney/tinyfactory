@@ -7,22 +7,24 @@ import { parseEnv } from "node:util";
 
 // Run by `pnpm dev`, before the migrations and the app (ARCHITECTURE.md, "Environments"). Writes the
 // Vercel project's Development variables to the file only `next dev` reads, with the developer's
-// own Neon branch in place of production's database.
+// own Neon branch in place of production's database. `next start` reads `.env.local` too, and the
+// local end-to-end tests expect an app with no database.
 const ENV_FILE = ".env.development.local";
 const OWN_ENV_FILE = ".env.local";
 const ROOT = resolve("../..");
 const VERCEL = ["--yes", "vercel@latest"];
 const NEONCTL = ["--yes", "neonctl@latest"];
-// Set by Neon's integration, for production's database, or by Vercel itself (decisions S717i).
+// Set by Neon's integration, for production's database, or by Vercel itself.
 const PLATFORM_VARIABLE = /^(DATABASE_URL|PG|POSTGRES_|NEON_|VITE_NEON_|VERCEL)/;
 
-// Once the file exists, neither Vercel nor Neon is called (decisions S717d).
+// Once the file exists, neither Vercel nor Neon is called.
 if (!existsSync(ENV_FILE)) {
-  // The pulled file holds production's password, and is deleted with this directory (decisions S717e).
+  // The pulled file holds production's password, and is deleted with this directory.
   const directory = mkdtempSync(join(tmpdir(), "vercel-"));
   let development: NodeJS.Dict<string>;
   try {
-    // The link setup wrote, or in a clone without one, the directory's name (decisions S717f).
+    // The link setup wrote, or in a clone without one, the directory's name. Never `vercel link`:
+    // it creates a project for a name it does not find.
     const link = ".vercel/project.json";
     const linked = existsSync(join(ROOT, link));
     if (linked) cpSync(join(ROOT, link), join(directory, link));
@@ -55,7 +57,7 @@ if (!existsSync(ENV_FILE)) {
   if (!branches.some((branch) => branch.name === name)) neon("branches", "create", "--name", name);
 
   const branch: Record<string, string | undefined> = { DATABASE_URL: neon("connection-string", name) };
-  // Development holds this address only when production's branch has Neon Auth (decisions S717g).
+  // Development holds this address only when production's branch has Neon Auth.
   if (development.NEON_AUTH_BASE_URL) {
     // `enable` returns the auth a branch already has: one record, or an array of one.
     const auth: { base_url?: string } = [JSON.parse(neon("neon-auth", "enable", "--branch", name, "--output", "json"))].flat()[0];
@@ -66,7 +68,7 @@ if (!existsSync(ENV_FILE)) {
   const missing = Object.keys(branch).filter((variable) => !branch[variable]);
   if (missing.length > 0) throw new Error(`Neon gave no value for ${missing.join(", ")}, so ${ENV_FILE} was not written`);
 
-  // `next dev` reads this file before `.env.local`, so a variable the developer set there is left out (decisions S717h).
+  // `next dev` reads this file before `.env.local`, so a variable the developer set there is left out.
   const own = existsSync(OWN_ENV_FILE) ? parseEnv(readFileSync(OWN_ENV_FILE, "utf8")) : {};
   const copied = Object.entries(development).filter(([variable]) => !PLATFORM_VARIABLE.test(variable) && !(variable in own));
   writeFileSync(ENV_FILE, [...copied, ...Object.entries(branch)].map(([variable, value]) => `${variable}="${value}"\n`).join(""));
