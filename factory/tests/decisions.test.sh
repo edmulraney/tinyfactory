@@ -48,18 +48,6 @@ $revisit
 | R3 | An idea. | Parked. | Some day. | #20 |"
 [ "$(grep -c '^| ID ' <<<"$out")" = 3 ] || fail "a ticket's own column names were printed among the rows"
 
-scenario "gives a row of a file in the five columns before Rejected an empty Rejected cell"
-record
-mkdir decisions
-printf '%s\n%s\n' '| ID | Decision | Why | Tradeoffs | Source |
-|---|---|---|---|---|' '| T4 | Decision T4. | Why. | Costs: none, with `\|\| true`. | #20 |' > decisions/20.md
-rows 21 "$(row T21 '#21')"
-show
-expect_status 0
-expect_output "$columns
-| T4 | Decision T4. | Why. | Costs: none, with \`\\|\\| true\`. | | #20 |
-$(row T21 '#21')"
-
 scenario "sorts a section's rows by the number in the ID, then its letter, whatever file holds them"
 record
 rows 98 "$(row T98 '#98')"

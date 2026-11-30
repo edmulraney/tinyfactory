@@ -88,7 +88,7 @@ Anything else that needs you is labelled `needs-human`, with a comment that says
 
 ## How it improves
 
-The factory you get improves itself while it builds your product. After a run that went wrong or cost more than it should, the retro finds the cause and proposes a change to the factory as a ticket: a new check, a clearer instruction or a better design. The factory builds that ticket like any other, so the same kind of mistake should not happen twice. Add the `bug` label to a ticket for a defect you met in the product, and a retro finds the step that let it through. `factory/decisions.md` records every decision with its reason and what was rejected.
+The factory you get improves itself while it builds your product. After a run that went wrong or cost more than it should, the retro finds the cause and proposes a change to the factory as a ticket: a new check, a clearer instruction or a better design. The factory builds that ticket like any other, so the same kind of mistake should not happen twice. Add the `bug` label to a ticket for a defect you met in the product, and a retro finds the step that let it through. `factory/decisions.md` records each decision the code cannot show, with its reason and its tradeoffs.
 
 ## What a project gets
 

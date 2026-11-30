@@ -6,9 +6,6 @@
 header=$(sed -n '3,10p' "$root/factory/decisions.md")
 columns='| ID | Decision | Why | Tradeoffs | Rejected | Source |
 |---|---|---|---|---|---|'
-# The five columns of a file written before Rejected had a column.
-five='| ID | Decision | Why | Tradeoffs | Source |
-|---|---|---|---|---|'
 revisit='| ID | Idea | Parked because | Revisit when | Source |
 |---|---|---|---|---|'
 
@@ -21,10 +18,10 @@ words() {
 record() {
   printf '# Decisions\n\n%s\n\n## T: Tickets\n\n%s\n\n## R: To revisit\n\n%s\n' "$header" "$columns" "$revisit" > decisions.md
 }
-# rows <ticket> <rows> [columns]: that ticket's file in the record's folder, whose first row is on line 3.
+# rows <ticket> <rows>: that ticket's file in the record's folder, whose first row is on line 3.
 rows() {
   mkdir -p decisions
-  printf '%s\n%s\n' "${3:-$columns}" "$2" > "decisions/$1.md"
+  printf '%s\n%s\n' "$columns" "$2" > "decisions/$1.md"
 }
 
 check() { run "$scripts/check-decisions.sh" decisions.md; }
@@ -389,12 +386,11 @@ run "$scripts/check-decisions.sh"
 expect_status 0
 expect_output "decision records ok: 2 rows in 3 records"
 
-# on_main <ticket> <rows> [columns]: a repository whose origin/main holds these rows, for new rows and files
-# (decisions H105a, H105b).
+# on_main <ticket> <rows>: a repository whose origin/main holds these rows, for new rows (decisions H105a, H105b).
 on_main() {
   git init --quiet --initial-branch=main .
   record
-  rows "$1" "$2" "${3:-}"
+  rows "$1" "$2"
   git add --all
   git commit --quiet --message main
   git update-ref refs/remotes/origin/main HEAD
@@ -486,54 +482,6 @@ refuses "other/21.md:3: T1: 21.md holds the rows of ticket #21"
 expect_output "other/21.md:3: T1: $new_row_message"
 expect_no_output "T69:"
 
-# A file main holds in five columns keeps them until it is rewritten whole; every other file takes six (#753).
-in_five='a new file, or one rewritten in six columns, starts its tables with "| ID | Decision | Why | Tradeoffs | Rejected | Source |"; only a file main holds in five columns keeps them'
-
-scenario "passes a file main holds in five columns, with a row rewritten or added, under their old limits"
-on_main 20 "| T4 | Decision. | Why. | Other: no. | #20 |" "$five"
-check
-expect_status 0
-rows 20 "| T4 | Another decision. | Why. | Decision: the old choice. | #20 |
-| T20 | Decision. | Why. | $(words 30) | #20 |" "$five"
-check
-expect_status 0
-rows 20 "| T4 | Decision. | Why. | $(words 31) | #20 |" "$five"
-check
-refuses "T4: Tradeoffs is 31 words, and the limit is 30"
-rows 20 "| T4 | Decision. | Why. | Costs: none. | | #20 |" "$five"
-check
-refuses "decisions/20.md:3: a row has 5 cells, and this one has 6"
-
-scenario "passes a file main holds in five columns, rewritten whole in six"
-on_main 20 "| T4 | Decision. | Why. | Other: no. | #20 |" "$five"
-rows 20 "| T4 | Decision. | Why. | Costs: none. | | #20 |"
-check
-expect_status 0
-
-scenario "refuses a new file in five columns"
-on_main 20 "$good"
-rows 69 "| T69 | Decision. | Why. | Other: no. | #69 |" "$five"
-check
-refuses "decisions/69.md:1: $in_five"
-expect_no_output "decisions/20.md"
-
-scenario "refuses a file main holds in six columns that goes back to five"
-on_main 20 "$good"
-rows 20 "| T1 | Tickets are GitHub Issues. | One place. | Linear: another service. | #20 |" "$five"
-check
-refuses "decisions/20.md:1: $in_five"
-
-scenario "refuses a file main holds in five columns that adds a table in six"
-on_main 20 "| T4 | Decision. | Why. | Other: no. | #20 |" "$five"
-printf '\n%s\n%s\n' "$columns" "| T20 | Decision. | Why. | Costs: none. | | #20 |" >> decisions/20.md
-check
-refuses 'decisions/20.md:5: a file is in one shape, and this one'"'"'s first table starts with "| ID | Decision | Why | Tradeoffs | Source |"'
-
-scenario "refuses the five columns in the record's own file"
-printf '# Decisions\n\n%s\n\n## T: Tickets\n\n%s\n' "$header" "$five" > decisions.md
-check
-refuses 'decisions.md:14: a table starts with "| ID | Decision | Why | Tradeoffs | Rejected | Source |"'
-
 scenario "fetches main for the rule in a checkout that holds none, as a pull request's checks do"
 checkout_without_main 20 "$good"
 rows 69 "| T30 | Decision. | Why. | Costs: none. | Other: no. | #69 |
@@ -571,7 +519,6 @@ refuses "T31: 70.md holds the rows of ticket #70"
 scenario "skips the rule, and says so, outside a git repository"
 record
 rows 69 "| T30 | Decision. | Why. | Costs: none. | Other: no. | #69 |"
-rows 70 "| T31 | Decision. | Why. | Other: no. | #70 |" "$five"
 check
 expect_status 0
 expect_output "origin/main could not be read, so new rows were not checked for their ticket's number"

@@ -31,18 +31,8 @@ awk -F'|' -v record="$record" '
     if (number[a] != number[b]) return number[a] < number[b]
     return a < b
   }
-  # cells(line): how many cells a table line holds, an escaped bar being text inside one.
-  function cells(line) {
-    gsub(/\\\|/, "", line)
-    return gsub(/\|/, "", line) - 1
-  }
   { sub(/\r$/, "") }
-  FILENAME == record {
-    frame[++lines] = $0
-    if ($0 ~ /^## [A-Z]: /) heading = substr($0, 4, 1)
-    else if ($0 ~ /^\| ID \|/) width[heading] = cells($0)
-    next
-  }
+  FILENAME == record { frame[++lines] = $0; next }
   !/^\|/ || /^\| ID \|/ || /^\|---/ { next }
   {
     id = $2
@@ -58,11 +48,8 @@ awk -F'|' -v record="$record" '
       text[letter, at] = text[letter, at - 1]
       at--
     }
-    line = $0
-    # A row of a file in the five columns before Rejected gets an empty Rejected cell, to sit under the six columns of the record.
-    if (cells(line) < width[letter]) sub(/\|[^|]*\|[ \t]*$/, "| &", line)
     ids[letter, at] = id
-    text[letter, at] = line
+    text[letter, at] = $0
     from[letter] = FILENAME
   }
   END {

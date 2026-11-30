@@ -119,7 +119,7 @@ if [ -n "$scripts" ]; then
 fi
 if [ -n "$report" ]; then
   printf '%s\n' "$report"
-  echo "Each of these is true only for now, and is wrong once a ticket merges or the day passes. A rule file holds what stays true until someone edits it (TASTE.md): write the rule, and leave what happened to the ticket, a decision row or a free-tier entry."
+  echo "Each of these is true only for now, and is wrong once a ticket merges or the day passes. A rule file holds what stays true until someone edits it (TASTE.md): write the rule, and leave what happened to the ticket, the pull request or a free-tier entry."
 fi
 [ "$failed" -eq 0 ] && echo "rule files ok: $(grep -c . <<<"$rule_files") files and the comments of $(wc -w <<<"$scripts" | tr -d ' ') scripts"
 exit "$failed"

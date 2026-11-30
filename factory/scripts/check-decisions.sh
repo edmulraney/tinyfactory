@@ -13,11 +13,7 @@ header='- One row per decision that `CLAUDE.md` says to record, and nothing else
 - **Tradeoffs:** what the choice costs and what it gains, technically and for users or the business, in 40 words or fewer; never empty.
 - **Rejected:** an alternative that was really tried, measured or weighed, and what happened, in 30 words or fewer; empty when there was none.
 - **Source:** the tickets that hold the story (`#47`), or `setup`. A row that adds a check links here to the failure the check prevents: the ticket or pull request where it happened. The row alone gives the reason; a row over a limit is several decisions, so split it.
-- A changed decision is rewritten in the file it lives in and keeps its ID; its old choice goes in Rejected. "To revisit" rows (Idea, Parked because, Revisit when) take 25, 30 and 30 words. A file written in five columns, before Rejected, keeps them until it is rewritten whole.'
-
-# The five columns of a file written before Rejected had a column. Once main holds no file in them,
-# they go, with every line that reads $old (#753).
-old='| ID | Decision | Why | Tradeoffs | Source |'
+- A changed decision is rewritten in the file it lives in and keeps its ID; its old choice goes in Rejected. "To revisit" rows (Idea, Parked because, Revisit when) take 25, 30 and 30 words.'
 
 # main is fetched where the checkout holds none, and --depth would cut a full clone short (decisions H105b).
 branch="${GITHUB_BASE_REF:-main}"
@@ -29,7 +25,7 @@ if git rev-parse --git-dir >/dev/null 2>&1 \
   # shellcheck disable=SC2086
   git fetch --quiet $depth origin "$branch" 2>/dev/null && tip=$(git rev-parse FETCH_HEAD) || tip=""
 fi
-[ -n "$tip" ] || echo "origin/$branch could not be read, so new rows were not checked for their ticket's number, nor new files for their six columns"
+[ -n "$tip" ] || echo "origin/$branch could not be read, so new rows were not checked for their ticket's number"
 
 failed=0
 rows=0
@@ -64,21 +60,16 @@ for record in "$@"; do
   fi
   # The rows main holds were in the record's own file before they had a folder (decisions H130a).
   on_main=""
-  five=""
   if [ -n "$tip" ]; then
     on_main=$(git grep -h -e '^|' "$tip" -- "./$record" "./$folder" 2>/dev/null \
       | awk -F'|' '{ gsub(/[ \t\r]/, "", $2); print $2 }' || true)
-    # The files main holds in the five columns before Rejected: only these may keep them.
-    five=$(git grep -l -F -e "$old" "$tip" -- "./$folder" 2>/dev/null | sed 's|.*/||' || true)
   fi
   status=0
   # A record keeps one format, and each cell its word limit (decisions H10, H12).
-  report=$(HEADER="$header" ON_MAIN="$on_main" FIVE="$five" OLD="$old" awk -v record="$record" -v folder="$folder" -v compare="${tip:+1}" '
+  report=$(HEADER="$header" ON_MAIN="$on_main" awk -v record="$record" -v folder="$folder" -v compare="${tip:+1}" '
     function problem(text) { print FILENAME ":" FNR ": " text; bad = 1 }
     function trim(text) { gsub(/^[ \t]+|[ \t]+$/, "", text); return text }
     function words(text,   parts) { return split(trim(text), parts, /[ \t]+/) }
-    # The kind of table a header starts: "Decision" or "Idea".
-    function kind_of(header) { return substr(columns[header], 1, index(columns[header], "|") - 1) }
     # Sets the column names, the word limits and the delimiter row of the table a header starts.
     function open_table(header,   i) {
       fields = split(columns[header], name, "|")
@@ -89,14 +80,10 @@ for record in "$@"; do
     BEGIN {
       lines = split(ENVIRON["HEADER"], expected, "\n")
       new = "| ID | Decision | Why | Tradeoffs | Rejected | Source |"
-      old = ENVIRON["OLD"]
       columns[new] = "Decision|Why|Tradeoffs|Rejected"; limits[new] = "25|30|40|30"
-      columns[old] = "Decision|Why|Tradeoffs"; limits[old] = "25|30|30"
       columns["| ID | Idea | Parked because | Revisit when | Source |"] = "Idea|Parked because|Revisit when"
       limits["| ID | Idea | Parked because | Revisit when | Source |"] = "25|30|30"
       starts = "\"" new "\" or \"| ID | Idea | Parked because | Revisit when | Source |\""
-      files_in_five = split(ENVIRON["FIVE"], listed, "\n")
-      for (i = 1; i <= files_in_five; i++) five[listed[i]] = 1
       ids = split(ENVIRON["ON_MAIN"], held, "\n")
       for (i = 1; i <= ids; i++) on_main[held[i]] = 1
     }
@@ -144,7 +131,7 @@ for record in "$@"; do
     }
     FILENAME == record && table == 0 {
       if (!headed) problem("a table needs a \"## \" heading above it")
-      if (!($0 in columns) || $0 == old) {
+      if (!($0 in columns)) {
         problem("a table starts with " starts)
         open_table(new)
       } else {
@@ -176,13 +163,6 @@ for record in "$@"; do
       } else {
         heads = $0
         open_table($0)
-      }
-      if (heads != "" && kind_of(heads) == "Decision") {
-        if (heads == old && compare && !(substr(FILENAME, length(folder) + 2) in five))
-          problem("a new file, or one rewritten in six columns, starts its tables with \"" new "\"; only a file main holds in five columns keeps them")
-        if (FILENAME in shape && shape[FILENAME] != heads)
-          problem("a file is in one shape, and this one'"'"'s first table starts with \"" shape[FILENAME] "\"")
-        shape[FILENAME] = heads
       }
       table = 1
       next
@@ -219,7 +199,7 @@ for record in "$@"; do
         initial = substr(id, 1, 1)
         if (!(initial in home))
           problem(row_name ": ID starts with the letter of its section, and " record " has no section with the letter " initial)
-        else if (heads != "" && (initial in kind) && kind_of(kind[initial]) != kind_of(heads))
+        else if (heads != "" && (initial in kind) && kind[initial] != heads)
           problem(row_name ": rows of \"" home[initial] "\" go in a table that starts with \"" kind[initial] "\"")
       }
       for (i = 2; i <= fields + 1; i++) {

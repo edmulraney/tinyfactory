@@ -45,7 +45,7 @@ Use Conventional Commits. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `te
 
 ## Which decisions are written down
 
-A choice the code cannot show is written once, in the same change, where a reader would look for it:
+A choice the code cannot show is written once, in the same change, where a reader looks for it:
 
 | A decision about | Goes in |
 |---|---|
@@ -62,19 +62,17 @@ A choice the code cannot show is written once, in the same change, where a reade
 
 Most changes add no decision row. Write one only when the code cannot show the choice and the next engineer would otherwise undo it or retry a path that failed:
 
-- a path that was tried and failed, with a link to the failure;
+- a path tried and failed, with a link to the failure;
 - a limit a provider or platform imposes;
 - a security reason;
-- the owner's choice about money, permissions or what the product is.
+- the owner's choice about money, permissions or what the product is;
+- a departure from the smallest standard route (`TASTE.md`), with its reason.
 
-A rule lives only in the document that states it. What a test or lint rule can enforce is that test or rule, not a row.
+A rule lives only in the document that states it. What a test or lint rule can enforce becomes that test or rule. If the place a row goes is off limits to you, write it in the pull request description, and file a `factory` ticket to add it.
 
 Plans and status notes are not files. A plan is an issue; a result is a commit message or a pull request. A file made to get a piece of work done is deleted in the change that finishes it. `pnpm lint` fails on a document nobody owns.
 
 The repo is the only memory. A rule, preference or lesson that should shape future work is written in this repo, never only in an assistant's private memory, local settings or a file on one person's machine.
-
-If the place a decision goes is off limits to you, put it and its reason in the pull request description, and file a `factory` ticket to record it there.
-
 ## Off limits
 
 - **The factory's files:** `.claude/`, `.github/`, `factory/`. Only a `factory` ticket changes them, and only **Fred** builds one. His pull request merges once both reviewers pass it, unless it changes what only the owner decides (`factory/scripts/owner-decides.sh`), which waits for their approval:

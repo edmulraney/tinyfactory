@@ -40,7 +40,7 @@ Use Conventional Commits. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `te
 
 ## Which decisions are written down
 
-A choice the code cannot show is written once, in the same change, where a reader would look for it:
+A choice the code cannot show is written once, in the same change, where a reader looks for it:
 
 | A decision about | Goes in |
 |---|---|
@@ -55,12 +55,13 @@ A choice the code cannot show is written once, in the same change, where a reade
 
 Most changes add no decision row. Write one only when the code cannot show the choice and the next engineer would otherwise undo it or retry a path that failed:
 
-- a path that was tried and failed, with a link to the failure;
+- a path tried and failed, with a link to the failure;
 - a limit a provider or platform imposes;
 - a security reason;
-- the owner's choice about money, permissions or what the product is.
+- the owner's choice about money, permissions or what the product is;
+- a departure from the smallest standard route (`TASTE.md`), with its reason.
 
-A rule lives only in the document that states it. What a test or lint rule can enforce is that test or rule, not a row.
+A rule lives only in the document that states it. What a test or lint rule can enforce becomes that test or rule.
 
 Plans and status notes are not files. A plan is an issue; a result is a commit message or a pull request. `pnpm lint` fails on a document nobody owns.
 
