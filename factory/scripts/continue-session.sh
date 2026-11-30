@@ -41,7 +41,7 @@ case "$kind" in
     [ "$head" = "$before" ] || skip "a fix was pushed to pull request #$number"
     missing="Nothing has been pushed to pull request #$number."
     finish="Do not end your turn until the fix is pushed. If nothing needs pushing, because you rebutted every finding or stopped on purpose, and you have said so on the pull request, answer with one line and nothing else: what a person must do now, or \"Nothing to do\", then what the factory does next and when."
-    # flag-unfinished.sh puts that line first in its comment (decisions A371b).
+    # flag-unfinished.sh puts that line first in its comment.
     ;;
   answer)
     key="pr-$number"

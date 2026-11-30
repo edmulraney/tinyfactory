@@ -246,7 +246,7 @@ run "$scripts/flag-unfinished.sh" build 12 "$T/session.json"
 expect_status 1
 expect_call "gh workflow run implement.yml -f issue=30"
 
-# An ending that is not the ticket's own would meet the next build too (decisions T297b).
+# An ending that is not the ticket's own would meet the next build too.
 for how in api-error rate-limit none; do
   scenario "a build ended by $how starts no waiting ticket: its build could end the same way"
   ended "$how"

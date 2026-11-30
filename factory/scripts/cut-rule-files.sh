@@ -54,7 +54,7 @@ while read -r words budget file; do
 \`pnpm lint\` passes, and prints no line saying that \`$file\` is over its budget."
   # Decisions H476d.
   if [ "$(grep -cxF -- "$file" <<<"$before" || true)" -ge 2 ]; then
-    # The first line says what a person must do (decisions A371a).
+    # The first line says what a person must do.
     body="Choose one of the two below and edit \"Change\" to say which, then add the \`ready\` label: nothing is built until then.
 
 ## Change

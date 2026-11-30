@@ -28,7 +28,7 @@ else
   steps="1. $add
 2. $protect"
 fi
-# The first line says what a person must do (decisions A371a).
+# The first line says what a person must do.
 body="$first
 
 This repository became public.

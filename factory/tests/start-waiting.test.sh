@@ -3,7 +3,7 @@
 . "$(dirname "$0")/helpers.sh"
 
 # $T/ready holds the open issues labelled ready, $T/issues and $T/pulls what in-flight.sh reads.
-# $T/search holds what GitHub's search answers, which names a label for seconds after it comes off (decisions T331).
+# $T/search holds what GitHub's search answers, which names a label for seconds after it comes off.
 # $T/since-<n> holds the id of the event that labelled ticket <n> ready; $T/fail lists the gh calls that fail.
 # $T/boards holds the owner's boards and $T/cards the cards of board #4, top first: only the board token is given them,
 # and it is given each card's title and column and no ticket number, as GitHub gives a token that cannot read the repo.
@@ -882,7 +882,7 @@ expect_call "gh issue comment 30"
 expect_call "gh issue comment 31"
 [ "$(grep -c 'issues?state=open&per_page' "$T/calls")" -eq 1 ] || fail "expected the open tickets to be read once"
 
-# ship.sh runs it within seconds of a merge, and GitHub closes the merged ticket a little later (decisions T339b).
+# ship.sh runs it within seconds of a merge, and GitHub closes the merged ticket a little later.
 scenario "the open tickets are read after the board, as late as a ticket can be held back"
 github
 waits 30 500
@@ -1031,7 +1031,7 @@ grep -qF 'actions: write' "$workflow" || fail "start-waiting.yml may not start i
 grep -qF 'issues: write' "$workflow" || fail "start-waiting.yml may not tell a ticket that it waits for another"
 grep -qF '"$script_dir/start-waiting.sh"' "$scripts/ship.sh" || fail "ship.sh does not start a waiting ticket after a merge"
 
-# The next run that starts after an outage is one of these, and no event says that jobs start again (decisions H386a).
+# The next run that starts after an outage is one of these, and no event says that jobs start again.
 scenario "start-waiting.yml runs rerun-refused.sh first, and start-waiting.sh even when that failed"
 steps=$(grep 'run: factory/scripts/' "$workflow" | sed 's/.*run: //' | tr '\n' ';')
 [ "$steps" = 'factory/scripts/trusted.sh "$SENDER";factory/scripts/rerun-refused.sh;factory/scripts/start-waiting.sh;' ] \
@@ -1049,7 +1049,7 @@ may_read_checks start-waiting.yml start
 may_read_checks merge-group.yml merge
 may_read_checks approve-merge.yml ship
 
-# A step without the secret would use the order of the labels and only say so in its log (decisions T335b).
+# A step without the secret would use the order of the labels and only say so in its log.
 scenario "each workflow step that can run it is given BOARD_TOKEN"
 given() { grep -B8 -F -- "$2" "$root/factory/workflows/$1" | grep -qF 'BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}' || fail "$1 does not give BOARD_TOKEN to the step that runs: $2"; }
 given start-waiting.yml 'run: factory/scripts/start-waiting.sh'
@@ -1062,7 +1062,7 @@ given ci.yml 'run: factory/scripts/merge-gate.sh'
 given merge-group.yml 'run: factory/scripts/ship.sh'
 given approve-merge.yml 'run: factory/scripts/button-merge.sh finish'
 
-# A place given back with no pull request closing starts no workflow either (decisions T297a).
+# A place given back with no pull request closing starts no workflow either.
 scenario "each script that takes a ticket out of flight with no pull request runs it"
 for script in flag-unfinished give-back-place flag-idle; do
   grep -qF '"$script_dir/start-waiting.sh"' "$scripts/$script.sh" || fail "$script.sh does not start a waiting ticket when it frees a place"
