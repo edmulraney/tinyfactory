@@ -21,10 +21,10 @@ Every pull request has to pass `pnpm lint`, `pnpm typecheck`, `pnpm test` and `p
 
 1. **Open an issue.** The Idea template takes a rough idea, and the product agent turns it into small tickets with you. The other templates are for a ticket you can already describe.
 2. **Add the `ready` label** to a ticket. An engineer agent builds it test-first and opens a pull request.
-3. **Checks and two reviewer agents** go over the pull request. One that passes merges and deploys by itself.
+3. **Checks run, and two reviewer agents review** the pull request. One that passes merges and deploys by itself.
 4. **Answer what is labelled `needs-human`:** approve the pull request, or submit a "Request changes" review that says what to change.
 
-The project board shows where every ticket is. `factory/README.md` is the full guide to the factory.
+The project board shows where every ticket is. `factory/README.md` is the factory's full guide.
 
 ## Where things are
 

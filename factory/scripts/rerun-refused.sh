@@ -35,7 +35,7 @@ while read -r id conclusion attempt title; do
       [[ "$annotations" == *"$refusal"* ]] || continue
       was_refused=1
       found=1
-      # The agent job of a refused choose-runner ran on the owner's runner, and would run a second time (decisions A789b).
+      # The agent job of a refused choose-runner ran on the owner's runner, and would run a second time.
       ! grep -qxF "$job failure 0 choose-runner" <<<"$steps" || continue
       # A run already run again is left, whatever came of it.
       # Each newer line goes below, which leaves the oldest first.
