@@ -1,1 +1,1 @@
-- **An `in-progress` label that no build holds is removed by hand.** A pull request closed unmerged, or a runner that dies mid-build, leaves its ticket holding a queue slot.
+- **An `in-progress` label that no build holds is removed by hand.** A pull request closed unmerged, or a runner that dies mid-build, leaves its ticket holding a place.
