@@ -124,7 +124,7 @@ by_link_only() {
 by_link_only "$branch" "the production branch"
 
 # Neon Auth refuses a sign-in from an address production's branch does not trust, and trusts none
-# until told. The one address is added, and no pattern.
+# until told. The one address is added, and no pattern: a preview signs people in without one.
 # trusted: the addresses the production branch trusts, one a line.
 trusted() { neon api "/projects/$project/branches/$branch/auth/domains" | jq -r '.domains[].domain'; }
 domains=$(trusted) || { echo "Neon would not show the addresses the production branch ($branch) trusts; run this script again"; exit 1; }
