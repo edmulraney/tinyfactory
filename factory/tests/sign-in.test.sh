@@ -39,8 +39,8 @@ a_product() {
     if grep -qF -- "$(cat "$T/fail")" <<<"gh $*"; then echo "gh: could not connect" >&2; exit 1; fi
     case "$*" in
       "api user "*) json "{\"login\":\"owner\"}" "$@" ;;
-      "variable get NEON_PROJECT_ID -R owner/myapp") echo "quiet-wood-1" ;;
-      "variable get PRODUCTION_URL -R owner/myapp") [ -f "$T/no-address" ] || echo "https://myapp.example" ;;
+      "api repos/owner/myapp/actions/variables/NEON_PROJECT_ID "*) json "{\"value\":\"quiet-wood-1\"}" "$@" ;;
+      "api repos/owner/myapp/actions/variables/PRODUCTION_URL "*) json "{\"value\":\"$([ -f "$T/no-address" ] || echo https://myapp.example)\"}" "$@" ;;
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;
     esac'
   stub npx '
@@ -319,7 +319,7 @@ expect_no_output "sign-in ok"
 
 scenario "stops before switching anything on when the Neon project's id cannot be read"
 a_product
-echo "variable get" > "$T/fail"
+echo "actions/variables/NEON_PROJECT_ID" > "$T/fail"
 run "$sign_in" myapp
 expect_failure
 expect_output "cannot read the variable NEON_PROJECT_ID of owner/myapp; run database-key.sh first"
@@ -544,7 +544,7 @@ expect_output "sign-in ok"
 
 scenario "stops before switching anything on when the production address cannot be read"
 a_product
-echo "variable get PRODUCTION_URL" > "$T/fail"
+echo "actions/variables/PRODUCTION_URL" > "$T/fail"
 run "$sign_in" myapp
 expect_failure
 expect_output "cannot read the variable PRODUCTION_URL of owner/myapp; run vercel.sh first"

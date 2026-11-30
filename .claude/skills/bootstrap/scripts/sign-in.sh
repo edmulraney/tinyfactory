@@ -64,10 +64,10 @@ listed() { jq -e --arg key "$1" --arg target "$2" 'any(.[]; .key == $key and (.t
 vars=$(envs) || { echo "cannot read the environment variables of the Vercel project '$name': sign in to Vercel and re-run"; exit 1; }
 
 owner=$(gh api user --jq .login) || { echo "cannot ask GitHub who is signed in: sign in to gh and re-run"; exit 1; }
-project=$(gh variable get NEON_PROJECT_ID -R "$owner/$name") \
+project=$(gh api "repos/$owner/$name/actions/variables/NEON_PROJECT_ID" --jq .value) \
   || { echo "cannot read the variable NEON_PROJECT_ID of $owner/$name; run database-key.sh first"; exit 1; }
 [ -n "$project" ] || { echo "the variable NEON_PROJECT_ID of $owner/$name is empty; run database-key.sh first"; exit 1; }
-address=$(gh variable get PRODUCTION_URL -R "$owner/$name") \
+address=$(gh api "repos/$owner/$name/actions/variables/PRODUCTION_URL" --jq .value) \
   || { echo "cannot read the variable PRODUCTION_URL of $owner/$name; run vercel.sh first"; exit 1; }
 [ -n "$address" ] || { echo "the variable PRODUCTION_URL of $owner/$name is empty; run vercel.sh first"; exit 1; }
 

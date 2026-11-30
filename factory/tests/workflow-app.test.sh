@@ -15,7 +15,7 @@ an_app() {
       "api user "*) json "{\"login\":\"owner\"}" "$@" ;;
       "secret list -R owner/myapp "*) [ -e "$T/no-app" ] || echo WORKFLOW_APP_PRIVATE_KEY ;;
       "variable list -R owner/myapp "*) [ -e "$T/no-app" ] || printf "%s\n" WORKFLOW_APP_CLIENT_ID WORKFLOW_APP_SLUG ;;
-      "variable get WORKFLOW_APP_SLUG -R owner/myapp") echo myapp-workflows ;;
+      "api repos/owner/myapp/actions/variables/WORKFLOW_APP_SLUG "*) json "{\"value\":\"myapp-workflows\"}" "$@" ;;
       "api repos/owner/myapp/rulesets")
         [ -e "$T/ruleset" ] || { echo "gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)" >&2; exit 1; }
         jq -c "[{id: 9, name: \"another\"}, {id: .id, name: .name}]" "$T/ruleset" ;;
@@ -63,7 +63,7 @@ run "$workflow_app" myapp
 expect_status 0
 expect_no_call "-X PUT"
 
-for call in "api repos/owner/myapp/rulesets" "variable get WORKFLOW_APP_SLUG" "api apps/myapp-workflows" "api repos/owner/myapp/rulesets/5" "api -X PUT"; do
+for call in "api repos/owner/myapp/rulesets" "api repos/owner/myapp/actions/variables/WORKFLOW_APP_SLUG" "api apps/myapp-workflows" "api repos/owner/myapp/rulesets/5" "api -X PUT"; do
   scenario "stops, saying what it could not do, when GitHub fails the call: gh $call"
   an_app
   locked
