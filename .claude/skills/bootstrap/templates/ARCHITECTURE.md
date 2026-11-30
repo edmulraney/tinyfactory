@@ -96,7 +96,7 @@ The version under the waitlist is the example of data a client component reads.
 
 - **A merge that changes only the factory's folders** (`factory/`, `.claude/`, `.github/`) is not built.
 - **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run (`factory/decisions.md` [M660a](factory/decisions/660.md)). The branch is deleted once they pass, and the next build makes it again ([M672a](factory/decisions/672.md)).
-- **A preview never shares production's database.** Rejected, because a migration would run on live data before review, tests would write into real data, and two pull requests' schema changes would collide. `ci.yml` fails the end-to-end tests of a preview Vercel built with no database branch of its own (`factory/decisions.md` [M718](factory/decisions/718.md)).
+- **A preview never shares production's database.** Rejected, because a migration would run on live data before review, tests would write into real data, and two pull requests' schema changes would collide.
 - **Neon Auth** is inside the same database, switched on at setup by `sign-in.sh` ([S287a](factory/decisions/287.md)). The app reads its URL from `NEON_AUTH_BASE_URL` and signs cookies with `NEON_AUTH_COOKIE_SECRET`.
 - **`GET /api/health`** answers `{ "status": "ok", "commit": … }` in every environment, never cached. The factory reads `commit`, the SHA the deployment was built from, to learn that a merge is live. It is `"unknown"` where the platform provides none, as on a local run.
 

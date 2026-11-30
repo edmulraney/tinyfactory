@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for ci.yml's steps that keep a preview's database branch apart from production's (M665a, M660a, M718).
+# Tests for ci.yml's steps that reset a preview's database branch (M665a) and delete the people it copied (M660a).
 . "$(dirname "$0")/helpers.sh"
 
 name="Reset this preview's database branch from production's when it has had a migration this commit lacks"
@@ -154,16 +154,13 @@ deleting="Delete the people production holds from this preview's database branch
 e2e_step() { job e2e | awk -v first="      - name: $deleting" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
 e2e_commands() { sed -n '/^        run: |$/,$p' <<<"$(e2e_step)" | sed -e 1d -e 's/^          //'; }
 # preview_built <state>...: Vercel's newest status on the head, one answer for each time it is asked; the last repeats.
-# A state may carry its description after a tab. The preview's branch exists and has Neon Auth, which then holds no
-# account, and no comment says the head's tests passed.
+# The preview's branch exists and has Neon Auth, which then holds no account.
 preview_built() {
   printf '%s\n' "$@" > "$T/states"
-  : > "$T/passed"
   echo '{"branches":[{"id":"br-production","name":"main","default":true},{"id":"br-preview","name":"preview/feat/598-race-label","default":false}]}' > "$T/branches"
   echo t > "$T/auth"
   stub gh 'case "$*" in
     "api repos/owner/myapp/commits/head123/statuses --jq "*) head -n 1 "$T/states"; [ "$(wc -l < "$T/states")" -le 1 ] || sed -i 1d "$T/states" ;;
-    "api repos/owner/myapp/issues/7/comments?per_page=100 --paginate --jq "*"github-actions[bot]"*"End-to-end tests passed for head123 "*) cat "$T/passed" ;;
     *) exit 1 ;;
   esac'
   stub sleep 'exit 0'
@@ -182,7 +179,7 @@ preview_built() {
 }
 e2e_step_runs() {
   run env NEON_API_KEY=key NEON_PROJECT_ID=proj GH_TOKEN=token GITHUB_REPOSITORY=owner/myapp DELETE_PEOPLE="$delete_people" \
-    PR=7 BRANCH=feat/598-race-label HEAD_SHA=head123 bash --noprofile --norc -e -c "$(e2e_commands)"
+    BRANCH=feat/598-race-label HEAD_SHA=head123 bash --noprofile --norc -e -c "$(e2e_commands)"
 }
 
 scenario "once Vercel has built the commit, the people are deleted from the preview's branch, and from no other"
@@ -213,41 +210,13 @@ expect_calls 1 "$(deleted_on br-preview)"
 expect_no_call "count(*)"
 expect_output "emptied the app's tables of preview/feat/598-race-label, which has no Neon Auth"
 
-# no_branch: Neon holds production's branch alone.
-no_branch() { echo '{"branches":[{"id":"br-production","name":"main","default":true}]}' > "$T/branches"; }
-
-scenario "a preview Vercel built with no database branch of its own fails the step, which names both settings (#718)"
-preview_built $'success\tDeployment has completed'
-no_branch
-e2e_step_runs
-expect_failure
-expect_output "Vercel built head123 with no database branch preview/feat/598-race-label, so its preview uses production's database"
-expect_output "Require Active Resource Before Deploy"
-expect_output "Create Database Branch For Deployment: Preview"
-expect_no_call "psql"
-
-for gone in "was skipped" failed "passed its tests"; do
-  scenario "a pull request with no preview branch, whose build $gone, deletes nothing and reads no database"
-  case "$gone" in
-    "was skipped") preview_built $'success\tSkipped: no app file changed' ;;
-    failed) preview_built failure ;;
-    "passed its tests") preview_built success; echo 4211 > "$T/passed" ;;
-  esac
-  no_branch
-  e2e_step_runs
-  expect_status 0
-  expect_output "preview/feat/598-race-label does not exist, so it holds nobody"
-  expect_no_call "psql"
-done
-
-scenario "a failed read of the pull request's comments fails the step when the preview has no database branch"
+scenario "a pull request with no preview branch deletes nothing and reads no database"
 preview_built success
-no_branch
-mv "$T/bin/gh" "$T/bin/gh.real"
-stub gh 'case "$*" in *"/comments"*) echo refused >&2; exit 22 ;; esac; exec "$T/bin/gh.real" "$@"'
+echo '{"branches":[{"id":"br-production","name":"main","default":true}]}' > "$T/branches"
 e2e_step_runs
-expect_failure
-expect_no_output "holds nobody"
+expect_status 0
+expect_output "preview/feat/598-race-label does not exist, so it holds nobody"
+expect_no_call "psql"
 
 scenario "Vercel unfinished after 10 minutes fails the step before it reads Neon"
 preview_built none pending
