@@ -142,7 +142,7 @@ entries=$(grep -E '^factory/free-tier/[^/]+\.md$' <<<"$present" || true)
     if (line ~ /^[ \t]*(```|~~~)/) fence = !fence
     else if (!fence) {
       start = ""
-      # The first cell of a row is the ID it defines, and cites nothing; so is that of a seed copied to a folder of rows (decisions H705).
+      # The first cell of a row is the ID it defines, and cites nothing; so is that of a seed copied to a folder of rows.
       if (holds_rows && match(line, /^\|[^|]*\|/)) {
         start = substr(line, 1, RLENGTH - 1)
         line = substr(line, RLENGTH)

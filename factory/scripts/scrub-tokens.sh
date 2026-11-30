@@ -3,7 +3,7 @@
 # Usage: scrub-tokens.sh <file-or-folder>...   rewrites each file in place; a path that is not there is skipped.
 set -euo pipefail
 
-# A prefix alone stays readable (decisions A667b).
+# A prefix alone stays readable.
 script='
   s/sk-ant-[A-Za-z0-9_-]{20,}/sk-ant-[REDACTED]/g;
   s/github_pat_[A-Za-z0-9_]{20,}/github_pat_[REDACTED]/g;

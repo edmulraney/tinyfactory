@@ -24,14 +24,14 @@ if grep -qF -- '- **Have accounts.**' PURPOSE.md; then
 fi
 
 # The package marks an app that was given the account module, which a project may since have moved or
-# deleted (decisions S719c). has_package <the text of a package.json>
+# deleted. has_package <the text of a package.json>
 has_package() { [[ "$1" == *'"@neondatabase/auth"'* ]]; }
 in_commit() { has_package "$(git show "$1:apps/web/package.json" 2>/dev/null)"; }
 has_first_commit() { git rev-parse --quiet --verify HEAD >/dev/null 2>&1; }
 module=apps/web/src/domain/account
 
-# github.sh made the first commit before this step, so the module gets a commit of its own, on main
-# (decisions S719e). Before there is a commit, the first one carries it.
+# github.sh made the first commit before this step, so the module gets a commit of its own, on main.
+# Before there is a commit, the first one carries it.
 if has_first_commit && ! in_commit HEAD && [ "$(git symbolic-ref --short HEAD 2>/dev/null)" != main ]; then
   echo "the account module is committed to main, and another branch is checked out; check out main and run this script again"
   exit 1
@@ -45,7 +45,7 @@ if ! has_package "$(cat apps/web/package.json)"; then
     cp "$seed/$file" "$file"
   done
   echo "copied the account module to $module"
-  # The version the module was tested with (decisions S719d).
+  # The version the module was tested with.
   pnpm --filter web add "@neondatabase/auth@0.7.0-beta"
 fi
 if has_first_commit; then
@@ -124,7 +124,7 @@ by_link_only() {
 by_link_only "$branch" "the production branch"
 
 # Neon Auth refuses a sign-in from an address production's branch does not trust, and trusts none
-# until told. The one address is added, and no pattern (decisions S704).
+# until told. The one address is added, and no pattern.
 # trusted: the addresses the production branch trusts, one a line.
 trusted() { neon api "/projects/$project/branches/$branch/auth/domains" | jq -r '.domains[].domain'; }
 domains=$(trusted) || { echo "Neon would not show the addresses the production branch ($branch) trusts; run this script again"; exit 1; }

@@ -15,7 +15,7 @@ max_files=3000
 emit() { echo "$2" >&2; echo "run=$1"; echo "reason=$2"; exit 0; }
 
 # Skips when the newest commit ci.yml said passed differs from HEAD_SHA in no app file, and returns otherwise. Only a
-# workflow comments as github-actions[bot], and passed tests deleted the preview's database (decisions M672c).
+# workflow comments as github-actions[bot], and passed tests deleted the preview's database.
 passed_on_same_app() {
   local passed since
   [ -n "${HEAD_SHA:-}" ] || return 0

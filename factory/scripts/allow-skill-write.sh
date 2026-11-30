@@ -42,7 +42,7 @@ if grep -qxF -- "$path" <<<"$changed"; then
   exit 0
 fi
 
-# The owner's round also writes a path the owner's review names, or one in a folder it names (decisions A695a).
+# The owner's round also writes a path the owner's review names, or one in a folder it names.
 review="${2:-}"
 [ -n "$review" ] && [ -e "$review" ] || exit 0
 # A path with `..` in it could name a file outside the skills.

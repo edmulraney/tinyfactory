@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Holds every agent while the Claude usage limit holds its model, or starts it on a second one (decisions A231b, A663a).
+# Holds every agent while the Claude usage limit holds its model, or starts it on a second one (decisions A231b).
 # Usage: usage-limit.sh held                         prints when the limit resets, or nothing when an agent may
 #                                                    start
 #        usage-limit.sh hold <resets>                records the reset time a session's result gave, in seconds
@@ -35,11 +35,10 @@ set -euo pipefail
 usage="Usage: usage-limit.sh held | start <number> <what> | hold <resets> | wait <number> <what> [failed] | ended <execution-file> <number> <what> | resume [now]"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
-# Decisions A683b.
 [ "${AGENT_MODEL_FALLBACK:-}" != "${AGENT_MODEL:-}" ] || AGENT_MODEL_FALLBACK=""
 
 # The hold is the file `usage-limit` on the sessions branch: the reset time and the model it holds, none naming every
-# model, then a line for each run that waits (decisions A395a, A395b, A663a).
+# model, then a line for each run that waits (decisions A395a, A395b).
 record() {
   local answer
   if answer=$(gh api "repos/{owner}/{repo}/contents/usage-limit?ref=sessions" -H "Accept: application/vnd.github.raw" 2>&1); then
@@ -92,7 +91,7 @@ gate() {
 
 # What push_to_sessions runs in each fresh clone of the branch, so a lost race writes to what the winner left.
 # set_time <clone>: the later of $at and the time the file holds, and $holds, above the lines of the runs that wait.
-# A hold still ahead of another model, or of every model, makes it hold every model (decisions A663a).
+# A hold still ahead of another model, or of every model, makes it hold every model.
 set_time() {
   local file="$1/usage-limit" before=0 named="" rest="" what="$holds"
   if [ -f "$file" ]; then
@@ -131,7 +130,7 @@ case "${1:-}" in
   hold)
     at="${2:-}"
     [[ "$at" =~ ^[0-9]{1,12}$ ]] || die "$usage"
-    # Only with a second model may another model run, so only then is the hold kept to one (decisions A663a).
+    # Only with a second model may another model run, so only then is the hold kept to one.
     holds=""
     [ -z "${AGENT_MODEL_FALLBACK:-}" ] || [[ ! "${MODEL:-}" =~ ^[A-Za-z0-9._:/-]+$ ]] || holds=$MODEL
     push_to_sessions "usage limit: no agent ${holds:+on $holds }starts until $(in_words "$at")" set_time \

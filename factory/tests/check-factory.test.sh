@@ -113,7 +113,7 @@ run "$scripts/check-factory.sh"
 expect_status 0
 expect_output "factory scripts ok"
 
-# Put together from two halves for the same reason (decisions H684).
+# Put together from two halves for the same reason.
 amp='&'
 pairs='-A'
 builtin='readarray'
@@ -153,7 +153,7 @@ run "$scripts/check-factory.sh"
 expect_status 0
 expect_output "factory scripts ok"
 
-# Put together from two halves for the same reason (decisions H696).
+# Put together from two halves for the same reason.
 perl='P'
 long='--perl'
 

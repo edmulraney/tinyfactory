@@ -11,7 +11,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
 
 # opened <yyyy-mm>: the file of each such ticket the factory's two bots opened in that month, one a line, but one closed
-# as a duplicate (decisions T620, H662). The title is as decisions H476e says.
+# as a duplicate (decisions T620). The title is as decisions H476e says.
 opened() {
   local titles
   titles=$(gh api --method GET "repos/{owner}/{repo}/issues" -f state=all -f labels=factory -f since="$1-01T00:00:00Z" -f per_page=100 --paginate \

@@ -54,7 +54,7 @@ for script in $scripts; do
     failed=1
   fi
 done
-# checks runs bash 5, so only this stops what a Mac's bash 3.2 lacks (decisions H684).
+# checks runs bash 5, so only this stops what a Mac's bash 3.2 lacks.
 for script in $scripts; do
   if found=$(grep -nE '(^|[;&|({]|then|do|else)[[:space:]]*((declare|local)[[:space:]]+-[A-Za-z]*A|(mapfile|readarray|coproc)([[:space:]]|$))|\$\{[A-Za-z_0-9]+(\[[^]]*\])?(,|\^)|(^|[[:space:]])(&>>|\|&)' "$script"); then
     echo "$script: a construct that the bash 3.2 of a Mac lacks and bash 5 runs: an associative array (\`declare -A\`, \`local -A\`), \`mapfile\`, \`readarray\`, \`coproc\`, an expansion that changes case with \`,,\` or \`^^\`, \`&>>\` or \`|&\`. Keep a list or a set of pairs in a newline-separated string and read it with grep; change case with tr; write \`>> file 2>&1\` or \`2>&1 |\`:"
@@ -62,7 +62,7 @@ for script in $scripts; do
     failed=1
   fi
 done
-# checks runs GNU grep, so only this stops the flag a Mac's BSD grep lacks (decisions H696).
+# checks runs GNU grep, so only this stops the flag a Mac's BSD grep lacks.
 for script in $scripts; do
   if found=$(grep -nE '(^|[;&|({!]|then|do|else|if|while|until)[[:space:]]*((command|exec|[A-Za-z_][A-Za-z_0-9]*=[^[:space:]]*)[[:space:]]+)*(xargs([[:space:]]+(-[^[:space:]]+|[0-9]+))*[[:space:]]+)?grep([[:space:]]+(-[^[:space:]]+|[0-9]+|'"'"'[^'"'"']*'"'"'|"[^"]*"))*[[:space:]]+(-[A-Za-z]*P[A-Za-z]*|--perl-regexp)([[:space:]]|$)' "$script"); then
     echo "$script: a grep called with \`-P\` or \`--perl-regexp\`, which the BSD grep of a Mac lacks and GNU grep runs. Where the pattern looks ahead, use \`grep -E\` with the following character inside the match, and strip that character with sed:"
@@ -116,7 +116,7 @@ for file in $workflows; do
     failed=1
   fi
 done
-# A person is given a link to press, and an agent's prompt names the commands the agent runs (decisions H691).
+# A person is given a link to press, and an agent's prompt names the commands the agent runs.
 for file in $scripts $workflows; do
   case "$file" in factory/scripts/* | factory/workflows/*) ;; *) continue ;; esac
   found=$(awk '
@@ -126,7 +126,7 @@ for file in $scripts $workflows; do
     /`gh [a-z]/ { print FNR ":" $0 }
   ' "$file")
   if [ -n "$found" ]; then
-    echo "$file: words the factory writes hold a \`gh\` command in backticks, and a person reading on a phone has no terminal. Have the script run it, or link the workflow's page with factory/scripts/workflow-page.sh (decisions H691):"
+    echo "$file: words the factory writes hold a \`gh\` command in backticks, and a person reading on a phone has no terminal. Have the script run it, or link the workflow's page with factory/scripts/workflow-page.sh:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi

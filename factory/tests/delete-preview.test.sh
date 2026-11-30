@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for ci.yml's and flag-idle.yml's steps that delete preview database branches (decisions M672a, M672b).
+# Tests for ci.yml's and flag-idle.yml's steps that delete preview database branches.
 . "$(dirname "$0")/helpers.sh"
 
 # job <workflow> <job>: the job's lines; step <workflow> <job> <name>: the step's; commands: what it runs.

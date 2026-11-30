@@ -15,7 +15,7 @@ waiting=$(retry gh pr list --state merged --label proof --limit 100 --json numbe
   || { echo "Could not list the merged pull requests labelled \`proof\`, so no first run of a changed workflow was looked for." >&2; exit 1; }
 [ -n "$waiting" ] || exit 0
 
-# Read from GitHub, not from the checkout, which may be older than an install (decisions A701).
+# Read from GitHub, not from the checkout, which may be older than an install.
 installed=$(retry gh api "repos/{owner}/{repo}/contents/.github/workflows" --jq '.[].name') \
   || { echo "Could not list the installed workflows, so no first run of a changed workflow was looked for." >&2; exit 1; }
 

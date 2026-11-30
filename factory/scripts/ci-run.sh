@@ -17,7 +17,6 @@ done
 show="\"\\(.${fields//,/) \\(.})\""
 
 # Only a run this repository started judges the commit (decisions M668a), and a skipped one judges nothing (decisions M205).
-# Every page (decisions M668b).
 runs=$(gh api "repos/{owner}/{repo}/actions/workflows/ci.yml/runs?per_page=100&head_sha=$commit" \
   --jq ".workflow_runs[] | select(.head_repository.full_name == .repository.full_name and .conclusion != \"skipped\")
         | {databaseId: .id, status, conclusion: (.conclusion // \"\"), attempt: .run_attempt} | $show" --paginate)
