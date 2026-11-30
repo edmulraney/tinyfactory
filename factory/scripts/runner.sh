@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Runs the repository's agent jobs on this machine until stopped, each in a new container that holds nothing of it.
+# Usage: runner.sh [count]   (count: the jobs that may run at once, 2 unless given)
+#        Needs Docker running and a gh login that administers the repository.
+#        While it runs, the repository variable AGENT_RUNNER sends those jobs here (decisions A744a, A744d).
+#        Refuses a repository that is not private: there a stranger's pull request could name the runner (A744c).
+set -euo pipefail
+
+count="${1:-2}"
+[[ "$count" =~ ^[1-9][0-9]*$ ]] || { echo "Usage: runner.sh [count]   (count: the jobs that may run at once)" >&2; exit 2; }
+label=agent-runner
+image=tinyfactory-runner
+here="$(cd "$(dirname "$0")" && pwd)"
+
+repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+# GitHub is asked each time: the repository can be made public while this runs.
+private() { gh api "repos/$repo" --jq .private; }
+[ "$(private)" = true ] || { echo "$repo is not private, so no runner was started: a stranger's pull request could run on this machine." >&2; exit 1; }
+docker info >/dev/null 2>&1 || { echo "Docker is not running. Start it, then run this again." >&2; exit 1; }
+echo "Building the runner's image"
+docker build --pull --quiet --tag "$image" "$here/../runner" >/dev/null
+
+# This machine's runners are told from another machine's by their name, which is the machine's and a number.
+host=$(hostname -s)
+own=".name | sub(\"-[0-9]+\$\"; \"\") == \"$host\""
+runners() { gh api "repos/$repo/actions/runners" --paginate --jq "$1"; }
+
+pids=""
+stop() {
+  # pnpm sends the script the terminal's Ctrl-C a second time, which would end it here with its runners left.
+  trap '' INT TERM
+  # Each step is tried whatever became of the one before: GitHub can be out of reach when Docker is not.
+  set +e
+  echo "Stopping: agent jobs go back to GitHub's runner"
+  # shellcheck disable=SC2086
+  [ -z "$pids" ] || kill $pids 2>/dev/null
+  # The variable first, so a job queued from now on is not left waiting for a runner that has gone.
+  # It stays while another machine's runner is online.
+  others=$(runners "[.runners[] | select(.status == \"online\" and ($own | not) and any(.labels[]; .name == \"$label\"))] | length")
+  [ "${others:-0}" -gt 0 ] || gh variable delete AGENT_RUNNER --repo "$repo" 2>/dev/null \
+    || echo "AGENT_RUNNER could not be deleted. If $repo still has it, agent jobs wait for a runner: delete it in the repository's settings." >&2
+  containers=$(docker ps --quiet --filter "label=$image=$repo")
+  # shellcheck disable=SC2086
+  [ -z "$containers" ] || docker kill $containers >/dev/null
+  # A killed container's runner stays registered, offline, until it is removed.
+  for id in $(runners ".runners[] | select($own) | .id"); do
+    gh api --method DELETE "repos/$repo/actions/runners/$id"
+  done
+}
+trap stop EXIT
+# A trap that ran stop and returned would leave the loop below going with no runner.
+trap 'exit 0' INT TERM
+
+# slot <number>: registers a runner that takes one job and leaves, again and again, until GitHub says the repository is public.
+slot() {
+  local answer token
+  while :; do
+    answer=$(private) || true
+    [ "$answer" != false ] || return 0
+    # A call that fails is made again: a slot that ended would leave AGENT_RUNNER set with one runner fewer to take a job.
+    # The token reaches the container in its environment, never on a command line another process can read.
+    [ "$answer" = true ] && token=$(gh api --method POST "repos/$repo/actions/runners/registration-token" --jq .token) \
+      && RUNNER_TOKEN="$token" docker run --rm --label "$image=$repo" --env RUNNER_TOKEN "$image" bash -c \
+        './config.sh --url "$0" --token "$RUNNER_TOKEN" --name "$1" --labels "$2" --ephemeral --replace --unattended --disableupdate >/dev/null && unset RUNNER_TOKEN && exec ./run.sh' \
+        "https://github.com/$repo" "$host-$1" "$label" \
+      || sleep 10
+  done
+}
+
+for number in $(seq 1 "$count"); do
+  slot "$number" &
+  pids="$pids $!"
+done
+gh variable set AGENT_RUNNER --repo "$repo" --body "$label"
+echo "$count runner(s) take the agent jobs of $repo. Stop with Ctrl-C."
+
+# Waited for in the background: bash runs a trap only once the command in front of it ends.
+while sleep 60 & wait $!; do
+  [ "$(private)" != false ] || { echo "$repo is no longer private" >&2; exit 1; }
+done
