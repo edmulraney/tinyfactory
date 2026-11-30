@@ -20,7 +20,7 @@
 #          a reviewer with no transcript is said to be unfinished.
 #          Needs GH_TOKEN, GITHUB_REPOSITORY and HEAD_SHA as post-verdict.sh and save-session.sh do.
 #          Exits 1 when a review failed or was not finished, and writes cut-short=true to GITHUB_OUTPUT when one
-#          was not finished and none failed: no fix round starts then (decisions A69e).
+#          was not finished and none failed: no fix round starts then.
 #        Wrong arguments stop it before anything, with exit 2.
 set -uo pipefail
 
@@ -63,7 +63,7 @@ fi
 
 temp="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
 kept="$temp/reviews"
-# No reviewer failed the pull request, so no fix round starts (decisions A69e).
+# No reviewer failed the pull request, so no fix round starts.
 work=$(mktemp -d) || {
   echo "cut-short=true" >> "${GITHUB_OUTPUT:-/dev/null}"
   die "review.sh: could not make a folder to work in with mktemp, so no review ran and no verdict was posted."
@@ -130,7 +130,7 @@ This directory is a checkout of the branch the pull request merges into. The pul
 $documents holds each line of a document that names a file, label or command the pull request changes or removes, as that commit has the line. It is empty when no line does.
 
 You have no \`gh\`. What it would print is in $github: pull-request.md holds the pull request's title, description, comments and reviews, and ticket-<n>.md the text and comments of the ticket it closes, each without what an account with no write access to the repository wrote. For the pull request's diff, run \`git diff HEAD...$head\`."
-  # The waits before continuing after an API error (decisions A69a, A69b).
+  # The waits before continuing after an API error.
   for wait in 120 300; do
     : > "$work/$role/outputs"
     # It keeps a transcript cut short beside the others, for the step that saves them.

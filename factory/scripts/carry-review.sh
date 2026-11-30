@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Posts a reviewer's earlier pass again when it still stands for a pull request's head (decisions A160a).
+# Posts a reviewer's earlier pass again when it still stands for a pull request's head.
 # Usage: carry-review.sh "<reviewer name>" <pr-number> <head-sha> <main-ref>
 #        Run in a checkout that holds the whole history of the head and of main. Needs GH_TOKEN (pull-requests: write).
 #        Carried: writes `carried=true` to $GITHUB_OUTPUT and exits 0. Not carried: exits 0. Could not tell: exits 1.
@@ -10,7 +10,7 @@ reviewer="${1:?$usage}"; pr="${2:?$usage}"; head="${3:?$usage}"; main="${4:?$usa
 not_carried() { echo "$reviewer reviews pull request #$pr again: $1."; exit 0; }
 die() { echo "$1, so whether the earlier review still stands is not known and $reviewer reviews pull request #$pr again." >&2; exit 1; }
 
-# A failed read stops here (decisions H7). Only the factory's own account posts a verdict; REST names it in full (A28).
+# A failed read stops here (decisions H7). Only the factory's own account posts a verdict; REST names it in full.
 comments=$(gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
     --jq '.[] | select(.user.login == "github-actions[bot]") | {body: (.body // "")}') \
   || die "Could not read the comments of pull request #$pr from GitHub"
@@ -29,7 +29,7 @@ why=$("$(dirname "$0")/only-merged-main.sh" "$reviewed" "$head" "$main" 2>&1) ||
 [ "$status" -le 1 ] || die "$why"
 [ "$status" -eq 0 ] || not_carried "$why"
 
-# Keeps the first line and the hidden list (decisions A160d). An earlier carried line goes, so one commit is named.
+# Keeps the first line and the hidden list, which merge-gate.sh and run-facts.sh read. An earlier carried line goes, so one commit is named.
 file="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/carried-verdict.md"
 {
   echo "**$reviewer: PASS**"

@@ -20,7 +20,7 @@ renamed='{"In progress":"In review"}'
 template_owner="${FACTORY_BOARD_TEMPLATE_OWNER:-}"
 template_number="${FACTORY_BOARD_TEMPLATE_NUMBER:-}"
 
-# Through the API, not `gh project`, which a token with only `project` is refused (decisions U222).
+# Through the API, not `gh project`, which a token with only `project` is refused.
 account=$(gh api graphql --paginate -f owner="$owner" -f query='
   query($owner: String!, $endCursor: String) {
     user(login: $owner) { id projectsV2(first: 100, after: $endCursor) {
@@ -148,7 +148,7 @@ fi
 
 # Three more views, each a list of open tickets with one label: what is stuck or waiting for
 # approval (the one thing the columns cannot show), what the factory suggests changing, and what
-# is left to confirm once a merged change has run (decisions T85f). Tables, because each is a
+# is left to confirm once a merged change has run. Tables, because each is a
 # list to work through, not stages to move between.
 while IFS='|' read -r view filter; do
   found=$(jq -c --arg name "$view" '.views.nodes[] | select(.name == $name)' <<<"$board" | head -1)

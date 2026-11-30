@@ -25,7 +25,6 @@ case "$1" in
       || untested "GitHub did not say which commit \`main\` was at before ${commit:0:7}"
     run=$(retry "$script_dir/ci-run.sh" "$head" databaseId) || untested "GitHub did not return the ci run for ${head:0:7}"
     [ -n "$run" ] || untested "There is no ci run for ${head:0:7}"
-    # Decisions M19.
     passed_with=$(retry gh api "repos/{owner}/{repo}/actions/runs/$run/artifacts" --paginate --jq '.artifacts[].name') \
       || untested "GitHub did not return the record of which \`main\` the ci run for ${head:0:7} passed with"
     grep -qxF "tested-with-main-$before" <<<"$passed_with" || untested "The checks of pull request #$pr did not pass with \`main\` as it was before the merge, ${before:0:7}"
@@ -56,7 +55,7 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
     case "$main $before" in
       "success "*)
         status=0
-        # Each reviewer's latest verdict counts (decisions A55b). The button is the owner's approval and overrides them, saying so once.
+        # Each reviewer's latest verdict counts. The button is the owner's approval and overrides them, saying so once.
         said="Merged with GitHub's merge button before both reviews had passed"
         # A verdict, and that line, is the factory's own comment, and the REST list names its account in full (decisions U563l).
         comments=$(retry gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \

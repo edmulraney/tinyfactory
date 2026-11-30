@@ -40,11 +40,11 @@ found=$(jq -rs "last // {} | (.body // \"\" | $url), .node_id // \"\"" <<<"$comm
 earlier=$(gh pr view "$pr" --json commits --jq '.commits | map(.oid) | .[:(index("'"$sha"'") // 0)] | reverse | join(" ")') \
   || die "Could not read pull request #$pr from GitHub, so there is no preview URL"
 
-# Vercel calls a commit it did not build "Skipped", with the state still `success` (decisions M33).
+# Vercel calls a commit it did not build "Skipped", with the state still `success`.
 shopt -s nocasematch
 if [[ "$description" == skipped* ]]; then
   skipped="skipped: Vercel did not deploy $sha (\"$description\")"
-  # The branch's preview holds this commit's code only if the last build Vercel tried before it worked (decisions M92c).
+  # The branch's preview holds this commit's code only if the last build Vercel tried before it worked.
   built=""
   for commit in $earlier; do
     for _ in $(seq 1 60); do   # up to 10 minutes, for a build still running
@@ -61,7 +61,7 @@ if [[ "$description" == skipped* ]]; then
   done
   [ -n "$built" ] || die "$skipped, and it deployed no earlier commit of pull request #$pr, so there is no preview to test"
   [ -n "$comment_id" ] || die "$skipped, and Vercel left no comment on pull request #$pr, so there is no preview URL"
-  # A skipped commit has no preview of its own: the branch's is read from what Vercel's comment said before, newest edit first (decisions M92a, M92b).
+  # A skipped commit has no preview of its own: the branch's is read from what Vercel's comment said before, newest edit first.
   # shellcheck disable=SC2016 # $id is GraphQL's variable
   preview=$(gh api graphql -f id="$comment_id" \
       -f query='query($id: ID!) { node(id: $id) { ... on IssueComment { userContentEdits(first: 100) { nodes { diff } } } } }' \

@@ -57,19 +57,22 @@ What it does:
 
 1. It builds an image from GitHub's runner image (`factory/runner/Dockerfile`; decisions [A744b](decisions/744.md)).
 1. It registers two runners, or as many as `pnpm runner <count>` names. Each runs in a container that holds none of the machine's files and takes one job. When the job ends the container is gone, and a new one registers in its place.
+1. Each container reaches the internet and neither the machine nor its network: its firewall refuses every private, multicast and broadcast address but its resolver's DNS port (decisions [A790a](decisions/790.md)).
 1. It sets `AGENT_RUNNER`, so the four jobs come to the machine (decisions [A744d](decisions/744.md)), and writes the time to the variable `AGENT_RUNNER_SEEN` each minute that GitHub lists one of its runners online.
 1. It stops by itself when GitHub says the repository is public.
 
+Where Docker cannot set a container's firewall, `pnpm runner` says so as it starts, and runs each container without the firewall (decisions [A790b](decisions/790.md)). There an agent job steered by a web page or a package can reach each service the machine offers at `host.docker.internal` and each device on its network. Running `pnpm runner` there accepts that exposure.
+
 Ctrl-C stops it. It then deletes `AGENT_RUNNER` and `AGENT_RUNNER_SEEN`, unless another machine's runner is online, kills its containers and removes its runners from GitHub, so the next agent job runs on GitHub's runner.
 
-An agent job goes to the machine only while `AGENT_RUNNER_SEEN` is under 3 minutes old (decisions [A755a](decisions/755.md)). So when the machine sleeps, loses its network or dies, or Docker ends, the agent jobs started 3 minutes later run on GitHub's runner. Every agent job sent to the machine and not yet taken when it goes waits, unbilled, until it is back, or until GitHub cancels it after 24 hours (ticket #766). A job run again alone, as a review held by the Claude usage limit is, can wait the same way: it keeps the runner its run chose first. Checks and tests stay on GitHub's runner. `factory/scripts/minutes.sh <day> <day>` shows what the four jobs were billed on a day.
+An agent job goes to the machine only while `AGENT_RUNNER_SEEN` is under 3 minutes old (decisions [A755a](decisions/755.md)), or when GitHub refuses the job that reads it, as it does once the account's Actions minutes are spent (decisions [A789a](decisions/789.md)). So when the machine sleeps, loses its network or dies, or Docker ends, the agent jobs started 3 minutes later run on GitHub's runner. Every agent job sent to the machine and not yet taken when it goes waits, unbilled, until it is back, or until GitHub cancels it after 24 hours (ticket #766). A job run again alone, as a review held by the Claude usage limit is, can wait the same way: it keeps the runner its run chose first. Checks and tests stay on GitHub's runner. `factory/scripts/minutes.sh <day> <day>` shows what the four jobs were billed on a day.
 
 ## Gotchas (each one cost us time)
 
 **Vercel**
 - Hobby refuses to deploy a private repo owned by a GitHub organization. A personal private repo works, including commits authored and pushed by the Claude app.
 - Importing before the first push gives a failing first build. A monorepo needs Root Directory `apps/web`.
-- An empty commit is skipped as "didn't affect this project", and so is one that changes only `factory/`, `.claude/` or `.github/`, which are workspace packages for that reason (decisions [M165a](decisions/165.md)); every other branch push gets a preview. A change to a file outside every workspace package (the root's documents, `product/`) counts as a change to everything and is built. The skipped commit's status is still `success`, and Vercel's PR comment then holds no preview URL; CI tests the preview the branch was last tested on, unless the last deployment before it failed (decisions [M92a](decisions/92.md), [M92c](decisions/92.md)).
+- An empty commit is skipped as "didn't affect this project", and so is one that changes only `factory/`, `.claude/` or `.github/`, which are workspace packages for that reason; every other branch push gets a preview. A change to a file outside every workspace package (the root's documents, `product/`) counts as a change to everything and is built. The skipped commit's status is still `success`, and Vercel's PR comment then holds no preview URL; CI tests the preview the branch was last tested on, unless the last deployment before it failed.
 - Previews sit behind a Vercel login (HTTP 302). CI needs the bypass secret from `preview-access.sh`.
 - Vercel creates no GitHub deployment records here; CI reads the preview URL from Vercel's PR comment after its commit status goes green.
 - `vercel api` exists in CLI 65.x but not 50.x; scripts call `npx vercel@latest`.

@@ -93,7 +93,7 @@ grep -qxF '        id: reviewable' <<<"$asking" || fail "expected the step to be
 ! grep -q 'if:' <<<"$asking" || fail "expected the step to carry no condition"
 job e2e | grep -qF 'review: ${{ steps.reviewable.outputs.review }}' || fail "the e2e job does not pass the answer on to the reviews"
 
-# With a status function in it, a review would run after a failed e2e, or on a draft (decisions A50c).
+# With a status function in it, a review would run after a failed e2e, or on a draft.
 scenario "ci.yml starts neither review on a plain false, and on any other answer only when e2e passed"
 [ "$(job review | grep '^    if:')" = "    if: needs.e2e.outputs.review != 'false'" ] \
   || fail "expected the review job to carry the one condition, on e2e's answer, with no status function"

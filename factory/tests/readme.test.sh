@@ -159,7 +159,7 @@ show
 expect_status 1
 expect_output "README.md: there is no such file"
 
-# No merge attribute is set, so git merges here as GitHub and the test of a group do (decisions M95).
+# No merge attribute is set, so git merges here as GitHub and the test of a group do.
 branches() {
   git init --quiet --initial-branch=main .
   guide

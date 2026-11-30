@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for factory/scripts/review-scope.sh: what a reviewer that gave a verdict before is given (decisions A97a, A97c).
+# Tests for factory/scripts/review-scope.sh: what a reviewer that gave a verdict before is given.
 . "$(dirname "$0")/helpers.sh"
 
 adam="Adam (architecture and taste)"

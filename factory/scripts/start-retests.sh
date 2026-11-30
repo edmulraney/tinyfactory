@@ -11,7 +11,7 @@ owner="${repository%%/*}"
 
 die() { echo "$1" >&2; exit 1; }
 
-# `app/claude` is how gh writes the app that opens the factory's pull requests. A draft is still being built (decisions A50b).
+# `app/claude` is how gh writes the app that opens the factory's pull requests. A draft is still being built.
 open=$(gh pr list --state open --limit 100 --json number,author,labels,isDraft \
     --jq '.[] | select(.author.login == "app/claude" and (.isDraft | not)) | "\(.number) \([.labels[].name] | index("waits-for-main") != null)"') \
   || die "The open pull requests could not be read from GitHub, so after this merge none labelled waits-for-main is tested again, and no owner's fix round is started."

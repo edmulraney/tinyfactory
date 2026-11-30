@@ -3,8 +3,8 @@
 # Usage: check-factory.sh   (from the repo root)
 set -euo pipefail
 
-# A listing that failed is not a repo with no script in it (decisions H106). A new file is listed before it is added: unlisted, it passed lint locally (#464).
-if ! scripts=$(git ls-files --cached --others --exclude-standard 'factory/scripts/*.sh' 'factory/tests/*.sh' '.claude/skills/bootstrap/scripts/*.sh'); then
+# A listing that failed is not a repo with no script in it. A new file is listed before it is added: unlisted, it passed lint locally (#464).
+if ! scripts=$(git ls-files --cached --others --exclude-standard 'factory/scripts/*.sh' 'factory/runner/*.sh' 'factory/tests/*.sh' '.claude/skills/bootstrap/scripts/*.sh'); then
   echo "check-factory.sh must be run inside a git repository: it could not list the scripts with git ls-files, so nothing was checked."
   exit 1
 fi
@@ -19,7 +19,7 @@ if command -v shellcheck >/dev/null; then
 else
   echo "shellcheck is not installed; only syntax was checked"
 fi
-# A Mac's bash 3.2 reads this ${name/old/new} differently (decisions H22).
+# A Mac's bash 3.2 reads this ${name/old/new} differently.
 for script in $scripts; do
   if found=$(grep -nE '\$\{[A-Za-z_0-9]+//?[^}]*(["'"'"']|$)' "$script"); then
     echo "$script: a \${name/old/new} substitution holds a quote or spans lines, which the bash 3.2 of a Mac reads differently from bash 5. Put the old and new text in variables, or use replace_first from factory/tests/helpers.sh:"
@@ -27,7 +27,7 @@ for script in $scripts; do
     failed=1
   fi
 done
-# A Mac's bash 3.2 expands this brace list (decisions H121). D is an open double quote, P an open $( .
+# A Mac's bash 3.2 expands this brace list and bash 5 does not: 27 tests once failed on a Mac (#121). D is an open double quote, P an open $( .
 for script in $scripts; do
   found=$(awk '{
     line = $0
@@ -70,7 +70,7 @@ for script in $scripts; do
     failed=1
   fi
 done
-# A header that grows is read on every run that opens the file (decisions H176a).
+# A header that grows is read on every run that opens the file: scripts once held 1,203 lines of comment to 2,998 of code (#176).
 if ! workflows=$(git ls-files --cached --others --exclude-standard 'factory/workflows/*.yml'); then
   echo "check-factory.sh could not list the workflows with git ls-files, so no header was checked."
   exit 1
@@ -91,7 +91,7 @@ for file in $scripts $workflows; do
     END { if (needed && !n) print "it has no opening comment" }
   ' "$file")
   if [ -n "$found" ]; then
-    echo "$file: its header is one line of 120 characters or fewer saying what the file does, then only \`# Usage:\` and lines indented under it by three spaces or more. A reason goes on the line it explains, in one line citing its decision (decisions H176a, H176b):"
+    echo "$file: its header is one line of 120 characters or fewer saying what the file does, then only \`# Usage:\` and lines indented under it by three spaces or more. A reason goes on the line it explains, in one line citing its decision:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi

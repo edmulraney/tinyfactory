@@ -11,13 +11,13 @@ case "$interval" in
   "" | *[!0-9]*) die "Usage: watch.sh [seconds between looks]. \"$interval\" is not a number of seconds." ;;
 esac
 
-# look: sets $state, what it prints; $events, the lines whose change is an event; and $later (decisions H7, H120c).
+# look: sets $state, what it prints; $events, the lines whose change is an event; and $later (decisions H7).
 look() {
   local waiting main flagged proposals proofs open ended runs old id workflow branch event started line pass passes="" failed="" slid=""
   waiting=$(gh pr list --state open --label needs-human --limit 100 --json number,title \
     --jq '.[] | "waiting for the owner: pull request #\(.number) \(.title)"') \
     || die "The pull requests waiting for the owner could not be read from GitHub, so the watch stopped. Run it again."
-  # The commit main is at shows a merge and the install after it (decisions H120b).
+  # The commit main is at shows a merge and the install after it.
   main=$(gh api "repos/{owner}/{repo}/commits/main" \
     --jq '"last merge: \(.sha[0:7]) \(.commit.message | split("\n")[0])"') \
     || die "The commit main is at could not be read from GitHub, so the watch stopped. Run it again."
@@ -33,7 +33,7 @@ look() {
   later=$(printf '%s\n%s\n' "$proposals" "$proofs" | grep -v '^$' || true)
   open=$(gh pr list --state open --limit 100 --json headRefName --jq '.[].headRefName') \
     || die "The branches with an open pull request could not be read from GitHub, so the watch stopped. Run it again."
-  # Asked for one ending at a time, so that each keeps its own 20 newest (decisions H166).
+  # Asked for one ending at a time, so that each keeps its own 20 newest.
   for ended in failure timed_out startup_failure; do
     runs=$(gh run list --status "$ended" --limit "$window" --json databaseId,workflowDatabaseId,workflowName,headBranch,event,startedAt,displayTitle \
       --jq '.[] | "\(.databaseId)\t\(.workflowDatabaseId)\t\(.headBranch)\t\(.event)\t\(.startedAt)\tfailed run: \(.databaseId) \(.workflowName) on \(.headBranch): \(.displayTitle)"') \
@@ -58,7 +58,7 @@ look() {
         # Compared by when each started: a run that started earlier can pass after a newer one failed.
         [[ "$started" > "$pass" ]] || continue
       fi
-      # An older run only slid in when one of the 20 left the list (decisions H120e).
+      # An older run only slid in when one of the 20 left the list.
       [ -z "${!old:-}" ] || [ "$id" -ge "${!old}" ] || slid+="$line"$'\n'
       failed+="$line"$'\n'
     done <<<"$runs"

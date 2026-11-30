@@ -384,7 +384,7 @@ expect_written "continue=false"
 expect_output "the agent returned its result"
 expect_nothing_saved
 
-# past_limit <verdict>: a session that finished with this verdict after more turns than its limit (decisions A199).
+# past_limit <verdict>: a session that finished with this verdict after more turns than its limit.
 past_limit() {
   ended completed
   printf '[{"type":"system","subtype":"init","session_id":"c22ab626"},{"type":"result","subtype":"success","is_error":false,"terminal_reason":"completed","num_turns":56,"session_id":"c22ab626","structured_output":%s}]\n' "$1" > "$T/session.json"
@@ -429,7 +429,7 @@ expect_status 2
 expect_output "usage: continue-session.sh build|fix|answer"
 expect_not_written "continue=true"
 
-# Each run of the action gets a token of its own, so a continued session must ask for the same read (decisions A259).
+# Each run of the action gets a token of its own, so a continued session must ask for the same read.
 scenario "every agent step of implement.yml, fix.yml and retro.yml asks for a token that reads Actions runs"
 for workflow in implement.yml fix.yml retro.yml; do
   steps=$(grep -cF 'uses: anthropics/claude-code-action@' "$root/factory/workflows/$workflow")

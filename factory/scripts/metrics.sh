@@ -20,7 +20,7 @@ query='query($owner: String!, $name: String!, $endCursor: String) { repository(o
 pulls=$(gh api graphql --paginate -F owner='{owner}' -F name='{repo}' -f query="$query" \
     --jq '.data.repository.pullRequests.nodes[] | tojson') \
   || die "Could not list the merged pull requests from GitHub, so metrics.md is not written."
-# A bug is traced to a merge as measures.sh traces it (decisions H246e).
+# A bug is traced to a merge as measures.sh traces it.
 bugs=$(gh api "repos/{owner}/{repo}/issues?state=all&labels=bug&per_page=100" --paginate \
     --jq '.[] | select(.pull_request == null) | {number, names: [(.body // "") | scan("#([0-9]+)") | .[0] | tonumber] | unique} | tojson') \
   || die "Could not list the tickets labelled \`bug\` from GitHub, so which merges a bug followed is not known and metrics.md is not written."
@@ -37,7 +37,7 @@ of_github='
   | $pulls | map(
       (.mergedAt | at) as $merged | .number as $pr | [.closingIssuesReferences.nodes[].number] as $tickets
       | {pr: $pr, week: ($merged | strftime("%G-W%V")),
-         # From the first `ready` (decisions H221d) to the `deployed` this merge led to.
+         # From the first `ready` to the `deployed` this merge led to.
          lead: [.closingIssuesReferences.nodes[]
            | [.timelineItems.nodes[] | {name: .label.name?, at: (.createdAt | at)}] as $labels
            | ($labels | map(select(.name == "ready") | .at) | min) as $ready

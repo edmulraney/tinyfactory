@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs `checks` again for a pull request, in the latest ci run for its head (decisions A134a).
+# Runs `checks` again for a pull request, in the latest ci run for its head.
 # Usage: rerun-checks.sh <pr-number> [seconds to wait for the run to end]
 #        Needs GH_TOKEN (actions: write, pull-requests: read).
 set -euo pipefail
@@ -17,7 +17,7 @@ run=$("$(dirname "$0")/ci-run.sh" "$head" databaseId,status) \
 [ -n "$run" ] || die "Pull request #$pr has no ci run for its head ${head:0:7}, $unread."
 id="${run%% *}"; status="${run##* }"
 
-# GitHub re-runs nothing in a run that is still going, so the run is waited for (decisions A134a).
+# GitHub re-runs nothing in a run that is still going, so the run is waited for.
 deadline=$(( $(date +%s) + wait ))
 while [ "$status" != completed ] && [ "$(date +%s)" -lt "$deadline" ]; do
   sleep 5

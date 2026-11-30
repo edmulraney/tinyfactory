@@ -46,7 +46,7 @@ if ! installed; then
   exit 0
 fi
 
-# A group of one that its own `checks` job tested with main as it is now is that test (decisions M17, M19).
+# A group of one that its own `checks` job tested with main as it is now is that test.
 # Unsure, it is tested.
 if [ "$(wc -l <<<"$waiting" | tr -d ' ')" = 1 ]; then
   read -r pr head <<<"$waiting"

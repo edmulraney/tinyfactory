@@ -531,7 +531,7 @@ expect_fact '.reviews.adam | "pass \(.pass), carried \(.carried), fail \(.fail)"
 # Ryan's pass only quotes the line, below where the script writes it.
 expect_fact '.reviews.ryan | "pass \(.pass), carried \(.carried), fail \(.fail)"' "pass 2, carried 0, fail 1"
 
-# A verdict is its comment's first line (decisions A137).
+# A verdict is its comment's first line.
 a_lone_verdict() {
   echo '[]' > "$T/comments"
   comment "$1"

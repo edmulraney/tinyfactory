@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shows on a pull request, in a comment, each acceptance criterion's page at each width (decisions P98, P607).
+# Shows on a pull request, in a comment, each acceptance criterion's page at each width (decisions P607).
 # Usage: post-screenshots.sh <pr-number> <head-sha> <dir>
 #        <dir> is the end-to-end job's artifact: test-results/results.json (Playwright's JSON report) and screenshots.
 #        Needs GH_TOKEN (contents: write, pull-requests: write) and GITHUB_REPOSITORY.
@@ -42,7 +42,7 @@ trap 'rm -rf "$tmp"' EXIT
 # The pull request's code wrote the report and this job's token can write the repo, so no path outside <dir> is taken.
 mkdir "$tmp/shots"
 folder="pr-$pr/screenshots/$head"
-# No marker starts the comment: nothing looks for an earlier one (decisions P98).
+# No marker starts the comment: nothing looks for an earlier one.
 echo "Screenshots from the acceptance tests of #$issue, at commit ${head:0:7}. Each is the page as its test left it, at each width the tests run at." > "$tmp/comment.md"
 # as_text <text>: a title or a width is shown as text, never read as Markdown; and a stray mention would start an agent run.
 as_text() { printf '%s' "$1" | sed -e 's/[][\\`*_<>]/\\&/g' -e 's/@claude/claude/g'; }

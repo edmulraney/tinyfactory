@@ -6,7 +6,7 @@ job() { awk -v job="  $1:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 
 needs() { job "$1" | sed -n 's/^    needs: //p'; }
 draft="github.event.pull_request.draft == false"
 
-# A change to the order must fail here: a review that waits for `checks` again costs every run its length (decisions A2).
+# A change to the order must fail here: a review that waits for `checks` again costs every run its length.
 scenario "ci.yml starts the reviews when e2e has passed, without waiting for checks"
 [ "$(needs review)" = e2e ] || fail "expected the review job to need e2e alone, got: $(needs review)"
 # With a status function in its condition it would have to name e2e's result, or run after a failed e2e.
@@ -17,7 +17,7 @@ scenario "ci.yml lets a pull request merge only when every job passed, and start
 for last in merge start-fix; do
   [ "$(needs "$last")" = "[checks, e2e, review]" ] || fail "expected $last to need every other job, got: $(needs "$last")"
 done
-# With a status function it would have to name each job's result, or run after one that failed or was skipped (decisions M75c).
+# With a status function it would have to name each job's result, or run after one that failed or was skipped.
 ! job merge | grep '^    if:' | grep -qE 'always\(|cancelled\(|failure\(|success\(' \
   || fail "expected merge to carry no status function, so that a job that failed or was skipped skips it"
 fix=$(job start-fix | sed -n '/^    if: >-$/,/^    runs-on:/p')
