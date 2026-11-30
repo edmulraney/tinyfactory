@@ -16,12 +16,12 @@ description: Add the `ready` label, which starts an unattended build, to a backl
 5. **An Initiative has** a hypothesis, a success metric, and a signal with three independent sources in `product/signals.md`, none of them synthetic, or the owner's explicit request. A Tweak or Bug is cheap and plainly right.
 6. **It is one pull request's worth,** or split it and promote the first.
 7. **Its builder may touch it.** Esme builds initiative, bug, tweak and chore tickets and changes none of the factory's files (`CLAUDE.md`, "Off limits"). Rosa builds `research` tickets and changes only `product/`. Fred builds `factory` tickets. Tell the owner the pull request waits for them if the ticket changes what only they decide, the product's bar or `CLAUDE.md`.
-8. **It is not in flight** (`factory/scripts/in-flight.sh`). The exception: this ticket's line ending `left unfinished` is a build cut short, which `ready` builds again. With five others being built or checked, or five pull requests waiting for the owner, it waits with `ready`, and starts when a queue slot frees.
+8. **It is not in flight** (`factory/scripts/in-flight.sh`). The exception: this ticket's line ending `left unfinished` is a build cut short, which `ready` builds again. With five others being built or checked, or five pull requests waiting for the owner, it waits with `ready`, and starts when a place frees.
 
 ## Steps
 
 1. `factory/scripts/thread.sh <n>`, and check every point, afresh for each ticket.
-2. **Met:** `gh issue edit <n> --add-label ready`, the same for an accepted `proposal` or a ticket waiting with `needs-human`. Tell the owner which ticket you started or that it waits for a queue slot, in one line why it met the bar, and whether it is likely to edit the same lines as a ticket in flight.
+2. **Met:** `gh issue edit <n> --add-label ready`, the same for an accepted `proposal` or a ticket waiting with `needs-human`. Tell the owner which ticket you started or that it waits for a place, in one line why it met the bar, and whether it is likely to edit the same lines as a ticket in flight.
 3. **Not met:** do not label it. Fix what you can in the ticket (a vague criterion, a missing section) and check again, unless it is `in-progress` or has an open pull request: that one is never edited. Otherwise tell the owner which point failed and what you need.
 
 Never add `ready` to make a point or to test the factory unless the owner asked for that test.

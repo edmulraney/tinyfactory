@@ -16,7 +16,7 @@ Your only commands are `factory/scripts/file-slice.sh` and `factory/scripts/prop
 ## Which step
 
 - **The file holds no proposal of yours:** propose.
-- **Your list of the tickets you filed follows your last proposal:** stop, unless the owner changed the idea after it: propose the slices the change adds.
+- **Your list of the tickets you filed follows your last proposal:** stop, unless the owner changed the idea after that list: propose the slices the change adds.
 - **The owner answered your last proposal:** file the slices if they answered the decisions or said "go", as the `ready` label does; "go" takes your default for each decision left unanswered. If they changed the idea, asked a question or asked for the designs, propose again with the answer in it.
 - **Neither a comment of the owner's nor the `ready` label follows your last proposal:** stop, whether or not Dara's designs follow it.
 - **A comment `Filed #<n>: <title>` follows your last proposal, and no list:** an earlier run stopped part-way. File the slices it left.
