@@ -80,7 +80,7 @@ while IFS= read -r name; do
 done <<<"$cited"
 [ "$seen_before" = true ] || accepted=false
 
-# Only an empty title is replaced, so no finding is lost; GitHub refuses one over 256 (decisions T14, A85a).
+# Only an empty title is replaced, so no finding is lost; GitHub refuses one over 256 (decisions A85a).
 title=$(jq -r '.lesson.title // "" | split("\n")[0] // "" | gsub("^\\s+|\\s+$"; "")' "$lesson" | cut -c1-256)
 [ -n "$title" ] || title=$(jq -r '.lesson.summary | split("\n")[0]' "$lesson" | cut -c1-60)
 # A proposal the template refuses would have its build refused, so it is checked as the gate checks it (decisions A394a).
@@ -92,7 +92,7 @@ if [ "$check" -eq 1 ] && [ -n "$problems" ]; then
   session=""
   if [ "$rewritten" = false ] && [ -n "$transcript" ]; then
     outcome=$("$script_dir/session-outcome.sh" "$transcript")
-    # A session out of turns or over the usage limit is not continued (decisions A69c, A231a).
+    # A session out of turns or over the usage limit is not continued (decisions A231a).
     case "$(sed -n 's/^ended=//p' <<<"$outcome")" in
       none | max_turns | usage_limit) ;;
       *) session=$(sed -n 's/^session=//p' <<<"$outcome") ;;

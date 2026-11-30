@@ -56,7 +56,7 @@ in_flight=$("$script_dir/in-flight.sh") \
   || die "No waiting ticket was started: what is in flight could not be read from GitHub."
 # A ticket ship.sh has just merged holds no place (decisions T359a); awk reads them from the environment (H632a).
 [ -z "$closed" ] || in_flight=$(CLOSED="$closed" awk 'BEGIN { split(ENVIRON["CLOSED"], list, "\n"); for (i in list) merged[list[i]] } !($1 in merged)' <<<"$in_flight")
-# A draft left unfinished is built again from its ticket (decisions T64h); start-build.sh answers any other in flight.
+# A draft left unfinished is built again from its ticket; start-build.sh answers any other in flight.
 held=$(sed -n '/left unfinished)$/!s/ .*//p' <<<"$in_flight")
 waiting=$(grep -vxF -e "$held" <<<"$ready" || true)
 [ -n "$waiting" ] || none "every ticket labelled ready is in flight: nothing was started"

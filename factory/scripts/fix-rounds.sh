@@ -16,7 +16,7 @@ pr="${1:?$usage}"; whose="${2:-}"; head="${3:-}"
 case "$whose" in
   # A round is a comment record-fix-round.sh posted, starting with the marker (decisions A89c, A28).
   "") marker="<!-- factory:fix-round -->" ;;
-  # The owner's rounds are not among the three, and their own marker starts the retro (decisions A48d).
+  # The owner's rounds are not among the three, and their own marker starts the retro.
   owner)
     # The id goes into the filter below, so anything that is not one is refused.
     [[ "$head" =~ ^[0-9]*$ ]] || { echo "$usage" >&2; exit 2; }

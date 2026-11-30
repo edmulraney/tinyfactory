@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints how an agent's session ended, the id to continue it with, and the cause in words (decisions A69a).
+# Prints how an agent's session ended, the id to continue it with, and the cause in words.
 # Usage: session-outcome.sh <execution-file>
 #        Prints five lines, in the form a workflow step's outputs take:
 #          ended=completed | api_error | usage_limit | max_turns | none | <another terminal_reason>

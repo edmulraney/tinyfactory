@@ -13,5 +13,5 @@ if [ -n "$file" ] && [ -f "$file" ]; then
         or (.result | type == "string" and test("^You.ve hit your .+ limit"))) then "usage_limit"
       else .terminal_reason // "" end' "$file" 2>/dev/null) || reason=""
 fi
-# The word tells a session cut short from outside, worth trying again, from one that ended of its own (decisions A24).
+# The word tells a session cut short from outside, worth trying again, from one that ended of its own.
 echo "${reason:-none}"

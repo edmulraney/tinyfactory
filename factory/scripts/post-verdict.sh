@@ -36,7 +36,7 @@ case "$state" in
   pass|fail) verdict=$state; long=$("$script_dir/long-fields.sh") ;;
   "unkind "*) unkind=${state#unkind } ;;
 esac
-# No verdict, or one refused for being over a limit, has not failed the pull request (decisions A69e, A169b, A224a).
+# No verdict, or one refused for being over a limit, has not failed the pull request (decisions A169b, A224a).
 if [ -z "$verdict" ] || [ -n "$long" ]; then
   # Asked before anything is written; not for a refused verdict, whose reviewer ran so had its token (decisions A142c).
   behind=""
@@ -100,7 +100,7 @@ notes=$(findings "$passing")
     echo
     echo "$notes"
   fi
-  # What the pull request rests on unchecked (decisions A55b). A fail does not print it (decisions A169a).
+  # What the pull request rests on unchecked. A fail does not print it (decisions A169a).
   if [ "$verdict" = pass ] && [ "$(jq 'length' <<<"$assumptions")" -gt 0 ]; then
     echo
     echo "**Assumptions**"
@@ -110,7 +110,7 @@ notes=$(findings "$passing")
   # For carry-review.sh: without this line the verdict is never carried (decisions A160c).
   echo
   [[ ! "${HEAD_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || echo "<!-- factory:reviewed $HEAD_SHA -->"
-  # Always the last line, for merge-gate.sh and run-facts.sh (decisions A55c); `>` is escaped so no claim ends it early.
+  # Always the last line, for merge-gate.sh and run-facts.sh; `>` is escaped so no claim ends it early.
   jq -r 'tojson | gsub(">"; "\\u003e") | "<!-- factory:assumptions \(.) -->"' <<<"$assumptions"
 } | sed 's/@claude/claude/g' > "${RUNNER_TEMP:-/tmp}/verdict.md"   # a stray mention would start another agent run
 

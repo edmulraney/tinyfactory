@@ -73,7 +73,7 @@ if [ "${#copied[@]}" -gt 0 ]; then
   fi
 fi
 
-# A source edited while its installed copy is left alone is a change waiting for the owner (decisions W7).
+# A source edited while its installed copy is left alone is a change waiting for the owner.
 sources="factory/workflows"
 installed=".github/workflows"
 differing=$({ [ ! -d "$sources" ] || (cd "$sources" && find . -type f); [ ! -d "$installed" ] || (cd "$installed" && find . -type f); } \

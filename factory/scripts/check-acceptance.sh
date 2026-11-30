@@ -30,7 +30,7 @@ for spec in "${files[@]}"; do
   fi
 done
 for ac in $criteria; do
-  # Only a plain test(...) counts (decisions T12).
+  # Only a plain test(...) counts.
   if grep -qE "test\([[:space:]]*[\"'\`]$ac:" "${files[@]}"; then
     continue
   fi
@@ -42,7 +42,7 @@ for ac in $criteria; do
   fi
   missing=1
 done
-# Nothing in a file is skipped, whatever its title (decisions T13).
+# Nothing in a file is skipped, whatever its title.
 for spec in "${files[@]}"; do
   if skipped=$(grep -nE '\.(skip|fixme)\(' "$spec"); then
     echo "$spec must not skip anything: a skipped test never runs, so it proves no criterion. Remove:"

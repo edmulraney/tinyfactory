@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks a pull request's title, branch name and description against the conventions in CLAUDE.md (decisions P1, P3).
+# Checks a pull request's title, branch name and description against the conventions in CLAUDE.md.
 # Usage: check-pr-conventions.sh "<pr title>" "<branch name>" [<pr-number> | <description-file>]
 #        <pr-number>         an open pull request: its description is read from GitHub.
 #        <description-file>  before the pull request exists. Fails once when the branch's ticket was edited after
@@ -139,14 +139,14 @@ tagged=$(tr -d '\r' <<<"$body" | awk '
   }
   END { flush(); if (comment) print "U\t" }')
 
-# GitHub hides everything after it (decisions P13).
+# GitHub hides everything after it.
 if grep -q '^U' <<<"$tagged"; then
   problem "A \"<!--\" in the description is never closed with \"-->\", so GitHub hides everything after it and none of it was read. Close the comment, or put the \"<!--\" in backticks if it is meant to be seen."
 fi
 
 headings=$(awk -F'\t' '$1 == "H" { print $2 }' <<<"$tagged")
 if [ -n "$headings" ]; then
-  # Under headings there is no telling which line is which, so nothing more is read (decisions P10).
+  # Under headings there is no telling which line is which, so nothing more is read.
   problem "The description has headings, and its shape has none: $(sed 's/.*/"&"/' <<<"$headings" | paste -sd' ' -). The whole of it is $shape ($template)."
   exit "$ok"
 fi
@@ -156,7 +156,7 @@ paragraph=0; outside=no
 only_tickets='^([-*+][[:space:]]+)?#[0-9]+([,[:space:]]+(and[[:space:]]+)?#[0-9]+)*\.?$'
 # A closing word and one ticket reference, however written. Alone it is not the paragraph (decisions P170d).
 closing='^([Cc]lose[sd]?|[Ff]ix(e[sd])?|[Rr]esolve[sd]?):?[[:space:]]+(([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)?#([0-9]+|<[^>[:space:]]*>)|https?://[^[:space:]]+)\.?$'
-no_tickets="A pull request finishes its ticket or is not ready (decisions P4): do what is left in this pull request, and say what only the owner can do in a sentence on the \"$needs\" line."
+no_tickets="A pull request finishes its ticket or is not ready: do what is left in this pull request, and say what only the owner can do in a sentence on the \"$needs\" line."
 labelled() {
   local value="${2#"$1"}"
   value="${value#"${value%%[![:space:]]*}"}"

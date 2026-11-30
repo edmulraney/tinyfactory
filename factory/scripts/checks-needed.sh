@@ -6,7 +6,7 @@ set -euo pipefail
 main="${1:?Usage: checks-needed.sh <commit-of-main>}"
 # The root's three package files are what every check is run with, so they count as both (decisions H268b).
 both='package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$'
-# What the app is built from, as needs-e2e.sh has it (decisions M75a, M165a), and the shared actions its checks are set up by (H268b).
+# What the app is built from, as needs-e2e.sh has it (decisions M165a), and the shared actions its checks are set up by (H268b).
 app="^(apps/|packages/|\.github/actions/|$both)"
 factory="^(factory/|\.claude/|\.github/|$both)"
 

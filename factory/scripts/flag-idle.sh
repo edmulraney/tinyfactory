@@ -138,7 +138,7 @@ Pull request #$pr conflicts with \`main\`, and nothing had happened on this tick
       status=1
       continue
     fi
-    # Never asked twice: a start that failed may have happened (decisions M26).
+    # Never asked twice: a start that failed may have happened.
     if gh workflow run fix.yml -f pr="$pr" >/dev/null; then
       echo "started: a fix round for pull request #$pr of ticket #$ticket, which conflicts with main"
       continue

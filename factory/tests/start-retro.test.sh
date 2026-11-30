@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for the step with which a failed job of a factory workflow starts the retro of its own run (decisions A20).
+# Tests for the step with which a failed job of a factory workflow starts the retro of its own run.
 . "$(dirname "$0")/helpers.sh"
 
 workflows="$root/factory/workflows"

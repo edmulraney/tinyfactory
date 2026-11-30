@@ -19,7 +19,7 @@ exec awk '
   function whole(path) {
     # Git quotes a path it had to escape, and no rule below would know it.
     if (path ~ /^"/) unread("names a path git had to quote")
-    # The gate, the approval and the installer; only the installer writes an installed copy (decisions W1).
+    # The gate, the approval and the installer; only the installer writes an installed copy.
     if (path ~ "^factory/scripts/(owner-decides|protected-paths|merge-gate|approve-merge|only-merged-main)\\.sh$" ||
         path ~ "^factory/workflows/(install-workflows|approve-merge)\\.yml$" || path ~ "^\\.github/workflows/")
       hold("this rule", path)

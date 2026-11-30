@@ -84,7 +84,7 @@ for pr in $waiting; do
       continue
     fi
 
-    # Started once and not retried: a call that failed may still have started it (decisions M26).
+    # Started once and not retried: a call that failed may still have started it.
     if ! gh workflow run retro.yml -f pr="$pr" -f run="$id"; then
       failed "The retro of run $id, the first of $file since pull request #$pr changed it, could not be started."
       pending=1

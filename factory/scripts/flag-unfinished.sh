@@ -17,7 +17,7 @@ die() { echo "$1" >&2; exit 1; }
 case "$kind" in
   build)
     what="issue #$number"; at_limit="${4:-}"
-    # Open and no draft, which is still being built (decisions A50a); one closed before a rebuild is not this build's.
+    # Open and no draft, which is still being built; one closed before a rebuild is not this build's.
     tries=0
     # GitHub answers UNKNOWN for `mergeable` until some time after a push, so it is asked a few times.
     while :; do
@@ -149,7 +149,7 @@ The build ended with no pull request ready for review: $cause. $message$run_link
         || echo "Issue #$number gave its place back, and the tickets that wait with ready were not all started; each is started when a place next frees." >&2 ;;
     *) echo "no waiting ticket was started: its build could end the same way" ;;
   esac
-  # So that a retro learns from it (decisions A20), unless its session would meet the same limit (decisions A231c).
+  # So that a retro learns from it, unless its session would meet the same limit (decisions A231c).
   [ "$ended" = usage_limit ] && [ "$kept" != lost ] && exit 0
   exit 1
 fi
@@ -162,7 +162,7 @@ if [ -n "$until" ] && [ "$kept" != branch ]; then
     || die "The fix round on pull request #$number pushed nothing ($cause), and its place could not be kept: after $until, start a new fix round on $fix_page."
   if [ -n "$waits" ]; then
     echo "the fix round pushed nothing: $cause; $waits"
-    # Work lost is the factory's failure (decisions A20, A231c).
+    # Work lost is the factory's failure (decisions A231c).
     [ "$kept" != lost ]
     exit
   fi
@@ -202,7 +202,7 @@ $message$run_link" >/dev/null \
   || die "Could not comment on pull request #$number: the fix round pushed nothing ($cause)."
 gh pr edit "$number" --add-label needs-human >/dev/null \
   || die "Could not add needs-human to pull request #$number."
-# The owner's round took `needs-human` off the ticket as it began (decisions A48c).
+# The owner's round took `needs-human` off the ticket as it began.
 [ "$counted" != false ] || "$script_dir/flag-ticket.sh" "$number" || exit 1
 echo "the fix round pushed nothing: $cause"
 # The engineer's own stop for a person fails no job, so no failed job starts its retro; the owner's round gets its
@@ -211,5 +211,5 @@ if [ "$ended" = completed ] && [ "$kept" != lost ] && [ "$asks_person" = true ] 
   gh workflow run retro.yml -f pr="$number" >/dev/null \
     || die "The fix round on pull request #$number pushed nothing and a person was asked, but the retro could not be started."
 fi
-# Any ending but the engineer's own or the usage limit's, and any work lost, is the factory's failure (decisions A20, A231c).
+# Any ending but the engineer's own or the usage limit's, and any work lost, is the factory's failure (decisions A231c).
 { [ "$ended" = completed ] || [ "$ended" = usage_limit ]; } && [ "$kept" != lost ]
