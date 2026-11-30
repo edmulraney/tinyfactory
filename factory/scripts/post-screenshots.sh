@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shows on a pull request, in a comment, each acceptance criterion's page at each width (decisions P19, P98, P607).
+# Shows on a pull request, in a comment, each acceptance criterion's page at each width (decisions P98, P607).
 # Usage: post-screenshots.sh <pr-number> <head-sha> <dir>
 #        <dir> is the end-to-end job's artifact: test-results/results.json (Playwright's JSON report) and screenshots.
 #        Needs GH_TOKEN (contents: write, pull-requests: write) and GITHUB_REPOSITORY.
@@ -17,7 +17,7 @@ if [ -z "$issue" ]; then
 fi
 [ -f "$report" ] || { echo "No test report at $report, so there are no screenshots to show." >&2; exit 1; }
 
-# Only this ticket's tests (decisions P20) that e2e/test.ts marks as opening a page: Playwright shoots a blank (P21).
+# Only this ticket's tests that e2e/test.ts marks as opening a page: Playwright shoots a blank.
 screenshots=$(jq -c --arg issue "$issue" '
   [ .. | objects | select(has("specs")) | .specs[]
     | select(.file | startswith("acceptance/\($issue)-"))
@@ -68,7 +68,7 @@ for ((i = 0; i < count; i++)); do
     echo
     echo "At $width width:"
     echo
-    # The address that renders for a reader of a private repo (decisions P23).
+    # The address that renders for a reader of a private repo.
     echo "![$caption, at $width width](${GITHUB_SERVER_URL:-https://github.com}/$GITHUB_REPOSITORY/blob/sessions/$folder/$((i + 1)).png?raw=true)"
   } >> "$tmp/comment.md"
 done

@@ -17,7 +17,7 @@ An agent builds exactly what the ticket says. Never edit one that is `in-progres
 8. **Validate:** `factory/scripts/check-ticket.sh <number>`, and fix what it reports.
 9. Tell the user the number. It is built when it gets `ready`.
 
-A request the factory cannot build waits in the backlog, linked to the `factory` ticket you file to make it possible ([T33f](../../../factory/decisions/33.md)).
+A request the factory cannot build waits in the backlog, linked to the `factory` ticket you file to make it possible.
 
 An agent nobody asked files a ticket only for a defect it saw happen, with a link to the run or output that shows it: an idea or a risk is not filed ([T223](../../../factory/decisions/223.md)). A retro's proposal has its own bar, in the `retro` skill.
 

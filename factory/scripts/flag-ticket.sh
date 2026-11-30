@@ -8,7 +8,7 @@ set -euo pipefail
 pr="${1:?Usage: flag-ticket.sh <pr-number>}"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 
-# The board's "Needs you" view lists tickets, so one left unflagged would wait unseen (decisions T5).
+# The board's "Needs you" view lists tickets, so one left unflagged would wait unseen.
 issue=$("$script_dir/linked-issue.sh" "$pr") \
   || { echo "The ticket pull request #$pr closes could not be read, so it was not flagged for a person." >&2; exit 1; }
 [ -n "$issue" ] || exit 0

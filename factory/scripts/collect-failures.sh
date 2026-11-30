@@ -54,7 +54,7 @@ while IFS=$'\t' read -r id name steps; do
   [ -n "$id" ] || continue
   {
     echo "===== failed job: $name ====="
-    # GitHub takes a while to serve a job's log after the job ends (decisions A19).
+    # GitHub takes a while to serve a job's log after the job ends.
     log=""
     for _ in 1 2 3 4 5 6; do
       # gh refuses to print a log that holds a colour code unless asked (decisions A284).

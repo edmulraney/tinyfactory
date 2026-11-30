@@ -14,7 +14,7 @@ criteria=$(tr -d '\r' <<<"$body" \
 
 [ -n "$criteria" ] || { echo "Issue #$issue has no acceptance criteria to check."; exit 0; }
 
-# A criterion with no test is not proven (decisions T9).
+# A criterion with no test is not proven.
 specs=$(find "$dir" -maxdepth 1 -name "$issue-*.spec.ts" | sort)
 [ -n "$specs" ] || { echo "Missing $dir/$issue-<slug>.spec.ts: issue #$issue has acceptance criteria but no acceptance tests."; exit 1; }
 files=()
@@ -22,7 +22,7 @@ while IFS= read -r spec; do files+=("$spec"); done <<<"$specs"
 named=$(paste -sd, - <<<"$specs" | sed 's/,/, /g')
 
 missing=0
-# The scan e2e/test.ts adds is what proves a page accessible (decisions D6).
+# The scan e2e/test.ts adds is what proves a page accessible.
 for spec in "${files[@]}"; do
   if ! grep -qE "from [\"']\.\./test[\"']" "$spec"; then
     echo "$spec must import test and expect from \"../test\", not from @playwright/test"
