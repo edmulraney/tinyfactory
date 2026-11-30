@@ -1,0 +1,76 @@
+{
+  "pr": 793,
+  "issue": 790,
+  "facts": {
+    "pr": 793,
+    "issue": 790,
+    "title": "fix: Keep a runner's container off the owner's network",
+    "branch": "fix/790-runner-off-owner-network",
+    "outcome": "merged",
+    "merged_at": "2026-11-30T21:57:34Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": [
+          {
+            "assumes": "The owner's Docker gives containers no inheritable capabilities. Moby has given none since 20.10.14 (CVE-2022-24769). The setpriv call in firewall.sh clears no inheritable capability itself.",
+            "if_wrong": "Root through sudo regains an inherited NET_ADMIN despite the bounding set, deletes the iptables rules, and nothing reports it. Adding --inh-caps=-all to setpriv closes this."
+          },
+          {
+            "assumes": "The owner's Docker gives containers no inheritable capabilities. Moby has given none since 20.10.14 (CVE-2022-24769). setpriv here clears none itself.",
+            "if_wrong": "Root through sudo, which holds CAP_SETFCAP, sets cap_net_admin+ei on a copy of iptables. It regains NET_ADMIN outside the bounding set and deletes the rules, and nothing reports it. Adding --inh-caps=-all to setpriv closes this."
+          }
+        ]
+      }
+    },
+    "cost_usd": 11.04,
+    "turns": 168
+  },
+  "lesson": {
+    "summary": "Nothing in the factory needs changing. PR #793's one fix round cost $1.44 and 15 minutes. It closed a multicast and broadcast gap in the runner's firewall that Fred's hand-picked IPv4 ranges and his draft review both missed. It also fixed two wordings Fred wrote after the draft review, which A428a leaves to the review in ci.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "Both reviewers in ci failed the first push, and one fix round got it to pass. Ryan found that the firewall's hand-picked IPv4 ranges left out multicast (224.0.0.0/4) and 255.255.255.255. On Linux Docker, both reach every host service listening at 0.0.0.0. Fred's build session never mentions either range, and Ryan's draft review missed them too. Adam's two findings were wordings Fred wrote after his draft review. Fred shortened the NET_RAW comment to \"send under them\", a metaphor. In manual-steps.md he renamed \"rules\" to \"firewall\" but left \"without them\" pointing at nothing. A428a runs the draft review once and leaves later fixes to ci, by design. No earlier lesson shares either cause. Separately, Ryan's assumption is still open in the merged firewall.sh: it relies on the owner's Docker giving no inheritable capabilities. Adding `--inh-caps=-all` to its setpriv call would close it.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/793",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46512761197",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46517653705",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46519100509",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46521494943",
+      "https://github.com/edmulraney/tinyfactory/issues/790"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. The standard engineering fix is to refuse every non-public IPv4 range, and the fix round made firewall.sh do that. The review in ci caught all three faults in one round, for $1.44. The run had no stop, no lost work and no earlier lesson of the same cause, so the retro skill gives no grounds for a check or a skill rule. A second draft review after Fred's fixes is the loop A428a rejected.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round: Fred's fix session cost $0.81 over 802 s, and the second reviews cost $0.32 over 50 s and $0.31 over 49 s. That is $1.44 and 901 s in all. The ticket used 107 Actions minutes against a budget of 60.",
+      "minutes": 15,
+      "kind": []
+    },
+    "saves": "Nothing: no change is proposed, so none of the round's $1.44 or 15 minutes is saved.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
