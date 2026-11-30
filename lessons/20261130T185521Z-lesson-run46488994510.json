@@ -1,0 +1,74 @@
+{
+  "pr": null,
+  "issue": 767,
+  "facts": {
+    "run": 46486838713,
+    "workflow": "implement",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46486838713",
+    "conclusion": "success",
+    "pr": null,
+    "issue": 767,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 1.84,
+    "turns": 33,
+    "changed_by": {
+      "pr": 752,
+      "issue": 744,
+      "title": "feat: start a sandboxed agent runner with `pnpm runner`",
+      "assumptions": {
+        "adam": [],
+        "ryan": [
+          {
+            "assumes": "GitHub's REST DELETE of a self-hosted runner succeeds for an ephemeral runner just killed in the middle of a job, rather than refusing because it still looks busy.",
+            "if_wrong": "`stop` leaves that runner registered, and under set -e skips the remaining deletions, with nothing that reports it."
+          }
+        ]
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "implement",
+        "step": "Give the job a home folder of its own on the owner's runner",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Nothing needs doing: implement run 46486838713 did what #752 claimed for a public repository. The build ran on GitHub's hosted runner and skipped the owner's-runner home-folder step, though by then #765 had replaced #752's two lines with its own.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#752 changed `implement.yml` so that `runs-on` and the step \"Give the job a home folder of its own on the owner's runner\" read `AGENT_RUNNER` only when `github.event.repository.private` is true (A744c). Before this run started at 18:40:17Z, #765 had replaced both lines. `runs-on` now takes the output of a new `choose-runner` job, which keeps #752's guard in its `if`. The home-folder step now runs only when `runner.environment == 'self-hosted'`. The run's job list shows `choose-runner` skipped. The `implement` log shows the Hosted Compute Agent on the ubuntu-26.04 image, and the home-folder step was skipped. Every later step succeeded: Fred built #767 in 382 s for $1.84 and handed over a pull request ready for review. So #752's outcome held here, a public repository with no job on the owner's machine, but through #765's version of the lines. The skip does not show whether the private-repository check or an unset `AGENT_RUNNER` stopped `choose-runner`. As in the ci and retro first runs, the path for a private repository with a runner, and Ryan's assumption about the REST DELETE in `runner.sh stop`, cannot be reached from this public repository. #749 holds the change for an unchecked provider behaviour of that kind.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46486838713",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46486838713/job/142088576230",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46486838713/job/142088577998",
+      "https://github.com/edmulraney/tinyfactory/pull/752",
+      "https://github.com/edmulraney/tinyfactory/pull/765",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/45065373419"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "None. The run's $1.84 over one session (382 s, 33 turns) bought Fred's build of #767, which handed over a ready pull request; the change being checked caused no fault.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: no change is proposed, and the run lost $0 and 0 minutes to a fault.",
+    "repeats": [
+      "20261130T180942Z-lesson-run46480799386.json",
+      "20261130T181104Z-lesson-run46480784243.json",
+      "20261130T184922Z-lesson-run46486996723.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
