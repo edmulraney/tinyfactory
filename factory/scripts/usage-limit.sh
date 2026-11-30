@@ -143,7 +143,7 @@ case "${1:-}" in
     [[ "$number" =~ ^[0-9]*$ ]] || die "$usage"
     [ -n "$what" ] || die "$usage"
     [ -z "$rerun" ] || [ "$rerun" = failed ] || die "$usage"
-    # Written before anything can fail: a review job that fails here must start no fix round (decisions A69e).
+    # Written before anything can fail: a review job that fails here must start no fix round.
     gate || {
       echo "held=true" >> "${GITHUB_OUTPUT:-/dev/null}"
       die "Whether the Claude usage limit holds every agent could not be read from the sessions branch, so $what did not start."
@@ -195,7 +195,7 @@ $why If the limit was lifted sooner, start everything that waits at once on $res
     status=0
     while read -r kind run; do
       [[ "$run" =~ ^[0-9]+$ ]] || continue
-      # Asked once: a call that failed may still have started it (decisions M26).
+      # Asked once: a call that failed may still have started it.
       only=()
       [ "$kind" != failed ] || only=(--failed)
       if gh run rerun "$run" ${only[@]+"${only[@]}"} >/dev/null </dev/null; then

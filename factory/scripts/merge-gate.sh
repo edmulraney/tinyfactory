@@ -31,7 +31,7 @@ fi
 
 reviews=$(retry gh pr view "$pr" --json reviews) \
   || not_merged "GitHub did not return this pull request's reviews, so whether the owner approved it or sent it back is not known"
-# The commit the owner's latest review approved, if it approves. The gate runs again for a commit already approved (decisions M23).
+# The commit the owner's latest review approved, if it approves. The gate runs again for a commit already approved.
 approved=$(jq -r --arg owner "$owner" \
   '[.reviews[] | select(.author.login == $owner)] | last | select(.state == "APPROVED") | .commit.oid // ""' <<<"$reviews")
 # An approval stands over commits that only merge main (decisions M456a), unless an older installer runs (M456b).
@@ -50,7 +50,7 @@ fi
 if [ "$approved" = "$head" ]; then
   exec "$script_dir/merge-queue.sh" add "$pr" "$head"
 fi
-# A review that only comments is no verdict, and dismissing the review takes the request back (decisions M48).
+# A review that only comments is no verdict, and dismissing the review takes the request back.
 sent_back=$(jq -r --arg owner "$owner" \
   '[.reviews[] | select(.author.login == $owner and .state != "COMMENTED" and .state != "PENDING")] | last | .state == "CHANGES_REQUESTED"' <<<"$reviews")
 
@@ -138,7 +138,7 @@ if [ -z "$hold" ] && [ "$sent_back" != true ]; then
   exec "$script_dir/merge-queue.sh" add "$pr" "$head"
 fi
 
-# Each reviewer's latest verdict counts, and its list is the hidden last line of it (decisions A55b, A55c).
+# Each reviewer's latest verdict counts, and its list is the hidden last line of it.
 # A verdict from before the install holds `unverified` claims in three parts.
 # A verdict is the factory's own comment, and the REST list names its account in full (decisions U563l).
 verdicts=$(retry gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \

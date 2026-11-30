@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the factory scripts' own tests, in factory/tests/*.test.sh, as the first part of `pnpm test` (decisions H3).
+# Runs the factory scripts' own tests, in factory/tests/*.test.sh, as the first part of `pnpm test`.
 # Usage: test-factory.sh [<commit-of-main>]   (from the repo root)
 #        Only the test files that the change since that commit can affect run (decisions H429a). With no commit,
 #        the commit is where the branch left origin/main (H596a). Every file runs when that cannot be worked out (H429d).
@@ -9,7 +9,7 @@ given="${1:-}"
 main=$given
 [ -n "$given" ] || main=$(git merge-base origin/main HEAD 2>/dev/null) || main=""
 
-# Every file is run even after one fails, so one push shows everything that is broken (decisions H21).
+# Every file is run even after one fails, so one push shows everything that is broken.
 failed=0
 passed=0
 files=0
@@ -34,7 +34,7 @@ affected() {
     echo "$tests"
     return 0
   fi
-  # A changed file of the factory's by its name (decisions H713a), and a changed script's own test file, which H3 names after it.
+  # A changed file of the factory's by its name (decisions H713a), and a changed script's own test file, named after it.
   names=$(sed -n -E '/^(factory|\.claude)\//s|.*/||p' <<<"$changed"; sed -n -E 's|^factory/scripts/(.*)\.sh$|\1.test.sh|p' <<<"$changed")
   # The root's package.json by the shell files that read it, outside a comment (decisions H713b).
   if grep -qxF 'package.json' <<<"$changed"; then
@@ -112,7 +112,7 @@ for file in $tests; do
     grep -v '^ok - ' <<<"$report" | sed "s|^not ok - |FAILED $file: |"
     failed=1
   elif [ "$status" -ne 0 ]; then
-    # The file itself broke: tests that never ran would read as tests that passed (decisions H5).
+    # The file itself broke: tests that never ran would read as tests that passed.
     printf 'FAILED %s: it stopped with exit %s before finishing:\n%s\n' "$file" "$status" "$report"
     failed=1
   elif [ "$ran" -eq 0 ]; then

@@ -17,7 +17,7 @@ scenario "ci.yml lets a pull request merge only when every job passed, and start
 for last in merge start-fix; do
   [ "$(needs "$last")" = "[checks, e2e, review]" ] || fail "expected $last to need every other job, got: $(needs "$last")"
 done
-# With a status function it would have to name each job's result, or run after one that failed or was skipped (decisions M75c).
+# With a status function it would have to name each job's result, or run after one that failed or was skipped.
 ! job merge | grep '^    if:' | grep -qE 'always\(|cancelled\(|failure\(|success\(' \
   || fail "expected merge to carry no status function, so that a job that failed or was skipped skips it"
 fix=$(job start-fix | sed -n '/^    if: >-$/,/^    runs-on:/p')

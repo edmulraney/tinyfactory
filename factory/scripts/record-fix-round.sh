@@ -20,7 +20,7 @@ if [ -n "$file" ] && [ -s "$file" ]; then
     echo "the Claude usage limit ended the fix round on pull request #$pr: it is not counted"
     exit 0
   fi
-  # The owner asking again is a decision, not a loop, and its marker gets a retro (decisions A48a, A48d).
+  # The owner asking again is a decision, not a loop, and its marker gets a retro.
   if [ "$counted" = false ]; then
     # Its marker names the review: a request gets one such round, and a later request its own (decisions A396b).
     gh pr comment "$pr" --body "<!-- factory:owner-round ${review:+$review }-->The owner's fix round: the engineer's session ran. It is not one of the three fix rounds." >/dev/null \
@@ -80,6 +80,6 @@ gh pr comment "$pr" --body "$message" >/dev/null \
   || die "Could not say on pull request #$pr that its fix round did not run."
 gh pr edit "$pr" --add-label needs-human >/dev/null \
   || die "Could not add needs-human to pull request #$pr, whose fix round did not run."
-# The owner's round took `needs-human` off the ticket too as it began (decisions A48c).
+# The owner's round took `needs-human` off the ticket too as it began.
 [ "$counted" != false ] || "$script_dir/flag-ticket.sh" "$pr" || exit 1
 exit 1

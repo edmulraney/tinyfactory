@@ -225,7 +225,7 @@ if [ "${1:-}" = --run ]; then
     || die "Could not read the jobs of workflow run $run from GitHub, so what failed is not known."
 
   # A job still finishing has no conclusion yet, but its failed step already shows.
-  # In `ci` a failed check or review is the pull request's: only `merge`, `start-fix` and `fix` count (decisions A20).
+  # In `ci` a failed check or review is the pull request's: only `merge`, `start-fix` and `fix` count.
   # A job stopped at its time limit ends cancelled with no failed step: that it asked for its retro tells it (decisions A434b).
   failed=$(jq -sc --arg workflow "$workflow" '
     map(select(.conclusion == "failure" or .conclusion == "timed_out" or ((.steps // []) | any(.conclusion == "failure"
@@ -283,7 +283,7 @@ if [ "${1:-}" = --run ]; then
       pr: ($pr | number),
       issue: ($issue | number),
       failed: $failed,
-      # A ticket refused at validation ended as designed (decisions A21).
+      # A ticket refused at validation ended as designed.
       factory_failure: (($failed | length) > 0
         and (($workflow == "implement" and $failed[0].step == "Validate the ticket against its template") | not)),
       agents: $agents,
@@ -330,7 +330,7 @@ if [ -n "$sessions" ]; then
 fi
 
 jq -n --argjson view "$view" --argjson bodies "$bodies" --arg issue "$issue" --argjson rounds "$rounds" --argjson owner_rounds "$owner_rounds" --argjson failed "$failed" --argjson agents "$agents" '
-  # The assumptions of a verdict: the hidden last line post-verdict.sh wrote (decisions A55b, A55c).
+  # The assumptions of a verdict: the hidden last line post-verdict.sh wrote.
   # A verdict from before that line has none; one from before the install holds `unverified`
   # claims in three parts.
   def assumptions: [split("\n")[] | select(. != "")] | last

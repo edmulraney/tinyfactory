@@ -44,7 +44,7 @@ expect_status 1
 expect_output "one.test.sh"
 expect_no_output "factory scripts ok"
 
-# Put together from two halves, so this file does not hold the construct itself (decisions H22).
+# Put together from two halves, so this file does not hold the construct itself.
 open='${'
 
 scenario "fails on a substitution with a quote inside it, naming the file and the line"

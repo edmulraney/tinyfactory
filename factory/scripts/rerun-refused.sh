@@ -57,7 +57,7 @@ fi
 status=0
 while read -r id title; do
   [ -n "$id" ] || continue
-  # Asked once: a call that failed may still have started it (decisions M26).
+  # Asked once: a call that failed may still have started it.
   if gh run rerun "$id" --failed >/dev/null </dev/null; then
     echo "running again: $id $title"
   else

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for factory/scripts/check-decisions.sh: the format of decision records (decisions H10 to H12, H130a to H130c).
+# Tests for factory/scripts/check-decisions.sh: the format of decision records (decisions H130a to H130c).
 . "$(dirname "$0")/helpers.sh"
 
 # Taken from the factory's own record, so the tests and the script cannot both be wrong about it in the same way.

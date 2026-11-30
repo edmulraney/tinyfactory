@@ -67,7 +67,7 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
   exit 1
 }
 
-# GitHub can fail the call having made the commit, so main is looked at before every call (decisions M27).
+# GitHub can fail the call having made the commit, so main is looked at before every call.
 on_main() {
   # GitHub titles a squash commit "<title> (#<pr>)".
   gh api "repos/{owner}/{repo}/commits?sha=$base&per_page=30" \
@@ -120,7 +120,7 @@ merge() {
       return 1
     fi
     [ -z "$commit" ] || break
-    # Three tries is a judgement, not a measurement (decisions M28).
+    # Three tries is a judgement, not a measurement.
     if [ "$tries" -ge 3 ]; then
       fault="GitHub failed or refused the merge of pull request #$pr three times, and \`$base\` holds no commit for it. Its last answer was: $(tail -n 1 <<<"$response")"
       return 1
@@ -152,7 +152,7 @@ merge() {
   if [ "$called" = no ]; then
     echo "\`$base\` already holds the commit of pull request #$pr, ${commit:0:7}; not merged a second time"
     # A person's merge gets what follows it from `ship.sh --merged`, and a second time here would repeat every step
-    # (decisions M435a). After a call of its own this script made the commit (decisions M27).
+    # (decisions M435a). After a call of its own this script made the commit.
     if [ "$tries" -eq 0 ]; then
       if ! merged=$(retry gh pr view "$pr" --json state,mergedBy); then
         body="Run the failed job of this run again: what follows a merge is done then, unless the merge button's run does it.
@@ -224,7 +224,7 @@ Not merged: $why. It gets no fix round, because $person."
   fi
 }
 
-# From here they are merged: every step is tried, and what did not finish is kept for one comment each (decisions M30).
+# From here they are merged: every step is tried, and what did not finish is kept for one comment each.
 unfinished() { echo "- $2" >> "$state/$1.incomplete"; echo "did not finish for pull request #$1: $2" >&2; }
 of() { cat "$state/$1.$2" 2>/dev/null || true; }
 
@@ -270,18 +270,18 @@ else
   now=$(retry gh api "repos/{owner}/{repo}/commits/$base" --jq .sha) \
     || none_merged "GitHub did not say which commit \`$base\` is at, so nothing shows its group was tested with it"
   if [ "$now" != "$tested" ]; then
-    # Nothing merges on a test of another main (decisions M18). No fault, so the next test is a first try.
+    # Nothing merges on a test of another main. No fault, so the next test is a first try.
     # shellcheck disable=SC2086
     test_again 1 "\`$base\` moved from ${tested:0:7} to ${now:0:7} while the group was tested, and nothing merges on a test of another \`$base\`" $group
     exit "$status"
   fi
 
-  # Since the group was begun its owner may have sent one back, or its engineer pushed to it (decisions M48).
+  # Since the group was begun its owner may have sent one back, or its engineer pushed to it.
   waiting=$(retry "$script_dir/merge-queue.sh" list) \
     || none_merged "GitHub did not say which pull requests still wait to merge, so whether its owner has sent it back since its group was begun is not known"
   still_waits() { grep -qxF "${1%%:*} ${1#*:}" <<<"$waiting"; }
 
-  # The job that wrote the result ran the pull requests' code, so it names no commit the group was not begun with (decisions M25).
+  # The job that wrote the result ran the pull requests' code, so it names no commit the group was not begun with.
   found=$(jq -r '.pulls[] | "\(.number):\(.head):\(.result)"' "$result") \
     || none_merged "the result of the test of its group with \`$base\` could not be read"
   to_merge=""; left_out=""
@@ -330,7 +330,7 @@ else
   elif [ -n "$behind" ]; then test_again 1 "pull request #$stopped, before them in the group, did not merge" $behind
   fi
 
-  # The merges must have made the tree that was tested; a group of one its own checks tested names none (decisions M455c, M17).
+  # The merges must have made the tree that was tested; a group of one its own checks tested names none (decisions M455c).
   tree=$(jq -r '.tree // empty' "$result")
   if [ -n "$shipped" ] && [ -z "$stopped" ] && [ -n "$tree" ] && [ -n "$(of "$last" commit)" ]; then
     if ! holds=$(retry gh api "repos/{owner}/{repo}/commits/$(of "$last" commit)" --jq .commit.tree.sha); then
@@ -382,7 +382,7 @@ done
 changed_workflows=""
 for pr in $shipped; do
   issue=$(of "$pr" issue); commit=$(of "$pr" commit)
-  # A retro only after two fix rounds or an owner's round; a conflict's are in neither count (decisions A430a, A48d, A124b).
+  # A retro only after two fix rounds or an owner's round; a conflict's are in neither count (decisions A430a, A124b).
   if rounds=$(retry "$script_dir/fix-rounds.sh" "$pr") && owner_rounds=$(retry "$script_dir/fix-rounds.sh" "$pr" owner); then
     if [ "$rounds" -ge 2 ] || [ "$owner_rounds" -gt 0 ]; then
       # Kept, so a pull request also over its budget gets no second retro (decisions M612).
@@ -400,7 +400,7 @@ for pr in $shipped; do
   [ -z "$issue" ] || "$script_dir/revert.sh" shipped "$issue" "$pr" \
     || unfinished "$pr" "if this pull request took a ticket back, that ticket was not reopened as \`reverted\` (\`revert.sh\` failed)"
 
-  # The merge button has started the installer already (decisions W14).
+  # The merge button has started the installer already.
   if [ "$already_merged" = yes ]; then
     :
   elif files=$(retry gh api "repos/{owner}/{repo}/pulls/$pr/files" --paginate --jq '.[].filename'); then
@@ -419,7 +419,7 @@ if [ -n "$changed_workflows" ]; then
   done
 fi
 
-# A conflict stops a merge and nothing else sends it back to its engineer, so a fix round is started (decisions M21).
+# A conflict stops a merge and nothing else sends it back to its engineer, so a fix round is started.
 fix_conflicting() {
   local list number state head rounds before tries=0 result=0 waiting=""
   # GitHub answers UNKNOWN for `mergeable` until some time after the merge, so it is asked a few times.
@@ -464,7 +464,7 @@ fix_conflicting || unfinished "$last" "a fix round was not started for every ope
 "$script_dir/start-retests.sh" || unfinished "$last" "not every pull request labelled \`waits-for-main\`, or sent back by its owner, got its fix round (\`start-retests.sh\` failed); the next merge starts it"
 
 # Production comes to run the last commit of the group that changes app code, or a later one that holds it:
-# a commit that changes none is not waited for, and one Vercel skipped is passed over (decisions M597, M455g, M33).
+# a commit that changes none is not waited for, and one Vercel skipped is passed over (decisions M597, M455g).
 live=""; skipped=""; unchanged=""; later=""; code=0
 if [ -n "${PRODUCTION_URL:-}" ]; then
   for pr in $newest_first; do
@@ -526,7 +526,7 @@ for pr in $shipped; do
     fi
   fi
 
-  # GitHub may still show as open a pull request an earlier call merged: it is left open for a person (decisions M29).
+  # GitHub may still show as open a pull request an earlier call merged: it is left open for a person.
   if [ "$(of "$pr" called)" = no ]; then
     shown=$(retry gh pr view "$pr" --json state --jq .state) || shown=""
     if [ "$shown" != MERGED ]; then

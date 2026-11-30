@@ -140,7 +140,7 @@ STEPS
 (open "$url" || xdg-open "$url") >/dev/null 2>&1 || true
 
 # Limited to this repo: installed on any other, the app's key could write that one too, so that
-# is not accepted (decisions W6). "Only select repositories" can still hold several, so
+# is not accepted. "Only select repositories" can still hold several, so
 # the installation's own token is asked which repos it reaches. Getting that token also proves
 # the key does the one thing the workflow needs, before it is stored. The token is given
 # straight back.

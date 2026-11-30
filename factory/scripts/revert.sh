@@ -106,7 +106,7 @@ Take back $shipped: $why. On your branch run \`git revert --no-edit $commit\`, a
 None but what the revert puts back."
     fi
 
-    # Neither call is made twice: each may have happened (decisions M26). ready, as no build starts without it.
+    # Neither call is made twice: each may have happened. ready, as no build starts without it.
     url=$(gh issue create --title "$ticket_title" --label "$type" --label ready --body "$body") \
       || die "the ticket that takes back pull request #$pr could not be filed"
     ticket=${url##*/}
@@ -146,7 +146,7 @@ None but what the revert puts back."
       echo "pull request #$pr, which closed no ticket, was told that pull request #$by took it back"
       exit 0
     fi
-    # Every step is tried (decisions M30).
+    # Every step is tried.
     failed=0
     retry gh issue reopen "$issue" >/dev/null || { echo "Ticket #$issue could not be reopened." >&2; failed=1; }
     if [ "$again" = no ]; then
@@ -160,14 +160,14 @@ None but what the revert puts back."
     fi
     printed=$(retry gh issue view "$ticket" --json body --jq '.body // ""') \
       || { echo "GitHub did not return what ticket #$ticket says failed on \`main\`, so ticket #$issue is not told it." >&2; printed=""; failed=1; }
-    # The engineer is told before the build starts. No build starts without ready, or with in-progress on (decisions M439e, T64e).
+    # The engineer is told before the build starts. No build starts without ready, or with in-progress on (decisions M439e).
     retry gh issue comment "$issue" --body "$body Pull request #$pr was merged with GitHub's merge button, and \`main\` then failed, having passed before the merge. This ticket is being built again: build it so that this passes, starting from the commits of pull request #$pr (\`git fetch origin refs/pull/$pr/head\`). The test of \`main\` ended:
 
 $(sed -n '/^```$/,/^```$/p' <<<"$printed")" >/dev/null \
       || { echo "Ticket #$issue could not be told that pull request #$by took it back, nor what failed on \`main\`." >&2; failed=1; }
     retry gh issue edit "$issue" --add-label reverted --add-label ready --remove-label deployed --remove-label needs-human --remove-label in-progress >/dev/null \
       || { echo "Ticket #$issue could not be labelled \`reverted\` and \`ready\`, so its build was not started. Add \`ready\` to start it." >&2; exit 1; }
-    # Started by number: a label added with a workflow's own token starts no build. Not asked twice (decisions M26).
+    # Started by number: a label added with a workflow's own token starts no build. Not asked twice.
     gh workflow run implement.yml -f issue="$issue" >/dev/null \
       || { echo "The build of ticket #$issue could not be started. Take the \`ready\` label off it and add it again." >&2; exit 1; }
     [ "$failed" -eq 0 ] || exit 1

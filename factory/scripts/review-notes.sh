@@ -21,7 +21,7 @@ collecting() {
         and (.title | startswith(\"$titled\"))$flagged) | .number") || return 1
   [ -n "$tickets" ] || return 0
   in_flight=$("$script_dir/in-flight.sh") || return 1
-  # A build cut short at a draft starts again from its ticket (decisions T64h).
+  # A build cut short at a draft starts again from its ticket.
   held=$(grep -v 'left unfinished)$' <<<"$in_flight" | cut -d' ' -f1)
   grep -vxF -e "$held" <<<"$tickets" | sort -n || true
 }

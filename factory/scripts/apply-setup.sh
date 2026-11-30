@@ -14,7 +14,7 @@ files=$(gh api "repos/$repo/pulls/$pr/files" --paginate --jq '.[].filename')
 changed=$(grep -E "^$dir/[^/]+\.sh$" <<<"$files" || true)
 [ -n "$changed" ] || { echo "pull request #$pr changed no setup script; nothing to apply"; exit 0; }
 
-# ship.sh passes the commit when it found the merge on main itself (decisions M27).
+# ship.sh passes the commit when it found the merge on main itself.
 commit="${2:-}"
 [ -n "$commit" ] || commit=$(gh pr view "$pr" --json mergeCommit --jq '.mergeCommit.oid // ""')
 [ -n "$commit" ] || { echo "pull request #$pr is not merged; nothing to apply"; exit 1; }

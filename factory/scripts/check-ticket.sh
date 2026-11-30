@@ -20,7 +20,7 @@ created=$(jq -r '.createdAt // ""' <<<"$json")
 change_limit=120
 limit_began="2026-11-18T00:00:00Z"
 
-# Whether the first word is an imperative verb, and whether it says what changes, is for a reader (decisions T14, T15).
+# Whether the first word is an imperative verb, and whether it says what changes, is for a reader.
 problems=0
 title_problem() { echo "- The title \"$title\" $1"; problems=1; }
 if [ "${#title}" -gt 60 ]; then
