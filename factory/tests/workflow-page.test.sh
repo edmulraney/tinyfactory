@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for workflow-page.sh: the words that link a workflow's page, where a person starts it (decisions A691a).
+# Tests for workflow-page.sh: the words that link a workflow's page, where a person starts it.
 . "$(dirname "$0")/helpers.sh"
 
 scenario "links the workflow's page in this repository, and says what starts it there"

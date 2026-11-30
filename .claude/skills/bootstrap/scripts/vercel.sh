@@ -33,14 +33,14 @@ NOTE
   echo "$created"
 fi
 
-# Web Analytics counts the visitors that the layout's Analytics component reports (decisions S644a).
-# Its switch takes the project's id, not its name (decisions S644b).
+# Web Analytics counts the visitors that the layout's Analytics component reports.
+# Its switch takes the project's id, not its name.
 if ! project=$(vc api "/v9/projects/$name" --raw 2>&1) || ! project_id=$(jq -er '.id' <<<"$project" 2>/dev/null); then
   echo "$project" >&2
   echo "vercel.sh: could not read the id of the Vercel project '$name' (GET /v9/projects/$name)." >&2
   exit 1
 fi
-# The switch is not in Vercel's documentation, so a refusal is the owner's one click and setup carries on (decisions S644b).
+# The switch is not in Vercel's documentation, so a refusal is the owner's one click and setup carries on.
 analytics=", Web Analytics on"
 if ! toggled=$(vc api "/web/insights/toggle?projectId=$project_id" -X POST --input - --raw <<<'{"value": true}' 2>&1) \
   || [ "$(jq -r '.value' <<<"$toggled" 2>/dev/null)" != true ]; then

@@ -92,7 +92,7 @@ The label accepted nothing, because this idea holds no proposal yet. It was take
   fi
 fi
 
-# Peta reads the product's usage as the latest weekly page shows the owner, which usage.sh wrote under this heading (decisions H666b).
+# Peta reads the product's usage as the latest weekly page shows the owner, which usage.sh wrote under this heading.
 weekly=""
 if page=$(gh api "repos/{owner}/{repo}/contents/metrics.md?ref=sessions" -H "Accept: application/vnd.github.raw" 2>&1); then
   weekly=$(awk '/^## / { inside = ($0 == "## Usage by week") } inside' <<<"$page")
@@ -109,7 +109,7 @@ mkdir -p "$(dirname "$file")"
   [ -z "$comments" ] || jq -r '"===== comment by \(.login), \(.at) =====\n\(.body)\n"' <<<"$comments"
   [ "$go" != true ] || printf '===== the `ready` label, added by %s =====\ngo\n' "$owner"
 } > "$file"
-# Its agents run on the second model while the first's limit holds it; a run whose model cannot be read starts on the first (decisions A663a).
+# Its agents run on the second model while the first's limit holds it; a run whose model cannot be read starts on the first.
 "$script_dir/usage-limit.sh" start "$issue" "Peta's run on this idea" >&2 || echo "#$issue: Peta's run on this idea runs on the first model." >&2
 echo "start=true" >> "$outputs"
 echo "started: the idea and $(grep -c '^===== comment by ' "$file" || true) comments are in $file"

@@ -26,7 +26,7 @@ live() {
 }
 
 # built_after_variables: production's newest deployment was built after every production variable last changed.
-# A deployment reads its variables when it is built (decisions S677d).
+# A deployment reads its variables when it is built.
 built_after_variables() {
   local built changed
   if ! built=$(vc api "/v6/deployments?projectId=$name&target=production&state=READY&limit=1" --raw 2>/dev/null | tail -1 \
@@ -49,7 +49,7 @@ if [ "$reported" = "$sha" ] && built_after_variables; then
   exit 0
 fi
 
-# github.sh pushed main before vercel.sh made the project, and Vercel deploys only a push it saw (decisions S677a).
+# github.sh pushed main before vercel.sh made the project, and Vercel deploys only a push it saw.
 deployment=$(jq -n --arg name "$name" --arg owner "$owner" --arg sha "$sha" \
   '{name: $name, project: $name, target: "production", gitSource: {type: "github", org: $owner, repo: $name, ref: "main", sha: $sha}}')
 if ! created=$(vc api /v13/deployments -X POST --input - --raw <<<"$deployment" 2>&1); then
@@ -60,7 +60,7 @@ fi
 echo "deploying main ($sha) to production: $(tail -1 <<<"$created" | jq -r '.inspectorUrl // empty' 2>/dev/null || true)"
 
 if ! "$PWD/factory/scripts/wait-for-deploy.sh" "$url" "$sha"; then
-  # A build may lack what a step still waiting for the owner sets, so setup lists that step instead (decisions S677b).
+  # A build may lack what a step still waiting for the owner sets, so setup lists that step instead.
   if [ -s "${SETUP_NEEDS_OWNER:-/dev/null}" ]; then
     echo "production did not report main's commit: the deployment runs again when you rerun setup after the steps above"
     exit 0
