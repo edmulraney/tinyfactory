@@ -10,8 +10,8 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 titled="Apply the review notes of week "
 die() { echo "$1" >&2; exit 1; }
 
-# The tickets a note may still join, oldest first (decisions A241b). Listed: a search would miss one seconds old.
-# collecting unflagged: only those not labelled needs-human, which wait for the owner (decisions A241f).
+# The tickets a note may still join, oldest first. Listed: a search would miss one seconds old.
+# collecting unflagged: only those not labelled needs-human, which wait for the owner.
 collecting() {
   local tickets in_flight held flagged=""
   [ "${1:-}" != unflagged ] || flagged=' and ([.labels[].name] | index("needs-human") == null)'
@@ -37,7 +37,7 @@ case "${1:-}" in
     ticket=$(sed -n 1p <<<"$tickets")
     made=""
     if [ -z "$ticket" ]; then
-      # The engineer is told here, in a ticket read once a week, not in a skill read on every build (decisions A241d).
+      # The engineer is told here, in a ticket read once a week, not in a skill read on every build.
       # It looks for a note's owner itself (decisions A453).
       body="## Change
 Apply the reviewers' notes: each is in a comment on this ticket headed by a reviewer's name and a pull request's number (\`factory/scripts/thread.sh <this ticket>\`); skip any other comment.
@@ -68,10 +68,10 @@ $notes"
     ;;
   start)
     tickets=$(collecting unflagged) || die "No build was started: the tickets that hold review notes could not be looked for."
-    # One build a week: a second ticket, made by two reviews seconds apart, takes the notes that come next (decisions A241f).
+    # One build a week: a second ticket, made by two reviews seconds apart, takes the notes that come next.
     ticket=$(sed -n 1p <<<"$tickets")
     [ -n "$ticket" ] || { echo "no ticket holds review notes that wait to be applied: nothing was started"; exit 0; }
-    # ready, as no build starts without it, and by number: a workflow's own token adding the label starts none (decisions A241c).
+    # ready, as no build starts without it, and by number: a workflow's own token adding the label starts none.
     if gh issue edit "$ticket" --add-label ready >/dev/null && gh workflow run implement.yml -f issue="$ticket" >/dev/null; then
       echo "started the build of issue #$ticket"
       exit 0

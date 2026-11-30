@@ -4,15 +4,15 @@
 set -euo pipefail
 
 main="${1:?Usage: checks-needed.sh <commit-of-main>}"
-# The root's three package files are what every check is run with, so they count as both (decisions H268b).
+# The root's three package files are what every check is run with, so they count as both.
 both='package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$'
-# What the app is built from, as needs-e2e.sh has it (decisions M75a, M165a), and the shared actions its checks are set up by (H268b).
+# What the app is built from, as needs-e2e.sh has it (decisions M75a, M165a), and the shared actions its checks are set up by.
 app="^(apps/|packages/|\.github/actions/|$both)"
 factory="^(factory/|\.claude/|\.github/|$both)"
 
 emit() { echo "$3" >&2; echo "app=$1"; echo "factory=$2"; exit 0; }
 
-# A read that fails runs every check, and the exit is still 0 (decisions H268c).
+# A read that fails runs every check, and the exit is still 0: a needless check costs minutes, and a wrongly skipped one lets a broken change merge.
 # No renames, so a moved file is listed under both its names: one moved out of the app changes the app too.
 # Paths as they are: git would put one with a letter outside ASCII in quotes, and it would match neither list.
 files=$(git -c core.quotePath=false diff --name-only --no-renames "$main" HEAD) \

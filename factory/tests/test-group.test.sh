@@ -135,7 +135,7 @@ expect_result 8 passed
 merge_on_github 8
 [ "$(tree)" = "$(tree_on_github)" ] || fail "expected the tested tree to hold nothing a check wrote"
 
-scenario "two changes to different lines of one workflow source are tested together, as git joins them (decisions W281a)"
+scenario "two changes to different lines of one workflow source are tested together, as git joins them"
 github_repo
 pull 7 factory/workflows/ci.yml --first-line "name: ci, as seven has it"
 pull 8 factory/workflows/ci.yml --last-line "  checks: as eight has it"

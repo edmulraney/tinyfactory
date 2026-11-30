@@ -35,7 +35,7 @@ This ticket keeps the \`ready\` label, and its build starts when $(sed -n 2p <<<
   gh issue comment "$issue" --body "$body" >/dev/null
 }
 
-# A run whose ticket no longer carries ready was overtaken by another start of it (decisions T269b).
+# A run whose ticket no longer carries ready was overtaken by another start of it.
 labels=$(gh issue view "$issue" --json labels --jq '[.labels[].name] | join(" ")') \
   || die "Issue #$issue was not started: its labels could not be read from GitHub. It keeps the ready label; take it off and add it again to start the build."
 case " $labels " in
@@ -77,7 +77,7 @@ if grep "^$issue " <<<"$in_flight" | grep -qv "left unfinished)$"; then
   refuse "issue #$issue is already in flight: $(grep "^$issue " <<<"$in_flight" | cut -d' ' -f2-)"
 fi
 
-# ready stays on, and start-waiting.sh starts the ticket when a place frees (decisions T64c, T269a).
+# ready stays on, and start-waiting.sh starts the ticket when a place frees (decisions T64c).
 taken=$(no_place "$in_flight")
 if [ -n "$taken" ]; then
   why=$(sed -n 1p <<<"$taken")
@@ -86,7 +86,7 @@ if [ -n "$taken" ]; then
   refuse "$why, so issue #$issue waits with ready until a place frees"
 fi
 
-# No build starts while the Claude usage limit holds every agent: ready stays on, and usage-limit.sh starts the ticket (decisions A231b).
+# No build starts while the Claude usage limit holds every agent: ready stays on, and usage-limit.sh starts the ticket.
 limit=$("$script_dir/usage-limit.sh" held) \
   || die "Issue #$issue was not started: whether the Claude usage limit holds every agent could not be read from GitHub. It keeps the ready label; take it off and add it again to start the build."
 if [ -n "$limit" ]; then

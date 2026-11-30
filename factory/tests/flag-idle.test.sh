@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for flag-idle.sh: a ticket in flight that nothing works on is flagged once (decisions T271a to T271d).
+# Tests for flag-idle.sh: a ticket in flight that nothing works on is flagged once.
 . "$(dirname "$0")/helpers.sh"
 . "$(dirname "$0")/sessions-remote.sh"
 export GITHUB_REPOSITORY=owner/repo
