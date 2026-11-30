@@ -1,0 +1,67 @@
+{
+  "pr": 802,
+  "issue": 801,
+  "facts": {
+    "pr": 802,
+    "issue": 801,
+    "title": "docs: Give the runner a README of its own",
+    "branch": "docs/801-runner-has-own-readme",
+    "outcome": "merged",
+    "merged_at": "2026-11-30T22:51:53Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 6.51,
+    "turns": 135
+  },
+  "lesson": {
+    "summary": "Nothing to do: Fred's rewrite of the Set line in `factory/free-tier/755.md` packed six ideas into one sentence and said `choose-runner` sends a job when GitHub refuses `choose-runner`. Adam caught it, one $0.93 fix round fixed it, and no earlier lesson has the same cause.",
+    "title": "",
+    "cause": "agent-ignored",
+    "detail": "Ticket #801 asked the free-tier entries to link to the new `factory/runner/README.md` and repeat none of it. In entry #755 only the Set line's first sentence repeated the README: how `pnpm runner` writes `AGENT_RUNNER_SEEN`. Fred did not delete that sentence. He rewrote the whole line as one sentence. Main's separate clause \"the agent job goes there whatever that age when GitHub refuses `choose-runner`\" became part of \"`choose-runner` … which sends the agent job … or when GitHub refuses `choose-runner`\". A job that never ran cannot send anything. Fred's own self-review subagent (A428a) flagged only the vague word \"fresh\". Fred put the number back inside the same sentence, which made it longer. A428a rules out a second self-review, so nobody read that fix until CI. CI's Adam failed it for write pattern 7 and for the changed meaning. Write pattern 7 is imported into every session, and Fred's skill says \"Take away before you add\", so Fred had both instructions and did not follow them. Fred split the line in one fix round. Both reviewers then passed it, and the pull request merged. The fix round accounts for about 10 of the 15 Actions minutes that #801 ran over its 60-minute budget. The rest was spent before the fix round.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/802",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46526515623",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46528904208",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46529458836",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46529797166",
+      "https://github.com/edmulraney/tinyfactory/issues/801"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None. The standard engineering solution for over-long sentences is a prose linter's sentence-length rule. A new check needs an earlier lesson with the same cause unless the run lost work or money, and this one lost neither. The reviewer meant to catch writing faults caught this one, and one fix round fixed it.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round: $0.93 of Claude usage (fred-fix $0.39, adam $0.31, ryan $0.23) and 135 seconds of sessions. About 10 billed Actions minutes: the fix job ran 2:29 and the second ci run's checks, e2e and review jobs ran 4:36, 0:07 and 1:00. The merge waited from Adam's FAIL at 22:40:22 to his PASS at 22:43:56.",
+      "minutes": 3.6,
+      "kind": []
+    },
+    "saves": "No change is proposed. A repeat would cost the same again: about $0.93, 135 seconds of sessions and 10 Actions minutes per fix round.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
