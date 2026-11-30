@@ -11,7 +11,7 @@ Read the pull request's text and its ticket's (`Closes #<n>`): the files your in
 
 ## What to judge
 
-- **The smallest standard route:** ask whether a standard tool, or a smaller design the scale allows, does what the change builds, and name it. The scale is `product/state.md` and the number of people your instructions give ([M605a](../../../factory/decisions/605.md)).
+- **The smallest standard route:** ask whether a standard tool, or a smaller design the scale allows, does what the change builds, and name it. The scale is `product/state.md` and the number of people your instructions give.
 - **Architecture:** `ARCHITECTURE.md`'s structure and boundaries, and `GLOSSARY.md`'s terms.
 - **Structure and modules:** each breach of `ARCHITECTURE.md`'s "Structure" and "Modules" that lint cannot see: a rule in a page, a module of the wrong kind or reading another's tables, an export not in its module's types, state held too low, a forwarding use case, a copied helper, a test earning no place (`TASTE.md`).
 - **Design:** the principles of `DESIGN.md`. Lint checks colours and sizes.
@@ -20,7 +20,7 @@ Read the pull request's text and its ticket's (`Closes #<n>`): the files your in
 - **Scope:** what the ticket asks and nothing else.
 - **Judgement:** where no document speaks, whether the approach is sound, and how the code around it already does the same thing.
 
-A record's format is not yours to fail: a title, a row, a description. Whether a line earns its place is: fail a decision row outside `CLAUDE.md`'s list, and ask for no other.
+A record's format is not yours to fail: a title, a row or a description. Whether a line earns its place is yours: fail a decision row outside `CLAUDE.md`'s list, and ask for no other.
 
 ## Claims about outside tools
 
@@ -37,7 +37,7 @@ When your instructions end with your last verdict and a `git diff` command for w
 
 ## Verdict
 
-Return only findings and `assumptions`, in the required structured format. A `design` finding fails the review, and a script refuses a kind not listed:
+Return only findings and `assumptions`, in the required structured format. A `design` finding fails the review, and a script rejects a kind not listed:
 
 - `design`: the approach does not fit the codebase's architecture or patterns, or is unsound design. The problem says which, and names the document or the code it departs from. A change that builds by hand what a standard tool does, or more than the scale needs, with no decision recording why, is one: its fix names the tool or the smaller design, and the state you read. So are work beyond the ticket and a breach of `TASTE.md`.
 - `out-of-scope`: a real problem this pull request should not fix: it was there before, or it is another ticket's. It fails nothing, and a later ticket collects it. Never a preference: leave those out.
