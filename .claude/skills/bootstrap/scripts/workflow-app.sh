@@ -41,7 +41,7 @@ variables=$(gh variable list -R "$repo" --json name --jq '.[].name') \
   || { echo "cannot read the variables of $repo: sign in to gh as an admin of the repo and re-run"; exit 1; }
 if [ "${FORCE:-}" != 1 ] && grep -qx WORKFLOW_APP_PRIVATE_KEY <<<"$secrets" \
   && grep -qx WORKFLOW_APP_CLIENT_ID <<<"$variables" && grep -qx WORKFLOW_APP_SLUG <<<"$variables"; then
-  slug=$(gh variable get WORKFLOW_APP_SLUG -R "$repo") || { echo "cannot read the variable WORKFLOW_APP_SLUG of $repo; re-run"; exit 1; }
+  slug=$(gh api "repos/$repo/actions/variables/WORKFLOW_APP_SLUG" --jq .value) || { echo "cannot read the variable WORKFLOW_APP_SLUG of $repo; re-run"; exit 1; }
   pass_ruleset "$slug"
   mark done "workflow app ok: secret WORKFLOW_APP_PRIVATE_KEY and variables WORKFLOW_APP_CLIENT_ID, WORKFLOW_APP_SLUG already set (FORCE=1 to replace them)"
   exit 0

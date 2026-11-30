@@ -182,6 +182,15 @@ expect_status 0
   || fail "expected the project's packageManager to be $package_manager, got $(jq -r .packageManager package.json)"
 expect_call "pnpm install"
 
+scenario 'gives a new project `pnpm runner`, with the script it runs and the Dockerfile that script builds'
+create_next_app_titled "Create Next App"
+run "$scaffold" demo
+expect_status 0
+runner=$(jq -r .scripts.runner package.json)
+[ "$runner" = factory/scripts/runner.sh ] || fail "expected the project's package.json to run factory/scripts/runner.sh as runner, got $runner"
+[ -x "$runner" ] || fail "expected the project to hold $runner, as a file it can run"
+[ -f factory/runner/Dockerfile ] || fail "expected the project to hold factory/runner/Dockerfile, which runner.sh builds"
+
 scenario "stops with a message when the registry cannot be read, and writes no package.json"
 create_next_app_titled "Create Next App"
 rm "$T/integrity"

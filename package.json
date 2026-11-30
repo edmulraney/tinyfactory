@@ -15,7 +15,8 @@
     "lint": "factory/scripts/check-inventory.sh && factory/scripts/check-decisions.sh && factory/scripts/check-free-tier.sh && factory/scripts/check-citations.sh && factory/scripts/check-rule-files.sh && factory/scripts/check-reference-feature.sh && factory/scripts/readme.sh > /dev/null && factory/scripts/check-action-pins.sh && factory/scripts/check-factory.sh",
     "typecheck": "node --check bin/tinyfactory.mjs",
     "test": "factory/scripts/test-factory.sh && pnpm -r test",
-    "build": "npm pack --dry-run"
+    "build": "npm pack --dry-run",
+    "runner": "factory/scripts/runner.sh"
   },
   "engines": {
     "node": ">=20"

@@ -135,7 +135,8 @@ if [ ! -f package.json ]; then
     "lint": "factory/scripts/check-inventory.sh && factory/scripts/check-decisions.sh && factory/scripts/check-free-tier.sh && factory/scripts/check-citations.sh && factory/scripts/check-rule-files.sh && factory/scripts/check-reference-feature.sh && factory/scripts/readme.sh > /dev/null && factory/scripts/check-factory.sh && factory/scripts/check-action-pins.sh && pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "test": "factory/scripts/test-factory.sh && pnpm -r test",
-    "test:e2e": "pnpm --filter web test:e2e"
+    "test:e2e": "pnpm --filter web test:e2e",
+    "runner": "factory/scripts/runner.sh"
   }
 }
 JSON
