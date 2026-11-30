@@ -58,7 +58,7 @@ if [ -z "$verdict" ] || [ -n "$long" ]; then
   else
     outcome=$("$script_dir/session-outcome.sh" "$file")
     cause=$(sed -n 's/^cause=//p' <<<"$outcome")
-    # A review the usage limit ended waits for the reset and not for a person; held, the call exits 1 (decisions A395c).
+    # A review the usage limit ended waits for the reset and not for a person; held, the call exits 1.
     resets=$(sed -n 's/^resets=//p' <<<"$outcome")
     if [ -n "$resets" ] && "$script_dir/usage-limit.sh" hold "$resets" >/dev/null; then
       "$script_dir/usage-limit.sh" wait "$pr" "${reviewer%% *}'s review" failed || exit 1

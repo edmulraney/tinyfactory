@@ -23,7 +23,7 @@ install_factory_files() {
   while IFS= read -r path; do
     case "$path" in '' | '#'*) continue ;; esac
     # A file the factory owns inside the app comes from this repo where it holds the app, and from
-    # the seeds where it holds none, as the repo the factory is published from does (decisions S420h).
+    # the seeds where it holds none, as the repo the factory is published from does.
     from="$factory_root"
     case "$path" in apps/*) [ -e "$factory_root/$path" ] || from="$templates" ;; esac
     if [ ! -e "$from/$path" ]; then
@@ -37,7 +37,7 @@ install_factory_files() {
       exit 1
     fi
     (cd "$from" && find "$path" -type f 2>/dev/null) | while IFS= read -r file; do
-      # It proves the package tinyfactory publishes, which no project does (decisions W501).
+      # It proves the package tinyfactory publishes, which no project does.
       [ "$file" != factory/workflows/scaffold.yml ] || continue
       if [ "$mode" = overwrite ] || [ ! -e "$file" ]; then
         mkdir -p "$(dirname "$file")"
@@ -204,7 +204,7 @@ PY
 }
 
 # A lint that passes shows no rule at work, so the rule that keeps a module behind its index.ts is
-# shown failing, on a page file that breaks it (decisions S570).
+# shown failing, on a page file that breaks it.
 prove_domain_import_rule() {
   local probe=apps/web/src/app/import-past-index.tsx output status=0
   printf 'import "@/domain/health/index.test";\n' > "$probe"

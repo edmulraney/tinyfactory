@@ -32,7 +32,7 @@ if [ "$mergeable" = CONFLICTING ]; then
     echo
   } >> "$out"
 fi
-# The test of a group ran in merge-group.yml, not in this pull request's ci run (decisions M455d).
+# The test of a group ran in merge-group.yml, not in this pull request's ci run.
 left_out=$("$(dirname "$0")/merge-queue.sh" removed "$pr" "$head") \
   || die "Could not read whether a merge left pull request #$pr out, so what there is to fix on it is not known."
 if [ -n "$left_out" ]; then

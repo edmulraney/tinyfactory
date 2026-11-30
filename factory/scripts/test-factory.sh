@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs the factory scripts' own tests, in factory/tests/*.test.sh, as the first part of `pnpm test`.
 # Usage: test-factory.sh [<commit-of-main>]   (from the repo root)
-#        Only the test files that the change since that commit can affect run (decisions H429a). With no commit,
-#        the commit is where the branch left origin/main. Every file runs when that cannot be worked out (H429d).
+#        Only the test files that the change since that commit can affect run. With no commit,
+#        the commit is where the branch left origin/main. Every file runs when that cannot be worked out.
 set -euo pipefail
 
 given="${1:-}"
@@ -20,10 +20,10 @@ if ! tests=$(git -c core.quotePath=false ls-files 'factory/tests/*.test.sh'); th
   exit 1
 fi
 
-# affected: prints the test files that the change since $main can affect (decisions H429a, H429b, H429e).
+# affected: prints the test files that the change since $main can affect.
 affected() {
   local names found before now boundary='A-Za-z0-9_-'
-  # What every test file is run by, or reads by its folder (decisions H429c).
+  # What every test file is run by, or reads by its folder.
   if grep -qE '^(factory/workflows/|\.github/|factory/scripts/test-factory\.sh$|pnpm-workspace\.yaml$)' <<<"$changed"; then
     echo "$tests"
     return 0

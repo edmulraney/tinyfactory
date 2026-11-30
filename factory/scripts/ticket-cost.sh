@@ -114,7 +114,7 @@ cost_of() {
     | ($facts.agents | map(select(.cost_usd != null))) as $read
     # A whole minute for each job, and one still running counted to now.
     # A job cancelled while it waited for a runner has a start and an end, and no runner: it is billed nothing.
-    # So is a job on a runner the owner keeps, which stays here for the time it ran (decisions H426).
+    # So is a job on a runner the owner keeps, which stays here for the time it ran.
     | [$jobs | split("\n")[] | select(. != "") | split("\t") | select(.[3] != "skipped" and .[1] != "" and .[5] != "0")
        | {run: .[0], kind: $kinds[.[4]], from: (.[1] | at), to: ((if .[2] == "" then now | todate else .[2] end) | at),
           own: (.[6] != "" and .[6] != "GitHub Actions")}

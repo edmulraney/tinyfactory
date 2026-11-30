@@ -22,7 +22,7 @@ echo "Building the runner's image"
 docker build --pull --quiet --tag "$image" "$here/../runner" >/dev/null
 container=(--cap-add NET_ADMIN --user root "$image" firewall)
 if ! docker run --rm "${container[@]}" true; then
-  # The owner takes the exposure manual-steps.md records over no runner at all (decisions A790b).
+  # The owner takes the exposure factory/runner/README.md records over no runner at all (decisions A790b).
   echo "Docker here cannot shut a runner's container out of private addresses and this machine, so an agent job can reach both." >&2
   container=("$image")
 fi

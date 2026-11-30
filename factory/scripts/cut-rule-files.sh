@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Files a ticket that cuts each rule file `main` holds over its word budget, labelled `ready` (decisions H476a).
+# Files a ticket that cuts each rule file `main` holds over its word budget, labelled `ready`.
 # Usage: cut-rule-files.sh                   after a merge. A file with such a ticket open gets no second, and the third
 #                                            for one file in a calendar month (UTC) is a proposal that waits for the owner
 #        cut-rule-files.sh count <yyyy-mm>   prints "<tickets> <file>" for each file such a ticket was opened for that month,
@@ -11,7 +11,8 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
 
 # opened <yyyy-mm>: the file of each such ticket the factory's two bots opened in that month, one a line, but one closed
-# as a duplicate (decisions H662). The title is as decisions H476e says.
+# as a duplicate (decisions H662). The title says "to budget": "to its budget" takes the longest past the 60
+# characters a ticket title may have.
 opened() {
   local titles
   titles=$(gh api --method GET "repos/{owner}/{repo}/issues" -f state=all -f labels=factory -f since="$1-01T00:00:00Z" -f per_page=100 --paginate \
@@ -52,7 +53,6 @@ while read -r words budget file; do
   fi
   proves="## How we will know it works
 \`pnpm lint\` passes, and prints no line saying that \`$file\` is over its budget."
-  # Decisions H476d.
   if [ "$(grep -cxF -- "$file" <<<"$before" || true)" -ge 2 ]; then
     # The first line says what a person must do.
     body="Choose one of the two below and edit \"Change\" to say which, then add the \`ready\` label: nothing is built until then.
@@ -72,7 +72,7 @@ $proves"
 \`$file\` holds $words words on \`main\`, and its budget in \`factory/rule-files.txt\` is $budget words. Cut the file to its budget: move what only some tasks need to the document those tasks read, and delete what no agent needs to do its work well, to avoid a mistake or to save tokens (the \`write\` skill, pattern 1). Do not raise the budget.
 
 $proves"
-    # ready at filing: start-waiting.sh, which ship.sh runs next, starts it in its turn (decisions H476c).
+    # ready at filing: start-waiting.sh, which ship.sh runs next, starts it in its turn.
     labels=(--label factory --label ready)
     failed="Could not file the ticket that cuts $file to its word budget; the next merge files it."
     filed="$file holds $words words and its budget is $budget: filed with ready, and its build starts when a place is free,"

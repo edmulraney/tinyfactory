@@ -17,7 +17,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 die() { echo "$1" >&2; exit 1; }
 
-# The pull request's newest record decides, and names the commit it was written for (decisions M455b).
+# The pull request's newest record decides, and names the commit it was written for.
 # The REST list names the account in full: `gh pr view` shortens it to a login a person could hold.
 newest() {
   local records
@@ -57,7 +57,7 @@ case "$action" in
     fi
     if [ "$started" -ne 0 ]; then
       group_page=$("$script_dir/workflow-page.sh" merge-group.yml)
-      # It keeps its place. The first line says what a person must do (decisions M455j).
+      # It keeps its place. The first line says what a person must do.
       body="Start the test of this pull request's group on $group_page. This pull request waits to merge, and that run tests and merges it.
 
 \`merge-group.yml\` could not be started.$(run_log)"

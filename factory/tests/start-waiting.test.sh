@@ -1024,7 +1024,7 @@ workflow="$root/factory/workflows/start-waiting.yml"
 grep -qF 'run: factory/scripts/start-waiting.sh' "$workflow" || fail "start-waiting.yml does not run start-waiting.sh"
 grep -A1 -F 'pull_request_target:' "$workflow" | grep -qxF '    types: [closed]' || fail "start-waiting.yml does not start when a pull request is closed"
 grep -qF "if: github.event.pull_request.user.login == 'claude[bot]' && " "$workflow" || fail "start-waiting.yml runs for a person's pull request, which held no place"
-# ship.sh runs both scripts after a merge with the button too, so a merged pull request must start neither here (decisions M435c).
+# ship.sh runs both scripts after a merge with the button too, so a merged pull request must start neither here.
 grep -qF "&& github.event.pull_request.merged == false" "$workflow" || fail "start-waiting.yml runs for a merged pull request, whose ticket ship.sh already starts"
 grep -qF 'ref: ${{ github.event.repository.default_branch }}' "$workflow" || fail "start-waiting.yml runs the pull request's copy of the script"
 grep -qF 'actions: write' "$workflow" || fail "start-waiting.yml may not start implement.yml"
@@ -1036,7 +1036,7 @@ scenario "start-waiting.yml runs rerun-refused.sh first, and start-waiting.sh ev
 steps=$(grep 'run: factory/scripts/' "$workflow" | sed 's/.*run: //' | tr '\n' ';')
 [ "$steps" = 'factory/scripts/trusted.sh "$SENDER";factory/scripts/rerun-refused.sh;factory/scripts/start-waiting.sh;' ] \
   || fail "expected trusted.sh, then rerun-refused.sh, then start-waiting.sh, got: $steps"
-# Not after the step that refuses an account that is not trusted (decisions W563c).
+# Not after the step that refuses an account that is not trusted.
 grep -B5 'run: factory/scripts/start-waiting.sh' "$workflow" | grep -qF "if: steps.trusted.outcome != 'failure' && !cancelled()" \
   || fail "expected the start-waiting.sh step to run after a failed step"
 

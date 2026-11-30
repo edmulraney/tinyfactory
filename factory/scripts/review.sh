@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# Runs a pull request's reviews as Claude sessions side by side, and posts each verdict after (decisions A427a, A541d).
+# Runs a pull request's reviews as Claude sessions side by side, and posts each verdict after.
 # Usage: review.sh context <pr-number>
 #          Writes what a reviewer reads from GitHub to $RUNNER_TEMP/github, as thread.sh prints it: the pull request's
 #          title, description, comments and reviews as pull-request.md, and the text and comments of each ticket it
-#          closes as ticket-<n>.md, with nothing an account that is not trusted wrote (decisions A563i, A563k).
+#          closes as ticket-<n>.md, with nothing an account that is not trusted wrote.
 #          Needs GH_TOKEN, to read. If GitHub cannot be read it exits 1 and leaves no folder.
 #        review.sh sessions <pr-number> <head-sha> <adam|ryan>... -- <arguments for each claude session>
 #          From a checkout of the base that holds the commit <head-sha>, whose files it puts outside that checkout,
 #          in $RUNNER_TEMP/pull-request, and what stale-documents.sh prints for it in $RUNNER_TEMP/stale-documents.txt.
 #          Each reviewer named is given <NAME>_PROMPT and <NAME>_SCHEMA, as ADAM_PROMPT.
 #          Needs `claude` with CLAUDE_CODE_OAUTH_TOKEN, and no GitHub token: with GH_TOKEN or GITHUB_TOKEN set, or
-#          a token in the checkout's git config, it starts no session and exits 1 (decisions A541d), with
+#          a token in the checkout's git config, it starts no session and exits 1, with
 #          workflow-behind.sh's sentence in a run whose ci.yml main no longer holds or is about to replace, which
-#          gives it a token as an earlier ci.yml did (decisions A541a). Keeps the transcripts in
+#          gives it a token as an earlier ci.yml did. Keeps the transcripts in
 #          $RUNNER_TEMP/reviews: each reviewer's last as <name>.json, one cut short under cut-short-sessions/.
 #          When no session could start it says why, and keeps none.
 #        review.sh verdicts <pr-number> <adam|ryan>...
@@ -69,7 +69,7 @@ work=$(mktemp -d) || {
   die "review.sh: could not make a folder to work in with mktemp, so no review ran and no verdict was posted."
 }
 trap 'rm -rf "$work"' EXIT
-# What a reviewer reads from GitHub, which a session has no token to ask (decisions A541d).
+# What a reviewer reads from GitHub, which a session has no token to ask.
 github="$temp/github"
 documents="$temp/stale-documents.txt"
 
@@ -91,7 +91,7 @@ if [ "$mode" = context ]; then
 fi
 
 if [ "$mode" = sessions ]; then
-  # A session reads files and the web, so text it reads could have it send out a token it can read (decisions A541d).
+  # A session reads files and the web, so text it reads could have it send out a token it can read (#541).
   reach=""
   [ -z "${GITHUB_TOKEN:-}" ] || reach="GITHUB_TOKEN is set"
   [ -z "${GH_TOKEN:-}" ] || reach="GH_TOKEN is set"
