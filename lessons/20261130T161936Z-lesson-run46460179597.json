@@ -1,0 +1,105 @@
+{
+  "pr": 746,
+  "issue": 719,
+  "facts": {
+    "pr": 746,
+    "issue": 719,
+    "title": "feat: give a product with accounts its account module",
+    "branch": "feat/719-account-module",
+    "outcome": "merged",
+    "merged_at": "2026-11-30T16:16:15Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "checks",
+        "times": 1
+      },
+      {
+        "job": "review",
+        "times": 5
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 5,
+        "assumptions": [
+          {
+            "assumes": "On Vercel, a proxy with `matcher: []` runs on no request. scaffold.yml checks this only under `next start` on the latest Next.js. Nothing checks Vercel's builder, and the Next.js docs say nothing about an empty matcher.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production would then redirect every signed-out visitor to /sign-in, which has no page yet. No check runs before that deploy."
+          },
+          {
+            "assumes": "On Vercel, a proxy with `matcher: []` runs on no request. scaffold.yml checks this under `next start` on the latest Next.js, but nothing checks Vercel's builder. The Next.js docs say nothing about an empty matcher.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production then redirects every signed-out visitor to /sign-in, which has no page yet, and no check runs before that deploy."
+          },
+          {
+            "assumes": "On Vercel, and on the latest Next.js that scaffold.sh installs, a proxy with matcher: [] runs on no request. Next.js docs say a missing matcher means every request, and say nothing about an empty one. S719f saw 16.4.6 alone.",
+            "if_wrong": "sign-in.sh pushes straight to main, and production redirects every signed-out visitor to /sign-in. No page exists there yet, so the home page breaks before any end-to-end test runs."
+          },
+          {
+            "assumes": "On the latest Next.js that scaffold.sh installs, and on Vercel, a proxy with `matcher: []` runs on no request. S719f saw this on 16.4.6 only. The Next.js docs say nothing about an empty matcher.",
+            "if_wrong": "sign-in.sh pushes straight to main, and production redirects every signed-out visitor to /sign-in, where no page exists yet. scaffold.yml's build would not show it."
+          },
+          {
+            "assumes": "On the latest Next.js that scaffold.sh installs, and on Vercel, a proxy with `matcher: []` runs on no request. S719f saw this only on 16.4.6, and the Next.js docs say nothing about an empty matcher.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production then redirects every signed-out visitor to /sign-in, which has no page yet. Locally, scaffold.yml's curl check catches it, but Vercel's builder is never tested."
+          }
+        ]
+      },
+      "ryan": {
+        "pass": 3,
+        "carried": 0,
+        "fail": 3,
+        "assumptions": [
+          {
+            "assumes": "The latest Next.js that scaffold.sh installs, and Vercel's builder, still run a proxy with `matcher: []` on no request. S719f saw this only on 16.4.6. I did not check it on a newer version.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production then redirects every signed-out visitor to /sign-in, a page that does not exist yet, and no check runs before production does."
+          },
+          {
+            "assumes": "The pinned @neondatabase/auth@0.7.0-beta's createNeonAuth returns getSession() as {data,error} and middleware({loginUrl}) as a request handler. I confirmed only that the version and its ./next/server export exist.",
+            "if_wrong": "A project's sign-in would read every visitor as signed out, or its proxy would fail. The unit tests mock the SDK, so they would not show it."
+          },
+          {
+            "assumes": "Vercel's builder runs a proxy with `matcher: []` on no request. scaffold.yml now proves this for `next start` on the latest Next.js, but not on Vercel. I did not check Vercel.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production then sends every visitor to /sign-in, a page that does not exist yet, and no check runs before that deploy."
+          },
+          {
+            "assumes": "Vercel's builder runs a proxy with `matcher: []` on no request. scaffold.yml proves this for `next start` on the latest Next.js, but not on Vercel. I did not check Vercel.",
+            "if_wrong": "sign-in.sh pushes the proxy straight to main. Production then sends every visitor to /sign-in, a page that does not exist yet, and no check runs before that deploy."
+          }
+        ]
+      }
+    },
+    "cost_usd": 8.58,
+    "turns": 205
+  },
+  "lesson": {
+    "summary": "Nothing to change. In #746, rounds 3 to 5 found one fact going stale in four places, one place per round. The fact was that every template reaches every project, and the new `templates/accounts/` folder made it false. Each round cost about $1.50 of review, with no stop and no earlier lesson of the same cause.",
+    "title": "",
+    "cause": "agent-ignored",
+    "detail": "The owner opened #746 by hand, so no Fred session is in the facts. Round 1 found real code faults: an unused SIGN_IN_PATH export, and sign-in.sh re-copying the module and pushing from a branch other than main. Round 2 found two documents the change left behind: manual-steps.md and the template ARCHITECTURE.md. Rounds 3 to 5 were all one fact: \"every template reaches every project\". After `templates/accounts/` was added, ARCHITECTURE.md:29, bootstrap SKILL.md:30 and CLAUDE.md:64 all made that fact false. Each round found one more place, and no push fixed all of them at once. Round 5 (442620a) only rewrote decision rows and answered neither open finding, so both reviewers failed it again with the same findings. factory/scripts/stale-documents.sh did not list these lines. It looks only for files that were changed or removed, and these lines name no such file; they speak about the `templates/` folder, which only gained files. Widening the script to every line that names a folder with new files would flag most lines that mention `templates/`. A search for the changed fact before pushing was enough, as CLAUDE.md's \"docs move with the code\" already asks. The factory handled it well: reviewers kept failing until every line was true, and the change merged with no owner round and no lost work. The three 2-turn reviewer sessions of 4 to 5 seconds report a cost close to the session before them ($0.88 after $0.84, $0.70 after $0.66, $0.44 after $0.41). This looks like a resumed session reporting its running total, so the facts' $8.58 may count about $2.0 twice.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/746",
+      "https://github.com/edmulraney/tinyfactory/issues/719"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. The standard solution is to search for every statement of a fact you change before pushing. CLAUDE.md and TASTE.md already ask for that. stale-documents.sh cannot cover a fact about a folder that only gained files without flagging most lines that name the folder. No earlier lesson has this cause, and the run lost no work and did not stop, so no check or skill rule is justified.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Review rounds 3 to 5 (runs 46454611647, 46455882677, 46456376717) took 8 sessions. Together they cost about $4.38 as the facts report it, about $2.8 if the resumed sessions' running totals are counted once, and 392 seconds. Checks failed once. Fix rounds: 0. Owner rounds: 0.",
+      "minutes": 6.5,
+      "kind": []
+    },
+    "saves": "Fixing all four places that stated the fact in round 3's push would have saved rounds 4 and 5: about $2.45 and 238 seconds of review, as the facts report them.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
