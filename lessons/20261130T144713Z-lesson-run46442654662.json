@@ -1,0 +1,62 @@
+{
+  "pr": 725,
+  "issue": 721,
+  "facts": {
+    "run": 46440751305,
+    "workflow": "fix",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46440751305",
+    "conclusion": "success",
+    "pr": 725,
+    "issue": 721,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.29,
+    "turns": 10,
+    "changed_by": {
+      "pr": 586,
+      "issue": 584,
+      "title": "chore: bring the factory's files up to date",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "fix",
+        "step": "Save the session transcript",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The fix workflow's changed \"Save the session transcript\" step did what pull request #586 claimed: the session was not cut short, so it saved the first session's file as pr-725/20261130T143743Z-fred-fix-run46440751305.json. The cut-short branches did not run.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "Pull request #586 changed the transcript step in the fix workflow. The step now saves the execution file of the last session that began, chosen by each cut-short check's `continue` output, where it used to take the last file any session named. In run 46440751305 the cut-short check logged \"not continued: a fix was pushed to pull request #725\". The step therefore passed the first session's execution file to save-session.sh, which logged \"saved fred-fix session as pr-725/20261130T143743Z-fred-fix-run46440751305.json\". That 109 KB file is present in the session archive. The step succeeded, and so did the run (10 turns, $0.29, 52 seconds). The branches that run after a time-limit kill did not run here, so this run neither confirms nor refutes them.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46440751305",
+      "https://github.com/edmulraney/tinyfactory/pull/586",
+      "https://github.com/edmulraney/tinyfactory/pull/725"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "None: the changed step succeeded, and the run cost $0.29 over 52 seconds for a fix that was pushed.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: there was no fault to prevent.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
