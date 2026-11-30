@@ -75,7 +75,7 @@ expect_status 0
 expect_calls 1 "gh issue create"
 expect_call 'gh issue create --title Cut `TASTE.md` to budget --label factory --label ready --body ## Change'
 expect_call '`TASTE.md` holds 701 words on `main`, and its budget in `factory/rule-files.txt` is 700 words.'
-expect_call 'move what only some tasks need to the document those tasks read, and delete what no agent needs to do its work well, to avoid a mistake or to save tokens (`TASTE.md`, "Writing"). Do not raise the budget.'
+expect_call 'move what only some tasks need to the document those tasks read, and delete what no agent needs to do its work well, to avoid a mistake or to save tokens (the `write` skill, pattern 1). Do not raise the budget.'
 expect_output "TASTE.md holds 701 words and its budget is 700: filed with ready, and its build starts when a place is free, https://github.com/owner/myapp/issues/30"
 expect_buildable 30
 expect_nothing_left

@@ -149,7 +149,7 @@ The build ended with no pull request ready for review: $cause. $message$run_link
         || echo "Issue #$number gave its place back, and the tickets that wait with ready were not all started; each is started when a place next frees." >&2 ;;
     *) echo "no waiting ticket was started: its build could end the same way" ;;
   esac
-  # So that a retro learns from it, unless its session would meet the same limit (decisions A231c).
+  # So that a retro learns from it, unless its session would meet the same limit.
   [ "$ended" = usage_limit ] && [ "$kept" != lost ] && exit 0
   exit 1
 fi
@@ -162,7 +162,7 @@ if [ -n "$until" ] && [ "$kept" != branch ]; then
     || die "The fix round on pull request #$number pushed nothing ($cause), and its place could not be kept: after $until, start a new fix round on $fix_page."
   if [ -n "$waits" ]; then
     echo "the fix round pushed nothing: $cause; $waits"
-    # Work lost is the factory's failure (decisions A231c).
+    # Work lost is the factory's failure.
     [ "$kept" != lost ]
     exit
   fi
@@ -211,5 +211,5 @@ if [ "$ended" = completed ] && [ "$kept" != lost ] && [ "$asks_person" = true ] 
   gh workflow run retro.yml -f pr="$number" >/dev/null \
     || die "The fix round on pull request #$number pushed nothing and a person was asked, but the retro could not be started."
 fi
-# Any ending but the engineer's own or the usage limit's, and any work lost, is the factory's failure (decisions A231c).
+# Any ending but the engineer's own or the usage limit's, and any work lost, is the factory's failure.
 { [ "$ended" = completed ] || [ "$ended" = usage_limit ]; } && [ "$kept" != lost ]

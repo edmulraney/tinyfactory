@@ -38,14 +38,14 @@ if [ "$rewritten" = true ] && rewrite=$("$script_dir/retro-lesson.sh" "$transcri
   lesson="$work/lesson.json"
 fi
 
-# A lesson below the bar is saved and files nothing (decisions A223a).
+# A lesson below the bar is saved and files nothing.
 body=$("$script_dir/retro-proposal.sh" "$lesson")
 [ -n "$body" ] || exit 0
 
 held=$(jq -r '.lesson.held_by // 0 | if type == "number" then floor else 0 end' "$lesson") \
   || die "The ticket the lesson in $saved names could not be read, so nothing is filed."
 
-# Only a ticket the list holds is believed: a wrong number, or a list never read, files as before (decisions A218b).
+# Only a ticket the list holds is believed: a wrong number, or a list never read, files as before.
 if [ "$held" -gt 0 ]; then
   if jq -e --argjson n "$held" 'any(.[]; .number == $n)' "$tickets" >/dev/null 2>&1; then
     note=$(jq -r '
@@ -92,7 +92,7 @@ if [ "$check" -eq 1 ] && [ -n "$problems" ]; then
   session=""
   if [ "$rewritten" = false ] && [ -n "$transcript" ]; then
     outcome=$("$script_dir/session-outcome.sh" "$transcript")
-    # A session out of turns or over the usage limit is not continued (decisions A231a).
+    # A session out of turns or over the usage limit is not continued.
     case "$(sed -n 's/^ended=//p' <<<"$outcome")" in
       none | max_turns | usage_limit) ;;
       *) session=$(sed -n 's/^session=//p' <<<"$outcome") ;;
@@ -119,7 +119,7 @@ elif [ "$check" -ne 0 ]; then
   die "The proposal of the lesson in $saved could not be checked against the ticket template, so nothing is filed. The lesson is saved."
 fi
 
-# `retro` stays for good (decisions T218). Until setup has made the labels GitHub refuses them (decisions A85b).
+# `retro` stays for good. Until setup has made the labels GitHub refuses them (decisions A85b).
 labels=(--label factory --label proposal --label retro)
 # A ticket flagged for a person says first what they must do (decisions A371a), and no build of it is started here.
 flagged="Add the \`ready\` label to have this proposal built, or close it: nothing is built until then.

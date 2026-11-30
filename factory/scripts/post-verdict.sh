@@ -7,9 +7,9 @@ set -euo pipefail
 
 reviewer="$1"; pr="$2"; file="${3:-}"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
-# The action gives no verdict for a session it counts past `--max-turns` (decisions A199).
+# The action gives no verdict for a session it counts past `--max-turns`.
 OUTPUT=$("$script_dir/review-verdict.sh" "$file"); export OUTPUT
-# A reviewer gives its own kinds, or those from before the install (decisions A256a, A256e).
+# A reviewer gives its own kinds, or those from before the install.
 case "$reviewer" in
   Ryan*) own=bug ;;
   Adam*) own=design ;;
@@ -19,7 +19,7 @@ case "$reviewer" in
     echo "post-verdict.sh: the reviewer is Ryan or Adam, and \"$reviewer\" is neither, so its kinds of finding are not known. Nothing was posted." >&2
     exit 1 ;;
 esac
-# These kinds never fail (decisions A182a, A256d).
+# These kinds never fail (decisions A182a).
 passing='.kind == "out-of-scope" or .kind == "note"'
 # A kind that is not the reviewer's is its own text, so it is never printed (decisions A182c).
 state=$(jq -r --arg own "$own" '
@@ -36,7 +36,7 @@ case "$state" in
   pass|fail) verdict=$state; long=$("$script_dir/long-fields.sh") ;;
   "unkind "*) unkind=${state#unkind } ;;
 esac
-# No verdict, or one refused for being over a limit, has not failed the pull request (decisions A169b, A224a).
+# No verdict, or one refused for being over a limit, has not failed the pull request (decisions A169b).
 if [ -z "$verdict" ] || [ -n "$long" ]; then
   # Asked before anything is written; not for a refused verdict, whose reviewer ran so had its token (decisions A142c).
   behind=""
@@ -76,7 +76,7 @@ $message"
   exit 1
 fi
 
-# A run whose workflow is from before the install still returns `unverified`, in its three parts (decisions A224b).
+# A run whose workflow is from before the install still returns `unverified`, in its three parts.
 assumptions=$(jq -c '.assumptions // [(.unverified // [])[] | {assumes: .claim, if_wrong: .risk}]' <<<"$OUTPUT")
 
 # The findings $1 chooses, numbered from 1, each blocking one led by its kind.
@@ -115,7 +115,7 @@ notes=$(findings "$passing")
 } | sed 's/@claude/claude/g' > "${RUNNER_TEMP:-/tmp}/verdict.md"   # a stray mention would start another agent run
 
 gh pr comment "$pr" --body-file "${RUNNER_TEMP:-/tmp}/verdict.md"
-# Nothing else acts on these, and ones that could not be kept fail no review (decisions A241a).
+# Nothing else acts on these, and ones that could not be kept fail no review.
 [ -z "$notes" ] || "$script_dir/review-notes.sh" keep "$reviewer" "$pr" <<<"$notes" \
   || echo "$reviewer: the review stands; its notes are only in its comment on pull request #$pr."
 [ "$verdict" = pass ]

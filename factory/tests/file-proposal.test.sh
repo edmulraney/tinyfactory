@@ -473,7 +473,7 @@ expect_status 1
 expect_output "could not be checked against the ticket template, so nothing is filed. The lesson is saved."
 expect_no_call "gh issue create"
 
-# The workflow's schema, its steps and what the skill tells the agent are kept alike here (decisions A218a).
+# The workflow's schema, its steps and what the skill tells the agent are kept alike here.
 workflow="$root/factory/workflows/retro.yml"
 schema=$(sed -n "s/^  LESSON_SCHEMA: '\(.*\)'$/\1/p" "$workflow")
 skill="$root/.claude/skills/retro/SKILL.md"

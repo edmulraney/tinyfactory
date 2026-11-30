@@ -41,7 +41,7 @@ Every decision in the record (`decisions.md`) should follow from one of these. W
 
 ## What the factory measures
 
-Seven measures judge a change to the factory. Each merge records its ticket's ([M246](decisions/246.md)); `factory/scripts/measures.sh --week 2026-W47`, or `--month 2026-11`, prints them.
+Seven measures judge a change to the factory. Each merge records its ticket's; `factory/scripts/measures.sh --week 2026-W47`, or `--month 2026-11`, prints them.
 
 | Measure | What it is for |
 |---|---|

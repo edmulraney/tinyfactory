@@ -126,7 +126,7 @@ merge() {
       return 1
     fi
     tries=$((tries + 1))
-    # --match-head-commit: merge exactly what was checked and reviewed, never a later push (decisions M12).
+    # --match-head-commit: merge exactly what was checked and reviewed, never a later push.
     if response=$(gh pr merge "$pr" --squash --delete-branch --match-head-commit "$head" 2>&1); then
       called=yes
       commit=$(retry gh pr view "$pr" --json mergeCommit --jq '.mergeCommit.oid // ""') || commit=""
@@ -224,7 +224,7 @@ Not merged: $why. It gets no fix round, because $person."
   fi
 }
 
-# From here they are merged: every step is tried, and what did not finish is kept for one comment each (decisions M14).
+# From here they are merged: every step is tried, and what did not finish is kept for one comment each.
 unfinished() { echo "- $2" >> "$state/$1.incomplete"; echo "did not finish for pull request #$1: $2" >&2; }
 of() { cat "$state/$1.$2" 2>/dev/null || true; }
 
@@ -276,7 +276,7 @@ else
     exit "$status"
   fi
 
-  # Since the group was begun its owner may have sent one back, or its engineer pushed to it (decisions M12).
+  # Since the group was begun its owner may have sent one back, or its engineer pushed to it.
   waiting=$(retry "$script_dir/merge-queue.sh" list) \
     || none_merged "GitHub did not say which pull requests still wait to merge, so whether its owner has sent it back since its group was begun is not known"
   still_waits() { grep -qxF "${1%%:*} ${1#*:}" <<<"$waiting"; }
@@ -371,12 +371,12 @@ done
 "$script_dir/cut-rule-files.sh" \
   || echo "Not every rule file over its word budget got its ticket (\`cut-rule-files.sh\` failed); the next merge files it." >&2
 
-# The places these merges freed go to tickets that wait (decisions T269a), one that comes after a merged ticket
+# The places these merges freed go to tickets that wait, one that comes after a merged ticket
 # included: GitHub may still list that one as open (decisions T339f).
 # shellcheck disable=SC2086
 "$script_dir/start-waiting.sh" $closed || unfinished "$last" "the tickets that wait with \`ready\` were not all started (\`start-waiting.sh\` failed); each is started when a place next frees"
 
-# Started here because this already runs after every merge (decisions A185b).
+# Started here because this already runs after every merge.
 "$script_dir/first-runs.sh" || unfinished "$last" "a retro was not started for every first run of a changed workflow (\`first-runs.sh\` failed)"
 
 changed_workflows=""
@@ -393,10 +393,10 @@ for pr in $shipped; do
     unfinished "$pr" "the fix rounds could not be counted, so no retro was started"
   fi
 
-  # Before the wait for production, as it does not depend on the deploy (decisions M14).
+  # Before the wait for production, as it does not depend on the deploy.
   "$script_dir/apply-setup.sh" "$pr" ${commit:+"$commit"} || unfinished "$pr" "the changes to setup scripts, if there were any, could not be applied (\`apply-setup.sh\` failed)"
 
-  # A merged revert reopens the ticket it took back (decisions T19a).
+  # A merged revert reopens the ticket it took back.
   [ -z "$issue" ] || "$script_dir/revert.sh" shipped "$issue" "$pr" \
     || unfinished "$pr" "if this pull request took a ticket back, that ticket was not reopened as \`reverted\` (\`revert.sh\` failed)"
 
@@ -443,7 +443,7 @@ fix_conflicting() {
           echo "pull request #$number conflicts with $base as GitHub merges it, and waits to merge: the test of its group says whether it fits; no fix round is started"
           continue
         fi
-        # Three rounds used (decisions A5), or a conflict round run at this head (A124g): a start would only be refused.
+        # Three rounds used, or a conflict round run at this head (A124g): a start would only be refused.
         if ! rounds=$("$script_dir/fix-rounds.sh" "$number") || ! before=$("$script_dir/fix-rounds.sh" "$number" conflict "$head"); then
           result=1
         elif [ "$rounds" -ge 3 ]; then
@@ -510,7 +510,7 @@ for pr in $shipped; do
     unfinished "$pr" "the deploy check: production at $PRODUCTION_URL did not report ${live:0:7} within 10 minutes. Check the Vercel deployment"
   fi
 
-  # Decisions M221a, M221b, M246.
+  # Missing figures fail nothing: a failed merge job starts a retro.
   if [ -n "$issue" ]; then
     if figures=$("$script_dir/ticket-cost.sh" --json "$pr"); then
       "$script_dir/measures.sh" record <<<"$figures" || echo "the measures of ticket #$issue were not recorded" >&2

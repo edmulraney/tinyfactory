@@ -299,6 +299,7 @@ while IFS='|' read -r kind path; do
   expect_held "$kind: $path"
 done <<'EOF'
 the product's bar|TASTE.md
+the product's bar|.claude/skills/write/SKILL.md
 the product's bar|DESIGN.md
 the product's bar|apps/web/src/app/globals.css
 the product's bar|apps/web/components.json

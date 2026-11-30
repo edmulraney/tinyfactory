@@ -20,9 +20,9 @@ retry git fetch --quiet ${whole[@]+"${whole[@]}"} origin "refs/pull/$pr/head" \
 # A moved file is listed at the path it left too: to the installer, a workflow moved away is a workflow change.
 base=$(git merge-base HEAD "$head") && files=$(git diff --no-renames --name-only "$base" "$head") \
   || not_merged "Git could not list the files this pull request changes, so whether it needs a person is not known"
-# Any end of protected-paths.sh but a clean "none" is a change to the factory's files (decisions M2).
+# Any end of protected-paths.sh but a clean "none" is a change to the factory's files.
 if protected=$("$script_dir/protected-paths.sh" <<<"$files"); then touches=false; else touches=true; fi
-# The installer that runs is the installed copy, and an older one refuses what nobody approved (decisions W272c).
+# The installer that runs is the installed copy, and an older one refuses what nobody approved.
 behind=false
 if grep -q '^factory/workflows/' <<<"$files" \
     && ! cmp -s factory/workflows/install-workflows.yml .github/workflows/install-workflows.yml; then
@@ -106,7 +106,7 @@ if [ "$touches" = true ]; then
   factory=false
   [ -z "$issue" ] || factory=$(retry gh issue view "$issue" --json labels --jq '[.labels[].name] | index("factory") != null') \
     || not_merged "GitHub did not return the labels of ticket #$issue, so whether it is a \`factory\` ticket, which may change the factory's files, is not known"
-  # Decisions M272c.
+  # Only a `factory` ticket may change the factory's files, and nothing but this hold enforces it.
   [ "$factory" = true ] || { hold="changes files only a \`factory\` ticket may change, and it closes none"; shown="$protected"; }
 fi
 if [ -z "$hold" ]; then
@@ -139,7 +139,7 @@ if [ -z "$hold" ] && [ "$sent_back" != true ]; then
 fi
 
 # Each reviewer's latest verdict counts, and its list is the hidden last line of it.
-# A verdict from before the install holds `unverified` claims in three parts (decisions A224b).
+# A verdict from before the install holds `unverified` claims in three parts.
 # A verdict is the factory's own comment, and the REST list names its account in full (decisions U563l).
 verdicts=$(retry gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
     --jq '.[] | select(.user.login == "github-actions[bot]") | {body: (.body // "")}') \

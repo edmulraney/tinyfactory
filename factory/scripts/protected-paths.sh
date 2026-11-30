@@ -3,7 +3,7 @@
 # Usage: protected-paths.sh   (changed file paths on stdin)
 set -euo pipefail
 
-# The merge gate runs main's copy of this list (decisions M2); owner-decides.sh holds the product's bar (M272f).
+# The merge gate runs main's copy of this list; owner-decides.sh holds the product's bar.
 protected='^(\.claude|\.github|factory)/'
 hits=$(grep -E "$protected" || true)
 [ -z "$hits" ] && exit 0

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stops a pull request that has used its three fix rounds (decisions A5): flags it and its ticket, and starts a retro.
+# Stops a pull request that has used its three fix rounds: flags it and its ticket, and starts a retro.
 # Usage: stop-fix-rounds.sh <pr-number>
 #        Needs GH_TOKEN (pull-requests, issues and actions: write) and flag-ticket.sh.
 #        A call to GitHub that fails stops it with a message and exit 1.

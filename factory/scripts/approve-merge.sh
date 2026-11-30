@@ -23,7 +23,7 @@ not_passed() {
   exit 0
 }
 
-# The run that judges the commit is never one that was skipped (decisions M205).
+# The run that judges the commit is never one that was skipped.
 run=$(retry "$script_dir/ci-run.sh" "$head" databaseId,conclusion) \
   || not_merged "GitHub did not return the checks for ${head:0:7}, so nothing shows they passed"
 id="${run%% *}"; checks="${run#* }"

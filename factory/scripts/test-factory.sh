@@ -57,7 +57,7 @@ affected() {
 }
 if [ -z "$main" ]; then
   echo "test-factory.sh found no commit that this branch shares with origin/main, so every test file runs."
-# Read as checks-needed.sh reads them (decisions H268d), with what the working tree holds uncommitted (H596a).
+# Read as checks-needed.sh reads them, with what the working tree holds uncommitted (decisions H596a).
 elif ! changed=$(git -c core.quotePath=false diff --name-only --no-renames "$main" \
   && git -c core.quotePath=false ls-files --others --exclude-standard); then
   echo "test-factory.sh could not work out which test files the change since $main can affect, so every test file runs."
@@ -71,7 +71,7 @@ else
   echo "test-factory.sh could not work out which test files the change since $main can affect, so every test file runs."
 fi
 
-# As many files at once as the machine has processors, each writing to a file of its own (decisions H249a, H249b).
+# As many files at once as the machine has processors, each writing to a file of its own.
 if ! processors=$(getconf _NPROCESSORS_ONLN); then
   echo "test-factory.sh could not read how many processors the machine has with getconf, so no test was run."
   exit 1
@@ -96,7 +96,7 @@ if [ -n "$numbered" ] && ! printf '%s' "$numbered" | xargs -P "$processors" -n 2
   echo "test-factory.sh could not run the test files with xargs, so their tests are not counted as passed."
   exit 1
 fi
-# Read back in the order listed, so a failure reads as it did when the files ran in turn (decisions H249c).
+# Read back in the order listed, so a failure reads as it did when the files ran in turn.
 number=0
 for file in $tests; do
   number=$((number + 1))

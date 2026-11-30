@@ -17,10 +17,10 @@ An agent builds exactly what the ticket says. Never edit one that is `in-progres
 8. **Validate:** `factory/scripts/check-ticket.sh <number>`, and fix what it reports.
 9. Tell the user the number. It is built when it gets `ready`.
 
-A request the factory cannot build waits in the backlog, linked to the `factory` ticket you file to make it possible ([T33f](../../../factory/decisions/33.md)).
+A request the factory cannot build waits in the backlog, linked to the `factory` ticket you file to make it possible.
 
-An agent nobody asked files a ticket only for a defect it saw happen, with a link to the run or output that shows it: an idea or a risk is not filed ([T223](../../../factory/decisions/223.md)). A retro's proposal has its own bar, in the `retro` skill.
+An agent nobody asked files a ticket only for a defect it saw happen, with a link to the run or output that shows it: an idea or a risk is not filed. A retro's proposal has its own bar, in the `retro` skill.
 
 ## A proof ticket
 
-For what only a later run can show. The owner or the session driving the backlog files it after the merge, never an engineer ([T170](../../../factory/decisions/170.md)). A changed workflow's first run needs none: a retro looks at it ([T185](../../../factory/decisions/185.md)). Title: "Confirm" and what the run will show, in the title format. Body: the pull request that left it, what to look for and in which run. Label `proof` alone, and skip step 8, which refuses it. The owner closes it once the run has been seen.
+For what only a later run can show. The owner or the session driving the backlog files it after the merge, never an engineer ([T170](../../../factory/decisions/170.md)). A changed workflow's first run needs none: a retro looks at it. Title: "Confirm" and what the run will show, in the title format. Body: the pull request that left it, what to look for and in which run. Label `proof` alone, and skip step 8, which refuses it. The owner closes it once the run has been seen.

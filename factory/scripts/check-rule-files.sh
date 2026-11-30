@@ -57,7 +57,7 @@ while IFS= read -r line || [ -n "$line" ]; do
     echo "$words $budget $file"
   # More than a fifth over fails; less merges, and a ticket cuts the file afterwards (decisions H172b, H476a).
   elif [ $((words * 5)) -gt $((budget * 6)) ]; then
-    echo "$file: it holds $words words and its budget is $budget, and lint fails a file more than a fifth over its budget. Cut it: a line stays only when an agent needs it to do its work well, to avoid a mistake or to save tokens (TASTE.md)"
+    echo "$file: it holds $words words and its budget is $budget, and lint fails a file more than a fifth over its budget. Cut it: a line stays only when an agent needs it to do its work well, to avoid a mistake or to save tokens (the write skill, pattern 1)"
     failed=1
   else
     echo "$file: it holds $words words and its budget is $budget. This fails nothing: once the pull request merges, the factory files a ticket that cuts the file to its budget"

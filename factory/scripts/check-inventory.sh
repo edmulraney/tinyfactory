@@ -15,7 +15,7 @@ unlisted() {
 factory_files=$(git ls-files factory) || unlisted "files in factory/"
 documents=$(git ls-files '*.md') || unlisted "Markdown files"
 
-# A factory file the manifest lists, and a root document that is a seed (decisions H1).
+# A factory file the manifest lists, and a root document that is a seed.
 strays=""
 while IFS= read -r file; do
   [ -n "$file" ] || continue
@@ -124,7 +124,7 @@ if [ -n "$differing" ]; then
           "$installed/$1" "$branch" "$recent" "$branch"
         exit 1
       fi
-      # Asked of git, not searched for in a list of main's commits (decisions W187).
+      # Asked of git, not searched for in a list of main's commits.
       git merge-base --is-ancestor "$made_with" "$tip" 2>/dev/null || made_with=none
     fi
     [ "$made_with" != none ] || return 1

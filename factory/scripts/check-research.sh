@@ -7,7 +7,7 @@ set -euo pipefail
 problems=0
 problem() { echo "$1"; problems=1; }
 
-# read_check <line>: sets `quoted`, `path` and `min_files`, or fails when no script can run the line (decisions T33c).
+# read_check <line>: sets `quoted`, `path` and `min_files`, or fails when no script can run the line.
 read_check() {
   quoted=$(grep -oE '`[^`]+`' <<<"$1" | sed 's/^`//; s/`$//' || true)
   path=$(head -n 1 <<<"$quoted")
@@ -20,7 +20,7 @@ read_check() {
   fi
 }
 
-# check-ticket.sh asks this before a build, so the two never disagree (decisions T33g).
+# check-ticket.sh asks this before a build, so the two never disagree.
 if [ "${1:-}" = "--runnable" ]; then
   while IFS= read -r check; do
     [ -z "$check" ] || read_check "$check" || true
@@ -33,7 +33,7 @@ issue="${1:?Usage: check-research.sh <issue-number> [pr-number]}"; pr="${2:-}"
 json=$(gh issue view "$issue" --json body,labels) \
   || { echo "Could not read issue #$issue from GitHub, so its research output was not checked. Run this check again." >&2; exit 1; }
 research=$(jq -r '[.labels[].name] | index("research") != null' <<<"$json")
-# ci.yml calls this for every pull request, so a ticket of another kind passes (decisions T33e).
+# ci.yml calls this for every pull request, so a ticket of another kind passes.
 [ "$research" = true ] || { echo "Issue #$issue is not a research ticket; no research output to check."; exit 0; }
 
 checks=$(jq -r '.body // ""' <<<"$json" | tr -d '\r' \
@@ -60,7 +60,7 @@ while IFS= read -r check; do
   done
 done <<<"$checks"
 
-# Its author reads the web, and research has no reason to change code (decisions T33d).
+# Its author reads the web, and research has no reason to change code.
 if [ -n "$pr" ]; then
   repo="${GITHUB_REPOSITORY:-}"
   [ -n "$repo" ] || repo='{owner}/{repo}'

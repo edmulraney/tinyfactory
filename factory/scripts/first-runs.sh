@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Starts a retro for the first finished run of each workflow a merged pull request changed (decisions A185a).
+# Starts a retro for the first finished run of each workflow a merged pull request changed.
 # Usage: first-runs.sh
 #        Needs GH_TOKEN (contents: read, pull-requests: write, actions: write).
 set -euo pipefail
