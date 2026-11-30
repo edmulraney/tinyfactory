@@ -32,8 +32,10 @@ command -v curl    >/dev/null && ok "curl"    || bad "curl not found" "install c
 if command -v gh >/dev/null; then
   # A gh that lacks a subcommand answers its --help with the parent's help, and exits 0.
   for command in "variable set" "variable list" "project list" "project link"; do
+    # Read whole before it is matched: a grep that stops at its first match would end gh with a broken pipe.
     # shellcheck disable=SC2086
-    if ! gh $command --help 2>/dev/null | grep "^ *gh $command " >/dev/null; then
+    help=$(gh $command --help 2>/dev/null) || true
+    if ! grep -q "^ *gh $command " <<<"$help"; then
       bad "gh is too old for setup: it has no 'gh $command'" \
           "install a current gh from https://cli.github.com (on Debian or Ubuntu, from its apt repository, not the distribution's package)"
       break
@@ -42,7 +44,7 @@ if command -v gh >/dev/null; then
   if owner=$(gh api user --jq .login 2>/dev/null); then
     ok "GitHub login: $owner"
     # Read from GitHub's answer, not from gh auth status (decisions S754).
-    if scopes=$(gh api -i user 2>/dev/null | tr -d ' \r' | awk 'tolower($0) ~ /^x-oauth-scopes:/ { sub(/^[^:]*:/, ""); print; found = 1 } END { exit !found }'); then
+    if scopes=$(NO_COLOR=1 CLICOLOR_FORCE=0 gh api -i user 2>/dev/null | tr -d ' \r' | awk 'tolower($0) ~ /^x-oauth-scopes:/ { sub(/^[^:]*:/, ""); print; found = 1 } END { exit !found }'); then
       for scope in repo workflow project; do
         case ",$scopes," in
           *",$scope,"*) ok "gh scope: $scope" ;;

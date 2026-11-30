@@ -20,8 +20,6 @@ a_project() {
     case "$*" in
       "api user "*) json "{\"login\":\"owner\"}" "$@" ;;
       "api repos/owner/shop/commits/main "*) json "{\"sha\":\"'"$main"'\"}" "$@" ;;
-      # A gh older than `gh variable get` answers so, and setup runs on one (decisions S754).
-      "variable get "*) echo "unknown command \"get\" for \"gh variable\"" >&2; exit 1 ;;
       "api repos/owner/shop/actions/variables/PRODUCTION_URL "*) json "{\"value\":\"https://shop.example\"}" "$@" ;;
       "api repos/{owner}/{repo}/commits/'"$main"'/statuses "*) json "[]" "$@" ;;
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;

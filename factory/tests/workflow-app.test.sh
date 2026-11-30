@@ -15,8 +15,6 @@ an_app() {
       "api user "*) json "{\"login\":\"owner\"}" "$@" ;;
       "secret list -R owner/myapp "*) [ -e "$T/no-app" ] || echo WORKFLOW_APP_PRIVATE_KEY ;;
       "variable list -R owner/myapp "*) [ -e "$T/no-app" ] || printf "%s\n" WORKFLOW_APP_CLIENT_ID WORKFLOW_APP_SLUG ;;
-      # A gh older than `gh variable get` answers so, and setup runs on one (decisions S754).
-      "variable get "*) echo "unknown command \"get\" for \"gh variable\"" >&2; exit 1 ;;
       "api repos/owner/myapp/actions/variables/WORKFLOW_APP_SLUG "*) json "{\"value\":\"myapp-workflows\"}" "$@" ;;
       "api repos/owner/myapp/rulesets")
         [ -e "$T/ruleset" ] || { echo "gh: Upgrade to GitHub Pro or make this repository public to enable this feature. (HTTP 403)" >&2; exit 1; }

@@ -39,8 +39,6 @@ a_product() {
     if grep -qF -- "$(cat "$T/fail")" <<<"gh $*"; then echo "gh: could not connect" >&2; exit 1; fi
     case "$*" in
       "api user "*) json "{\"login\":\"owner\"}" "$@" ;;
-      # A gh older than `gh variable get` answers so, and setup runs on one (decisions S754).
-      "variable get "*) echo "unknown command \"get\" for \"gh variable\"" >&2; exit 1 ;;
       "api repos/owner/myapp/actions/variables/NEON_PROJECT_ID "*) json "{\"value\":\"quiet-wood-1\"}" "$@" ;;
       "api repos/owner/myapp/actions/variables/PRODUCTION_URL "*) json "{\"value\":\"$([ -f "$T/no-address" ] || echo https://myapp.example)\"}" "$@" ;;
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;
