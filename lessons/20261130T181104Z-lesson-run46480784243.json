@@ -1,0 +1,73 @@
+{
+  "pr": 756,
+  "issue": 753,
+  "facts": {
+    "run": 46472902008,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46472902008",
+    "conclusion": "failure",
+    "pr": 756,
+    "issue": 753,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 6.4,
+    "turns": 79,
+    "changed_by": {
+      "pr": 752,
+      "issue": 744,
+      "title": "feat: start a sandboxed agent runner with `pnpm runner`",
+      "assumptions": {
+        "adam": [],
+        "ryan": [
+          {
+            "assumes": "GitHub's REST DELETE of a self-hosted runner succeeds for an ephemeral runner just killed in the middle of a job, rather than refusing because it still looks busy.",
+            "if_wrong": "`stop` leaves that runner registered, and under set -e skips the remaining deletions, with nothing that reports it."
+          }
+        ]
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "review",
+        "step": "Give the job a home folder of its own on the owner's runner",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Nothing needs doing: the first ci run after #752 did what #752 claimed. The review job ran on GitHub's runner and skipped the owner's-runner home-folder step, and the run failed only because both reviewers failed #756. AGENT_RUNNER was also unset, so the guard for a public repository with a runner named is still unproven by a real run.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#752 changed the `review` job in `ci.yml` so that `runs-on` and the step \"Give the job a home folder of its own on the owner's runner\" read `AGENT_RUNNER` only when `github.event.repository.private` is true (A744c). In run 46472902008 on #756, the review job ran on a GitHub-hosted runner: its log shows the Hosted Compute Agent and the ubuntu-26.04 image. The changed step was skipped. That is what the change claims for this repository, which is public: flag-public run 45065373419 reported it. The run did not test the guard itself. `AGENT_RUNNER` is unset here: #752's own review run, 46467422379, also skipped the step under the old condition `if: vars.AGENT_RUNNER`, and `runner.sh` refuses to set the variable in a public repository. So the job would have gone to GitHub's runner before #752 as well. The run is marked `failure` because \"Post each verdict and save each transcript\" exits 1 when Adam and Ryan both fail #756, which is the review doing its job. Ryan's assumption on #752 was that GitHub's REST DELETE removes an ephemeral runner killed in the middle of a job. That assumption is about `runner.sh stop`, which no ci run executes, so it is still unchecked. It is the same sort of unchecked provider behaviour as #726's Neon assumptions. The change for that lesson is to cite the provider's documentation, and #749 already holds it.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46472902008",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46472902008/job/142039404390",
+      "https://github.com/edmulraney/tinyfactory/pull/752",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46467422379",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/45065373419",
+      "https://github.com/edmulraney/tinyfactory/pull/756#issuecomment-7286401993",
+      "https://github.com/edmulraney/tinyfactory/pull/756#issuecomment-7286403694"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "None. The run's $6.40 over 3 sessions (581 s, 79 turns) bought both verdicts on #756, and the change it was checking lost nothing.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing. No change is proposed, and the run lost $0 and 0 minutes to a fault.",
+    "repeats": [
+      "20261130T154555Z-lesson-run46453736517.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
