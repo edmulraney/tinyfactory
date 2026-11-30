@@ -1,0 +1,66 @@
+{
+  "pr": 798,
+  "issue": 778,
+  "facts": {
+    "pr": 798,
+    "issue": 778,
+    "title": "docs: prune the decision rows of tickets 574 to 629",
+    "branch": "docs/778-prune-decisions-574-629",
+    "outcome": "merged",
+    "merged_at": "2026-11-30T23:33:46Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 3,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 6.33,
+    "turns": 161
+  },
+  "lesson": {
+    "summary": "Nothing to change: on hand-built #798, Adam's one FAIL found three real gaps. M612 fit none of the five kinds, and two reworded lines were unclear. The owner's fix passed on the next review, so the friction cost one review pair ($1.03).",
+    "title": "",
+    "cause": "one-off",
+    "detail": "The owner opened #798 by hand for ticket #778, so the facts hold no Fred session. The diff deletes 113 of the batch's 115 decision rows and rewrites citations across skills, scripts and templates. Adam's first review, on dc5ee01, failed with three real design findings. First, M612 fits none of CLAUDE.md's five kinds and stayed only because a pinned script cites it, while the same pull request deleted other rows that pinned files still cite. Second, M15's reworded exception lost why it is safe: the checkout is main's. Third, check-inventory.sh:45 read \"three named this one\", which leaves out what the three were. Ryan passed. The owner fixed all three in e5211ee about 30 minutes later, and both reviewers passed. A third review pair ($1.11) ran on 588e7bb. That commit only merged main, and Adam confirmed the merge changed none of the pull request's own lines. The friction was a reviewer catching flaws in hand-built work. That is the review's job. The lesson for #796, the sibling batch, found the same pattern (also #679, #745 and #765) and nothing to change. Two side observations, neither costly enough to propose. (1) The cost comment shows 65 Actions minutes in 7 runs, where the budget is 60. The fix push and the main merge each added a CI run and a review run. (2) The PR changed only database.sh's header comment (lines 3 to 7). apply-setup.sh still posted that the owner must re-run database.sh by hand. It also labels the linked ticket needs-human: #778 is closed and carries that label, but whether this step added it could not be checked. apply-setup.sh treats any change to a setup script as needing a run, even a comment-only change. If this recurs, the change is to skip a script whose diff touches only comment lines.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/798",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46529285846",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46534930475",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46536531783",
+      "https://github.com/edmulraney/tinyfactory/issues/778"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. The standard solution for flaws in hand-built work is the review that caught them, and here it worked: one FAIL with three real findings, a fix, then a pass. No owner round, no lost work. The earlier lessons on hand-built pull requests (#796, #745) found nothing to change for this pattern. This run adds no new reason.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One extra review pair after Adam's FAIL: $1.03 (Adam $0.51 in 68 s, Ryan $0.52 in 51 s), plus the owner's fix by hand, which is not in the facts (30 minutes from FAIL to fix push).",
+      "minutes": 2,
+      "kind": []
+    },
+    "saves": "Nothing proposed. The most a change could have saved is the $1.03 review pair.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
