@@ -45,4 +45,4 @@ These rules apply to everything written, code comments and commit messages inclu
 - **Say the thing itself.** Do not point at it.
 - **Name a thing by what it is, and keep that name.**
 - **One idea in each sentence, in the active voice, with its articles.**
-- **A number is written with what it measures, and with its limit when there is one:** "a contrast ratio of 5.5:1, where the standard asks for 4.5:1", never "(5.5:1)" alone.
+- **A number is written with what it measures, and with its limit when there is one:** "a contrast ratio of 5.5:1 on the destructive button, where the accessibility standard asks for at least 4.5:1", never "(5.5:1)" alone.
