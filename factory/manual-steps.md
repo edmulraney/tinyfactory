@@ -57,11 +57,11 @@ What it does:
 
 1. It builds an image from GitHub's runner image (`factory/runner/Dockerfile`; decisions [A744b](decisions/744.md)).
 1. It registers two runners, or as many as `pnpm runner <count>` names. Each runs in a container that holds none of the machine's files and takes one job. When the job ends the container is gone, and a new one registers in its place.
-1. Each container reaches the internet, and no private address but the DNS port of the machine's resolver, so neither the machine nor its network (decisions [A790a](decisions/790.md)).
+1. Each container reaches the internet and neither the machine nor its network: its firewall refuses every private address but its resolver's DNS port (decisions [A790a](decisions/790.md)).
 1. It sets `AGENT_RUNNER`, so the four jobs come to the machine (decisions [A744d](decisions/744.md)), and writes the time to the variable `AGENT_RUNNER_SEEN` each minute that GitHub lists one of its runners online.
 1. It stops by itself when GitHub says the repository is public.
 
-Where Docker cannot set a container's rules, `pnpm runner` says so as it starts, and runs each container without them (decisions [A790b](decisions/790.md)). There an agent job steered by a web page or a package can reach each service the machine offers at `host.docker.internal` and each device on its network. Running `pnpm runner` there accepts that exposure.
+Where Docker cannot set a container's firewall, `pnpm runner` says so as it starts, and runs each container without them (decisions [A790b](decisions/790.md)). There an agent job steered by a web page or a package can reach each service the machine offers at `host.docker.internal` and each device on its network. Running `pnpm runner` there accepts that exposure.
 
 Ctrl-C stops it. It then deletes `AGENT_RUNNER` and `AGENT_RUNNER_SEEN`, unless another machine's runner is online, kills its containers and removes its runners from GitHub, so the next agent job runs on GitHub's runner.
 
