@@ -45,7 +45,7 @@ Use Conventional Commits. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `te
 
 ## Decisions are written down
 
-Nothing is decided in passing: a written decision can be traced and understood later, and an agent starts every task cold, so what is written is the only context it has. When you choose between real alternatives (a tool, a setting, a pattern, a limit, a way of working), record what you chose, why, and what you rejected, in the same change, in the place a reader would look for it:
+Nothing is decided in passing: a written decision can be traced and understood later, and an agent starts every task cold, so what is written is the only context it has. When you choose between real alternatives (a tool, a setting, a pattern, a limit, a way of working), record what you chose, why, and what it trades away, in the same change, in the place a reader would look for it:
 
 | A decision about | Goes in |
 |---|---|

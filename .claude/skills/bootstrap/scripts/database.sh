@@ -71,18 +71,31 @@ store=$(jq -r '.id // empty' <<<"$resource")
 # This is the dashboard's "Require Active Resource Before Deploy" switch plus "Create Database
 # Branch For Deployment → Preview". The field is in neither Vercel's CLI nor its public API
 # spec; it was found by comparing the connection record before and after ticking the boxes.
-# `required` makes a build wait until its database branch exists.
+# `required` makes a build wait until its database branch exists. Each is checked by itself (decisions S718).
 branching='{"required":true,"actions":[{"slug":"Neon","environments":["preview"]}]}'
+# A connection that cannot be read stops setup, so it never reads as one with both settings on.
 connected() { vc api "/v1/storage/stores/$store" --raw 2>/dev/null | tail -1 \
-  | jq -c --arg name "$name" '.store.projectsMetadata[] | select(.name == $name)'; }
+  | jq -ce --arg name "$name" '.store.projectsMetadata[] | select(.name == $name)' \
+  || { echo "could not read the database's connection to the Vercel project '$name'" >&2; return 1; }; }
+# off <connection>: a line naming each of the two settings the connection has off.
+off() { jq -r '(.deployments // {}) as $d
+  | if $d.required == true then empty else "Require Active Resource Before Deploy" end,
+    if any($d.actions[]?; .slug == "Neon" and any(.environments[]?; . == "preview")) then empty
+    else "Create Database Branch For Deployment: Preview" end' <<<"$1"; }
 connection=$(connected)
-if [ "$(jq -cS '.deployments // {}' <<<"$connection")" = "$(jq -cS . <<<"$branching")" ]; then
+if [ -z "$(off "$connection")" ]; then
   echo "previews already get their own database branch"
 else
   jq -n --argjson deployments "$branching" '{deployments: $deployments}' \
-    | vc api "/v1/storage/stores/$store/connections/$(jq -r .id <<<"$connection")" -X PATCH --input - --raw >/dev/null 2>&1
-  [ "$(connected | jq -cS '.deployments // {}')" = "$(jq -cS . <<<"$branching")" ] \
-    || { echo "could not switch on a database branch per preview"; exit 1; }
+    | vc api "/v1/storage/stores/$store/connections/$(jq -r .id <<<"$connection")" -X PATCH --input - --raw >/dev/null 2>&1 \
+    || echo "Vercel refused to switch on a database branch per preview"
+  connection=$(connected)
+  still=$(off "$connection")
+  if [ -n "$still" ]; then
+    echo "previews would build on production's database: Neon's integration on Vercel has these settings off, and they could not be switched on:"
+    sed 's/^/  - /' <<<"$still"
+    exit 1
+  fi
   echo "previews now get their own database branch"
 fi
 

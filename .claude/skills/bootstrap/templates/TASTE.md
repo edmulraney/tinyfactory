@@ -33,7 +33,7 @@ What "good" means here. Reviewers reject work that breaks these, and nothing els
 ## Documents
 
 - **A file holds what stays true until someone edits it.** A ticket's state, a date or "for now" is wrong by the next merge. What happened goes in the ticket or a decision row.
-- **A decision row stays only when it stops a rejected path being tried again, or changes how the next change is built.**
+- **A decision row stays only when it stops a tradeoff being weighed again, or changes how the next change is built.**
 - **A reason is given in one place.** Elsewhere, state the fact and link its reason, never a bare citation: "The factory stores no Vercel token (decisions [M9](factory/decisions/setup.md))".
 - **A document says only what its reader needs, at its level,** and repeats nothing the code or another document says.
 - **A change deletes or rewrites every line it makes wrong or redundant.**
