@@ -1,0 +1,73 @@
+{
+  "pr": 745,
+  "issue": 717,
+  "facts": {
+    "pr": 745,
+    "issue": 717,
+    "title": "feat: give a new project's local run its own database branch",
+    "branch": "feat/717-local-database-branch",
+    "outcome": "merged",
+    "merged_at": "2026-11-30T19:46:16Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 3,
+        "carried": 1,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 4,
+        "carried": 1,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 3.73,
+    "turns": 117
+  },
+  "lesson": {
+    "summary": "Nothing needs changing: like #679, #746 and #765, #745 was built by hand. It skipped the draft review and the single merge of `main` that the factory-engineer skill does, which cost $1.00 of re-review and took the ticket to 78 Actions minutes against a budget of 60.",
+    "title": "",
+    "cause": "agent-ignored",
+    "detail": "The owner's account opened #745 ready for review at 15:16. #717 was never labelled `ready`, and the facts hold no Fred session, so the CI review was the change's first review. Adam failed round 1 on two findings. The first was a NEON_API_KEY path that nothing in setup supplies, which is a speculative option. The second was a row in `factory/free-tier/limits.md` that contradicted itself. The fix, 10519805, passed both reviewers at 15:24. The pull request then waited 4 h 21 min for the owner's proof on a real project, which the ticket's criterion needs. Meanwhile `main` moved, and the branch took three more pushes:\n- ee34925 merged `main` and renamed a column to follow #748.\n- 06894c1 only merged `main`, so both reviews were carried over.\n- de54125 merged `main` and cut the rows to follow #756, which landed 3 minutes earlier.\n\nThe factory-engineer skill reviews the draft before hand-over (step 7) and merges `main` once, at hand-over (step 8). This hand build did neither, and neither did #679, #746 or #765. One merge after #756 would have done the work of ee34925, 06894c1 and de54125. The factory handled it well: the reviewers caught both faults, and the merge-only push spent nothing on Claude.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/745",
+      "https://github.com/edmulraney/tinyfactory/issues/717",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46448423660",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46449779018",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46456054319",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46483711128",
+      "https://github.com/edmulraney/tinyfactory/pull/748",
+      "https://github.com/edmulraney/tinyfactory/pull/756"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. The standard solution is already in the factory-engineer skill: the author reviews the draft (step 7) and merges `main` once, at hand-over (step 8). This hand build skipped both, as #679, #746 and #765 did. On this run, a draft review would cost about $1.21, the price of round 1's two reviewers, to save $1.00 of re-review. Routing the build through Fred adds his session, which cost about $2.45 on #726. A check that refuses the owner's own pull requests would refuse work they chose to do.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Three of the five pushes could have been avoided. The re-reviews they caused cost $0.55 in 32 s (run 46449779018) and $0.45 in 35 s (run 46456054319). The merge-only push 06894c1 carried both reviews and cost no Claude. The three pushes used about 47 of the ticket's 78 Actions minutes, at the average of 15.6 minutes a push. The budget is 60 minutes and $12.00, and Claude spent $3.73. Fix rounds: 0. Owner rounds: 0.",
+      "minutes": 1.1,
+      "kind": []
+    },
+    "saves": "No change is proposed, so nothing is saved. Following the skill's steps 7 and 8 would have left two pushes. They would have used about 31 of the 78 Actions minutes, under the budget of 60, and $1.00 and 67 s less review, in exchange for about $1.21 of draft review.",
+    "repeats": [
+      "20261123T110138Z-lesson-run45161015456.json",
+      "20261130T161936Z-lesson-run46460179597.json",
+      "20261130T184922Z-lesson-run46486996723.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
