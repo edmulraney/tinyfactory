@@ -3,13 +3,15 @@
 . "$(dirname "$0")/helpers.sh"
 
 now=1764500000
-# chosen <AGENT_RUNNER> <AGENT_RUNNER_SEEN>: runs the script at $now with the variables as given, `-` leaving one unset.
+# chosen <AGENT_RUNNER> <AGENT_RUNNER_SEEN> [time]: runs the script at $now with the variables as given, `-` leaving one
+# unset, and the time given.
 chosen() {
   stub date '[ "$1" = +%s ] && echo '"$now"
   local variables=()
   [ "$1" = - ] || variables+=("AGENT_RUNNER=$1")
   [ "$2" = - ] || variables+=("AGENT_RUNNER_SEEN=$2")
-  run env -u AGENT_RUNNER -u AGENT_RUNNER_SEEN ${variables[@]+"${variables[@]}"} "$scripts/agent-runner.sh"
+  shift 2
+  run env -u AGENT_RUNNER -u AGENT_RUNNER_SEEN ${variables[@]+"${variables[@]}"} "$scripts/agent-runner.sh" "$@"
 }
 
 scenario "a heartbeat written in the last three minutes sends the job to the owner's runner"
@@ -39,3 +41,13 @@ for label in - ""; do
   expect_status 0
   [ "$out" = ubuntu-latest ] || fail "expected AGENT_RUNNER '$label' to give ubuntu-latest, got: $out"
 done
+
+scenario "given the time its job started, the heartbeat's age is taken then, not now"
+chosen agent-runner $((now - 1000)) $((now - 900))
+[ "$out" = agent-runner ] || fail "expected a heartbeat 100 seconds old when the job started to give agent-runner, got: $out"
+chosen agent-runner $((now - 100)) $((now - 100 + 180))
+[ "$out" = ubuntu-latest ] || fail "expected a heartbeat 180 seconds old when the job started to give ubuntu-latest, got: $out"
+chosen agent-runner $((now - 60)) ""
+[ "$out" = agent-runner ] || fail "expected an empty time to be taken as now, got: $out"
+chosen agent-runner $((now - 60)) soon
+[ "$out" = ubuntu-latest ] || fail "expected a time that is not a number to give ubuntu-latest, got: $out"

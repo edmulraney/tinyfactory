@@ -76,12 +76,21 @@ for number in $(seq 1 "$count"); do
   slot "$number" &
   pids="$pids $!"
 done
-# heartbeat: writes the time, which an agent job reads to choose this machine's runners over GitHub's.
+# heartbeat: writes the time, which an agent job reads to choose this machine's runners over GitHub's, while GitHub
+# lists one of them online: one that cannot take a job, as when Docker has ended, must not draw one.
 heartbeat() {
+  local online
+  online=$(runners ".runners[] | select(($own) and .status == \"online\") | .id") || {
+    echo "This machine's runners could not be read from GitHub, so the heartbeat was not written." >&2
+    return 0
+  }
+  if [ -z "$online" ]; then
+    echo "GitHub lists no runner of this machine online, so the heartbeat was not written: agent jobs go to GitHub's runner once it is 3 minutes old." >&2
+    return 0
+  fi
   gh variable set AGENT_RUNNER_SEEN --repo "$repo" --body "$(date +%s)" \
     || echo "The heartbeat could not be written: agent jobs go to GitHub's runner once it is 3 minutes old." >&2
 }
-heartbeat
 gh variable set AGENT_RUNNER --repo "$repo" --body "$label"
 echo "$count runner(s) take the agent jobs of $repo. Stop with Ctrl-C."
 

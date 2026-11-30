@@ -6,7 +6,8 @@
 # With $T/signal-again, the script is sent a second signal while it stops. Calls that fail: every call once $T/offline
 # is there, the reads of whether it is private that $T/unread lists by their order, the first request for a token with
 # $T/no-token-once, every write of the heartbeat with $T/no-heartbeat, and the removal of each runner whose id
-# $T/refused lists.
+# $T/refused lists. With $T/runners-once-docker-ends, Docker ends once the heartbeat is first written, and GitHub then
+# lists the runners that file holds.
 github() {
   echo true > "$T/private"
   echo '[]' > "$T/runners"
@@ -24,7 +25,8 @@ github() {
       "variable set AGENT_RUNNER --repo owner/myapp --body agent-runner") ;;
       "variable set AGENT_RUNNER_SEEN --repo owner/myapp --body "*)
         [[ "$7" =~ ^[0-9]{10}$ ]] || { echo "not a time: $7" >&2; exit 1; }
-        [ ! -e "$T/no-heartbeat" ] || { echo "gh: HTTP 502" >&2; exit 1; } ;;
+        [ ! -e "$T/no-heartbeat" ] || { echo "gh: HTTP 502" >&2; exit 1; }
+        if [ -e "$T/runners-once-docker-ends" ]; then touch "$T/docker-stopped"; mv "$T/runners-once-docker-ends" "$T/runners"; fi ;;
       "variable delete AGENT_RUNNER_SEEN --repo owner/myapp") ;;
       "variable delete AGENT_RUNNER --repo owner/myapp") [ ! -e "$T/signal-again" ] || kill -TERM "$PPID" ;;
       "api repos/owner/myapp/actions/runners --paginate --jq "*) json "{\"runners\":$(cat "$T/runners")}" "$@" ;;
@@ -146,25 +148,36 @@ expect_call "gh variable delete AGENT_RUNNER --repo owner/myapp"
 expect_call "docker kill container-mac-1"
 expect_call "gh api --method DELETE repos/owner/myapp/actions/runners/11"
 
-scenario "while it runs it writes the time each minute, and stopped it deletes it with AGENT_RUNNER"
+scenario "while one of its runners is online it writes the time each minute, and stopped it deletes it with AGENT_RUNNER"
 github; machine 1 2
+echo "[$(a_runner 11 mac-1 online)]" > "$T/runners"
 run "$scripts/runner.sh" 1
 expect_status 0
-expect_calls 3 "gh variable set AGENT_RUNNER_SEEN --repo owner/myapp --body "
+expect_calls 2 "gh variable set AGENT_RUNNER_SEEN --repo owner/myapp --body "
 expect_no_output "heartbeat could not be written"
 expect_call "gh variable delete AGENT_RUNNER_SEEN --repo owner/myapp"
 expect_call "gh variable delete AGENT_RUNNER --repo owner/myapp"
 
 scenario "a heartbeat GitHub refuses to take neither stops the runners nor the next heartbeat"
 github; machine 1 2
+echo "[$(a_runner 11 mac-1 online)]" > "$T/runners"
 touch "$T/no-heartbeat"
 run "$scripts/runner.sh" 1
 expect_status 0
 expect_output "The heartbeat could not be written: agent jobs go to GitHub's runner once it is 3 minutes old."
-expect_calls 3 "gh variable set AGENT_RUNNER_SEEN "
+expect_calls 2 "gh variable set AGENT_RUNNER_SEEN "
 expect_call "gh variable set AGENT_RUNNER --repo owner/myapp --body agent-runner"
 expect_no_output "no longer private"
 expect_calls 1 "docker run --rm "
+
+scenario "once Docker has ended, so that GitHub lists none of its runners online, it writes no further heartbeat"
+github; machine 1 3
+echo "[$(a_runner 11 mac-1 online),$(a_runner 21 imac-1 online)]" > "$T/runners"
+echo "[$(a_runner 11 mac-1 offline),$(a_runner 21 imac-1 online)]" > "$T/runners-once-docker-ends"
+run "$scripts/runner.sh" 1
+expect_status 0
+expect_calls 1 "gh variable set AGENT_RUNNER_SEEN "
+expect_output "GitHub lists no runner of this machine online, so the heartbeat was not written"
 
 scenario "stopped while another machine's runner is online, it leaves the variable and removes its own runners"
 github; machine 1
@@ -241,10 +254,13 @@ seen='AGENT_RUNNER_SEEN: ${{ vars.AGENT_RUNNER_SEEN }}'
 # shellcheck disable=SC2016
 output='      runner: ${{ steps.runner.outputs.label }}'
 home="        if: runner.environment == 'self-hosted'"
+# The label e2e chose comes after the pull request's code ran, so review trusts it only when it is the variable's.
+# shellcheck disable=SC2016
+review='runs-on: ${{ (needs.e2e.outputs.runner == vars.AGENT_RUNNER && vars.AGENT_RUNNER) || '\''ubuntu-latest'\'' }}'
 choose="Choose the owner's runner while its heartbeat is fresh, or GitHub's"
 found=$(grep -h -v '^[[:space:]]*#' "$root"/factory/workflows/*.yml | grep -F AGENT_RUNNER | sed 's/^ *//' \
   | awk -v private="$private" -v label="$label" -v seen="$seen" \
-    '!($0 == label || $0 == seen || $0 == "if: " private || index($0, private " && (") == 1 || index($0, "if: " private " && (") == 1)' || true)
+    -v review="$review" '!($0 == label || $0 == seen || $0 == review || $0 == "if: " private || index($0, private " && (") == 1 || index($0, "if: " private " && (") == 1)' || true)
 [ -z "$found" ] || fail "expected a workflow to read AGENT_RUNNER only to choose a runner, in a job or step that runs only in a private repository, got:
 $found"
 for workflow in implement fix retro ci; do
@@ -255,6 +271,13 @@ for workflow in implement fix retro ci; do
   grep -qF 'factory/scripts/agent-runner.sh' <<<"$chosen" || fail "expected the job $chooser of $workflow.yml to choose the runner"
   if [ "$workflow" = ci ]; then
     grep -qxF "        if: $private" <<<"$chosen" || fail "expected the step of e2e that chooses the runner to run only in a private repository with AGENT_RUNNER set"
+    # GitHub gives the job vars as it starts, so the heartbeat's age is taken then, before the pull request's code runs.
+    first=$(job ci e2e | sed -n '/^    steps:$/,$p' | grep -m1 '^      - ')
+    [ "$first" = "      - name: Note when the job started" ] || fail "expected e2e to note when it started in its first step, got: $first"
+    # shellcheck disable=SC2016
+    grep -qxF '          STARTED: ${{ steps.started.outputs.time }}' <<<"$chosen" && grep -qF 'agent-runner.sh "$STARTED"' <<<"$chosen" \
+      || fail "expected the step of e2e that chooses the runner to take the heartbeat's age at the time e2e started"
+    runs_on="    $review"
   else
     job "$workflow" "$chooser" | grep -qxF "    runs-on: ubuntu-latest" || fail "expected $chooser of $workflow.yml to run on GitHub's runner"
     job "$workflow" "$agent" | grep -qxF "    needs: $chooser" || fail "expected $agent of $workflow.yml to need $chooser"
@@ -270,7 +293,7 @@ $run_agent"
   fi
   job "$workflow" "$chooser" | awk -v output="$output" 'index($0, output) == 1' | grep -q . || fail "expected $chooser of $workflow.yml to give the label it chose as its output runner"
   # shellcheck disable=SC2016
-  runs_on='    runs-on: ${{ needs.'"$chooser"'.outputs.runner || '\''ubuntu-latest'\'' }}'
+  [ "$workflow" = ci ] || runs_on='    runs-on: ${{ needs.'"$chooser"'.outputs.runner || '\''ubuntu-latest'\'' }}'
   job "$workflow" "$agent" | grep -qxF -- "$runs_on" || fail "expected $agent of $workflow.yml to run where $chooser chose: $runs_on"
   [ "$(job "$workflow" "$agent" | grep -c -x -F -- "$home")" = 1 ] || fail "expected $agent of $workflow.yml to give itself a home folder on a self-hosted runner: $home"
 done
