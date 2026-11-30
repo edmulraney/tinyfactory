@@ -28,7 +28,7 @@ for _ in $(seq 1 60); do   # up to 10 minutes
 done
 [ "$state" = success ] || die "Timed out waiting for Vercel to deploy $sha (last state: $state)"
 
-# The address is sent a secret, so a comment counts only by the app that writes it, which the REST list names in full.
+# The address is sent a secret, so a comment counts only by the app that writes it, which the REST list names in full (decisions U563l).
 comment=$(gh api "repos/$GITHUB_REPOSITORY/issues/$pr/comments?per_page=100" --paginate \
     --jq '.[] | select(.user.login == "vercel[bot]") | {node_id, body: (.body // "")}') \
   || die "Could not read the comments of pull request #$pr from GitHub, so there is no preview URL"

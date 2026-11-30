@@ -13,7 +13,7 @@ building_limit=5
 owner_limit=5
 
 if [ "${1:-}" = full ]; then
-  # A ticket cut short that waits with `ready` holds no place.
+  # A ticket cut short that waits with `ready` holds no place, or the waiting tickets would fill the places they wait for.
   list=$(grep -v '^[0-9]* #[0-9]* (waiting with ready; ' || true)
   # A ticket waits for the owner when each of its pull requests ready for review does (decisions T361b).
   waits='^([0-9]+ #[0-9]+ \((pull request #[0-9]+, waiting for a person(; |\)$))+|- pull request #[0-9]+, which names no ticket, waiting for a person)$'

@@ -37,6 +37,7 @@ while IFS= read -r entry; do
   line=${entry%% *}
   path=${entry#* }
   count=$((count + 1))
+  # A renamed file would leave the section naming nothing (#572).
   [ -e "$path" ] && continue
   echo "$document:$line: the section \"$heading\" names $path, and the repo holds no such file. Name the file that now shows the rule, by its path from the repo root, or write words that are no path outside a code span"
   failed=1

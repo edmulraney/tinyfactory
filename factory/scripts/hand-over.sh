@@ -11,7 +11,7 @@ git push -q origin HEAD || die "The push failed."
 
 # The branch can hold a commit seconds before the pull request does, and the checks read the pull request (decisions A266c).
 head=""
-for _ in $(seq 1 18); do   # up to 90 seconds: Claude Code stops a command after 2 minutes by default
+for _ in $(seq 1 18); do   # up to 90 seconds, inside the time Claude Code gives one command by default
   head=$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq '.head.sha') \
     || die "The head of pull request #$pr could not be read from GitHub."
   [ "$head" != "$last" ] || break

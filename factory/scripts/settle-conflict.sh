@@ -35,7 +35,7 @@ if [ -n "$left" ]; then
   exit 1
 fi
 
-# The driver also keeps both versions of a line both changed, so a conflict that began with a line is no list's.
+# The driver also keeps both versions of a line both changed, so a conflict that began with a line is no list's (#503).
 base=$(git merge-base "$into" "$commit") || die "git found no commit that ${commit:0:7} and ${into:0:7} both began from, so what each changed is not known."
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

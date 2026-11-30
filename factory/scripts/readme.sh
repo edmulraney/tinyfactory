@@ -29,7 +29,7 @@ for entry in "$folder"/*; do
 done
 
 awk -v file="$file" '
-  # The folder of a list is named after its heading: "## Known gaps" has known-gaps.
+  # The folder of a list is named after its heading, so a new list needs no change here: "## Known gaps" has known-gaps.
   function folder_of(heading) {
     heading = tolower(heading)
     sub(/^## +/, "", heading)
@@ -67,7 +67,7 @@ awk -v file="$file" '
         print file ": no heading has the folder " list ", which holds " from[list] ". A list is a \"## \" heading in " file ", and its folder is the heading in small letters with a hyphen for each space" > "/dev/stderr"
         lost = 1
       } else if (last[list] ~ /^(\|[^-]|[-*] )/) {
-        # An entry kept in the shared file is a second place to add one.
+        # An entry kept in the shared file is a second place to add one, and two tickets meet there (#484).
         print file ": the list with the folder " list " ends with an entry in " file " itself. Move it to a file of its own in that folder: " last[list] > "/dev/stderr"
         lost = 1
       } else if (table[list] && rows[list] != count[list]) {

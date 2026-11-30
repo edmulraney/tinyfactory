@@ -111,7 +111,7 @@ if [ "$kind" = build ]; then
   if [ "$at_limit" = true ] && [ -z "$until" ]; then
     cause="the job reached its time limit"; marker="<!-- factory:time-limit -->"
     # The timeline holds each such ending's comment and each build's start, in order (decisions A467c).
-    # The marker counts only in the factory's own comment, named in full.
+    # The marker counts only in the factory's own comment, named in full (decisions U563l).
     earlier=$(gh api "repos/{owner}/{repo}/issues/$number/timeline?per_page=100" --paginate \
         --jq ".[] | if .event == \"commented\" and .user.login == \"github-actions[bot]\" and ((.body // \"\") | contains(\"$marker\")) then \"limit\"
           elif .event == \"labeled\" and .label.name == \"in-progress\" then \"build\" else empty end") \

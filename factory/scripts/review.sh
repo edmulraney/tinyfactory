@@ -91,7 +91,7 @@ if [ "$mode" = context ]; then
 fi
 
 if [ "$mode" = sessions ]; then
-  # A session reads files and the web, so text it reads could have it send out a token it can read.
+  # A session reads files and the web, so text it reads could have it send out a token it can read (#541).
   reach=""
   [ -z "${GITHUB_TOKEN:-}" ] || reach="GITHUB_TOKEN is set"
   [ -z "${GH_TOKEN:-}" ] || reach="GH_TOKEN is set"

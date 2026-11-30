@@ -73,7 +73,7 @@ tell_no_place() {
   # start-build.sh tells the caller's ticket why it waits.
   [ "$1" != "$mine" ] || return 0
   grep -q "^$1 #$1 (waiting with ready; " <<<"$in_flight" || return 0
-  # A marker counts only in the factory's own comment, named in full by the REST list.
+  # A marker counts only in the factory's own comment, named in full by the REST list (decisions U563l).
   last=$(gh api "repos/{owner}/{repo}/issues/$1/comments?per_page=100" --paginate \
       --jq ".[] | select(.user.login == \"github-actions[bot]\") | (.body // \"\") | startswith(\"$marker\")" | tail -n 1) \
     || return 1

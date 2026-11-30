@@ -140,7 +140,7 @@ fi
 
 # Each reviewer's latest verdict counts, and its list is the hidden last line of it (decisions A55b, A55c).
 # A verdict from before the install holds `unverified` claims in three parts (decisions A224b).
-# A verdict is the factory's own comment, and the REST list names its account in full.
+# A verdict is the factory's own comment, and the REST list names its account in full (decisions U563l).
 verdicts=$(retry gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
     --jq '.[] | select(.user.login == "github-actions[bot]") | {body: (.body // "")}') \
   || not_merged "GitHub did not return this pull request's comments, so the reviewers' assumptions cannot be shown to the owner"

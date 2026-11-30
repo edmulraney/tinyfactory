@@ -130,7 +130,7 @@ entries=$(grep -E '^factory/free-tier/[^/]+\.md$' <<<"$present" || true)
     current = FILENAME
     fence = 0
     files++
-    # A seed is linked from the place scaffold.sh copies it to.
+    # A seed is linked from the place scaffold.sh copies it to, the copy a project reads and lints.
     place = FILENAME
     sub(/^\.claude\/skills\/bootstrap\/templates\//, "", place)
     holds_rows = place ~ /^(factory|product|architecture)\/decisions\/[^\/]+\.md$/
@@ -156,6 +156,7 @@ entries=$(grep -E '^factory/free-tier/[^/]+\.md$' <<<"$present" || true)
     close_file()
     if (fix && found) print "check-citations.sh linked " found " citations in " written " files"
     else if (found) {
+      # A bare ID sent a reader searching 187 files for its row (#531).
       print "A decision or a free-tier entry cited in a Markdown file is a link to the file that holds it. `factory/scripts/check-citations.sh --fix` writes each link. A word that only reads like one (\"S3\", the store) goes in a code span."
       bad = 1
     }

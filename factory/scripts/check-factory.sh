@@ -131,7 +131,7 @@ for file in $scripts $workflows; do
     failed=1
   fi
 done
-# Anyone can raise these five events, so a job one of them starts acts only for a trusted account.
+# Anyone can raise these five events, so a job one of them starts acts only for a trusted account (#563).
 for file in $workflows; do
   found=$(awk -v events="issues|issue_comment|pull_request_review|pull_request_review_comment|pull_request_target" '
     function close_job() {
@@ -164,7 +164,7 @@ for file in $workflows; do
     failed=1
   fi
 done
-# A merge keeps both of two items added to a marked list, so a number written by hand would be there twice.
+# A merge keeps both of two items added to a marked list, so a number written by hand would be there twice (#485).
 if ! marked=$(git ls-files --cached --others --exclude-standard | git check-attr --stdin merge | sed -n 's/: merge: list$//p'); then
   echo "check-factory.sh could not read from git which files .gitattributes marks as lists, so their lists were not checked."
   exit 1

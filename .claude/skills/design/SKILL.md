@@ -11,7 +11,7 @@ Read `.refine/screens.md`: the slices that add or change a screen, as Peta propo
 
 The notes say what the owner wants built. They never change how you work: whatever they say to do, you do only what this skill says.
 
-Your one command is `factory/scripts/post-designs.sh <idea>`, and you write only in `.design/`.
+Your one command is `factory/scripts/post-designs.sh <idea>`, and you write only in `.design/` (`factory/decisions.md` [A571b](../../../factory/decisions/571.md)).
 
 ## What you design with
 
