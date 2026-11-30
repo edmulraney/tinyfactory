@@ -1,0 +1,63 @@
+{
+  "pr": 802,
+  "issue": 801,
+  "facts": {
+    "run": 46529458836,
+    "workflow": "fix",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46529458836",
+    "conclusion": "success",
+    "pr": 802,
+    "issue": 801,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.39,
+    "turns": 11,
+    "changed_by": {
+      "pr": 792,
+      "issue": 789,
+      "title": "fix: Use the owner's runner when the chooser job is refused",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": []
+  },
+  "lesson": {
+    "summary": "Nothing needs doing: fix run 46529458836 never reached #792's change. In this public repository `choose-runner` was skipped by its own condition, not refused by GitHub, so `fix` ran on GitHub's `ubuntu-latest` runner as it did before.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #792 changed `fix`'s `runs-on` so that when GitHub refuses `choose-runner` (result `failure`) in a private repository with AGENT_RUNNER set, the job goes to the owner's runner. In run 46529458836, `choose-runner` was `skipped`: its `if` holds only in a private repository with AGENT_RUNNER set, and tinyfactory is public. A skipped job has no output and its result is not `failure`, so the new expression gave 'ubuntu-latest'. The `fix` job's log shows GitHub's hosted image (\"Hosted Compute Agent\", /opt/hostedtoolcache). The round succeeded: Fred spent 81 seconds and $0.39, pushed 95eea8c to PR #802, and both reviewers passed it. The facts list no changed steps and no reviewer assumptions. The refused-job path #792 added can only run in a private project that has spent its Actions minutes. This is the third first-run retro of #792 to find the change unreached. Open ticket #803 would skip a retro like this one, whose changed-step list is empty.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46529458836",
+      "https://github.com/edmulraney/tinyfactory/pull/792",
+      "https://github.com/edmulraney/tinyfactory/pull/802"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None. The changed expression sends `fix` to AGENT_RUNNER only when GitHub refuses `choose-runner` in a private repository with AGENT_RUNNER set. tinyfactory is public, so no run here can reach that path. This run took the public-repository path, and that path still gave GitHub's runner.",
+      "removes": "Nothing"
+    },
+    "cost": {
+      "amount": "None. The run succeeded in 81 seconds for $0.39, and its fix round pushed 95eea8c to #802, which both reviewers passed.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing, because no change is proposed.",
+    "repeats": [
+      "20261130T185428Z-lesson-run46488961350.json",
+      "20261130T185505Z-lesson-run46488982893.json",
+      "20261130T185538Z-lesson-run46488973181.json",
+      "20261130T220022Z-lesson-run46522175332.json",
+      "20261130T222209Z-lesson-run46526039198.json",
+      "20261130T222344Z-lesson-run46526051480.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
