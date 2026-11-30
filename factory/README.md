@@ -10,7 +10,7 @@ This file holds the mission and the principles. Each entry of the three lists un
 
 The factory lets a founder bootstrap a software factory and verify their idea as fast as possible, free of charge, without producing AI slop.
 
-One cost remains today: the agents run on a Claude subscription, which most founders already have. The factory will eventually run on open-weight models as well; until it does, "free" means everything except the model.
+One cost remains: the agents run on a Claude subscription, which most founders already have, so "free" means everything except the model.
 
 ## Principles
 
