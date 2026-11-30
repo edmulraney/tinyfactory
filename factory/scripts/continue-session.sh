@@ -50,7 +50,7 @@ case "$kind" in
     # A verdict the action did not give is not asked for again.
     OUTPUT=$("$script_dir/review-verdict.sh" "$file"); export OUTPUT
     if [ -n "$OUTPUT" ]; then
-      # A verdict post-verdict.sh would refuse is sent back to its reviewer (decisions A169b).
+      # A verdict post-verdict.sh would refuse is sent back to its reviewer.
       long=$("$script_dir/long-fields.sh")
       [ -n "$long" ] || skip "the agent returned its result"
       missing="Your verdict was refused, because a field holds 40 words at most and a verdict 3 assumptions: $long. Give it again with each such field cut to 40 words or fewer, only the 3 assumptions whose failure would cost most, and nothing else changed."

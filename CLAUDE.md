@@ -84,4 +84,4 @@ A file listed in `.claude/skills/bootstrap/manifest.txt`, and every template, is
 
 ## Every change is a ticket
 
-When the owner asks for something, do not make the change yourself. Write a Factory ticket (the `ticket` skill) and start it (the `promote` skill); the factory builds it. The two exceptions are a setup step that needs the owner's own logins, and a hand step to unstick the factory, as the `operate` skill limits it (`factory/decisions.md` [A120b](factory/decisions/120.md)).
+When the owner asks for something, do not make the change yourself. Write a Factory ticket (the `ticket` skill) and start it (the `promote` skill); the factory builds it. The two exceptions are a setup step that needs the owner's own logins, and a hand step to unstick the factory, as the `operate` skill limits it.

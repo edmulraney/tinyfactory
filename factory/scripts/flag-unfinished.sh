@@ -29,7 +29,7 @@ case "$kind" in
     done
     if [ -n "$ready" ]; then
       echo "handed over: a pull request is ready for review for issue #$number"
-      # One marked ready while it conflicts gets no ci run, so nothing would send it back for a fix (decisions A124a).
+      # One marked ready while it conflicts gets no ci run, so nothing would send it back for a fix.
       while read -r pr state; do
         case "$state" in
           CONFLICTING)

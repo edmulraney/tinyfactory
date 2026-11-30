@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for factory/scripts/decisions.sh: a decision record, or the rows asked for (decisions H130a, H130b, H579).
+# Tests for factory/scripts/decisions.sh: a decision record, or the rows asked for (decisions H579).
 . "$(dirname "$0")/helpers.sh"
 
 header=$(sed -n '3,10p' "$root/factory/decisions.md")
@@ -197,7 +197,7 @@ expect_status 1
 expect_output "decisions.md: no section has the letter W, which W5 in decisions/40.md starts with"
 expect_no_output "| T4 |"
 
-# No merge attribute is set, so git merges here as GitHub and the test of a group do (decisions M95).
+# No merge attribute is set, so git merges here as GitHub and the test of a group do.
 branches() {
   git init --quiet --initial-branch=main .
   record

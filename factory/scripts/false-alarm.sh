@@ -11,7 +11,7 @@ die() { echo "$1" >&2; exit 1; }
 
 [ -f "$failures" ] || die "There is no file $failures, so what failed on pull request #$pr is not known."
 
-# As check-inventory.sh prints them (false-alarm.test.sh checks it); its third is for an engineer (decisions W134b).
+# As check-inventory.sh prints them (false-alarm.test.sh checks it); its third is for an engineer.
 edited="was edited directly. Undo that and change"
 never_installed="in case an install was on its way, and they still differ."
 
@@ -28,5 +28,5 @@ head=$(gh pr view "$pr" --json headRefOid --jq .headRefOid) \
   || die "Could not read pull request #$pr from GitHub, so whether its checks have been run again is not known."
 attempt=$("$(dirname "$0")/ci-run.sh" "$head" attempt) \
   || die "Could not list the ci runs for ${head:0:7}, the head of pull request #$pr, so whether its checks have been run again is not known."
-# Only the first attempt: a second failure with the same sentence is no gap of a few seconds (decisions A134a, A134b).
+# Only the first attempt: a second failure with the same sentence is no gap of a few seconds.
 if [ "$attempt" = 1 ]; then echo true; else echo false; fi

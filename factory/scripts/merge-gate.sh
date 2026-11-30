@@ -82,7 +82,7 @@ undoes_button_merge() {
 }
 # owner_part <commit> <other commit>: what the pull request changes at <commit> that only the owner decides: each file
 # the rule holds, with the lines owner-decides.sh prints for it, and the file itself, or its change read as a
-# reviewer's is where main changed the file between the two commits' bases (decisions M629a, A160b).
+# reviewer's is where main changed the file between the two commits' bases (decisions M629a).
 owner_part() {
   local from other names path change lines
   from=$(git merge-base HEAD "$1") && other=$(git merge-base HEAD "$2") \

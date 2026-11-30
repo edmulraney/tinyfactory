@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for carry-review.sh: a pass is posted again, with no review, only after merges of main (decisions A160a, A160b).
+# Tests for carry-review.sh: a pass is posted again, with no review, only after merges of main.
 . "$(dirname "$0")/helpers.sh"
 
 adam="Adam (architecture and taste)"

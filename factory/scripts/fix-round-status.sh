@@ -10,7 +10,7 @@ set -euo pipefail
 usage="Usage: fix-round-status.sh <commit> <round's name> working <engineer> | <how the job stands>"
 commit="${1:?$usage}"; label="${2:?$usage}"; how="${3:?$usage}"; name="${4:-}"
 
-# A round runs in fix.yml, which is not one of the pull request's checks (decisions A124d).
+# A round runs in fix.yml, which is not one of the pull request's checks.
 case "$how" in
   working) state=pending; description="$label: ${name:?$usage} is working" ;;
   success) state=success; description="$label has ended" ;;

@@ -159,7 +159,7 @@ scenario "refuses a description that does not say what changed"
 check 'Closes #12'
 refuses "The description does not say what changed. Say it in one paragraph of 50 words at most, after the closing line. Its first sentence says what changed and stands alone."
 
-# However the closing line is written, it is not the paragraph (decisions P170d).
+# However the closing line is written, it is not the paragraph.
 for closing in 'Closes #12.' 'Fixes: #12' 'Closes https://github.com/acme/myapp/issues/12' 'Resolves acme/myapp#12' 'Closes #<n>'; do
   scenario "refuses a description that is only \"$closing\""
   check "$closing"

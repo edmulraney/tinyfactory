@@ -336,10 +336,9 @@ jq -n --argjson view "$view" --argjson bodies "$bodies" --arg issue "$issue" --a
   def assumptions: [split("\n")[] | select(. != "")] | last
       | capture("^<!-- factory:(assumptions|unverified) (?<list>.*) -->$") | .list | fromjson | .[]
       | {assumes: (.assumes // .claim), if_wrong: (.if_wrong // .risk)};
-    # A verdict is known by the first line of its comment: the rest may quote another (decisions
-    # A137).
+    # A verdict is known by the first line of its comment: the rest may quote another.
     def says(name; f): select((split("\n")[0] // "") | startswith("**" + name) and f);
-    # A pass carry-review.sh posted again says so on its third line (decisions A160d): no
+    # A pass carry-review.sh posted again says so on its third line: no
     # reviewer gave it, so it is counted apart.
     def carried: (split("\n")[2] // "") | sub("\r$"; "") | endswith(" <!-- factory:carried -->");
     def verdicts(name): {

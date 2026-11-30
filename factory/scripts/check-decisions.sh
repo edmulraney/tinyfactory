@@ -15,7 +15,7 @@ header='- One row per decision that `CLAUDE.md` says to record, and nothing else
 - **Source:** the tickets that hold the story (`#47`), or `setup`. A row that adds a check links here to the failure the check prevents: the ticket or pull request where it happened. The row alone gives the reason; a row over a limit is several decisions, so split it.
 - A changed decision is rewritten in the file it lives in and keeps its ID; its old choice goes in Rejected. "To revisit" rows (Idea, Parked because, Revisit when) take 25, 30 and 30 words.'
 
-# main is fetched where the checkout holds none, and --depth would cut a full clone short (decisions H105b).
+# main is fetched where the checkout holds none, and --depth would cut a full clone short.
 branch="${GITHUB_BASE_REF:-main}"
 tip=""
 if git rev-parse --git-dir >/dev/null 2>&1 \
@@ -58,7 +58,7 @@ for record in "$@"; do
       fi
     done
   fi
-  # The rows main holds were in the record's own file before they had a folder (decisions H130a).
+  # The rows main holds were in the record's own file before they had a folder.
   on_main=""
   if [ -n "$tip" ]; then
     on_main=$(git grep -h -e '^|' "$tip" -- "./$record" "./$folder" 2>/dev/null \
@@ -189,7 +189,7 @@ for record in "$@"; do
       row_name = id == "" ? "this row" : id
       named = 0
       if (id == "") problem(row_name ": ID is empty")
-      # Both forms of ID: a row numbered in order (T4), and one named after its ticket (T62, A69a; decisions H95a).
+      # Both forms of ID: a row numbered in order (T4), and one named after its ticket (T62, A69a).
       else if (id !~ /^[A-Z][1-9][0-9]*[a-z]?$/) problem(row_name ": ID is a capital letter and a number, with at most one small letter after it, like T4 or A69a")
       else {
         named = 1
@@ -210,21 +210,21 @@ for record in "$@"; do
       else if (source !~ /^(setup|#[1-9][0-9]*(, #[1-9][0-9]*)*)$/) problem(row_name ": Source is ticket numbers (\"#47\" or \"#39, #47\") or \"setup\"")
       else if (ticket != "") {
         # A row lives in the file of a ticket its Source names: the one that added it, or one
-        # that has since rewritten it and moved it (decisions H130c).
+        # that has since rewritten it and moved it.
         if (ticket == "setup") {
           if (source != "setup") problem(row_name ": setup.md holds the rows whose Source is \"setup\", and this one goes in the file of a ticket in its Source (" source ")")
         } else if (source == "setup") problem(row_name ": a row whose Source is \"setup\" goes in setup.md")
         else if (!index(", " source ",", ", #" ticket ",")) problem(row_name ": " ticket ".md holds the rows of ticket #" ticket ", and the Source of this one (" source ") does not name it")
         if (compare && named && !(id in on_main)) {
-          # A row main does not hold is named after the ticket that adds it, which is its file'"'"'s
-          # (decisions H105a).
+          # A row main does not hold is named after the ticket that adds it, which is its file'"'"'s:
+          # tickets built together took the same next number, and the rows of one were renumbered (#95).
           number = id
           gsub(/[^0-9]/, "", number)
           initial = substr(id, 1, 1)
           if (ticket == "setup")
-            problem(row_name ": a new row goes in the file of the ticket that adds it and is named after it, and setup.md takes no new row; decisions H95a")
+            problem(row_name ": a new row goes in the file of the ticket that adds it and is named after it, and setup.md takes no new row")
           else if (number != ticket)
-            problem(row_name ": a new row is named after the ticket that adds it (it is in " ticket ".md, so " initial ticket ", or " initial ticket "a, " initial ticket "b for several); decisions H95a")
+            problem(row_name ": a new row is named after the ticket that adds it (it is in " ticket ".md, so " initial ticket ", or " initial ticket "a, " initial ticket "b for several)")
         }
       }
     }

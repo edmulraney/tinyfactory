@@ -13,7 +13,7 @@ main=$given
 failed=0
 passed=0
 files=0
-# Listed on a line of its own, so a failed listing is not taken for a folder with no test in it (decisions H106).
+# Listed on a line of its own, so a failed listing is not taken for a folder with no test in it.
 # Paths as they are: git would put one with a letter outside ASCII in quotes, and no such file could be run.
 if ! tests=$(git -c core.quotePath=false ls-files 'factory/tests/*.test.sh'); then
   echo "test-factory.sh must be run inside a git repository: it could not list the test files with git ls-files, so no test was run."

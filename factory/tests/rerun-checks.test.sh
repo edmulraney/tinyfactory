@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for rerun-checks.sh: `checks` runs again in the latest ci run for a head once it has ended (decisions A134a).
+# Tests for rerun-checks.sh: `checks` runs again in the latest ci run for a head once it has ended.
 . "$(dirname "$0")/helpers.sh"
 . "$(dirname "$0")/fix-round-github.sh"
 

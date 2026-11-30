@@ -14,7 +14,7 @@ set -euo pipefail
 usage="Usage: fix-rounds.sh <pr-number> [owner [review-id] | conflict <head|all> | fresh-run <ci.yml-id> | start-checks <head> | review-started <review-id> | conflict-started <head>]"
 pr="${1:?$usage}"; whose="${2:-}"; head="${3:-}"
 case "$whose" in
-  # A round is a comment record-fix-round.sh posted, starting with the marker (decisions A89c, A28).
+  # A round is a comment record-fix-round.sh posted, starting with the marker, which reviews quote.
   "") marker="<!-- factory:fix-round -->" ;;
   # The owner's rounds are not among the three, and their own marker starts the retro.
   owner)
@@ -22,13 +22,13 @@ case "$whose" in
     [[ "$head" =~ ^[0-9]*$ ]] || { echo "$usage" >&2; exit 2; }
     # A record names the review its round was begun for (decisions A396b), so the marker without one matches every record.
     marker="<!-- factory:owner-round ${head:+$head }" ;;
-  # A round for only a conflict is in neither count above: one at a head refuses another there (decisions A124g).
+  # A round for only a conflict is in neither count above: one at a head refuses another there.
   conflict)
     # The commit goes into the filter below, so anything that is not one is refused.
     [[ "$head" =~ ^([0-9a-f]{7,64}|all)$ ]] || { echo "$usage" >&2; exit 2; }
     # A record names the head its round began with, so the marker without one matches every record.
     marker="<!-- factory:conflict-round "; [ "$head" = all ] || marker+="$head -->" ;;
-  # A round only for a ci run with that ci.yml is in no count above: one refuses another (decisions A142b).
+  # A round only for a ci run with that ci.yml is in no count above: one refuses another.
   fresh-run)
     [[ "$head" =~ ^[0-9a-f]{40,64}$ ]] || { echo "$usage" >&2; exit 2; }
     marker="<!-- factory:fresh-run-round $head -->" ;;

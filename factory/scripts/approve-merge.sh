@@ -17,7 +17,7 @@ approved=$(jq -r --arg owner "$owner" --arg head "$head" \
   '[.reviews[] | select(.author.login == $owner)] | last | (.state == "APPROVED" and .commit.oid == $head)' <<<"$view")
 if [ "$approved" != true ]; then echo "the owner has not approved commit ${head:0:7}; nothing to do"; exit 0; fi
 
-# Once the owner is told, nothing failed: a green run starts no retro (decisions M78).
+# Once the owner is told, nothing failed: a green run starts no retro.
 not_passed() {
   notify_not_merged "the checks for ${head:0:7} have not passed ($1)" || exit 1
   exit 0
@@ -29,7 +29,7 @@ run=$(retry "$script_dir/ci-run.sh" "$head" databaseId,conclusion) \
 id="${run%% *}"; checks="${run#* }"
 
 # No ci run of the commit ran its jobs, so a second approval would find none either (decisions M543a).
-# A draft is still being built, and a fix round runs only for a pull request the factory opened (decisions A89f).
+# A draft is still being built, and a fix round runs only for a pull request the factory opened.
 if [ -z "$run" ] && [ "$(jq -r '"\(.isDraft) \(.author.login)"' <<<"$view")" = "false app/claude" ]; then
   unrun="no ci run of ${head:0:7} ran its jobs"
   started=$(retry "$script_dir/fix-rounds.sh" "$pr" start-checks "$head") \
