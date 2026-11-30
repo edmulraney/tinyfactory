@@ -350,7 +350,7 @@ fetched=$(name_after review download-artifact)
 # shellcheck disable=SC2016
 [ "$uploaded" = 'playwright-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}' ] \
   || fail "expected the artifact's name to hold the attempt that uploads it, got \"$uploaded\""
-# The attempt as `e2e` hands it on: a review run again alone is in a later attempt than the tests it follows (decisions P703).
+# The attempt as `e2e` hands it on: a review run again alone is in a later attempt than the tests it follows.
 attempt=$(job e2e | sed -n '/^    outputs:$/,/^    steps:$/p' | sed -n 's/^      attempt: \(\${{ [a-z._]* }}\).*/\1/p')
 [ -n "$attempt" ] || fail "expected the e2e job to hand on the attempt it ran in"
 # shellcheck disable=SC2016

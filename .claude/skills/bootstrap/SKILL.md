@@ -15,7 +15,7 @@ Run a script that waits for the human in the background, and pass on the code, U
 
 - `preflight.sh` fails: run each listed `fix:` command yourself (a login command prints a one-time code and a URL, then waits), and re-run preflight when it exits.
 - `purpose.sh` skips when you run the bootstrap yourself: run the `purpose` skill in the conversation at that point, so the first commit carries the purpose.
-- `database.sh` stops before it creates the database when you run it: only the human agrees to Neon's terms (`factory/decisions.md` [S601](../../../factory/decisions/601.md)). Pass on the links and the command it prints, and re-run it once they have run that command in a terminal.
+- `database.sh` stops before it creates the database when you run it: only the human agrees to Neon's terms. Pass on the links and the command it prints, and re-run it once they have run that command in a terminal.
 - `database.sh` and `board.sh` end by printing clicks for what no API can set: pass them on, then re-run the script to confirm.
 - `database-key.sh` may open a Neon sign-in: the human signs in the way the Vercel account does.
 - `sign-in.sh` skips a product whose `PURPOSE.md` says it has no accounts. If Neon refuses, it prints clicks: pass them on, then re-run it.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lists each line of a document that names what a pull request changes or removes, for Ryan to judge (decisions A615a).
+# Lists each line of a document that names what a pull request changes or removes, for Ryan to judge.
 # Usage: stale-documents.sh <base> <head>
 #        Run in a checkout that holds both commits; it reads git's objects, and no file of the checkout.
 #        Prints "<document>:<line>: <text>" for each line of a `*.md` file of <head>, outside the decision records,
@@ -27,7 +27,7 @@ names=$(mktemp) || die "a file to work in could not be made with mktemp"
 trap 'rm -f "$names"' EXIT
 {
   awk 'NF { print "path\t" $0 }' <<<"$changed"
-  # A file name alone names the file only when no other file has it: `SKILL.md` and `page.tsx` name many (decisions A615b).
+  # A file name alone names the file only when no other file has it: `SKILL.md` and `page.tsx` name many.
   awk -F/ 'NR == FNR { count[$NF]++; next } NF > 1 && count[$NF] == 1 { print "word\t" $NF }' <(printf '%s\n' "$before") <(printf '%s\n' "$changed")
 } > "$names"
 

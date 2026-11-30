@@ -13,7 +13,7 @@ building_limit=5
 owner_limit=5
 
 if [ "${1:-}" = full ]; then
-  # A ticket cut short that waits with `ready` holds no place (decisions T505a).
+  # A ticket cut short that waits with `ready` holds no place, or the waiting tickets would fill the places they wait for.
   list=$(grep -v '^[0-9]* #[0-9]* (waiting with ready; ' || true)
   # A ticket waits for the owner when each of its pull requests ready for review does.
   waits='^([0-9]+ #[0-9]+ \((pull request #[0-9]+, waiting for a person(; |\)$))+|- pull request #[0-9]+, which names no ticket, waiting for a person)$'
@@ -65,7 +65,7 @@ list=$(jq -rn --arg listed "$issues" --argjson pulls "$pulls" '
   || die "What GitHub answered about the issues and pull requests could not be read, so it is not known what is in flight."
 [ -n "$list" ] || exit 0
 
-# Such a ticket is marked when it waits with `ready`, which is read only when a draft was left unfinished (decisions T505a).
+# Such a ticket is marked when it waits with `ready`, which is read only when a draft was left unfinished.
 if grep -q 'left unfinished)$' <<<"$list"; then
   ready=$(gh api "repos/{owner}/{repo}/issues?state=open&labels=ready&per_page=100" --paginate \
       --jq '.[] | select(.pull_request == null) | .number') \

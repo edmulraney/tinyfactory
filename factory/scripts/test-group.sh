@@ -43,7 +43,7 @@ apply() {
     detail="Git reports a conflict in:"$'\n'"$settled"
     return 1
   fi
-  # Git's own merge stops at a conflict in a marked list, so the merge that settles it is taken as the script made it (decisions M485b).
+  # Git's own merge stops at a conflict in a marked list, so the merge that settles it is taken as the script made it.
   { [ "$code" -eq 0 ] && if [ -n "$settled" ]; then git read-tree --reset -u "$settled"; else git_as merge --squash "$2" >/dev/null 2>&1; fi; } \
     || die "Pull request #$1 could not be merged into the checkout, so the group was not tested."
   git_as commit --quiet --allow-empty --no-verify -m "pull request #$1 at $2" \
@@ -69,7 +69,7 @@ check() {
 failure() {
   local text
   text=$(sed $'s/\033\\[[0-9;?]*[A-Za-z]//g' "$log" | tail -n 150)
-  # Cut as a variable, not by `tail -c` (decisions M490).
+  # Cut as a variable: under load, `tail -c 20000` on a pipe printed more than 20,000 characters.
   [ "${#text}" -le 20000 ] || text=${text: -20000}
   printf '%s\n' "$text"
 }
@@ -101,7 +101,7 @@ if [ "$whole" = fail ]; then
   # A tree that failed is not tested twice: the last of a group that fails together is the one that fails.
   failed_tree=$(git rev-parse 'HEAD^{tree}')
   failed_with=$(failure)
-  # Each alone, on top of those that passed (decisions M455e): one that conflicted with the one that failed may fit now.
+  # Each alone, on top of those that passed: one that conflicted with the one that failed may fit now.
   restore "$main"
   pulls="[]"
   while read -r pr head; do

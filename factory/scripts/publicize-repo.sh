@@ -7,7 +7,7 @@ shopt -s nullglob
 
 die() { echo "$1" >&2; exit 1; }
 
-# GitHub's pinning rule fails a run of any action on a tag, its own included (decisions S682a).
+# GitHub's pinning rule fails a run of any action on a tag, its own included.
 files=(.github/workflows/*.yml .github/workflows/*.yaml .github/actions/*/action.yml)
 unpinned=""
 if [ ${#files[@]} -gt 0 ]; then
@@ -15,7 +15,7 @@ if [ ${#files[@]} -gt 0 ]; then
     | sed -E "s/^([^:]*:[0-9]+):[[:space:]]*(-[[:space:]]+)?uses:[[:space:]]*[\"']?([^[:space:]\"']+).*/\\1: \\3/" \
     | grep -v -E ': \./' | grep -v -E '@[0-9a-f]{40}$' || true)
 fi
-# A transcript reaches the public on the sessions branch and in artifacts named session-* (decisions A667a, S682b).
+# A transcript reaches the public on the sessions branch and in artifacts named session-* (decisions A667a).
 unscrubbed=""
 if [ ! -f factory/scripts/scrub-tokens.sh ]; then
   unscrubbed="  factory/scripts/scrub-tokens.sh is missing"$'\n'
@@ -27,7 +27,7 @@ for file in "${files[@]}"; do
     unscrubbed+="  $file uploads a transcript without running scrub-tokens.sh"$'\n'
   fi
 done
-# What was published before the scrub ran becomes readable too, the sessions branch's history included (decisions S682c).
+# What was published before the scrub ran becomes readable too, the sessions branch's history included.
 published=""
 if [ -f factory/scripts/scrub-tokens.sh ]; then
   heads=$(git ls-remote --heads origin sessions) \

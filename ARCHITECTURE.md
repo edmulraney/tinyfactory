@@ -26,7 +26,7 @@ There is no app in this repository. A change here is a change to the factory or 
 Setup copies two things into a new project, and nothing else:
 
 - **The paths in `.claude/skills/bootstrap/manifest.txt`.** The factory owns them, and they are the same in every project.
-- **The templates.** Each project edits its copies afterwards. `templates/accounts/` reaches only a product with accounts: `sign-in.sh` copies it, and `scaffold.sh` leaves it out (`factory/decisions.md` [S719b](factory/decisions/719.md)).
+- **The templates.** Each project edits its copies afterwards. `templates/accounts/` reaches only a product with accounts: `sign-in.sh` copies it, and `scaffold.sh` leaves it out.
 
 Everything at the root of this repository (`PURPOSE.md`, this file, `TASTE.md`, `SECURITY.md`, `CLAUDE.md`, `README.md`, `package.json`, `product/`) is tinyfactory's own and reaches no project. The copy is one-way and happens once: a project owns its files from then on.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for close-duplicate.sh, which closes a ticket just filed when another run filed the same first (decisions T620).
+# Tests for close-duplicate.sh, which closes a ticket just filed when another run filed the same first.
 . "$(dirname "$0")/helpers.sh"
 
 bot='github-actions[bot]'

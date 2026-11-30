@@ -179,7 +179,7 @@ LIST
 # GitHub's API can read whether each is on
 # but cannot switch one on or say what it is set to, so this is a step left for the human; the
 # script prints the clicks and confirms on its next run. A copied board lacks only the first.
-# GitHub fills in the first one's filter with a text that leaves most tickets out (decisions S563q).
+# GitHub fills in the first one's filter with a text that leaves most tickets out.
 off=""
 while IFS='|' read -r workflow setting; do
   if [ "$(jq -r --arg n "$workflow" '[.workflows.nodes[] | select(.name == $n) | .enabled] | any' <<<"$board")" != true ]; then

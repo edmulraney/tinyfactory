@@ -52,14 +52,14 @@ _close() {
 # A test file that broke half-way (an unset variable, a typo) keeps its exit code, so it does not read as passed.
 trap '_code=$?; _close; cd /; rm -rf "$_base"; [ "$_code" -eq 0 ] || exit "$_code"; exit "$_failed"' EXIT
 
-# The only real commands a scenario reaches unasked (decisions H698a): none opens a window, signs in or calls a
+# The only real commands a scenario reaches unasked: none opens a window, signs in or calls a
 # service when a script gives it no address.
 _tools=" awk basename bash cat chmod cmp comm cp cut date diff dirname echo env expr false find getconf git grep gzip head jq ln locale ls mkdir mktemp mv od paste perl printf python3 readlink rm rmdir sed seq sh sha256sum shasum shellcheck sleep sort tail tar tee touch tr true uname uniq wc xargs yes "
 mkdir "$_base/tools" "$_base/refused"
 # Any other command the machine has says that it was refused, where bash would say only that it was not found.
 printf '#!/bin/sh\necho "no stand-in was given for: ${0##*/} $*" >&2\nexit 97\n' > "$_base/refuse"
 chmod +x "$_base/refuse"
-# One process makes every link (decisions H698c). The first of a name on the machine's PATH is the one a script would have run.
+# One process makes every link. The first of a name on the machine's PATH is the one a script would have run.
 python3 -c '
 import os, sys
 base, tools = sys.argv[1], sys.argv[2].split()
@@ -84,7 +84,7 @@ scenario() {
   T="$_base/$_count"
   mkdir -p "$T/bin" "$T/work" "$T/tmp" "$T/home"
   : > "$T/calls"
-  # An empty HOME, so that no command reads a real login or key (decisions H698b).
+  # An empty HOME, so that no command reads a real login or key.
   export T TMPDIR="$T/tmp" HOME="$T/home" PATH="$T/bin:$_base/tools:$_base/refused"
   cd "$T/work" || exit 1
   local command
@@ -120,7 +120,7 @@ EOF
     printf '%s\n' "$2"
   } > "$T/bin/$1"
   chmod +x "$T/bin/$1"
-  # A stand-in that does not parse fails every call, so a failure scenario would pass whatever the script does (decisions H674).
+  # A stand-in that does not parse fails every call, so a failure scenario would pass whatever the script does.
   local error
   error=$(bash -n "$T/bin/$1" 2>&1) || fail "the stand-in for $1 does not parse: $error"
 }
@@ -185,7 +185,7 @@ waiting_on_github() {
 }
 export -f waiting_on_github
 
-# real <command>...: lets this scenario run the machine's own command, which is outside the list above (decisions H698a).
+# real <command>...: lets this scenario run the machine's own command, which is outside the list above.
 real() {
   local command found
   for command in "$@"; do

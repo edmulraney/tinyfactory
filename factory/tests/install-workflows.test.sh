@@ -344,7 +344,7 @@ expect_output "removed .github/workflows/build.yml"
 [ "$(git diff --cached --name-status | xargs)" = "D .github/workflows/build.yml" ] || fail "expected only the removal to be staged"
 
 # The owner merged pull request #5 with GitHub's merge button, which raised a time limit, and main then failed. A
-# workflow filed ticket #12 to take it back, and the merge gate merged #7, which puts the limit back (decisions M439f).
+# workflow filed ticket #12 to take it back, and the merge gate merged #7, which puts the limit back.
 # taken_back [<who merged #5>]: $installed says that #5's change was installed, $later changes main after it, and
 # $take_back is what #7 does instead.
 raise="sed -i.bak 's/minutes: 20/minutes: 360/' factory/workflows/build.yml; rm factory/workflows/build.yml.bak"

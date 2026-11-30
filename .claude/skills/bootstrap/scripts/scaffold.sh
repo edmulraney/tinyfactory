@@ -23,7 +23,7 @@ install_factory_files() {
   while IFS= read -r path; do
     case "$path" in '' | '#'*) continue ;; esac
     # A file the factory owns inside the app comes from this repo where it holds the app, and from
-    # the seeds where it holds none, as the repo the factory is published from does (decisions S420h).
+    # the seeds where it holds none, as the repo the factory is published from does.
     from="$factory_root"
     case "$path" in apps/*) [ -e "$factory_root/$path" ] || from="$templates" ;; esac
     if [ ! -e "$from/$path" ]; then
@@ -37,7 +37,7 @@ install_factory_files() {
       exit 1
     fi
     (cd "$from" && find "$path" -type f 2>/dev/null) | while IFS= read -r file; do
-      # It proves the package tinyfactory publishes, which no project does (decisions W501).
+      # It proves the package tinyfactory publishes, which no project does.
       [ "$file" != factory/workflows/scaffold.yml ] || continue
       if [ "$mode" = overwrite ] || [ ! -e "$file" ]; then
         mkdir -p "$(dirname "$file")"
@@ -58,7 +58,7 @@ install_factory_files() {
 }
 
 # This file exists while a run makes the app. A run that finds it deletes the half-made app and
-# makes it again (decisions S602).
+# makes it again.
 unfinished=apps/web.unfinished
 [ ! -e "$unfinished" ] || rm -rf apps/web
 
@@ -82,7 +82,7 @@ if [ ! -d apps/web ]; then
   rm -f apps/web/pnpm-workspace.yaml apps/web/README.md apps/web/src/app/page.tsx
   # create-next-app titles every page "Create Next App", which a visitor reads in the tab and in a shared link.
   # Every page also renders Vercel's Analytics component, which reports each visit to the Web
-  # Analytics that vercel.sh switches on (decisions S644a), inside the provider of the cache that
+  # Analytics that vercel.sh switches on, inside the provider of the cache that
   # client components read data through (ARCHITECTURE.md, "Structure").
   python3 - "$name" apps/web/src/app/layout.tsx <<'PY'
 import json, pathlib, re, sys
@@ -117,7 +117,7 @@ if [ ! -f package.json ]; then
   # Read the version before the redirect below creates an empty package.json, which pnpm chokes on.
   pnpm_version=$(pnpm -v)
   # The field carries the checksum the registry holds for that version, so that Corepack refuses a
-  # download that does not match (decisions S637).
+  # download that does not match.
   if ! integrity=$(npm view "pnpm@$pnpm_version" dist.integrity) || [[ "$integrity" != sha512-* ]]; then
     echo "scaffold: could not read the sha512 checksum of pnpm@$pnpm_version from the npm registry (npm view pnpm@$pnpm_version dist.integrity). Check the network and run the scaffold again." >&2
     exit 1
@@ -146,11 +146,11 @@ if [ ! -f .gitignore ]; then
 fi
 
 # Seed files start from the factory's templates; a project edits its copies afterwards. The app's
-# seeds go only into an app this run made: a project may since have replaced them (decisions S590d).
+# seeds go only into an app this run made: a project may since have replaced them.
 (cd "$templates" && find . -type f | sed 's|^\./||') | while IFS= read -r seed; do
   case "$seed" in
     apps/*) [ "$fresh" = yes ] || continue ;;
-    # sign-in.sh copies these, into a product with accounts alone (decisions S719b).
+    # sign-in.sh copies these, into a product with accounts alone.
     accounts/*) continue ;;
   esac
   if [ ! -e "$seed" ]; then
@@ -204,7 +204,7 @@ PY
 }
 
 # A lint that passes shows no rule at work, so the rule that keeps a module behind its index.ts is
-# shown failing, on a page file that breaks it (decisions S570).
+# shown failing, on a page file that breaks it.
 prove_domain_import_rule() {
   local probe=apps/web/src/app/import-past-index.tsx output status=0
   printf 'import "@/domain/health/index.test";\n' > "$probe"
@@ -226,8 +226,8 @@ if [ "$fresh" = yes ]; then
   design_foundation
   # vitest needs Node 22+ types; create-next-app pins @types/node to 20.
   # The Tailwind and shadcn lint plugins and the accessibility scanner are what enforce DESIGN.md.
-  # @shadcn/lint at the version the copied eslint.config.mjs was tested with (decisions S649).
-  # happy-dom is the browser a test of a client component renders in (decisions S692b).
+  # @shadcn/lint at the version the copied eslint.config.mjs was tested with.
+  # happy-dom is the browser a test of a client component renders in.
   pnpm --filter web add -D vitest happy-dom @playwright/test "@types/node@^24" \
     eslint-plugin-better-tailwindcss "@shadcn/lint@0.2.5" @axe-core/playwright drizzle-kit
   pnpm --filter web add drizzle-orm @neondatabase/serverless @vercel/analytics server-only @tanstack/react-query

@@ -23,7 +23,7 @@ while read -r pr marked; do
     # Its one round is the owner's too, if the owner sent it back.
     what="the fix round that tests pull request #$pr with main again"
   else
-    # begin-fix-round.sh refuses the round of a request that has had one (decisions A396a, A396b).
+    # begin-fix-round.sh refuses the round of a request that has had one.
     if ! review=$("$script_dir/owner-review.sh" "$pr" "$owner"); then failed+=" #$pr"; continue; fi
     [ -n "$review" ] || continue
     what="fix.yml for pull request #$pr, which its owner sent back: the owner's fix round begins unless that request has had one"

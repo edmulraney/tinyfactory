@@ -28,7 +28,7 @@ fi
 if [ "${#title}" -gt 72 ]; then
   problem "PR title \"$title\" is ${#title} characters long, and the limit is 72. Name the change in one clause; the reason belongs in the description."
 fi
-# in-flight.sh reads a ticket's number from its branch (decisions H710c).
+# in-flight.sh reads a ticket's number from its branch.
 if ! grep -qE "^($types)/([0-9]+-)?[a-z0-9]+(-[a-z0-9]+)*$" <<<"$branch"; then
   problem "Branch \"$branch\" must look like \"<type>/<issue-number>-<short-slug>\", e.g. feat/12-export-csv."
 fi
