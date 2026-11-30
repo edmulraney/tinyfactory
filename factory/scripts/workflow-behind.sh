@@ -45,5 +45,5 @@ elif [ "$merged" != absent ] && [ "$merged" != "$installed" ]; then
 else
   exit 0
 fi
-# A job run again keeps the file, so only a push has main's ci.yml review it (decisions A142c).
+# A job run again keeps the file, so only a push has main's ci.yml review it.
 echo "$file on $branch $change: this run uses the workflow from before the install. Merge $branch into the branch and push, which starts a run with the workflow $branch holds: git fetch origin $branch && git merge origin/$branch"

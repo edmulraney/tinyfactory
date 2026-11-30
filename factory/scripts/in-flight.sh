@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lists the tickets in flight, one per line starting with the ticket's number (decisions T64b).
+# Lists the tickets in flight, one per line starting with the ticket's number.
 # Usage: in-flight.sh        (needs GH_TOKEN and GITHUB_REPOSITORY, or a checkout gh can read)
 #                            A ticket whose draft a build cut short left, and that waits with `ready`, is listed as
 #                            `(waiting with ready; draft pull request #<n>, left unfinished)` and holds no place.
@@ -8,7 +8,7 @@
 #                            what frees a place, on one line; then each line of the list that holds one.
 set -euo pipefail
 
-# Each is a judgement, not a measurement (decisions T64a, T361a).
+# Each is a judgement, not a measurement (decisions T361a).
 building_limit=5
 owner_limit=5
 
@@ -41,7 +41,7 @@ pulls=$(gh pr list --state open --limit 100 --json number,headRefName,author,lab
   || die "The open pull requests could not be read from GitHub, so it is not known what is in flight."
 
 # `app/claude` is how gh writes the app that opens the factory's pull requests.
-# A draft whose ticket is not `in-progress` is what a build cut short left behind (decisions T64h).
+# A draft whose ticket is not `in-progress` is what a build cut short left behind.
 list=$(jq -rn --arg listed "$issues" --argjson pulls "$pulls" '
   ($listed | split("\n") | map(tonumber)) as $issues |
   [$pulls[] | select(.author.login == "app/claude") | {

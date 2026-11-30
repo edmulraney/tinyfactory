@@ -70,7 +70,7 @@ case "$action" in
   list)
     repository="${GITHUB_REPOSITORY:?merge-queue.sh needs GITHUB_REPOSITORY, to know who the owner is}"
     owner="${repository%%/*}"
-    # A draft is still being built (decisions A50b), and one its owner sent back waits for them (decisions M48).
+    # A draft is still being built, and one its owner sent back waits for them.
     open=$(gh pr list --state open --base main --limit 100 --json number,headRefOid,isDraft,reviews --jq "
       .[] | select(.isDraft | not)
       | select([.reviews[] | select(.author.login == \"$owner\" and .state != \"COMMENTED\" and .state != \"PENDING\")] | last | .state != \"CHANGES_REQUESTED\")

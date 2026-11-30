@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Holds every agent while the Claude usage limit holds its model, or starts it on a second one (decisions A231b, A663a).
+# Holds every agent while the Claude usage limit holds its model, or starts it on a second one (decisions A663a).
 # Usage: usage-limit.sh held                         prints when the limit resets, or nothing when an agent may
 #                                                    start
 #        usage-limit.sh hold <resets>                records the reset time a session's result gave, in seconds
@@ -143,7 +143,7 @@ case "${1:-}" in
     [[ "$number" =~ ^[0-9]*$ ]] || die "$usage"
     [ -n "$what" ] || die "$usage"
     [ -z "$rerun" ] || [ "$rerun" = failed ] || die "$usage"
-    # Written before anything can fail: a review job that fails here must start no fix round (decisions A69e).
+    # Written before anything can fail: a review job that fails here must start no fix round.
     gate || {
       echo "held=true" >> "${GITHUB_OUTPUT:-/dev/null}"
       die "Whether the Claude usage limit holds every agent could not be read from the sessions branch, so $what did not start."
@@ -169,7 +169,7 @@ $why If the limit was lifted sooner, start everything that waits at once on $res
     ;;
   ended)
     [ -n "${4:-}" ] || die "$usage"
-    # Only a result that names the reset time is acted on: with none, nothing says when to start again (decisions A231b).
+    # Only a result that names the reset time is acted on: with none, nothing says when to start again.
     resets=$("$script_dir/session-outcome.sh" "${2:-}" | sed -n 's/^resets=//p')
     [ -n "$resets" ] || exit 0
     "$0" hold "$resets" >/dev/null || exit 1
@@ -195,7 +195,7 @@ $why If the limit was lifted sooner, start everything that waits at once on $res
     status=0
     while read -r kind run; do
       [[ "$run" =~ ^[0-9]+$ ]] || continue
-      # Asked once: a call that failed may still have started it (decisions M26).
+      # Asked once: a call that failed may still have started it.
       only=()
       [ "$kind" != failed ] || only=(--failed)
       if gh run rerun "$run" ${only[@]+"${only[@]}"} >/dev/null </dev/null; then

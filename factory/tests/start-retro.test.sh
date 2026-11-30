@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for the step with which a failed job of a factory workflow starts the retro of its own run (decisions A20).
+# Tests for the step with which a failed job of a factory workflow starts the retro of its own run.
 . "$(dirname "$0")/helpers.sh"
 
 workflows="$root/factory/workflows"
@@ -22,7 +22,7 @@ each_job() {
   local workflow job
   for workflow in implement approve-merge install-workflows fix; do
     # test-main may only read, and the ship job that waits for it fails in its place (decisions M439i). A failed
-    # choose-runner leaves its agent job to run on GitHub's runner, which starts the retro if it fails too.
+    # choose-runner leaves its agent job to run, which starts the retro if it fails too.
     for job in $(jobs_of "$workflow"); do
       [ "$workflow $job" = "approve-merge test-main" ] || [ "$job" = choose-runner ] || echo "$workflow $job"
     done

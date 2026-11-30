@@ -14,7 +14,7 @@ if [ ! -f "$list" ]; then
   exit 1
 fi
 
-# Each listing is on a line of its own, so a failed one is not taken for a repo with no files (decisions H106).
+# Each listing is on a line of its own, so a failed one is not taken for a repo with no files.
 unlisted() {
   echo "check-rule-files.sh must be run inside a git repository: it could not list the $1 with git ls-files, so nothing was checked."
   exit 1
@@ -23,7 +23,7 @@ skills=""; scripts=""
 if [ "$only_over" = false ]; then
   # A new file is listed before it is added (decisions H464).
   skills=$(git ls-files --cached --others --exclude-standard '.claude/skills/*/SKILL.md') || unlisted "skills"
-  # The tests' own files are left out (decisions H172d).
+  # The tests' own files are left out: their comments describe made-up tickets.
   scripts=$(git ls-files --cached --others --exclude-standard 'factory/scripts/*.sh' '.claude/skills/bootstrap/scripts/*.sh') || unlisted "scripts"
 fi
 
@@ -55,7 +55,7 @@ while IFS= read -r line || [ -n "$line" ]; do
   [ "$words" -gt "$budget" ] || continue
   if [ "$only_over" = true ]; then
     echo "$words $budget $file"
-  # More than a fifth over fails; less merges, and a ticket cuts the file afterwards (decisions H172b).
+  # More than a fifth over fails; less merges, and a ticket cuts the file afterwards.
   elif [ $((words * 5)) -gt $((budget * 6)) ]; then
     echo "$file: it holds $words words and its budget is $budget, and lint fails a file more than a fifth over its budget. Cut it: a line stays only when an agent needs it to do its work well, to avoid a mistake or to save tokens (the write skill, pattern 1)"
     failed=1
@@ -65,7 +65,7 @@ while IFS= read -r line || [ -n "$line" ]; do
 done < "$list"
 [ "$only_over" = false ] || exit "$failed"
 
-# Every skill is a rule file with a budget (decisions H172b).
+# Every skill is a rule file with a budget.
 while IFS= read -r skill; do
   [ -n "$skill" ] || continue
   if ! grep -qxF "$skill" <<<"$rule_files"; then
@@ -74,7 +74,7 @@ while IFS= read -r skill; do
   fi
 done <<<"$skills"
 
-# Of a script, only the comments (decisions H172a). For any awk: no \b, no {n,m}, and a lowered copy of the line.
+# Of a script, only the comments. For any awk: no \b, no {n,m}, and a lowered copy of the line.
 scan() {
   local comments_only="$1"
   shift
@@ -95,6 +95,7 @@ scan() {
     }
     { sub(/\r$/, "") }
     comments_only && !/^[ \t]*#/ { next }
+    # A skill once held the state of each ticket, and it was wrong by the next merge (#153).
     {
       lower = tolower($0)
       found("the state of a ticket beside its number", lower, "#[0-9]+[,:]? ?[(]?(is |was |still |now )*" states "([^a-z]|$)")

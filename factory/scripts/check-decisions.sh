@@ -5,7 +5,7 @@ set -euo pipefail
 
 [ $# -gt 0 ] || set -- factory/decisions.md product/decisions.md architecture/decisions.md
 
-# The header every record carries under its title, word for word (decisions H11).
+# The header every record carries under its title, word for word.
 header='- One row per decision that `CLAUDE.md` says to record, and nothing else: no paragraph, list or note. This file holds only the sections; `factory/scripts/decisions.sh <this file>` prints the whole record.
 - **File:** a ticket'"'"'s rows go in `decisions/<ticket>.md` beside this file (`setup.md` for a Source of `setup`), as tables with a section'"'"'s columns and no heading. A pull request adds its own file and edits no shared one.
 - **ID:** the section'"'"'s letter and the number of the ticket adding the row (`T62`), with a letter after it when the ticket adds several to one section (`A69a`, `A69b`); never renumbered or reused. Rows numbered in order (`T4`) came first and keep their IDs. Everything cites a decision by its ID.
@@ -15,7 +15,7 @@ header='- One row per decision that `CLAUDE.md` says to record, and nothing else
 - **Source:** the tickets that hold the story (`#47`), or `setup`. A row that adds a check links here to the failure the check prevents: the ticket or pull request where it happened. The row alone gives the reason; a row over a limit is several decisions, so split it.
 - A changed decision is rewritten in the file it lives in and keeps its ID; its old choice goes in Rejected. "To revisit" rows (Idea, Parked because, Revisit when) take 25, 30 and 30 words.'
 
-# main is fetched where the checkout holds none, and --depth would cut a full clone short (decisions H105b).
+# main is fetched where the checkout holds none, and --depth would cut a full clone short.
 branch="${GITHUB_BASE_REF:-main}"
 tip=""
 if git rev-parse --git-dir >/dev/null 2>&1 \
@@ -58,14 +58,14 @@ for record in "$@"; do
       fi
     done
   fi
-  # The rows main holds were in the record's own file before they had a folder (decisions H130a).
+  # The rows main holds were in the record's own file before they had a folder.
   on_main=""
   if [ -n "$tip" ]; then
     on_main=$(git grep -h -e '^|' "$tip" -- "./$record" "./$folder" 2>/dev/null \
       | awk -F'|' '{ gsub(/[ \t\r]/, "", $2); print $2 }' || true)
   fi
   status=0
-  # A record keeps one format, and each cell its word limit (decisions H10, H12).
+  # A record keeps one format, and each cell its word limit.
   report=$(HEADER="$header" ON_MAIN="$on_main" awk -v record="$record" -v folder="$folder" -v compare="${tip:+1}" '
     function problem(text) { print FILENAME ":" FNR ": " text; bad = 1 }
     function trim(text) { gsub(/^[ \t]+|[ \t]+$/, "", text); return text }
@@ -189,7 +189,7 @@ for record in "$@"; do
       row_name = id == "" ? "this row" : id
       named = 0
       if (id == "") problem(row_name ": ID is empty")
-      # Both forms of ID: a row numbered in order (T4), and one named after its ticket (T62, A69a; decisions H95a).
+      # Both forms of ID: a row numbered in order (T4), and one named after its ticket (T62, A69a).
       else if (id !~ /^[A-Z][1-9][0-9]*[a-z]?$/) problem(row_name ": ID is a capital letter and a number, with at most one small letter after it, like T4 or A69a")
       else {
         named = 1
@@ -210,21 +210,21 @@ for record in "$@"; do
       else if (source !~ /^(setup|#[1-9][0-9]*(, #[1-9][0-9]*)*)$/) problem(row_name ": Source is ticket numbers (\"#47\" or \"#39, #47\") or \"setup\"")
       else if (ticket != "") {
         # A row lives in the file of a ticket its Source names: the one that added it, or one
-        # that has since rewritten it and moved it (decisions H130c).
+        # that has since rewritten it and moved it.
         if (ticket == "setup") {
           if (source != "setup") problem(row_name ": setup.md holds the rows whose Source is \"setup\", and this one goes in the file of a ticket in its Source (" source ")")
         } else if (source == "setup") problem(row_name ": a row whose Source is \"setup\" goes in setup.md")
         else if (!index(", " source ",", ", #" ticket ",")) problem(row_name ": " ticket ".md holds the rows of ticket #" ticket ", and the Source of this one (" source ") does not name it")
         if (compare && named && !(id in on_main)) {
-          # A row main does not hold is named after the ticket that adds it, which is its file'"'"'s
-          # (decisions H105a).
+          # A row main does not hold is named after the ticket that adds it, which is its file'"'"'s:
+          # tickets built together took the same next number, and the rows of one were renumbered (#95).
           number = id
           gsub(/[^0-9]/, "", number)
           initial = substr(id, 1, 1)
           if (ticket == "setup")
-            problem(row_name ": a new row goes in the file of the ticket that adds it and is named after it, and setup.md takes no new row; decisions H95a")
+            problem(row_name ": a new row goes in the file of the ticket that adds it and is named after it, and setup.md takes no new row")
           else if (number != ticket)
-            problem(row_name ": a new row is named after the ticket that adds it (it is in " ticket ".md, so " initial ticket ", or " initial ticket "a, " initial ticket "b for several); decisions H95a")
+            problem(row_name ": a new row is named after the ticket that adds it (it is in " ticket ".md, so " initial ticket ", or " initial ticket "a, " initial ticket "b for several)")
         }
       }
     }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for factory/scripts/check-free-tier.sh: the free-tier log's shape (decisions H105c, H130e, H132a, H132b).
+# Tests for factory/scripts/check-free-tier.sh: the free-tier log's shape.
 . "$(dirname "$0")/helpers.sh"
 
 # entry <n> [automated line]: an entry numbered in order, as free-tier/entry-<n>.md holds it.
@@ -243,7 +243,7 @@ expect_output "free-tier/140.md:1: entry #140a does not end with its Automated l
 expect_output "free-tier/140.md:5: entry #140b has 2 Automated lines, and an entry has one"
 expect_no_output "entry 1 "
 
-# on_main [number...]: a repository whose origin/main holds a log with these numbered entries (decisions H132b, H105b).
+# on_main [number...]: a repository whose origin/main holds a log with these numbered entries.
 on_main() {
   git init --quiet --initial-branch=main .
   log "$@"
@@ -259,7 +259,7 @@ checkout_without_main() {
   git update-ref -d refs/remotes/origin/HEAD
   git update-ref -d refs/remotes/origin/main
 }
-is_new="is new, and a new entry is named after the ticket that adds it: it goes in free-tier/<ticket>.md, headed \"### #<ticket>. <title>\"; decisions H132a"
+is_new="is new, and a new entry is named after the ticket that adds it: it goes in free-tier/<ticket>.md, headed \"### #<ticket>. <title>\""
 
 scenario "refuses a numbered entry that main does not hold"
 on_main 1 2

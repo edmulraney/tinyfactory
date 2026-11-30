@@ -44,7 +44,7 @@ expect_status 1
 expect_output "one.test.sh"
 expect_no_output "factory scripts ok"
 
-# Put together from two halves, so this file does not hold the construct itself (decisions H22).
+# Put together from two halves, so this file does not hold the construct itself.
 open='${'
 
 scenario "fails on a substitution with a quote inside it, naming the file and the line"
@@ -73,7 +73,7 @@ run "$scripts/check-factory.sh"
 expect_status 0
 expect_output "factory scripts ok"
 
-# Put together from its parts for the same reason (decisions H121).
+# Put together from its parts for the same reason.
 list='{id: .a, name: .b}'
 
 scenario "fails on a brace list in quotes inside a quoted command substitution, naming the file and the line"
@@ -277,7 +277,18 @@ expect_output "factory/workflows/ci.yml: its header is one line"
 expect_output "  it has no opening comment"
 expect_no_output "factory scripts ok"
 
-scenario "leaves a bootstrap script's header alone: the rule is for the factory's three folders"
+scenario "checks a script beside the runner's Dockerfile as one in factory/scripts: that it parses, and its header"
+repo_with one.test.sh 'true'
+mkdir -p factory/runner
+printf '%s\n' '#!/usr/bin/env bash' '# Starts a runner.' '# Behind a firewall.' 'if true; then' > factory/runner/start.sh
+git add .
+run "$scripts/check-factory.sh"
+expect_status 1
+expect_output "factory/runner/start.sh: line 5: syntax error"
+expect_output "factory/runner/start.sh: its header is one line"
+expect_output "  line 3 is neither: # Behind a firewall."
+
+scenario "leaves a bootstrap script's header alone: the rule is for the factory's own folders"
 repo_with one.test.sh 'true'
 mkdir -p .claude/skills/bootstrap/scripts
 printf '%s\n' '#!/usr/bin/env bash' '# Sets up a project.' '# In four steps.' 'true' > .claude/skills/bootstrap/scripts/setup.sh

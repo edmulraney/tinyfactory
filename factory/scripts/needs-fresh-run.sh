@@ -14,7 +14,7 @@ die() { echo "$1" >&2; exit 1; }
 
 [ -f "$failures" ] || die "There is no file $failures, so what failed on pull request #$pr is not known."
 
-# In check-inventory.sh's sentence and workflow-behind.sh's (decisions W134b, A142c); needs-fresh-run.test.sh checks.
+# In check-inventory.sh's sentence and workflow-behind.sh's; needs-fresh-run.test.sh checks.
 behind="this run uses the workflow from before the install"
 
 # One heading per failed job or conflict: each must be such a job whose log holds the sentence, or an engineer has work.
@@ -40,5 +40,5 @@ workflow=$(gh api "repos/{owner}/{repo}/contents/.github/workflows/ci.yml" --jq 
   || die "GitHub gave no id for the ci.yml main holds, so whether pull request #$pr has had its fresh run for it is not known."
 before=$("$script_dir/fix-rounds.sh" "$pr" fresh-run "$workflow") \
   || die "The fix rounds for a fresh run of pull request #$pr could not be counted, so whether it has had one for the ci.yml main holds is not known."
-# Once per ci.yml on main: a push gives a run with main's file, so a second failure is no install (decisions A142b).
+# Once per ci.yml on main: a push gives a run with main's file, so a second failure is no install.
 if [ "$before" -eq 0 ]; then echo "true $workflow"; else echo false; fi

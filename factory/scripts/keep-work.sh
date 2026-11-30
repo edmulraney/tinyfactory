@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Commits and pushes what an engineer had when the session ended without handing it over (decisions A69d).
+# Commits and pushes what an engineer had when the session ended without handing it over.
 # Usage: keep-work.sh <what-was-being-built> [default-branch]   e.g. keep-work.sh "issue #12"
 #        Prints the branch that holds the work on GitHub, or nothing when there is none to keep.
 #        Needs GH_TOKEN (contents: write) and GITHUB_REPOSITORY.

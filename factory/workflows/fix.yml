@@ -45,10 +45,11 @@ jobs:
 
   fix:
     needs: choose-runner
-    # With no status function a skipped choose-runner would skip this job; a failed one leaves it on GitHub's runner.
+    # With no status function a skipped or failed choose-runner would skip this job.
     if: ${{ !cancelled() }}
-    # The owner's runner while it runs, and never in a public repository (decisions A426a, A744c, A755a).
-    runs-on: ${{ needs.choose-runner.outputs.runner || 'ubuntu-latest' }}
+    # The owner's runner while it runs, or when GitHub refused choose-runner, and never in a public repository
+    # (decisions A426a, A744c, A755a, A789a).
+    runs-on: ${{ needs.choose-runner.outputs.runner || (needs.choose-runner.result == 'failure' && github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 60
     permissions:
       contents: write

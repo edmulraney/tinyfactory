@@ -58,7 +58,7 @@ jobs:
 
   implement:
     needs: choose-runner
-    # With no status function a skipped choose-runner would skip this job; a failed one leaves it on GitHub's runner.
+    # With no status function a skipped or failed choose-runner would skip this job.
     # For the label, the event must say a trusted account opened the ticket, or that the owner added it (decisions W563b).
     # start-build.sh then asks GitHub who opened it, and tells a ticket it refuses (decisions T563f).
     # On an idea the label starts Peta in refine.yml, and no build (decisions A611b).
@@ -68,8 +68,9 @@ jobs:
       (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association) ||
       contains(fromJSON('["claude[bot]","github-actions[bot]"]'), github.event.issue.user.login) ||
       github.event.sender.login == github.repository_owner)))
-    # The owner's runner while it runs, and never in a public repository (decisions A426a, A744c, A755a).
-    runs-on: ${{ needs.choose-runner.outputs.runner || 'ubuntu-latest' }}
+    # The owner's runner while it runs, or when GitHub refused choose-runner, and never in a public repository
+    # (decisions A426a, A744c, A755a, A789a).
+    runs-on: ${{ needs.choose-runner.outputs.runner || (needs.choose-runner.result == 'failure' && github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 60
     permissions:
       contents: write

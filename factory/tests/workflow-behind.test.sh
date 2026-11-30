@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for workflow-behind.sh: whether its run uses a workflow file main no longer holds (decisions A142c).
+# Tests for workflow-behind.sh: whether its run uses a workflow file main no longer holds.
 . "$(dirname "$0")/helpers.sh"
 . "$(dirname "$0")/fix-round-github.sh"
 
