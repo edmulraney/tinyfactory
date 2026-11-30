@@ -21,8 +21,11 @@ asked() { grep -c '^gh workflow run retro.yml -f run=900$' "$T/calls"; }
 each_job() {
   local workflow job
   for workflow in implement approve-merge install-workflows fix; do
-    # test-main may only read, and the ship job that waits for it fails in its place (decisions M439i).
-    for job in $(jobs_of "$workflow"); do [ "$workflow $job" = "approve-merge test-main" ] || echo "$workflow $job"; done
+    # test-main may only read, and the ship job that waits for it fails in its place (decisions M439i). A failed
+    # choose-runner leaves its agent job to run on GitHub's runner, which starts the retro if it fails too.
+    for job in $(jobs_of "$workflow"); do
+      [ "$workflow $job" = "approve-merge test-main" ] || [ "$job" = choose-runner ] || echo "$workflow $job"
+    done
   done
   echo "ci merge"
   echo "ci start-fix"
@@ -122,8 +125,9 @@ scenario "no failed run starts two retros: the retro starts on no other workflow
 grep -qx '  workflow_dispatch:' "$workflows/retro.yml" || fail "expected retro.yml to start when a job asks for it"
 
 scenario "a failed retro starts no retro"
-[ "$(jobs_of retro)" = retro ] || fail "expected retro.yml to hold the retro job alone"
-[ -z "$(step retro retro)" ] || fail "expected the retro job not to start a retro"
+for job in $(jobs_of retro); do
+  [ -z "$(step retro "$job")" ] || fail "expected the $job job of retro.yml not to start a retro"
+done
 ! grep -q 'workflow run retro.yml' "$workflows/retro.yml" || fail "expected retro.yml not to start itself"
 
 scenario "the probe of the time limit runs the two steps as the factory's jobs hold them"

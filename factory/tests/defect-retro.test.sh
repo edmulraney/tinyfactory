@@ -4,16 +4,24 @@
 
 workflow="$root/factory/workflows/retro.yml"
 
-job() { awk '$0 == "  retro:" { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$workflow"; }
+# job [name]: the lines of one job, `retro` unless named.
+job() { awk -v job="  ${1:-retro}:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$workflow"; }
 # step <name>: the step's lines, read from the source, so a change there fails here.
 step() { job | awk -v first="      - name: $1" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
 commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed '1d; s/^          //'; }
 
-# starts <event> <label> [sender]: whether the job's condition, as the workflow holds it, lets the job run for that event
-# in the repository of `owner`. The sender is the owner unless one is given.
+# starts <job> <event> <label> [sender]: whether the job's condition, as the workflow holds it, lets the job run for that
+# event in the private repository of `owner`, with the owner's runner set and no job before it cancelled. The sender is
+# the owner unless one is given.
 starts() {
-  local condition event="'$1'" label="'$2'" sender="'${3:-owner}'" owner="'owner'"
-  condition=$(job | sed -n 's/^    if: //p')
+  local condition event="'$2'" label="'$3'" sender="'${4:-owner}'" owner="'owner'" yes="'true'" runner="'agent-runner'"
+  local open='${{ ' close=' }}' cancelled='!cancelled()'
+  condition=$(job "$1" | sed -n 's/^    if: //p')
+  condition=${condition#"$open"}
+  condition=${condition%"$close"}
+  condition=${condition//$cancelled/$yes}
+  condition=${condition//github.event.repository.private/$yes}
+  condition=${condition//vars.AGENT_RUNNER/$runner}
   condition=${condition//github.event_name/$event}
   condition=${condition//github.event.label.name/$label}
   condition=${condition//github.event.sender.login/$sender}
@@ -50,14 +58,16 @@ learnt() {
 output() { grep -cxF -- "$1" "$T/output"; }
 
 scenario "the \`bug\` label starts the job, as a command does, and no other label"
-starts issues bug || fail "expected the \`bug\` label to start the job"
-starts workflow_dispatch "" || fail "expected a command to start the job"
-for label in ready initiative factory retro proposal deployed escaped-defect ""; do
-  ! starts issues "$label" || fail "expected the label \"$label\" to start no job"
+# Every job of the workflow, so that one the label does not guard fails here.
+for name in $(sed -n '/^jobs:/,$s/^  \([a-z-]*\):$/\1/p' "$workflow"); do
+  starts "$name" issues bug || fail "expected the \`bug\` label to start the job $name"
+  starts "$name" workflow_dispatch "" || fail "expected a command to start the job $name"
+  for label in ready initiative factory retro proposal deployed escaped-defect ""; do
+    ! starts "$name" issues "$label" || fail "expected the label \"$label\" to start no job $name"
+  done
+  ! starts "$name" issues bug a-stranger || fail "expected the \`bug\` label to start no job $name when an account other than the owner added it"
+  [ "$(job "$name" | grep -c '^    if: ')" = 1 ] || fail "expected the job $name to hold one condition"
 done
-! starts issues bug a-stranger || fail "expected the \`bug\` label to start no job when an account other than the owner added it"
-[ "$(job | grep -c '^    if: ')" = 1 ] || fail "expected the job to hold one condition"
-[ "$(sed -n '/^jobs:/,$p' "$workflow" | grep -c '^  [a-z-]*:$')" = 1 ] || fail "retro.yml has a second job, which the label does not guard"
 grep -qxF '  DEFECT: ${{ github.event.issue.number }}' "$workflow" || fail "retro.yml does not take the number of the labelled ticket"
 
 scenario "retro.yml starts when a ticket is labelled"
