@@ -11,7 +11,7 @@ export async function PrefetchedVersion() {
   await connection();
   const queryClient = getQueryClient();
   // Not awaited, so the page streams while the query is pending. On the server, the query calls
-  // the domain directly (decisions S688b).
+  // the domain directly.
   void queryClient.query({ ...healthQuery, queryFn: getHealth }).catch(noop);
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

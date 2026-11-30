@@ -35,7 +35,7 @@ const ownRoute = (node) => {
 };
 
 // Only outboundFetch may call an external service, so none is called without a timeout; fetch may
-// call the app's own routes (ARCHITECTURE.md, "External services"; decisions S688a). A selector
+// call the app's own routes (ARCHITECTURE.md, "External services"). A selector
 // cannot tell the global fetch from a variable of that name, so this rule resolves each reference.
 const outboundOnly = {
   rules: {

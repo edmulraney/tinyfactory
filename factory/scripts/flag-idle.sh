@@ -9,7 +9,7 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1, so nothing was flagged." >&2; exit 1; }
 
-# While the usage limit holds every agent nothing works on a ticket, and what this look starts again has no run yet (decisions A395e).
+# While the usage limit holds every agent nothing works on a ticket, and what this look starts again has no run yet.
 limit=$("$script_dir/usage-limit.sh" resume) || die "What the Claude usage limit held could not all be started again"
 if [ -n "$limit" ]; then
   echo "$limit"
@@ -47,7 +47,7 @@ while IFS= read -r line; do
     echo "left: $what"
     continue
   fi
-  # A ticket that waits with ready for a place is started by start-waiting.sh (decisions T505a).
+  # A ticket that waits with ready for a place is started by start-waiting.sh.
   if [[ "$what" == "#$ticket (waiting with ready; "* ]]; then
     echo "left: #$ticket waits with ready for a place"
     continue
@@ -93,7 +93,7 @@ while IFS= read -r line; do
   start=-
   if [ -n "$conflict" ]; then
     pr=${conflict% *}
-    # The factory starts the round for a commit once, and a person is asked only after it (decisions A691b).
+    # The factory starts the round for a commit once, and a person is asked only after it.
     started=$("$script_dir/fix-rounds.sh" "$ticket" conflict-started "${conflict#* }") \
       || die "Whether a fix round was started before for the conflict of pull request #$pr could not be read"
     if [ "$started" -eq 0 ]; then
@@ -130,7 +130,7 @@ while IFS=$'\t' read -r found next todo start; do
   if [ "$start" != - ]; then
     pr=${start% *}
     # The record first, so that a start GitHub refuses is not made again at the next look, and on the ticket,
-    # where this token may write (decisions A691b).
+    # where this token may write.
     if ! gh api "repos/{owner}/{repo}/issues/$ticket/comments" -f body="<!-- factory:conflict-started ${start#* } -->Nothing to do: the factory is starting a fix round of pull request #$pr, which fits its branch to \`main\`.
 
 Pull request #$pr conflicts with \`main\`, and nothing had happened on this ticket for $minutes minutes.$run_link" >/dev/null; then

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests that claude.yml's reply starts no session while the Claude usage limit holds every agent (decisions A673a).
+# Tests that claude.yml's reply starts no session while the Claude usage limit holds every agent.
 . "$(dirname "$0")/helpers.sh"
 
 ahead=99999999999

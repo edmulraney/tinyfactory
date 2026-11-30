@@ -3,7 +3,7 @@
 # Usage: check-factory.sh   (from the repo root)
 set -euo pipefail
 
-# A listing that failed is not a repo with no script in it. A new file is listed before it is added (decisions H464).
+# A listing that failed is not a repo with no script in it. A new file is listed before it is added: unlisted, it passed lint locally (#464).
 if ! scripts=$(git ls-files --cached --others --exclude-standard 'factory/scripts/*.sh' 'factory/runner/*.sh' 'factory/tests/*.sh' '.claude/skills/bootstrap/scripts/*.sh'); then
   echo "check-factory.sh must be run inside a git repository: it could not list the scripts with git ls-files, so nothing was checked."
   exit 1
@@ -54,7 +54,7 @@ for script in $scripts; do
     failed=1
   fi
 done
-# checks runs bash 5, so only this stops what a Mac's bash 3.2 lacks (decisions H684).
+# checks runs bash 5, so only a reviewer caught `declare -A`, which a Mac's bash 3.2 lacks (#684).
 for script in $scripts; do
   if found=$(grep -nE '(^|[;&|({]|then|do|else)[[:space:]]*((declare|local)[[:space:]]+-[A-Za-z]*A|(mapfile|readarray|coproc)([[:space:]]|$))|\$\{[A-Za-z_0-9]+(\[[^]]*\])?(,|\^)|(^|[[:space:]])(&>>|\|&)' "$script"); then
     echo "$script: a construct that the bash 3.2 of a Mac lacks and bash 5 runs: an associative array (\`declare -A\`, \`local -A\`), \`mapfile\`, \`readarray\`, \`coproc\`, an expansion that changes case with \`,,\` or \`^^\`, \`&>>\` or \`|&\`. Keep a list or a set of pairs in a newline-separated string and read it with grep; change case with tr; write \`>> file 2>&1\` or \`2>&1 |\`:"
@@ -62,7 +62,7 @@ for script in $scripts; do
     failed=1
   fi
 done
-# checks runs GNU grep, so only this stops the flag a Mac's BSD grep lacks (decisions H696).
+# checks runs GNU grep, so only a reviewer caught `grep -oP`, which a Mac's BSD grep lacks (#696).
 for script in $scripts; do
   if found=$(grep -nE '(^|[;&|({!]|then|do|else|if|while|until)[[:space:]]*((command|exec|[A-Za-z_][A-Za-z_0-9]*=[^[:space:]]*)[[:space:]]+)*(xargs([[:space:]]+(-[^[:space:]]+|[0-9]+))*[[:space:]]+)?grep([[:space:]]+(-[^[:space:]]+|[0-9]+|'"'"'[^'"'"']*'"'"'|"[^"]*"))*[[:space:]]+(-[A-Za-z]*P[A-Za-z]*|--perl-regexp)([[:space:]]|$)' "$script"); then
     echo "$script: a grep called with \`-P\` or \`--perl-regexp\`, which the BSD grep of a Mac lacks and GNU grep runs. Where the pattern looks ahead, use \`grep -E\` with the following character inside the match, and strip that character with sed:"
@@ -117,7 +117,7 @@ for file in $workflows; do
     failed=1
   fi
 done
-# A person is given a link to press, and an agent's prompt names the commands the agent runs (decisions H691).
+# A person is given a link to press, and an agent's prompt names the commands the agent runs: ten comments held a command (#691).
 for file in $scripts $workflows; do
   case "$file" in factory/scripts/* | factory/workflows/*) ;; *) continue ;; esac
   found=$(awk '
@@ -127,12 +127,12 @@ for file in $scripts $workflows; do
     /`gh [a-z]/ { print FNR ":" $0 }
   ' "$file")
   if [ -n "$found" ]; then
-    echo "$file: words the factory writes hold a \`gh\` command in backticks, and a person reading on a phone has no terminal. Have the script run it, or link the workflow's page with factory/scripts/workflow-page.sh (decisions H691):"
+    echo "$file: words the factory writes hold a \`gh\` command in backticks, and a person reading on a phone has no terminal. Have the script run it, or link the workflow's page with factory/scripts/workflow-page.sh:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi
 done
-# Anyone can raise these five events, so a job one of them starts acts only for a trusted account (decisions W563b).
+# Anyone can raise these five events, so a job one of them starts acts only for a trusted account (#563).
 for file in $workflows; do
   found=$(awk -v events="issues|issue_comment|pull_request_review|pull_request_review_comment|pull_request_target" '
     function close_job() {
@@ -160,12 +160,12 @@ for file in $workflows; do
     END { close_job(); if (outsiders) printf "%s", problems }
   ' "$file")
   if [ -n "$found" ]; then
-    echo "$file: \`issues\`, \`issue_comment\`, \`pull_request_review\`, \`pull_request_review_comment\` or \`pull_request_target\` starts it, and anyone can raise those. Each job's \`if:\` names the account the event vouches for (\`author_association\`, \`github.repository_owner\`, a bot's full login, or \`pull_request.merged == true\`, which only an account that may write makes true), and a step of it runs \`factory/scripts/trusted.sh\` (decisions W563b):"
+    echo "$file: \`issues\`, \`issue_comment\`, \`pull_request_review\`, \`pull_request_review_comment\` or \`pull_request_target\` starts it, and anyone can raise those. Each job's \`if:\` names the account the event vouches for (\`author_association\`, \`github.repository_owner\`, a bot's full login, or \`pull_request.merged == true\`, which only an account that may write makes true), and a step of it runs \`factory/scripts/trusted.sh\`:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi
 done
-# A merge keeps both of two items added to a marked list, so a number written by hand would be there twice (decisions M485e).
+# A merge keeps both of two items added to a marked list, so a number written by hand would be there twice (#485).
 if ! marked=$(git ls-files --cached --others --exclude-standard | git check-attr --stdin merge | sed -n 's/: merge: list$//p'); then
   echo "check-factory.sh could not read from git which files .gitattributes marks as lists, so their lists were not checked."
   exit 1
@@ -173,7 +173,7 @@ fi
 while IFS= read -r file; do
   [ -f "$file" ] || continue
   if found=$(grep -nE '^[[:space:]]*([02-9]|[0-9]{2,})[.)] ' "$file"); then
-    echo "$file: .gitattributes marks it \`merge=list\`, so each item of an ordered list is written \`1.\`, which Markdown numbers in order when it is shown (decisions M485e):"
+    echo "$file: .gitattributes marks it \`merge=list\`, so each item of an ordered list is written \`1.\`, which Markdown numbers in order when it is shown:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi

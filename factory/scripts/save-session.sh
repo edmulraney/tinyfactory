@@ -7,7 +7,7 @@ set -uo pipefail
 
 role="$1"; key="$2"; file="${3:-}"
 
-# A session stopped at its job's time limit leaves only the file Claude Code wrote as it ran (decisions A520a, A520c).
+# A session stopped at its job's time limit leaves only the file Claude Code wrote as it ran.
 written=""
 if [ ! -f "$file" ] && [ "$role" != lesson ]; then
   for candidate in "${HOME:-}"/.claude/projects/*/*.jsonl; do
@@ -18,7 +18,7 @@ fi
 if [ -n "$written" ]; then
   array=$(mktemp) || { echo "could not save the $role session (no temporary file)"; exit 0; }
   trap 'rm -f "$array"' EXIT
-  # Decisions A520b.
+  # One array, as each .json on sessions is read; a killed session can end on half a line, which fromjson? drops.
   jq -Rn '[inputs | fromjson?]' "$written" > "$array" \
     || { echo "could not save the $role session (the session file $written could not be read)"; exit 0; }
   file="$array"

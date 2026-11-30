@@ -94,7 +94,7 @@ reviews_behind() {
 ci_yml=cccccccccccccccccccccccccccccccccccccccc
 fresh_run_round() { echo "{\"id\":3,\"user\":{\"login\":\"github-actions[bot]\"},\"body\":\"<!-- factory:fresh-run-round ${1:-$ci_yml} -->The fix round for a fresh run\"}"; }
 in_conflict() { echo CONFLICTING > "$T/mergeable"; }
-# left_out <comment>: merge-queue.sh removed it from those that wait to merge, at its head, with that comment (decisions M455d).
+# left_out <comment>: merge-queue.sh removed it from those that wait to merge, at its head, with that comment.
 left_out() {
   jq --arg body "<!-- factory:merge-queue removed $head -->$1" '. + [{id: 90, user: {login: "github-actions[bot]"}, body: $body}]' "$T/comments.json" > "$T/comments.new"
   mv "$T/comments.new" "$T/comments.json"

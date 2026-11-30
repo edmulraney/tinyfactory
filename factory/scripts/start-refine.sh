@@ -2,8 +2,8 @@
 # Decides, in refine.yml, whether Peta runs for an idea, and writes what she reads to a file.
 # Usage: start-refine.sh <issue-number> <owner-login> <file> [comment-id] [label]
 #        The comment is the one that started the run; with none, the label did.
-#        A `ready` label the owner added to the idea is their "go" to Peta's proposal, whatever started the run (decisions
-#        A611a): it comes off the idea, and the file ends with it. On an idea with no proposal it accepts nothing, and
+#        A `ready` label the owner added to the idea is their "go" to Peta's proposal, whatever started the run:
+#        it comes off the idea, and the file ends with it. On an idea with no proposal it accepts nothing, and
 #        the idea is told so.
 #        The file holds the usage section of the weekly page too, when the page has one.
 #        Writes start=true or start=false to GITHUB_OUTPUT. Needs GH_TOKEN (issues and contents: write) and GITHUB_REPOSITORY.
@@ -29,7 +29,7 @@ jq -e 'has("pull_request") | not' <<<"$idea" >/dev/null || refuse "#$issue is a 
 [ "$(jq -r .state <<<"$idea")" = open ] || refuse "issue #$issue is closed"
 jq -e 'any(.labels[]; .name == "idea")' <<<"$idea" >/dev/null || refuse "issue #$issue is not labelled idea"
 
-# An idea is its author's to edit, so Peta reads one only a trusted account opened; a refusal writes nothing to it (decisions A563e).
+# An idea is its author's to edit, so Peta reads one only a trusted account opened; a refusal writes nothing to it.
 author=$(jq -r '.user.login // ""' <<<"$idea")
 trusted=0
 "$script_dir/trusted.sh" "$author" || trusted=$?
@@ -47,7 +47,7 @@ if [ -n "$comment" ]; then
     || refuse "the comment holds @claude, which the mention agent answers"
 fi
 
-# The owner's "go" is the label the idea carries, by the event that last added it, whatever started the run (decisions A611a).
+# The owner's "go" is the label the idea carries, by the event that last added it, whatever started the run.
 go=false
 if jq -e 'any(.labels[]; .name == "ready")' <<<"$idea" >/dev/null; then
   added_by=$(gh api "repos/{owner}/{repo}/issues/$issue/events?per_page=100" --paginate \
@@ -61,12 +61,12 @@ elif [ "$label" = ready ]; then
   refuse "the ready label that started this run is no longer on issue #$issue"
 fi
 
-# Peta does not run while the Claude usage limit holds every agent: usage-limit.sh runs this run again (decisions A395b).
+# Peta does not run while the Claude usage limit holds every agent: usage-limit.sh runs this run again.
 limit=$("$script_dir/usage-limit.sh" wait "$issue" "Peta's run on this idea") \
   || die "Whether the Claude usage limit holds every agent is not known, so Peta did not run for issue #$issue."
 [ -z "$limit" ] || refuse "$limit"
 
-# Her own comments, and each `Filed #<n>` file-slice.sh writes in her session, are the Claude app's (decisions A563e).
+# Her own comments, and each `Filed #<n>` file-slice.sh writes in her session, are the Claude app's.
 # Anyone else's is left out, so she cannot act on it, as is the owner's that holds @claude.
 comments=$(gh api "repos/{owner}/{repo}/issues/$issue/comments?per_page=100" --paginate \
     --jq ".[] | select((.user.login == \"$owner\" and ((.body // \"\") | ascii_downcase | contains(\"@claude\") | not))
@@ -86,13 +86,13 @@ The label accepted nothing, because this idea holds no proposal yet. It was take
     [ "$label" != ready ] || refuse "issue #$issue holds no proposal of Peta's for the ready label to accept: it was told so"
     go=false
   else
-    # The label is the owner's word once, so it comes off and a later proposal can be given it again (decisions A611b).
+    # The label is the owner's word once, so it comes off and a later proposal can be given it again.
     gh issue edit "$issue" --remove-label ready >/dev/null \
       || die "The ready label could not be taken off issue #$issue, so Peta did not run. Take it off and add it again."
   fi
 fi
 
-# Peta reads the product's usage as the latest weekly page shows the owner, which usage.sh wrote under this heading (decisions H666b).
+# Peta reads the product's usage as the latest weekly page shows the owner, which usage.sh wrote under this heading.
 weekly=""
 if page=$(gh api "repos/{owner}/{repo}/contents/metrics.md?ref=sessions" -H "Accept: application/vnd.github.raw" 2>&1); then
   weekly=$(awk '/^## / { inside = ($0 == "## Usage by week") } inside' <<<"$page")
@@ -109,7 +109,7 @@ mkdir -p "$(dirname "$file")"
   [ -z "$comments" ] || jq -r '"===== comment by \(.login), \(.at) =====\n\(.body)\n"' <<<"$comments"
   [ "$go" != true ] || printf '===== the `ready` label, added by %s =====\ngo\n' "$owner"
 } > "$file"
-# Its agents run on the second model while the first's limit holds it; a run whose model cannot be read starts on the first (decisions A663a).
+# Its agents run on the second model while the first's limit holds it; a run whose model cannot be read starts on the first.
 "$script_dir/usage-limit.sh" start "$issue" "Peta's run on this idea" >&2 || echo "#$issue: Peta's run on this idea runs on the first model." >&2
 echo "start=true" >> "$outputs"
 echo "started: the idea and $(grep -c '^===== comment by ' "$file" || true) comments are in $file"

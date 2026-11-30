@@ -16,7 +16,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 . "$script_dir/shipping.sh"
 # Both halves know the ticket by its title.
 titled="Take back pull request #"
-# The title of one the factory started says so: its pull request merges unapproved, and its ticket is built again (decisions M439d).
+# The title of one the factory started says so: its pull request merges unapproved, and its ticket is built again.
 button_titled="Take back the button merge of pull request #"
 
 case "${1:-}" in
@@ -25,7 +25,7 @@ case "${1:-}" in
     number="${number#\#}"
     [[ "$number" =~ ^[0-9]+$ ]] \
       || { echo "Not started: \"$number\" is not the number of a ticket or a pull request. Nothing was changed." >&2; exit 1; }
-    # The owner asked with a label on the ticket, so the answer is there, and the label goes so that adding it asks again (decisions M443a).
+    # The owner asked with a label on the ticket, so the answer is there, and the label goes so that adding it asks again.
     answer() {
       [ "$how" = start ] || return 0
       local failed=0
@@ -112,7 +112,7 @@ None but what the revert puts back."
     ticket=${url##*/}
     [[ "$ticket" =~ ^[0-9]+$ ]] \
       || stop "Not started: GitHub did not say which ticket it filed to take back pull request #$pr. Find it, take the \`ready\` label off it and add it again."
-    # Two runs at once both find none filed (decisions T620). A look that fails says so, and the build is started.
+    # Two runs at once both find none filed. A look that fails says so, and the build is started.
     first=$("$script_dir/close-duplicate.sh" "$ticket" "$titled$pr" "$button_titled$pr") || first=""
     if [ -n "$first" ]; then
       [ "$how" = start ] || { echo "ticket #$first already takes back pull request #$pr; ticket #$ticket, filed at the same time, was closed"; exit 0; }
@@ -160,7 +160,7 @@ None but what the revert puts back."
     fi
     printed=$(retry gh issue view "$ticket" --json body --jq '.body // ""') \
       || { echo "GitHub did not return what ticket #$ticket says failed on \`main\`, so ticket #$issue is not told it." >&2; printed=""; failed=1; }
-    # The engineer is told before the build starts. No build starts without ready, or with in-progress on (decisions M439e).
+    # The engineer is told before the build starts. No build starts without ready, or with in-progress on.
     retry gh issue comment "$issue" --body "$body Pull request #$pr was merged with GitHub's merge button, and \`main\` then failed, having passed before the merge. This ticket is being built again: build it so that this passes, starting from the commits of pull request #$pr (\`git fetch origin refs/pull/$pr/head\`). The test of \`main\` ended:
 
 $(sed -n '/^```$/,/^```$/p' <<<"$printed")" >/dev/null \

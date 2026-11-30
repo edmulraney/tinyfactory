@@ -11,7 +11,7 @@
 #        answered, an artifact of that run, into sessions-dir, where the facts list it.
 #        --defect gives a ticket for a defect met in use: `defect` holds its link, state and labels, `fixed_by`
 #        the pull requests that closed it, and `earlier_lesson` the lesson a retro of the defect saved, or null.
-#        Its words are read through thread.sh, so the facts hold none of them (decisions A574f).
+#        Its words are read through thread.sh, which hides a stranger's, so the facts hold none of them.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -162,7 +162,7 @@ if [ "${1:-}" = --first-run ]; then
   exit 0
 fi
 
-# A comment that asked @claude for help, and the `claude` run that answered it (decisions A446a).
+# A comment that asked @claude for help, and the `claude` run that answered it.
 if [ "${1:-}" = --ask ]; then
   usage="Usage: run-facts.sh --ask <run-id> <comment-link> <sessions-dir>"
   run="${2:?$usage}"; link="${3:?$usage}"; sessions="${4:?$usage}"
@@ -178,7 +178,7 @@ if [ "${1:-}" = --ask ]; then
   work=$(mktemp -d) || die "Could not make a temporary folder, so the transcript of workflow run $run was not read."
   kept="$sessions/$folder/$(date -u +%Y%m%dT%H%M%SZ)-claude-run$run.json"
   trap 'rm -rf "$error_file" "$work"' EXIT
-  # The job that answered may not write the sessions branch, so its transcript is an artifact of its run (decisions A446b).
+  # The job that answered may not write the sessions branch, so its transcript is an artifact of its run.
   gh run download "$run" --name "session-claude-$run-$attempt" --dir "$work" >&2 \
     || die "Could not download the transcript of workflow run $run, so the facts of the request for help are not known."
   transcript=$(find "$work" -type f -name '*.json' | head -n 1)
@@ -191,14 +191,14 @@ if [ "${1:-}" = --ask ]; then
   exit 0
 fi
 
-# A ticket for a defect the owner met in use, which no run names (decisions A574a).
+# A ticket for a defect the owner met in use, which no run names.
 if [ "${1:-}" = --defect ]; then
   usage="Usage: run-facts.sh --defect <issue-number> <sessions-dir>"
   issue="${2:?$usage}"; sessions="${3:?$usage}"
   [[ "$issue" =~ ^[0-9]+$ ]] || die "$issue is not the number of a ticket, so the defect was not read."
   ticket=$(gh issue view "$issue" --json url,state,labels,closedByPullRequestsReferences) \
     || die "Could not read ticket #$issue from GitHub, so the facts of the defect are not known."
-  # A defect is learnt from once (decisions A574b): the lesson an earlier retro saved says that one ran.
+  # A defect is learnt from once: the lesson an earlier retro saved says that one ran.
   earlier=""
   for file in "$sessions"/lessons/*.json; do
     [ -f "$file" ] || continue
@@ -226,7 +226,7 @@ if [ "${1:-}" = --run ]; then
 
   # A job still finishing has no conclusion yet, but its failed step already shows.
   # In `ci` a failed check or review is the pull request's: only `merge`, `start-fix` and `fix` count.
-  # A job stopped at its time limit ends cancelled with no failed step: that it asked for its retro tells it (decisions A434b).
+  # A job stopped at its time limit ends cancelled with no failed step: that it asked for its retro tells it.
   failed=$(jq -sc --arg workflow "$workflow" '
     map(select(.conclusion == "failure" or .conclusion == "timed_out" or ((.steps // []) | any(.conclusion == "failure"
       or (.name == "Start a retro when this job failed" and .conclusion == "success")))))

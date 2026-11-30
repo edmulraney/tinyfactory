@@ -11,7 +11,7 @@ owner="${repository%%/*}"
 
 die() { echo "$1" >&2; exit 1; }
 
-# GitHub runs no workflow for a review of a pull request in conflict, so only those are looked at (decisions A675a).
+# GitHub runs no workflow for a review of a pull request in conflict, so only those are looked at.
 # `app/claude` is how gh writes the app that opens the factory's pull requests. A draft is still being built.
 open=$(gh pr list --state open --limit 100 --json number,author,isDraft,mergeable,headRefOid \
     --jq '.[] | select(.author.login == "app/claude" and (.isDraft | not) and .mergeable == "CONFLICTING") | "\(.number) \(.headRefOid)"') \
@@ -43,7 +43,7 @@ while read -r pr head; do
       -f event=pull_request_review -f head_sha="$head" -f "created=>=$submitted" --jq '.total_count') \
     || { missed "$pr" "whether GitHub ran approve-merge.yml for review $id could not be read"; continue; }
   [ "$ran" = 0 ] || continue
-  # Acted on once: by this look, which records it first, or, for a request, by a round that ran for it (decisions A675b, A396b).
+  # Acted on once: by this look, which records it first, or, for a request, by a round that ran for it.
   started_before=$("$script_dir/fix-rounds.sh" "$pr" review-started "$id") \
     || { missed "$pr" "whether review $id was acted on before could not be read"; continue; }
   [ "$started_before" -eq 0 ] || continue

@@ -8,7 +8,7 @@ set -euo pipefail
 
 login="${1:-}"
 
-# The factory's own two, by the full login GitHub's API gives, which no person's username can be (decisions U563a).
+# The factory's own two, by the full login GitHub's API gives, which no person's username can be.
 case "$login" in
   'github-actions[bot]' | 'claude[bot]') exit 0 ;;
 esac
@@ -28,7 +28,7 @@ if ! answer=$(gh api "repos/{owner}/{repo}/collaborators/$login/permission" 2>&1
   exit 2
 fi
 
-# `permission` is the base role, so a custom role counts as the access it grants (decisions U563a).
+# `permission` is the base role, so a custom role counts as the access it grants.
 if ! permission=$(jq -r '.permission // ""' <<<"$answer" 2>/dev/null) || [ -z "$permission" ]; then
   echo "GitHub's answer names no permission for $login on this repository, so nothing is done for that account: $answer" >&2
   exit 2

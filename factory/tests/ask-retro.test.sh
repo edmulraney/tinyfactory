@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for the retro of a request for help: how claude.yml starts it and retro.yml takes it up (decisions A446a).
+# Tests for the retro of a request for help: how claude.yml starts it and retro.yml takes it up.
 . "$(dirname "$0")/helpers.sh"
 
 workflows="$root/factory/workflows"
@@ -160,7 +160,7 @@ gathers "" "" "$link"
 expect_failure
 expect_output "Give a pull request number or a workflow run id."
 
-scenario "the retro of a request for help comments on no ticket (A446c)"
+scenario "the retro of a request for help comments on no ticket"
 step retro retro "Say on the run's ticket what the retro found" | grep -E '^        if: ' | grep -qF "&& env.COMMENT == ''" \
   || fail "expected the step that comments to be skipped for a request for help"
 # shellcheck disable=SC2016

@@ -13,7 +13,7 @@ outputs="${GITHUB_OUTPUT:-/dev/null}"
 
 skip() { echo "go=false" >> "$outputs"; echo "no fix round: $1"; exit 0; }
 die() { echo "go=false" >> "$outputs"; echo "$1" >&2; exit 1; }
-# not_begun <what GitHub did not do> <message>: the pull request was told a round began, so it is told that none did (decisions A433).
+# not_begun <what GitHub did not do> <message>: the pull request was told a round began, so it is told that none did.
 not_begun() {
   # The first line says what a person must do.
   retry gh pr comment "$pr" --body "Start the fix round again on $fix_page.
@@ -36,7 +36,7 @@ read -r state author head branch marked draft <<<"$pull"
 # The engineer pushes to the branch and runs its code with the factory's credentials.
 [ "$author" = app/claude ] || skip "pull request #$pr was not opened by the factory, and is its author's to fix"
 
-# No fix round begins while the Claude usage limit holds every agent: usage-limit.sh runs this run again (decisions A395b).
+# No fix round begins while the Claude usage limit holds every agent: usage-limit.sh runs this run again.
 limit=$("$script_dir/usage-limit.sh" wait "$pr" "a fix round") \
   || die "Whether the Claude usage limit holds every agent is not known, so no fix round was begun for pull request #$pr."
 [ -z "$limit" ] || skip "$limit"
@@ -48,18 +48,18 @@ if [ -n "$owner" ]; then
   # The file is deleted when the owner's review cannot be read: the engineer must not get half the evidence.
   # A file an earlier run left would read as this round's.
   [ -z "$review_file" ] || rm -f "$review_file"
-  # Written apart from the log tails, which the owner did not write, then given to the engineer with them (decisions A695b).
+  # Written apart from the log tails, which the owner did not write, then given to the engineer with them.
   requested=$("$script_dir/owner-review.sh" "$pr" "$owner" "${review_file:-$failures}") \
     || { rm -f "$failures"; die "What $owner asked for on pull request #$pr could not be read, so no fix round was begun."; }
   [ -z "$requested" ] || [ -z "$review_file" ] || cat "$review_file" >> "$failures"
 fi
 if [ -n "$requested" ]; then
-  # A request gets one owner's round, refused here as a round started while that one ran is queued behind it (decisions A396b).
+  # A request gets one owner's round, refused here as a round started while that one ran is queued behind it.
   answered=$("$script_dir/fix-rounds.sh" "$pr" owner "$requested") \
     || die "The owner's fix rounds of pull request #$pr could not be counted, so no fix round was begun."
   [ "$answered" -eq 0 ] || skip "the owner's fix round already ran for what $owner asked for on pull request #$pr, and pushed nothing: it waits for its owner"
 fi
-# Nothing failed where no ci run of the head ran its jobs, and the round starts them (decisions A543a); a draft is still being built.
+# Nothing failed where no ci run of the head ran its jobs, and the round starts them; a draft is still being built.
 unchecked=false
 if [ ! -s "$failures" ] && [ "$draft" != true ]; then
   run=$(retry "$script_dir/ci-run.sh" "$head" databaseId) \
@@ -152,7 +152,7 @@ elif [ "$retest" = true ]; then
 elif [ "$unchecked" = true ]; then
   counted=start-checks; label="fix round to start the checks"
   message="A fix round to start the checks: $name is marking this pull request ready for review again, which starts the checks its last commit ${head:0:7} never had. Nothing failed, so it is not one of the three fix rounds."
-  # The head stays the one the owner approved, which a push would not (decisions A543a).
+  # The head stays the one the owner approved, which a push would not.
   {
     echo "===== no checks ran ====="
     echo "No ci run of ${head:0:7}, the last commit of this pull request, ran its jobs, as when GitHub starts one only while it takes the pull request for a draft."
@@ -192,7 +192,7 @@ if [ -n "$requested" ] && [ -n "$issue" ]; then
     || not_begun "GitHub did not mark ticket #$issue as in progress again" "Could not mark issue #$issue as in progress again, so the owner's fix round on pull request #$pr was not begun."
 fi
 
-# Its agents run on the second model while the first's limit holds it; a run whose model cannot be read starts on the first (decisions A663a).
+# Its agents run on the second model while the first's limit holds it; a run whose model cannot be read starts on the first.
 "$script_dir/usage-limit.sh" start "$pr" "a fix round" >&2 || echo "#$pr: a fix round runs on the first model." >&2
 {
   echo "go=true"

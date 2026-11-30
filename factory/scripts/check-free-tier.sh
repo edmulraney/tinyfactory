@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the shape of the free-tier log: its own file and each file of the folder beside it (decisions H483).
+# Checks the shape of the free-tier log: its own file and each file of the folder beside it.
 # Usage: check-free-tier.sh [file]   (from the repo root; default: factory/free-tier.md)
 set -euo pipefail
 
@@ -98,7 +98,7 @@ HELD="$held" awk -v file="$file" -v folder="$folder" -v main_read="${tip:+1}" -v
     }
   }
 
-  # The log'"'"'s own file: how an entry is written, then the headings of its sections (decisions H483).
+  # The log'"'"'s own file: how an entry is written, then the headings of its sections.
   kind == "frame" {
     if (/^## /) { sections[$0] = 1; in_sections = 1; reported = 0 }
     else if (in_sections && !reported && $0 !~ /^[ \t]*$/) {

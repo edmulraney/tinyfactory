@@ -60,7 +60,8 @@ case "${found[0]}" in
   # A change to the factory itself cannot be tested through the app; it says how it will be proven.
   factory)    required=("Change" "How we will know it works") ;;
 esac
-# A ticket that changes what a person sees lists each screen's states; one opened before the rule is not asked (decisions T575a, T575d).
+# A ticket that changes what a person sees lists each screen's states: a state no ticket owned shipped a dead end (#575).
+# One opened before the rule is not asked.
 states_began="2026-11-22T00:00:00Z"
 states=false
 case "${found[0]}" in
@@ -91,7 +92,7 @@ if [[ " ${required[*]} " == *" Acceptance criteria "* ]] && ! section "Acceptanc
   echo "- No numbered acceptance criteria. Write each as \"- **AC1:** Given …, when …, then …\"."
   problems=1
 fi
-# Each row names a criterion the ticket has, or says "unchanged" (decisions T575b, T575c).
+# Each row names a criterion the ticket has, or says "unchanged".
 rows=$(section "States")
 if $states && [ -n "$rows" ] && ! [[ "$rows" =~ ^[[:space:]]*[Nn]o\ screen\.?[[:space:]]*$ ]]; then
   row_format='Write each as "- <screen>, <state>: <what the person sees> (AC1)" or "- <screen>, <state>: unchanged", or the one line "No screen".'
@@ -126,7 +127,7 @@ if [[ " ${required[*]} " == *" Checks "* ]] && [ -n "$(section "Checks")" ]; the
     problems=1
   fi
 fi
-# A word is named as a label in backticks beside "label" or "labelled", alone or in a list, or after --label or --add-label (decisions T576a, T576c).
+# A word is named as a label in backticks beside "label" or "labelled", alone or in a list, or after --label or --add-label.
 word='[A-Za-z0-9][A-Za-z0-9-]*'
 more="((,|,? (or|and)) \`$word\`)"
 list="\`$word\`$more*"
@@ -137,7 +138,7 @@ named=$({
   grep -oE -- "--(add-)?label[ =][\"']?$word(,$word)*" <<<"$text" | sed "s/^--[a-z-]*[ =][\"']\{0,1\}//" | tr ',' '\n'
 } | sort -u || true)
 if [ -n "$named" ]; then
-  # A copy of the scripts set aside outside the repo reads the labels of the repo it is run in (decisions T576b).
+  # A copy of the scripts set aside outside the repo reads the labels of the repo it is run in.
   labels_script=.claude/skills/bootstrap/scripts/labels.sh
   for repo in "$(dirname "$0")/../.." .; do
     [ ! -f "$repo/$labels_script" ] || break
@@ -145,6 +146,7 @@ if [ -n "$named" ]; then
   existing=$(sed -n 's/^gh label create \([^ ]*\) .*/\1/p' "$repo/$labels_script" 2>/dev/null || true)
   [ -n "$existing" ] || { echo "Could not read the factory's labels from $labels_script, so the ticket was not checked." >&2; exit 2; }
   any=$(paste -sd '|' - <<<"$existing")
+  # A ticket asked for a new label that meant what `bug` already does (#576).
   while read -r label; do
     grep -qxF -- "$label" <<<"$existing" && continue
     grep -qE "^New label: \`?$label\`?\. \`?($any)\`? cannot serve because [^[:space:]]" <<<"$text" && continue

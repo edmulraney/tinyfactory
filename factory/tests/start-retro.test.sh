@@ -17,7 +17,7 @@ fails() {
 asked() { grep -c '^gh workflow run retro.yml -f run=900$' "$T/calls"; }
 
 # Every job of the four, the two of `ci` whose failure is the factory's own, and the two of `merge-group` that hold
-# a token: its `test` job runs the pull requests' code with none (decisions M455i).
+# a token: its `test` job runs the pull requests' code with none.
 each_job() {
   local workflow job
   for workflow in implement approve-merge install-workflows fix; do
@@ -39,7 +39,7 @@ while read -r workflow job; do
   [ "$(grep -cF -- "- name: $name" <<<"$found")" = 1 ] || fail "expected the job to hold the step once"
   case "$workflow" in
     ci) condition="failure()" ;;
-    # A job an outsider's event can start asks no retro for a run an account that is not trusted started (decisions W563c).
+    # A job an outsider's event can start asks no retro for a run an account that is not trusted started.
     implement | approve-merge | install-workflows)
       condition="steps.trusted.outcome != 'failure' && (failure() || (cancelled() && steps.limit.outputs.reached == 'true'))" ;;
     *) condition="failure() || (cancelled() && steps.limit.outputs.reached == 'true')" ;;
@@ -119,7 +119,7 @@ done < <(each_job | grep -v '^ci ')
 
 scenario "no failed run starts two retros: the retro starts on no other workflow's end"
 ! grep -q 'workflow_run' "$workflows/retro.yml" || fail "expected retro.yml not to start when another workflow ends"
-# A label on a ticket names no run, so it adds no retro of one (decisions A574a).
+# A label on a ticket names no run, so it adds no retro of one.
 [ "$(sed -n '/^on:$/,/^[a-z]/p' "$workflows/retro.yml" | grep -oE '^  [a-z_]+:' | sort | tr -d ' \n')" = "issues:workflow_dispatch:" ] \
   || fail "expected retro.yml to start when a job asks for it or a ticket is labelled, and in no other way"
 grep -qx '  workflow_dispatch:' "$workflows/retro.yml" || fail "expected retro.yml to start when a job asks for it"
