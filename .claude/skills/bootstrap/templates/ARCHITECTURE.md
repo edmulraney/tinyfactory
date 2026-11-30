@@ -115,10 +115,12 @@ The version under the waitlist is the example of data a client component reads.
 
 ## External services
 
-Every request to an external service goes through `outboundFetch` in `apps/web/src/lib/outbound`, which sets the timeout.
+Every request to an external service goes through `outboundFetch` or `outboundCall` in `apps/web/src/lib/outbound`, so each has a timeout.
 
 - **The timeout is 5 seconds for the whole response,** a database query included: `src/db/client.ts` gives the driver `outboundFetch`.
-- **One error.** A request that fails or times out throws an `OutboundError`. A response with an error status is returned for the caller to read.
+- **A call that needs longer passes `timeoutMs`** and is listed here with its reason (`factory/decisions.md` [S720a](factory/decisions/720.md)).
+- **An SDK that makes its own requests** is called through `outboundCall`, which gives it the same timeout.
+- **Two errors.** A request that fails throws an `OutboundError`, and one that times out throws an `OutboundTimeout`, which is an `OutboundError`. A response with an error status is returned for the caller to read.
 - **Lint fails a `fetch` anywhere else** in `src`, but one that asks the app's own route by its path (`factory/decisions.md` [S688a](factory/decisions/688.md)).
 
 ## Usage

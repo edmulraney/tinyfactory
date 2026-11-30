@@ -1,32 +1,45 @@
-// A database or service that accepts a request and never answers must not hang the page waiting on
-// it. 5 seconds leaves room for a suspended database to wake, and is inside the 10 seconds the
-// factory waits for the health check before taking an outage for a missing deployment.
-const ANSWER_WITHIN_MS = 5_000;
+// Long enough for a suspended Neon database to wake, and shorter than the factory's 10-second health check.
+export const DEFAULT_TIMEOUT_MS = 5_000;
 
 export class OutboundError extends Error {}
 
-/**
- * `fetch` for every request to an outside service: the whole answer, body included, arrives within
- * the time limit, or the call fails with an `OutboundError`. An answer with an error status is
- * still an answer, and is the caller's to read.
- */
+/** Lets a caller tell a timeout from a failed request. */
+export class OutboundTimeout extends OutboundError {}
+
+type OutboundInit = Omit<RequestInit, "signal"> & {
+  timeoutMs?: number;
+};
+
+/** Throws an `OutboundError` if the whole response, body included, does not arrive within the timeout. Error statuses are returned, not thrown. */
 export async function outboundFetch(
   url: string | URL,
-  init: Omit<RequestInit, "signal"> = {},
+  { timeoutMs = DEFAULT_TIMEOUT_MS, ...init }: OutboundInit = {},
 ): Promise<Response> {
-  const giveUp = new AbortController();
-  const timer = setTimeout(() => giveUp.abort(), ANSWER_WITHIN_MS);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(url, { ...init, signal: giveUp.signal });
-    // Read here, because headers can arrive in time and the body still stall.
+    const response = await fetch(url, { ...init, signal: controller.signal });
+    // Read the body inside the timeout: headers can arrive and the body still stall.
     const body = await response.arrayBuffer();
     return new Response(body.byteLength ? body : null, response);
   } catch (cause) {
-    // A relative URL has no host to name, and naming it must not throw in place of the failure.
+    // `new URL` throws on a relative URL.
     const host = URL.canParse(url) ? new URL(url).host : String(url);
-    throw new OutboundError(giveUp.signal.aborted ? `No answer from ${host} within ${ANSWER_WITHIN_MS} ms` : `The request to ${host} failed`, {
-      cause,
-    });
+    if (controller.signal.aborted) throw new OutboundTimeout(`${host} did not respond within ${timeoutMs} ms`, { cause });
+    throw new OutboundError(`The request to ${host} failed`, { cause });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** The same timeout for an SDK that makes its own requests. */
+export async function outboundCall<T>(service: string, call: Promise<T>, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new OutboundTimeout(`${service} did not respond within ${timeoutMs} ms`)), timeoutMs);
+  });
+  try {
+    return await Promise.race([call, timeout]);
   } finally {
     clearTimeout(timer);
   }
