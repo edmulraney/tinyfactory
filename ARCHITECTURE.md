@@ -32,6 +32,8 @@ Everything at the root of this repository (`PURPOSE.md`, this file, `TASTE.md`, 
 
 So a change to a file in the manifest changes every project set up afterwards. What only this repository needs is kept out of a project by name, where the script that copies decides (`scaffold.sh`).
 
+`create-next-app@latest` writes part of a new project before the copy, so what a project starts with is read from one that `scaffold.sh demo` sets up, never from the templates alone.
+
 ## Principles
 
 - **A script before an agent.** What a script or a check can decide, it decides. An agent is for judgement.
