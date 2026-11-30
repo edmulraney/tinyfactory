@@ -1,0 +1,91 @@
+{
+  "pr": 725,
+  "issue": 721,
+  "facts": {
+    "run": 46440751305,
+    "workflow": "fix",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46440751305",
+    "conclusion": "success",
+    "pr": 725,
+    "issue": 721,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.29,
+    "turns": 10,
+    "changed_by": {
+      "pr": 679,
+      "issue": 659,
+      "title": "chore: bring in the factory changes of 23 November",
+      "assumptions": {
+        "adam": [],
+        "ryan": [
+          {
+            "assumes": "In ci.yml, applied() selects drizzle.__drizzle_migrations created_at and hash. Drizzle stores created_at as the journal's `when` in milliseconds, and the hash as the SHA-256 of the migration file's raw text.",
+            "if_wrong": "Every preview with its own migration reads as stale, and its branch is reset from production on each push. I did not run this."
+          },
+          {
+            "assumes": "ci.yml's applied() reads drizzle.__drizzle_migrations created_at and hash, taking created_at as the journal's `when` in milliseconds and hash as the SHA-256 of the migration file's raw text.",
+            "if_wrong": "Every preview with its own migration reads as stale, and its branch is reset from production on each push. I did not run this."
+          }
+        ]
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "fix",
+        "step": "Continue the session",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "fix",
+        "step": "Continue the session a second time",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "fix",
+        "step": "Keep a second copy of the transcript on this run",
+        "conclusion": "success"
+      },
+      {
+        "job": "fix",
+        "step": "Scrub the tokens from the transcripts",
+        "conclusion": "success"
+      },
+      {
+        "job": "fix",
+        "step": "The engineer fixes the pull request",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Fix run 46440751305 was the first after PR #679 changed fix.yml, and the run made its changes: the session ran on the model the job's first step chose, the pinned action worked, and the transcript was scrubbed before upload. Nothing needs doing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #679 made four changes to factory/workflows/fix.yml. First, it added the AGENT_MODEL and AGENT_MODEL_FALLBACK variables to the workflow env, and the agent now runs on `env.MODEL || env.AGENT_MODEL`. Second, it pinned anthropics/claude-code-action to commit acfe799 (v1.0.286). Third, it added a \"Scrub the tokens from the transcripts\" step. Fourth, the artifact upload now runs only when that scrub succeeds. In run 46440751305, the step logs show MODEL set to claude-opus-5-5. The fred-fix session ran on that model and ended with terminal_reason \"completed\" after 10 turns, in 52 seconds, for $0.29. The pinned action ran with no error. scrub-tokens.sh ran on the execution file and succeeded, and the upload ran after it and uploaded a 21,937-byte artifact. The two continue steps were skipped because the session was not cut short, so this run never ran the changed --model line on a resumed session. Ryan's assumptions on #679 are about Drizzle's migrations table in ci.yml, and this run can neither confirm nor refute them.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46440751305",
+      "https://github.com/edmulraney/tinyfactory/pull/679",
+      "https://github.com/edmulraney/tinyfactory/pull/725"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing: the run succeeded, and its $0.29 and 52 seconds were the normal cost of one fix round, not a fault.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: there was no fault to prevent.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
