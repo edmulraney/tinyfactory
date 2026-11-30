@@ -83,7 +83,7 @@ unset OUTPUT
 run "$scripts/retro-lesson.sh" ""
 expect_no_lesson
 
-# The workflow's schema and what the skill tells the agent are kept alike here (decisions A184a, A184b).
+# The workflow's schema and what the skill tells the agent are kept alike here.
 schema=$(sed -n "s/^  LESSON_SCHEMA: '\(.*\)'$/\1/p" "$root/factory/workflows/retro.yml")
 skill="$root/.claude/skills/retro/SKILL.md"
 

@@ -48,7 +48,7 @@ In place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.
 
 ## When to propose
 
-For every kind of retro (`factory/decisions.md` [A223a](../../../factory/decisions/223.md)), `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:
+For every kind of retro, `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:
 
 - `cost.kind` is not empty;
 - step 4 lists a lesson.

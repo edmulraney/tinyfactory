@@ -73,8 +73,7 @@ if [ ! -d apps/web ]; then
 
   # create-next-app assumes a standalone app; lift its workspace settings to the root.
   # The three folders after apps/* hold nothing to build or install: each is a package, by the
-  # package.json the manifest gives it, so that Vercel builds nothing for a change inside one
-  # (decisions M165a).
+  # package.json the manifest gives it, so that Vercel builds nothing for a change inside one.
   {
     printf 'packages:\n  - apps/*\n  - factory\n  - .claude\n  - .github\n'
     if [ -f apps/web/pnpm-workspace.yaml ]; then echo; cat apps/web/pnpm-workspace.yaml; fi

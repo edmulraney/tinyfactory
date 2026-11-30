@@ -22,7 +22,7 @@ base=$(git merge-base HEAD "$head") && files=$(git diff --no-renames --name-only
   || not_merged "Git could not list the files this pull request changes, so whether it needs a person is not known"
 # Any end of protected-paths.sh but a clean "none" is a change to the factory's files.
 if protected=$("$script_dir/protected-paths.sh" <<<"$files"); then touches=false; else touches=true; fi
-# The installer that runs is the installed copy, and an older one refuses what nobody approved (decisions W272c).
+# The installer that runs is the installed copy, and an older one refuses what nobody approved.
 behind=false
 if grep -q '^factory/workflows/' <<<"$files" \
     && ! cmp -s factory/workflows/install-workflows.yml .github/workflows/install-workflows.yml; then
@@ -31,7 +31,7 @@ fi
 
 reviews=$(retry gh pr view "$pr" --json reviews) \
   || not_merged "GitHub did not return this pull request's reviews, so whether the owner approved it or sent it back is not known"
-# The commit the owner's latest review approved, if it approves. The gate runs again for a commit already approved (decisions M23).
+# The commit the owner's latest review approved, if it approves. The gate runs again for a commit already approved.
 approved=$(jq -r --arg owner "$owner" \
   '[.reviews[] | select(.author.login == $owner)] | last | select(.state == "APPROVED") | .commit.oid // ""' <<<"$reviews")
 # An approval stands over commits that only merge main (decisions M456a), unless an older installer runs (M456b).
@@ -50,7 +50,7 @@ fi
 if [ "$approved" = "$head" ]; then
   exec "$script_dir/merge-queue.sh" add "$pr" "$head"
 fi
-# A review that only comments is no verdict, and dismissing the review takes the request back (decisions M48).
+# A review that only comments is no verdict, and dismissing the review takes the request back.
 sent_back=$(jq -r --arg owner "$owner" \
   '[.reviews[] | select(.author.login == $owner and .state != "COMMENTED" and .state != "PENDING")] | last | .state == "CHANGES_REQUESTED"' <<<"$reviews")
 
@@ -82,7 +82,7 @@ undoes_button_merge() {
 }
 # owner_part <commit> <other commit>: what the pull request changes at <commit> that only the owner decides: each file
 # the rule holds, with the lines owner-decides.sh prints for it, and the file itself, or its change read as a
-# reviewer's is where main changed the file between the two commits' bases (decisions M629a, A160b).
+# reviewer's is where main changed the file between the two commits' bases (decisions M629a).
 owner_part() {
   local from other names path change lines
   from=$(git merge-base HEAD "$1") && other=$(git merge-base HEAD "$2") \
@@ -106,7 +106,7 @@ if [ "$touches" = true ]; then
   factory=false
   [ -z "$issue" ] || factory=$(retry gh issue view "$issue" --json labels --jq '[.labels[].name] | index("factory") != null') \
     || not_merged "GitHub did not return the labels of ticket #$issue, so whether it is a \`factory\` ticket, which may change the factory's files, is not known"
-  # Decisions M272c.
+  # Only a `factory` ticket may change the factory's files, and nothing but this hold enforces it.
   [ "$factory" = true ] || { hold="changes files only a \`factory\` ticket may change, and it closes none"; shown="$protected"; }
 fi
 if [ -z "$hold" ]; then
@@ -138,8 +138,8 @@ if [ -z "$hold" ] && [ "$sent_back" != true ]; then
   exec "$script_dir/merge-queue.sh" add "$pr" "$head"
 fi
 
-# Each reviewer's latest verdict counts, and its list is the hidden last line of it (decisions A55b, A55c).
-# A verdict from before the install holds `unverified` claims in three parts (decisions A224b).
+# Each reviewer's latest verdict counts, and its list is the hidden last line of it.
+# A verdict from before the install holds `unverified` claims in three parts.
 # A verdict is the factory's own comment, and the REST list names its account in full (decisions U563l).
 verdicts=$(retry gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
     --jq '.[] | select(.user.login == "github-actions[bot]") | {body: (.body // "")}') \

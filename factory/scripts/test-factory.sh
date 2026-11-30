@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the factory scripts' own tests, in factory/tests/*.test.sh, as the first part of `pnpm test` (decisions H3).
+# Runs the factory scripts' own tests, in factory/tests/*.test.sh, as the first part of `pnpm test`.
 # Usage: test-factory.sh [<commit-of-main>]   (from the repo root)
 #        Only the test files that the change since that commit can affect run (decisions H429a). With no commit,
 #        the commit is where the branch left origin/main (H596a). Every file runs when that cannot be worked out (H429d).
@@ -9,11 +9,11 @@ given="${1:-}"
 main=$given
 [ -n "$given" ] || main=$(git merge-base origin/main HEAD 2>/dev/null) || main=""
 
-# Every file is run even after one fails, so one push shows everything that is broken (decisions H21).
+# Every file is run even after one fails, so one push shows everything that is broken.
 failed=0
 passed=0
 files=0
-# Listed on a line of its own, so a failed listing is not taken for a folder with no test in it (decisions H106).
+# Listed on a line of its own, so a failed listing is not taken for a folder with no test in it.
 # Paths as they are: git would put one with a letter outside ASCII in quotes, and no such file could be run.
 if ! tests=$(git -c core.quotePath=false ls-files 'factory/tests/*.test.sh'); then
   echo "test-factory.sh must be run inside a git repository: it could not list the test files with git ls-files, so no test was run."
@@ -34,7 +34,7 @@ affected() {
     echo "$tests"
     return 0
   fi
-  # A changed file of the factory's by its name, and a changed script's own test file, which H3 names after it.
+  # A changed file of the factory's by its name, and a changed script's own test file, named after it.
   names=$(sed -n -E '/^(factory|\.claude)\//s|.*/||p' <<<"$changed"; sed -n -E 's|^factory/scripts/(.*)\.sh$|\1.test.sh|p' <<<"$changed")
   # The root's package.json by the shell files that read it, outside a comment.
   if grep -qxF 'package.json' <<<"$changed"; then
@@ -57,7 +57,7 @@ affected() {
 }
 if [ -z "$main" ]; then
   echo "test-factory.sh found no commit that this branch shares with origin/main, so every test file runs."
-# Read as checks-needed.sh reads them (decisions H268d), with what the working tree holds uncommitted (H596a).
+# Read as checks-needed.sh reads them, with what the working tree holds uncommitted (decisions H596a).
 elif ! changed=$(git -c core.quotePath=false diff --name-only --no-renames "$main" \
   && git -c core.quotePath=false ls-files --others --exclude-standard); then
   echo "test-factory.sh could not work out which test files the change since $main can affect, so every test file runs."
@@ -71,7 +71,7 @@ else
   echo "test-factory.sh could not work out which test files the change since $main can affect, so every test file runs."
 fi
 
-# As many files at once as the machine has processors, each writing to a file of its own (decisions H249a, H249b).
+# As many files at once as the machine has processors, each writing to a file of its own.
 if ! processors=$(getconf _NPROCESSORS_ONLN); then
   echo "test-factory.sh could not read how many processors the machine has with getconf, so no test was run."
   exit 1
@@ -96,7 +96,7 @@ if [ -n "$numbered" ] && ! printf '%s' "$numbered" | xargs -P "$processors" -n 2
   echo "test-factory.sh could not run the test files with xargs, so their tests are not counted as passed."
   exit 1
 fi
-# Read back in the order listed, so a failure reads as it did when the files ran in turn (decisions H249c).
+# Read back in the order listed, so a failure reads as it did when the files ran in turn.
 number=0
 for file in $tests; do
   number=$((number + 1))
@@ -112,7 +112,7 @@ for file in $tests; do
     grep -v '^ok - ' <<<"$report" | sed "s|^not ok - |FAILED $file: |"
     failed=1
   elif [ "$status" -ne 0 ]; then
-    # The file itself broke: tests that never ran would read as tests that passed (decisions H5).
+    # The file itself broke: tests that never ran would read as tests that passed.
     printf 'FAILED %s: it stopped with exit %s before finishing:\n%s\n' "$file" "$status" "$report"
     failed=1
   elif [ "$ran" -eq 0 ]; then

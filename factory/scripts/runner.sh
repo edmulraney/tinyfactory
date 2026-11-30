@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the repository's agent jobs on this machine until stopped, each in a new container that holds nothing of it.
+# Runs the repository's agent jobs on this machine until stopped, each in a new container off its files and network.
 # Usage: runner.sh [count]   (count: the jobs that may run at once, 2 unless given)
 #        Needs Docker running and a gh login that administers the repository.
 #        While it runs, the repository variable AGENT_RUNNER sends those jobs here (decisions A744a, A744d), and
@@ -20,6 +20,12 @@ private() { gh api "repos/$repo" --jq .private; }
 docker info >/dev/null 2>&1 || { echo "Docker is not running. Start it, then run this again." >&2; exit 1; }
 echo "Building the runner's image"
 docker build --pull --quiet --tag "$image" "$here/../runner" >/dev/null
+container=(--cap-add NET_ADMIN --user root "$image" firewall)
+if ! docker run --rm "${container[@]}" true; then
+  # The owner takes the exposure manual-steps.md records over no runner at all (decisions A790b).
+  echo "Docker here cannot shut a runner's container out of private addresses and this machine, so an agent job can reach both." >&2
+  container=("$image")
+fi
 
 # This machine's runners are told from another machine's by their name, which is the machine's and a number.
 host=$(hostname -s)
@@ -65,7 +71,7 @@ slot() {
     # A call that fails is made again: a slot that ended would leave AGENT_RUNNER set with one runner fewer to take a job.
     # The token reaches the container in its environment, never on a command line another process can read.
     [ "$answer" = true ] && token=$(gh api --method POST "repos/$repo/actions/runners/registration-token" --jq .token) \
-      && RUNNER_TOKEN="$token" docker run --rm --label "$image=$repo" --env RUNNER_TOKEN "$image" bash -c \
+      && RUNNER_TOKEN="$token" docker run --rm --label "$image=$repo" --env RUNNER_TOKEN "${container[@]}" bash -c \
         './config.sh --url "$0" --token "$RUNNER_TOKEN" --name "$1" --labels "$2" --ephemeral --replace --unattended --disableupdate >/dev/null && unset RUNNER_TOKEN && exec ./run.sh' \
         "https://github.com/$repo" "$host-$1" "$label" \
       || sleep 10

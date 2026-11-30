@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stand-ins for outside commands and checks on what a script then did, sourced by every test here (decisions H3).
+# Stand-ins for outside commands and checks on what a script then did, sourced by every test here.
 # Usage: . "$(dirname "$0")/helpers.sh"
 #        scenario "merges exactly the commit that was checked"   # a fresh, empty directory
 #        stub gh 'case "$*" in "pr merge"*) exit 0 ;; *) exit 1 ;; esac'
@@ -213,7 +213,7 @@ sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))' "$@" </dev/null
 
 fail() { _problems+="$1"$'\n'; }
 
-# replace_first <text> <old> <new>: sets $replaced to the text with its first <old> replaced, as written (decisions H22).
+# replace_first <text> <old> <new>: sets $replaced to the text with its first <old> replaced, as written.
 replace_first() {
   local before after
   replaced="$1"

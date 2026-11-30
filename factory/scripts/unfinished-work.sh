@@ -11,7 +11,7 @@ heads=$(git ls-remote --heads origin) \
 branch=$(sed 's|^.*refs/heads/||' <<<"$heads" | grep -E "^[a-z]+/$issue-" | head -n 1 || true)
 [ -n "$branch" ] || exit 0
 
-# A pull request marked ready, or closed, was handed over: only a draft is unfinished work (decisions A50a).
+# A pull request marked ready, or closed, was handed over: only a draft is unfinished work.
 pulls=$(gh pr list --state all --head "$branch" --json state,isDraft --jq '[.[] | select(.state != "OPEN" or (.isDraft | not))] | length') \
   || { echo "Could not read the pull requests for $branch from GitHub, so it is not known whether it is unfinished." >&2; exit 1; }
 [ "$pulls" -ne 0 ] || echo "$branch"

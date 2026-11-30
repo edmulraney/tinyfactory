@@ -12,7 +12,7 @@ owner="${repository%%/*}"
 die() { echo "$1" >&2; exit 1; }
 
 # GitHub runs no workflow for a review of a pull request in conflict, so only those are looked at.
-# `app/claude` is how gh writes the app that opens the factory's pull requests. A draft is still being built (decisions A50b).
+# `app/claude` is how gh writes the app that opens the factory's pull requests. A draft is still being built.
 open=$(gh pr list --state open --limit 100 --json number,author,isDraft,mergeable,headRefOid \
     --jq '.[] | select(.author.login == "app/claude" and (.isDraft | not) and .mergeable == "CONFLICTING") | "\(.number) \(.headRefOid)"') \
   || die "The open pull requests could not be read from GitHub, so no owner's review of one in conflict was acted on."
@@ -57,7 +57,7 @@ while read -r pr head; do
 
 GitHub runs no workflow for a review of a pull request in conflict with \`main\`, so the review started nothing when it was sent." >/dev/null \
     || { missed "$pr" "the comment that records review $id could not be posted, so $what was not started"; continue; }
-  # Started once and never retried: a start that failed may have happened (decisions M26).
+  # Started once and never retried: a start that failed may have happened.
   if gh workflow run "$workflow" -f pr="$pr" >/dev/null; then
     echo "started $what for pull request #$pr, which the owner reviewed while it was in conflict"
     started=$((started + 1))

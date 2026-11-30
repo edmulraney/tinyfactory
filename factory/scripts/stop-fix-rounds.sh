@@ -10,10 +10,10 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 die() { echo "$1" >&2; exit 1; }
 
-# Both places that find the rounds used stop it here, so that neither stops it in silence (decisions A89h).
+# Both places that find the rounds used stop it here, so that neither stops it in silence.
 gh pr edit "$pr" --add-label needs-human >/dev/null \
   || die "Pull request #$pr has used its three fix rounds, and needs-human could not be added to it."
-# The ticket waits with its pull request (decisions A48e).
+# The ticket waits with its pull request.
 "$script_dir/flag-ticket.sh" "$pr" || die "Pull request #$pr has used its three fix rounds, and the ticket it closes could not be flagged."
 # The first line says what a person must do (decisions A371a).
 gh pr comment "$pr" --body "Submit a \"Request changes\" review saying what to change, or close this pull request: a review starts a fix round that is not one of the three.

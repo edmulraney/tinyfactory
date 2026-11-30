@@ -9,7 +9,7 @@
 #        --closed names the ticket of a pull request ship.sh has just merged, which counts as closed and holds
 #        no place though GitHub may still list it as open and in flight (decisions T339f, T359a).
 #        Needs GH_TOKEN (issues: write; pull requests: read; actions: write) and GITHUB_REPOSITORY.
-#        BOARD_TOKEN reads the board, which is named as the repo is (decisions T269a, T335a), and is shown each
+#        BOARD_TOKEN reads the board, which is named as the repo is (decisions T335a), and is shown each
 #        card's title and no ticket number: a Backlog card places the waiting ticket that alone has its title
 #        (decisions T523). Without it, or when the board cannot be read, it says so and starts the tickets longest
 #        with `ready` first (decisions T335b).
@@ -46,7 +46,7 @@ listed=$(cut -f1 <<<"$listed")
 ready=$(cut -d' ' -f1 <<<"$listed")
 [ -n "$ready" ] || none "no ticket waits with ready: nothing was started"
 
-# start-build.sh would refuse each build while the Claude usage limit holds every agent (decisions A231b).
+# start-build.sh would refuse each build while the Claude usage limit holds every agent.
 # Asked as a job that runs no agent, so a hold of one model starts the builds, and start-build.sh asks for each.
 limit=$(MODEL="" AGENT_MODEL="" "$script_dir/usage-limit.sh" held) \
   || die "No waiting ticket was started: whether the Claude usage limit holds every agent could not be read from GitHub."
@@ -56,7 +56,7 @@ in_flight=$("$script_dir/in-flight.sh") \
   || die "No waiting ticket was started: what is in flight could not be read from GitHub."
 # A ticket ship.sh has just merged holds no place (decisions T359a); awk reads them from the environment (H632a).
 [ -z "$closed" ] || in_flight=$(CLOSED="$closed" awk 'BEGIN { split(ENVIRON["CLOSED"], list, "\n"); for (i in list) merged[list[i]] } !($1 in merged)' <<<"$in_flight")
-# A draft left unfinished is built again from its ticket (decisions T64h); start-build.sh answers any other in flight.
+# A draft left unfinished is built again from its ticket; start-build.sh answers any other in flight.
 held=$(sed -n '/left unfinished)$/!s/ .*//p' <<<"$in_flight")
 waiting=$(grep -vxF -e "$held" <<<"$ready" || true)
 [ -n "$waiting" ] || none "every ticket labelled ready is in flight: nothing was started"
@@ -103,7 +103,7 @@ fi
 backlog() {
   local owner="${GITHUB_REPOSITORY%/*}" number cards
   [ -n "${BOARD_TOKEN:-}" ] || { echo "this run holds no BOARD_TOKEN"; return 1; }
-  # Through the API, as board.sh finds the board (decisions U222).
+  # Through the API, as board.sh finds the board.
   number=$(GH_TOKEN="$BOARD_TOKEN" gh api graphql --paginate -f owner="$owner" -f query='
       query($owner: String!, $endCursor: String) {
         user(login: $owner) { projectsV2(first: 100, after: $endCursor) {
@@ -192,7 +192,7 @@ while read -r ticket; do
       continue
     fi
   fi
-  # start-build.sh takes ready off as the build takes its place, and refuses a second run of it (decisions T269b).
+  # start-build.sh takes ready off as the build takes its place, and refuses a second run of it.
   if [ "$ticket" = "$mine" ]; then
     started=$((started + 1)) turn=yes
     echo "issue #$ticket takes a place in its turn"

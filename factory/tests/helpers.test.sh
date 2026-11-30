@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for helpers.sh: replace_first (H22), the parse check in stub, a scenario's PATH and HOME.
+# Tests for helpers.sh: replace_first, the parse check in stub, a scenario's PATH and HOME.
 . "$(dirname "$0")/helpers.sh"
 
 text='## Why
