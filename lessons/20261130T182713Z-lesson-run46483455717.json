@@ -1,0 +1,73 @@
+{
+  "pr": 756,
+  "issue": 753,
+  "facts": {
+    "pr": 756,
+    "issue": 753,
+    "title": "chore: let a decision record in only when it earns its place",
+    "branch": "chore/753-decision-record-gate",
+    "outcome": "merged",
+    "merged_at": "2026-11-30T18:20:27Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "checks",
+        "times": 1
+      },
+      {
+        "job": "review",
+        "times": 2
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 2,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 3,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 12.52,
+    "turns": 197
+  },
+  "lesson": {
+    "summary": "Make run-facts.sh count a continued session's cost once. Today it adds up each transcript's running total, so ticket #753 reads $12.52 'over the budget of $12.00' when its 8 sessions spent $8.68.",
+    "title": "Count a continued session's cost once in the run's facts",
+    "cause": "check-missing",
+    "detail": "The owner built #756 by hand, so the facts hold no engineer session, only reviewers over 4 rounds. Round 1 failed on 9 real findings: work beyond #753, the ticket's 'existing rows keep their shape' creating a permanent second format, and six statements of the old rule left behind. Round 2 failed on one sentence not restored. Round 4 re-reviewed after main's five-column 754.md failed checks. The reviewers handled it well, and the 65 Actions minutes, over the budget of 60, are real. The Claude figure is not. Ryan's 18 s session and Adam's 8 s session, each continued after a refused verdict (A169b), share their predecessor's session_id. Their total_cost_usd is the session's running total: $2.42 after $2.32, and $1.57 after $1.52. They added only $0.10 and $0.05. run-facts.sh adds every transcript's total, so it counts $3.84 twice. No test covers a continued session. The #746 lesson saw the same pattern.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/issues/753",
+      "https://github.com/edmulraney/tinyfactory/pull/756",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46472902008",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46478963861",
+      "https://github.com/edmulraney/tinyfactory/blob/sessions/pr-756/20261130T173010Z-ryan-run46472902008.json",
+      "https://github.com/edmulraney/tinyfactory/blob/sessions/pr-756/20261130T180029Z-adam-run46478963861.json"
+    ],
+    "change": {
+      "kind": "script",
+      "target": "factory/scripts/run-facts.sh",
+      "proposal": "The standard solution is to count each session once. In `run-facts.sh`, read each transcript's `session_id` from its init message. In `sessions_of`, give a transcript that continues an earlier transcript's session only the cost it added: its `total_cost_usd` minus the earlier one's. Every reader of the facts (`ticket-cost.sh`, `measures.jsonl`, the budget verdict that starts a retro) then adds up what was spent. Add a `run-facts.test.sh` scenario where two transcripts of one session, reporting $2.32 then $2.42, cost $2.42 together. Reason: Claude Code reports a continued session's running total, so each continuation (A69a, A169b) is counted again.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "The ticket's comment and measures.jsonl say $12.52 in 10 sessions, 'over the budget of $12.00'. The 8 sessions spent $8.68. Ryan's $2.32 and Adam's $1.52 were counted again by their continuations of 18 s and 8 s: $3.84, or 31% of the figure. No session or minute was lost, because the 65 Actions minutes, over the budget of 60, would have started this retro anyway.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Ticket #753 would show $8.68 against the $12.00 budget, not $12.52 over it, and the weekly Claude cost and session count per pull request would drop by $3.84 and 2 sessions. On a ticket inside its minutes budget, the fix also saves the retro that a false Claude-usage overrun starts.",
+    "repeats": [
+      "20261130T161936Z-lesson-run46460179597.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
