@@ -3,7 +3,7 @@
 # Usage: database.sh [name]   (name defaults to the directory name)
 #        Safe to re-run. Needs only the Vercel login. Before it creates the database it prints the links to
 #        Neon's marketplace terms and accepts them for the Vercel team only once a person at the terminal
-#        agrees; with no terminal it stops there (decisions S601).
+#        agrees; with no terminal it stops there.
 set -euo pipefail
 . "$(dirname "$0")/present.sh"
 

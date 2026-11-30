@@ -105,7 +105,7 @@ The version under the waitlist is the example of data a client component reads.
 
 ## Database
 
-- **One client.** Every query goes through `db()` in `src/db/client.ts`: Drizzle ORM over Neon's HTTP driver (`factory/decisions.md` [S590b](factory/decisions/590.md)). Nothing else reads `DATABASE_URL`, which Vercel sets on every deployment.
+- **One client.** Every query goes through `db()` in `src/db/client.ts`: Drizzle ORM over Neon's HTTP driver. Nothing else reads `DATABASE_URL`, which Vercel sets on every deployment.
 - **The client imports `server-only`,** so `pnpm build` fails when code that runs in the browser imports it, or imports a module that queries the database.
 - **HTTP, not a connection pool.** `db().transaction()` is not available; statements that must succeed together go in one `db().batch()`.
 - **Each table has one module,** whose `repository.ts` alone names it. `src/db/schema.ts` defines the tables.

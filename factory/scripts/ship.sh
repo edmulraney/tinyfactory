@@ -385,7 +385,7 @@ for pr in $shipped; do
   # A retro only after two fix rounds or an owner's round; a conflict's are in neither count.
   if rounds=$(retry "$script_dir/fix-rounds.sh" "$pr") && owner_rounds=$(retry "$script_dir/fix-rounds.sh" "$pr" owner); then
     if [ "$rounds" -ge 2 ] || [ "$owner_rounds" -gt 0 ]; then
-      # Kept, so a pull request also over its budget gets no second retro (decisions M612).
+      # Kept, so a pull request also over its budget gets no second retro.
       : > "$state/$pr.retro"
       gh workflow run retro.yml -f pr="$pr" || unfinished "$pr" "the retro could not be started"
     fi
@@ -464,7 +464,8 @@ fix_conflicting || unfinished "$last" "a fix round was not started for every ope
 "$script_dir/start-retests.sh" || unfinished "$last" "not every pull request labelled \`waits-for-main\`, or sent back by its owner, got its fix round (\`start-retests.sh\` failed); the next merge starts it"
 
 # Production comes to run the last commit of the group that changes app code, or a later one that holds it:
-# a commit that changes none is not waited for, and one Vercel skipped is passed over (decisions M597).
+# a commit that changes none is not waited for, as Vercel does not always deploy it or mark it skipped, and
+# one Vercel skipped is passed over.
 live=""; skipped=""; unchanged=""; later=""; code=0
 if [ -n "${PRODUCTION_URL:-}" ]; then
   for pr in $newest_first; do
@@ -516,7 +517,7 @@ for pr in $shipped; do
       "$script_dir/measures.sh" record <<<"$figures" || echo "the measures of ticket #$issue were not recorded" >&2
       cost=$("$script_dir/ticket-cost.sh" --comment <<<"$figures") && retry gh issue comment "$issue" --body "$cost" >/dev/null \
         || echo "what ticket #$issue cost could not be posted on it" >&2
-      # After the comment, which tells the retro what the pull request went over (decisions M612).
+      # After the comment, which tells the retro what the pull request went over.
       over=$("$script_dir/ticket-cost.sh" --over-budget <<<"$figures") || over=""
       if [ -n "$over" ] && [ ! -e "$state/$pr.retro" ]; then
         gh workflow run retro.yml -f pr="$pr" || unfinished "$pr" "the retro of a pull request over its budget could not be started"

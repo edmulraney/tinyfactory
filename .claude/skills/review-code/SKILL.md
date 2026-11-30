@@ -17,8 +17,8 @@ Read the pull request's text and its ticket's (`Closes #<n>`): the files your in
 - **Personal data:** name each piece the change writes to a table, log or file. One nothing reads or needs is a `bug`.
 - **A provider's number:** the rule in `TASTE.md`, which a finding may cite.
 - **Tests:** a test that would pass without the behaviour it names: an acceptance test that asserts less than its criterion, a test in `factory/tests/` that passes when its script is wrong. Ask for no other test.
-- **A stale document:** the file your instructions name, or else `factory/scripts/stale-documents.sh origin/main HEAD`, lists each document line that names what the pull request changes. A line the change makes false is a `bug`; one you cannot judge is no finding ([A615a](../../../factory/decisions/615.md)).
-- **Left for after the merge:** a step code could do, such as a backfill, is a `bug` ([A609](../../../factory/decisions/609.md)). One code cannot do, such as the owner's login, stands only when the description's "Needs from the owner after merging" line names it.
+- **A stale document:** the file your instructions name, or else `factory/scripts/stale-documents.sh origin/main HEAD`, lists each document line that names what the pull request changes. A line the change makes false is a `bug`; one you cannot judge is no finding.
+- **Left for after the merge:** a step code could do, such as a backfill, is a `bug`. One code cannot do, such as the owner's login, stands only when the description's "Needs from the owner after merging" line names it.
 
 Trace the code before you claim a bug.
 

@@ -58,7 +58,7 @@ install_factory_files() {
 }
 
 # This file exists while a run makes the app. A run that finds it deletes the half-made app and
-# makes it again (decisions S602).
+# makes it again.
 unfinished=apps/web.unfinished
 [ ! -e "$unfinished" ] || rm -rf apps/web
 
@@ -146,7 +146,7 @@ if [ ! -f .gitignore ]; then
 fi
 
 # Seed files start from the factory's templates; a project edits its copies afterwards. The app's
-# seeds go only into an app this run made: a project may since have replaced them (decisions S590d).
+# seeds go only into an app this run made: a project may since have replaced them.
 (cd "$templates" && find . -type f | sed 's|^\./||') | while IFS= read -r seed; do
   case "$seed" in
     apps/*) [ "$fresh" = yes ] || continue ;;

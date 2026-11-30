@@ -11,7 +11,7 @@
 #        answered, an artifact of that run, into sessions-dir, where the facts list it.
 #        --defect gives a ticket for a defect met in use: `defect` holds its link, state and labels, `fixed_by`
 #        the pull requests that closed it, and `earlier_lesson` the lesson a retro of the defect saved, or null.
-#        Its words are read through thread.sh, so the facts hold none of them (decisions A574f).
+#        Its words are read through thread.sh, which hides a stranger's, so the facts hold none of them.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -191,14 +191,14 @@ if [ "${1:-}" = --ask ]; then
   exit 0
 fi
 
-# A ticket for a defect the owner met in use, which no run names (decisions A574a).
+# A ticket for a defect the owner met in use, which no run names.
 if [ "${1:-}" = --defect ]; then
   usage="Usage: run-facts.sh --defect <issue-number> <sessions-dir>"
   issue="${2:?$usage}"; sessions="${3:?$usage}"
   [[ "$issue" =~ ^[0-9]+$ ]] || die "$issue is not the number of a ticket, so the defect was not read."
   ticket=$(gh issue view "$issue" --json url,state,labels,closedByPullRequestsReferences) \
     || die "Could not read ticket #$issue from GitHub, so the facts of the defect are not known."
-  # A defect is learnt from once (decisions A574b): the lesson an earlier retro saved says that one ran.
+  # A defect is learnt from once: the lesson an earlier retro saved says that one ran.
   earlier=""
   for file in "$sessions"/lessons/*.json; do
     [ -f "$file" ] || continue

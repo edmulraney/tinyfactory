@@ -25,9 +25,9 @@ Your only commands are `factory/scripts/file-slice.sh` and `factory/scripts/prop
 
 `propose.sh` refuses more than 250 words beside the map.
 
-Size the slices to the number of people your instructions give, the usage by week in `.refine/idea.md` and `product/state.md` ([M605a](../../../factory/decisions/605.md)): what pays only with more people is left out. You keep that file true: a slice that changes what it says names it under "Docs to update".
+Size the slices to the number of people your instructions give, the usage by week in `.refine/idea.md` and `product/state.md`: what pays only with more people is left out. You keep that file true: a slice that changes what it says names it under "Docs to update".
 
-Decide everything you can, from what `product/` holds. A choice is the owner's only when it changes who the product is for or what it will not do (`PURPOSE.md`), spends money, or cannot be undone once people use it. "Needs you" is usually "None", and `propose.sh` refuses more than three lines ([A583a](../../../factory/decisions/583.md), [A585](../../../factory/decisions/585.md)).
+Decide everything you can, from what `product/` holds. A choice is the owner's only when it changes who the product is for or what it will not do (`PURPOSE.md`), spends money, or cannot be undone once people use it. "Needs you" is usually "None", and `propose.sh` refuses more than three lines.
 
 One comment in this shape alone:
 
@@ -53,9 +53,9 @@ onboarding
 None.
 ```
 
-- **Should it be built** names by its file each signal, decision and research note on the idea, or says `product/` holds none ([A610a](../../../factory/decisions/610.md)). The answer is no when the idea asks for something under "What it will not do" in `PURPOSE.md`, and the reason quotes that line. An idea that should not be built still gets its slices: the owner decides.
+- **Should it be built** names by its file each signal, decision and research note on the idea, or says `product/` holds none. The answer is no when the idea asks for something under "What it will not do" in `PURPOSE.md`, and the reason quotes that line. An idea that should not be built still gets its slices: the owner decides.
 - **Tickets** are the slices, in order. A slice is one pull request and leaves something the owner can use. A slice that rests on a fact nobody has is preceded by a research slice that finds it.
-- **Journey**, when a slice adds or changes a screen, maps the journey the idea belongs to ([A606a](../../../factory/decisions/606.md)): its name, then its screens in order, with a row for each state the app lets a person reach each screen in, saying what they see and where they go next. Each slice builds rows and leaves the journey working; a row names its slice or says "unchanged". When `product/journeys/<name>.md` exists, show only the rows the idea adds or changes.
+- **Journey**, when a slice adds or changes a screen, maps the journey the idea belongs to: its name, then its screens in order, with a row for each state the app lets a person reach each screen in, saying what they see and where they go next. Each slice builds rows and leaves the journey working; a row names its slice or says "unchanged". When `product/journeys/<name>.md` exists, show only the rows the idea adds or changes.
 - **Decided** holds, first, how many people use the product; then each choice you made that changes what is built, what you left out, and where `product/` or the code contradicts the notes. Each goes in its slice's ticket.
 - **Needs you** holds a line for each decision that is the owner's: your recommendation, and what a "no" changes.
 

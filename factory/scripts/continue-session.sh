@@ -28,7 +28,7 @@ case "$kind" in
     case " $labels " in
       *" needs-human "*) skip "the engineer stopped on purpose and flagged issue #$number" ;;
       *" in-progress "*) ;;
-      # As flag-unfinished.sh reads it: only wait-for-ticket.sh leaves ready without in-progress (decisions T622a).
+      # As flag-unfinished.sh reads it: only wait-for-ticket.sh leaves ready without in-progress.
       *" ready "*) skip "the engineer stopped on purpose and left issue #$number to wait for the ticket it needs" ;;
     esac
     missing="No pull request is ready for review for issue #$number."
