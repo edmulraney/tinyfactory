@@ -9,7 +9,7 @@ head="${2:?Usage: needs-review.sh <base-branch> <head-sha>}"
 emit() { echo "$2" >&2; echo "review=$1"; exit 0; }
 
 # The commit the run began for, not the branch as it is now: a push may land while the run waits.
-# A read that fails starts the reviews, and the exit is still 0: a needless pair of reviews costs dollars, and a wrongly skipped one leaves the pull request waiting with nobody told.
+# A read that fails starts the reviews, and the exit is still 0: a needless pair of reviews costs dollars, and a wrongly skipped one leaves the pull request waiting until flag-idle.sh flags it.
 ahead=$(gh api "repos/${GITHUB_REPOSITORY:-}/compare/$base...$head" --jq '"\(.ahead_by) \(.files | length)"') \
   || emit true "Could not read from GitHub what commit ${head:0:7} adds to $base, so it is reviewed."
 
