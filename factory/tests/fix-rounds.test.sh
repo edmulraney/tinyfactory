@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for fix-rounds.sh: a pull request's fix rounds are counted only from the factory's own record (decisions A28).
+# Tests for fix-rounds.sh: a pull request's fix rounds are counted only from the factory's own record.
 . "$(dirname "$0")/helpers.sh"
 
 marker='<!-- factory:fix-round -->'

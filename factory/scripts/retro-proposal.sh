@@ -9,7 +9,7 @@ die() { echo "$1" >&2; exit 1; }
 jq -e '(.lesson | type == "object") and (.facts | type == "object")' "$file" >/dev/null 2>&1 \
   || die "The lesson in $file could not be read, so whether it files a proposal is not known."
 
-# A figure in the cost and the saving, and a loss, a stop or a repeat (decisions A223a, A223b).
+# A figure in the cost and the saving, and a loss, a stop or a repeat.
 below=$(jq -r '
   # A link or the number of an issue holds a digit and is no figure.
   def figure: (. // "" | tostring | gsub("https?://[^ ]+|#[0-9]+"; "") | test("[0-9]"));
@@ -28,7 +28,7 @@ if [ -n "$below" ]; then
   exit 0
 fi
 
-# The body follows the factory ticket template, so Fred can build the ticket as it is (decisions A184b, A173).
+# The body follows the factory ticket template, so Fred can build the ticket as it is.
 body=$(jq -r '
   (if .facts.changed_by then "the first run of `\(.facts.workflow)` since pull request #\(.facts.changed_by.pr) changed it, \(.facts.url)"
    elif .facts.ask then "the request for help \(.facts.ask.url), which the `claude` run \(.facts.url) answered"

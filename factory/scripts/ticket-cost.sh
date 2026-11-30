@@ -21,7 +21,7 @@ tree() {
     --jq "if .truncated then error(\"truncated\") else .tree[] | select(.type == \"$2\") | \"\(.sha) \(.path)\" end"
 }
 
-# fetch <folder>: downloads the transcripts of that folder of the sessions branch, if the branch holds it (decisions H221f).
+# fetch <folder>: downloads the transcripts of that folder of the sessions branch, if the branch holds it.
 fetch() {
   local folder="$1" sha files path
   sha=$(awk -v folder="$folder" '$2 == folder { print $1 }' <<<"$folders")
@@ -49,7 +49,7 @@ budgets() {
     END { exit bad }' "$script_dir/../budget.txt"
 }
 
-# cost_of <pr> [issue]: one pull request's figures as JSON, from run-facts.sh and GitHub (decisions H221a).
+# cost_of <pr> [issue]: one pull request's figures as JSON, from run-facts.sh and GitHub.
 #   issue is the ticket it closes, when the caller has read it.
 cost_of() {
   local pr="$1" issue="${2:-}" facts branch listed named run more jobs="" events="" labels budgets=""
@@ -65,7 +65,7 @@ cost_of() {
   branch=$(jq -r .branch <<<"$facts")
   issue=$(jq -r '.issue // ""' <<<"$facts")
 
-  # The runs for the pull request's branch, and those its transcripts name (decisions H221c).
+  # The runs for the pull request's branch, and those its transcripts name.
   listed=$(gh api --method GET "repos/{owner}/{repo}/actions/runs" -f branch="$branch" -f per_page=100 --paginate \
       --jq '.workflow_runs[].id') \
     || die "Could not list the workflow runs of $branch, so the Actions minutes of pull request #$pr are not known."
@@ -77,7 +77,7 @@ cost_of() {
     jobs+="$more"$'\n'
   done
 
-  # A stop can be flagged on the ticket, its pull request or both (decisions H246d).
+  # A stop can be flagged on the ticket, its pull request or both.
   # Every label, as the ticket's type is the one of its labels that has a budget.
   # shellcheck disable=SC2016
   labels='.[] | select(.event == "labeled" or .event == "unlabeled") | [$on, .event, .label.name, .created_at] | @tsv'
@@ -92,7 +92,7 @@ cost_of() {
 
   jq -cn --argjson facts "$facts" --arg events "$events" --arg jobs "$jobs" --arg budgets "$budgets" '
     def at: sub("\\.[0-9]+Z$"; "Z") | fromdate;
-    # Each second from $from to $to goes to one kind: the first of build, fix and review running then (decisions H246c).
+    # Each second from $from to $to goes to one kind: the first of build, fix and review running then.
     def split($from; $to):
       map(.from = ([.from, $from] | max) | .to = ([.to, $to] | min) | select(.to > .from)) as $in
       | ([$from, $to] + ($in | map(.from, .to)) | unique) as $at
@@ -102,7 +102,7 @@ cost_of() {
           | .[$kind] += $at[$i + 1] - $at[$i]);
     {implement: "build", fix: "fix", ci: "review", "approve-merge": "review"} as $kinds
     | [$events | split("\n")[] | select(. != "") | split("\t") | {on: .[0], event: .[1], label: .[2], at: (.[3] | at)}] as $labels
-    # Decisions H221d.
+    # From the first `ready`: a second build is part of what the ticket took.
     | ($labels | map(select(.on == "ticket" and .event == "labeled" and .label == "ready") | .at) | min) as $ready
     | ($facts.merged_at | at) as $merged
     # The labels the ticket holds, and the budget of the one that has one: a ticket has one type.
@@ -112,7 +112,7 @@ cost_of() {
        | {type: .[0], minutes: (.[1] | tonumber), cost_usd: (.[2] | tonumber)}] as $budget
     # Unreadable, or ended with no result: run-facts.sh gives neither a cost.
     | ($facts.agents | map(select(.cost_usd != null))) as $read
-    # A whole minute for each job, and one still running counted to now (decisions H221b).
+    # A whole minute for each job, and one still running counted to now.
     # A job cancelled while it waited for a runner has a start and an end, and no runner: it is billed nothing.
     # So is a job on a runner the owner keeps, which stays here for the time it ran (decisions H426).
     | [$jobs | split("\n")[] | select(. != "") | split("\t") | select(.[3] != "skipped" and .[1] != "" and .[5] != "0")
@@ -131,7 +131,7 @@ cost_of() {
       budget: (if ($budget | length) == 1 then $budget[0] else null end),
       seconds: (if $ready == null then null else $merged - $ready end),
       split: (if $ready == null then null else $billed | map(select(.kind != null)) | split($ready; $merged) end),
-      # The label put on the ticket or the pull request while it was on neither (decisions H246d).
+      # The label put on the ticket or the pull request while it was on neither.
       stops: (if $facts.issue == null then null else $labels | map(select(.label == "needs-human")) | sort_by(.at)
         | reduce .[] as $e ({on: [], stops: 0};
             if $e.event == "unlabeled" then .on -= [$e.on]
@@ -162,7 +162,6 @@ words='
       | if $m < 60 then "\($m) min" elif $m < 1440 then "\($m / 60 | floor) h \($m % 60) min"
         else "\($m / 1440 | floor) d \($m % 1440 / 60 | floor) h" end end;'
 
-# Decisions H246h.
 lines() {
   jq -r "$words"'
     "- **Claude usage:** \(dollars) at API prices, in \(.sessions | plural("session")) on \(models)\(unread)\(budget(over_cost; dollars))",
@@ -214,7 +213,7 @@ case "$1" in
     exit 0 ;;
 esac
 
-# Decisions H221e.
+# Every closed pull request, paged: GitHub's search caps its results at fewer than a busy month's merges.
 merged=$(gh api "repos/{owner}/{repo}/pulls?state=closed&per_page=100" --paginate \
     --jq ".[] | select((.merged_at // \"\") | startswith(\"$month\")) | .number") \
   || die "Could not list the pull requests merged in $month, so what its tickets cost is not known."

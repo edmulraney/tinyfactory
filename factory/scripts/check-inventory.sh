@@ -7,7 +7,7 @@ bootstrap=".claude/skills/bootstrap"
 owned=$(grep -vE '^\s*(#|$)' "$bootstrap/manifest.txt")
 seeds=$(cd "$bootstrap/templates" && find . -maxdepth 1 -name '*.md' | sed 's|^\./||')
 
-# Listed on a line of its own, so that a failed listing stops the check (decisions H106).
+# Listed on a line of its own, so that a failed listing stops the check.
 unlisted() {
   echo "check-inventory.sh must be run inside a git repository: it could not list the $1 with git ls-files, so nothing was checked."
   exit 1
@@ -73,7 +73,7 @@ if [ "${#copied[@]}" -gt 0 ]; then
   fi
 fi
 
-# A source edited while its installed copy is left alone is a change waiting for the owner (decisions W7).
+# A source edited while its installed copy is left alone is a change waiting for the owner.
 sources="factory/workflows"
 installed=".github/workflows"
 differing=$({ [ ! -d "$sources" ] || (cd "$sources" && find . -type f); [ ! -d "$installed" ] || (cd "$installed" && find . -type f); } \
@@ -110,7 +110,7 @@ if [ -n "$differing" ]; then
     fi
   }
 
-  # The first parent of GitHub's merge commit is the commit of main the checkout was made with (decisions W134a).
+  # The first parent of GitHub's merge commit is the commit of main the checkout was made with.
   recent=20
   made_with=""
   one_install_behind() {
@@ -124,14 +124,14 @@ if [ -n "$differing" ]; then
           "$installed/$1" "$branch" "$recent" "$branch"
         exit 1
       fi
-      # Asked of git, not searched for in a list of main's commits (decisions W187).
+      # Asked of git, not searched for in a list of main's commits.
       git merge-base --is-ancestor "$made_with" "$tip" 2>/dev/null || made_with=none
     fi
     [ "$made_with" != none ] || return 1
     [ "$(here_id "$installed/$1")" = "$(git rev-parse --quiet --verify "$made_with:$installed/$1" 2>/dev/null || echo absent)" ]
   }
 
-  # GitHub names the running workflow as owner/repo/.github/workflows/ci.yml@refs/pull/7/merge (decisions W134b).
+  # GitHub names the running workflow as owner/repo/.github/workflows/ci.yml@refs/pull/7/merge.
   running="${GITHUB_WORKFLOW_REF:-}"
   running="${running%@*}"
   running="${running#*/"$installed"/}"
@@ -158,7 +158,7 @@ if [ -n "$differing" ]; then
     fi
   done <<<"$differing"
 
-  # An install lands some twenty seconds after its merge, so the branch is read again (decisions W102a, W102b).
+  # An install lands some twenty seconds after its merge, so the branch is read again.
   interval=10
   limit=120
   waited=0

@@ -20,7 +20,7 @@ table="| Workflow | Starts on | What it does | Started by |
 for workflow in "$@"; do
   name=$(basename "$workflow" .yml)
   description=$(sed -n '1s/^# *//p' "$workflow")
-  [ -n "$description" ] || die "$workflow has no opening comment, so what it does is not known. Its first line is a comment saying so (decisions H176a)."
+  [ -n "$description" ] || die "$workflow has no opening comment, so what it does is not known. Its first line is a comment saying so."
   # One event a line under `on:`, with what narrows it: its types, branches, paths, schedule, inputs.
   trigger=$(awk '
     function flush() {

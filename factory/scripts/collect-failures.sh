@@ -9,7 +9,7 @@ out="$1"; pr="$2"
 
 # The file is not left behind half-written.
 die() { rm -f "$out"; echo "$1" >&2; exit 1; }
-# Holds what gh says when a log does not come (decisions A236).
+# Holds what gh says when a log does not come.
 error_file=$(mktemp) || die "Could not make a temporary file, so what failed on pull request #$pr was not collected."
 trap 'rm -f "$error_file"' EXIT
 

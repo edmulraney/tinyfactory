@@ -37,7 +37,7 @@ ready_to_ship() {
   printf '# The budgets.\n\ntweak 60 12\n' > "$project/factory/budget.txt"
   echo "$main" > "$T/main"
   echo '[{"databaseId":900,"status":"completed","conclusion":"success"}]' > "$T/runs/$head"
-  # What button-merge.sh reads: the commit of main the checks of the run passed with (decisions M19).
+  # What button-merge.sh reads: the commit of main the checks of the run passed with.
   echo "{\"artifacts\":[{\"name\":\"playwright-$head\"},{\"name\":\"tested-with-main-$main\"}]}" > "$T/artifacts/900"
   echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"},{"id":32,"name":"merge","conclusion":"success"}]}' > "$T/jobs/900"
   echo '[]' > "$T/open.json"

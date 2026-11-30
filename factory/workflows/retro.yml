@@ -61,7 +61,7 @@ jobs:
 
   retro:
     needs: choose-runner
-    # With no status function a skipped choose-runner would skip this job; a failed one leaves it on GitHub's runner.
+    # With no status function a skipped or failed choose-runner would skip this job.
     # A job skipped here costs no minute, where a step would for every label on every ticket (decisions M443b).
     # For the label, the event must say the owner added it (decisions W563b, A574e).
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event.label.name == 'bug' && github.event.sender.login == github.repository_owner)) }}
@@ -70,8 +70,9 @@ jobs:
       # A defect's retros run one at a time: the second must find the lesson of the first (decisions A574b).
       # On the job, so a skipped run cancels none that waits.
       group: retro-${{ github.event.issue.number && format('defect-{0}', github.event.issue.number) || inputs.pr || 'run' }}-${{ inputs.run }}
-    # The owner's runner while it runs, and never in a public repository (decisions A426a, A744c, A755a).
-    runs-on: ${{ needs.choose-runner.outputs.runner || 'ubuntu-latest' }}
+    # The owner's runner while it runs, or when GitHub refused choose-runner, and never in a public repository
+    # (decisions A426a, A744c, A755a, A789a).
+    runs-on: ${{ needs.choose-runner.outputs.runner || (needs.choose-runner.result == 'failure' && github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
     # Three tries of the agent, and the fifteen minutes between them (decisions A24).
     timeout-minutes: 45
     permissions:

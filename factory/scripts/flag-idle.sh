@@ -17,7 +17,7 @@ if [ -n "$limit" ]; then
   exit 0
 fi
 
-# Longer than any gap between two runs of a ticket that is being worked on (decisions T271b).
+# Longer than any gap between two runs of a ticket that is being worked on.
 idle_minutes=60
 
 # Each answer is read on a line of its own (decisions H7).
@@ -35,7 +35,7 @@ for state in queued in_progress waiting requested pending; do
     || die "The runs that are $state could not be read from GitHub"
   running+="$runs"$'\n'
 done
-# Only a `ci` run names its pull request's branch: a run of the others stands for every ticket (decisions T271c).
+# Only a `ci` run names its pull request's branch: a run of the others stands for every ticket.
 any=$(awk '$1 == "implement" || $1 == "fix" || $1 == "approve-merge" || $1 == "merge-group" { print $1; exit }' <<<"$running")
 
 # All is read before anything is flagged, so a failed read leaves no ticket flagged and another not.
@@ -138,13 +138,13 @@ Pull request #$pr conflicts with \`main\`, and nothing had happened on this tick
       status=1
       continue
     fi
-    # Never asked twice: a start that failed may have happened (decisions M26).
+    # Never asked twice: a start that failed may have happened.
     if gh workflow run fix.yml -f pr="$pr" >/dev/null; then
       echo "started: a fix round for pull request #$pr of ticket #$ticket, which conflicts with main"
       continue
     fi
   fi
-  # The label first: it is what keeps the next look from flagging the ticket again (decisions T271d).
+  # The label first: it is what keeps the next look from flagging the ticket again.
   if ! gh issue edit "$ticket" --add-label needs-human --remove-label in-progress >/dev/null; then
     echo "Nothing is working on ticket #$ticket, and needs-human could not be added to it: it was not flagged." >&2
     status=1

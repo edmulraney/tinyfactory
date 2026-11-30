@@ -13,7 +13,7 @@ while [ "$(date +%s)" -lt "$deadline" ]; do
     echo "live: $url reports $actual"
     exit 0
   fi
-  # Production never reports a commit Vercel skipped (decisions M33). A failed read is no answer: the wait goes on.
+  # Production never reports a commit Vercel skipped. A failed read is no answer: the wait goes on.
   skipped=$(gh api "repos/{owner}/{repo}/commits/$expected/statuses" --jq '
     [.[] | select(.context | startswith("Vercel"))] | group_by(.context) | map(.[0].description // "")
     | select(length > 0 and all(test("^skipped"; "i"))) | .[0]' 2>/dev/null || true)

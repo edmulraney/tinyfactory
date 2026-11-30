@@ -6,7 +6,7 @@
 set -euo pipefail
 
 pr="${1:?Usage: needs-e2e.sh <pr-number>}"
-# What the app is built from; nothing is built from the workspace's other packages (decisions M75a, M165a).
+# What the app is built from; nothing is built from the workspace's other packages.
 app='^(apps/|packages/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$)'
 # GitHub lists at most this many of a pull request's files, so a list this long may be cut short.
 max_files=3000
@@ -39,7 +39,7 @@ passed_on_same_app() {
 [ -d "$(dirname "$0")/../../apps" ] \
   || emit false "This repository holds no apps folder, so it has no end-to-end tests to run for pull request #$pr."
 
-# A read that fails runs the tests, and the exit is still 0 (decisions M75b).
+# A read that fails runs the tests, and the exit is still 0: a failed e2e job would start a fix round no engineer can fix.
 # A renamed file is listed under both its names: one moved out of the app changes the app too.
 files=$(gh api "repos/${GITHUB_REPOSITORY:-}/pulls/$pr/files" --paginate \
   --jq '.[] | .filename, (.previous_filename // empty)') \

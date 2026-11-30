@@ -16,23 +16,24 @@ title=$(jq -r '.title // ""' <<<"$json")
 body=$(jq -r '.body // ""' <<<"$json" | tr -d '\r')
 labels=" $(jq -r '[.labels[].name] | join(" ")' <<<"$json") "
 created=$(jq -r '.createdAt // ""' <<<"$json")
-# A ticket opened before the limit began is not counted; UTC times compare as text (decisions T173a, T173b).
+# A ticket opened before the limit began is not counted; UTC times compare as text.
+# Tickets once averaged 513 words, and an engineer reads every word of the one it builds (#173).
 change_limit=120
 limit_began="2026-11-18T00:00:00Z"
 
-# Whether the first word is an imperative verb, and whether it says what changes, is for a reader (decisions T14, T15).
+# Whether the first word is an imperative verb, and whether it says what changes, is for a reader.
 problems=0
 title_problem() { echo "- The title \"$title\" $1"; problems=1; }
 if [ "${#title}" -gt 60 ]; then
   title_problem "is ${#title} characters long, and the limit is 60. Name the change in one clause; the reason belongs in the body."
 fi
 
-# A proof ticket is never built, so the gate refuses it without asking for a type (decisions T85g).
+# A proof ticket is never built, so the gate refuses it without asking for a type.
 case "$labels" in
   *" proof "*) echo "- A ticket labelled \`proof\` has nothing to build. Close it once the run it names has been seen."; exit 1 ;;
 esac
 
-# Exactly one type: it picks the template here and the engineer in the build (decisions T85a).
+# Exactly one type: it picks the template here and the engineer in the build.
 types=(initiative bug tweak chore research factory)
 found=()
 for type in "${types[@]}"; do

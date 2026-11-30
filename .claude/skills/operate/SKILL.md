@@ -44,7 +44,7 @@ Between events, read what the watch prints as "to read when convenient": the ope
 2. a change to `factory/workflows/` was installed: within two minutes `main` gets a commit `ci: install the workflow changes merged in #<n>`, or the pull request a comment saying why not;
 3. a fix round started for each open pull request that now conflicts (`gh pr view <n> --json mergeable`, never a merge on your own machine), unless it waits to merge.
 
-Then start the next ticket, and file a proof ticket (the `ticket` skill) for any line of the merged ticket's "How we will know it works" that only a later run can show. File none for a changed workflow's first run: a retro looks at it ([T185](../../../factory/decisions/185.md)).
+Then start the next ticket, and file a proof ticket (the `ticket` skill) for any line of the merged ticket's "How we will know it works" that only a later run can show. File none for a changed workflow's first run: a retro looks at it.
 
 **A failed run or a `needs-human` flag.** Read the comment the factory left on the ticket or pull request, then `gh run view <id> --log-failed`, and find the row in "What breaks". With no row, find the cause and file a ticket that also asks for its row. A failed check or review gets a fix round, three at most: do nothing until the third fails.
 
@@ -71,7 +71,7 @@ Each row's ticket was filed to remove the need for you to act; read whether its 
 | Factory tests fail on a Mac and pass in `checks` | `pnpm test` on the Mac names the files | It blocks no merge; file a bug naming the files | #121 |
 | Every merge puts every other open pull request in conflict | The conflicts are all in one file each ticket adds a line to | File a ticket to split the file; until it merges start one such ticket at a time | #130, #132 |
 | A pull request has used its three fix rounds and conflicts with `main` | `factory/scripts/fix-rounds.sh <n>`, and `mergeable` | The owner chooses: close it and build the ticket again, or the hand merge below. On closing one, take `in-progress` off its ticket | #124, #155 |
-| Every new job fails before its first step | The run says "your spending limit needs to be increased": the Actions budget is reached | Start nothing, and tell the owner. Once jobs start again the next merge or closed pull request runs them again, or `flag-idle.yml` within six hours; sooner, `factory/scripts/rerun-refused.sh`. `gh run rerun <id>` for a refused run it leaves | #150, #220, #271 |
+| Every new job fails before its first step | The run says "your spending limit needs to be increased": the Actions budget is reached | Start nothing, and tell the owner. Once jobs start again the next merge or closed pull request runs them again, or `flag-idle.yml` within six hours; sooner, `factory/scripts/rerun-refused.sh`. `gh run rerun <id>` for a refused run it leaves, except at `choose-runner` ([A789b](../../../factory/decisions/789.md)) | #150, #220, #271 |
 | No pull request gets a preview and end-to-end jobs fail | Vercel's status on the commit says the deployment was limited: the day's allowance is used | Start nothing and push nothing: each push is a deployment, and a fix round cannot fix it. Tell the owner, and when the deployments begin to age out | #151 |
 
 ## A hand step

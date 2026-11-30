@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for needs-fresh-run.sh: whether only a ci.yml behind main failed, its one round unused (decisions A142a, A142b).
+# Tests for needs-fresh-run.sh: whether only a ci.yml behind main failed, its one round unused.
 . "$(dirname "$0")/helpers.sh"
 . "$(dirname "$0")/fix-round-github.sh"
 

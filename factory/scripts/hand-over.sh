@@ -9,7 +9,7 @@ die() { echo "$1 Pull request #$pr was not marked ready: run hand-over.sh $pr ag
 last=$(git rev-parse HEAD) || die "The last commit could not be read from git."
 git push -q origin HEAD || die "The push failed."
 
-# The branch can hold a commit seconds before the pull request does, and the checks read the pull request (decisions A266c).
+# The branch can hold a commit seconds before the pull request does, and the checks read the pull request.
 head=""
 for _ in $(seq 1 18); do   # up to 90 seconds (decisions A542)
   head=$(gh api "repos/{owner}/{repo}/pulls/$pr" --jq '.head.sha') \

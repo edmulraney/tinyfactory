@@ -13,14 +13,14 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 die() { echo "$1" >&2; exit 1; }
 
-# A round that never ran leaves no count behind (decisions A89c).
+# A round that never ran leaves no count behind.
 if [ -n "$file" ] && [ -s "$file" ]; then
   # Nor does one the Claude usage limit ended: the limit refused the attempt, and no marker of any kind is written (decisions A395d).
   if [ "$("$script_dir/session-ending.sh" "$file")" = usage_limit ]; then
     echo "the Claude usage limit ended the fix round on pull request #$pr: it is not counted"
     exit 0
   fi
-  # The owner asking again is a decision, not a loop, and its marker gets a retro (decisions A48a, A48d).
+  # The owner asking again is a decision, not a loop, and its marker gets a retro.
   if [ "$counted" = false ]; then
     # Its marker names the review: a request gets one such round, and a later request its own (decisions A396b).
     gh pr comment "$pr" --body "<!-- factory:owner-round ${review:+$review }-->The owner's fix round: the engineer's session ran. It is not one of the three fix rounds." >/dev/null \
@@ -28,7 +28,7 @@ if [ -n "$file" ] && [ -s "$file" ]; then
     echo "the owner's fix round ran on pull request #$pr: it is recorded, and not counted"
     exit 0
   fi
-  # Its marker names the head: a pull request gets one such round for each head (decisions A124b, A124g).
+  # Its marker names the head: a pull request gets one such round for each head.
   if [ "$counted" = conflict ]; then
     # fix.yml as it was before it passed the head still runs between a merge and the install of the workflow.
     if [ -z "$head" ]; then
@@ -50,7 +50,7 @@ if [ -n "$file" ] && [ -s "$file" ]; then
     echo "the fix round to start the checks ran on pull request #$pr: it is not counted"
     exit 0
   fi
-  # Its marker names the ci.yml main held: one such round for each (decisions A142a, A142b).
+  # Its marker names the ci.yml main held: one such round for each.
   if [[ "$counted" == fresh-run:* ]]; then
     workflow="${counted#fresh-run:}"
     gh pr comment "$pr" --body "<!-- factory:fresh-run-round $workflow -->The fix round for a fresh run: the engineer's session ran. It is not one of the three fix rounds." >/dev/null \
@@ -60,14 +60,14 @@ if [ -n "$file" ] && [ -s "$file" ]; then
   fi
   rounds=$("$script_dir/fix-rounds.sh" "$pr") \
     || die "The fix round on pull request #$pr ran, but could not be counted: the rounds before it could not be read."
-  # The marker fix-rounds.sh counts, at the very start of the comment (decisions A28).
+  # The marker fix-rounds.sh counts, at the very start of the comment.
   gh pr comment "$pr" --body "<!-- factory:fix-round -->Fix round $((rounds + 1)) of 3: the engineer's session ran." >/dev/null \
     || die "The fix round on pull request #$pr ran, but could not be counted: the comment that counts it could not be posted."
   echo "counted fix round $((rounds + 1)) of 3 for pull request #$pr"
   exit 0
 fi
 
-# The Claude action can skip itself and exit 0, so a round with no session fails and asks for a person (decisions A89d).
+# The Claude action can skip itself and exit 0, so a round with no session fails and asks for a person.
 run_link=""
 [ -z "${GITHUB_RUN_ID:-}" ] || run_link=" The log says which: ${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-}/actions/runs/$GITHUB_RUN_ID"
 fix_page=$("$script_dir/workflow-page.sh" fix.yml pr="$pr")
@@ -80,6 +80,6 @@ gh pr comment "$pr" --body "$message" >/dev/null \
   || die "Could not say on pull request #$pr that its fix round did not run."
 gh pr edit "$pr" --add-label needs-human >/dev/null \
   || die "Could not add needs-human to pull request #$pr, whose fix round did not run."
-# The owner's round took `needs-human` off the ticket too as it began (decisions A48c).
+# The owner's round took `needs-human` off the ticket too as it began.
 [ "$counted" != false ] || "$script_dir/flag-ticket.sh" "$pr" || exit 1
 exit 1
