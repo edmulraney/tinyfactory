@@ -25,7 +25,7 @@ while read -r id conclusion attempt title; do
   else
     # The first attempt is read: a run already run again still marks its outage.
     steps=$(gh api "repos/{owner}/{repo}/actions/runs/$id/attempts/1/jobs?per_page=100" --paginate \
-      --jq '.jobs[] | "\(.id) \(.conclusion) \(.steps // [] | length)"') \
+      --jq '.jobs[] | "\(.id) \(.conclusion) \(.steps // [] | length) \(.name)"') \
       || die "The jobs of run $id ($title) could not be read from GitHub"
     [ -n "$steps" ] || continue
     was_refused=""
@@ -35,6 +35,8 @@ while read -r id conclusion attempt title; do
       [[ "$annotations" == *"$refusal"* ]] || continue
       was_refused=1
       found=1
+      # The agent job of a refused choose-runner ran on the owner's runner, and would run a second time (decisions A789b).
+      ! grep -qxF "$job failure 0 choose-runner" <<<"$steps" || continue
       # A run already run again is left, whatever came of it.
       # Each newer line goes below, which leaves the oldest first.
       # The look that calls this is never run again beside itself.
@@ -43,7 +45,7 @@ while read -r id conclusion attempt title; do
     done
     # A run refused in part does not end the search: its other jobs began before the refusals or after them.
     [ -z "$was_refused" ] || continue
-    grep -qv ' 0$' <<<"$steps" || continue
+    awk '$3 > 0 { began = 1 } END { exit !began }' <<<"$steps" || continue
   fi
   # A run that started ahead of the refusals found ends the search.
   [ -z "$found" ] || break

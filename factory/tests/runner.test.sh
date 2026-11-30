@@ -261,8 +261,31 @@ condition() {
   awk '/^    if:/ { c = $0; sub(/^    if: *(>-)? */, "", c); on = 1; next } on && /^      / { c = c (c == "" ? "" : " ") substr($0, 7); next } { on = 0 }
     END { sub(/^\$\{\{ */, "", c); sub(/ *\}\}$/, "", c); print c }'
 }
+# runs_on <workflow> <context>: the runner GitHub gives the agent job of <workflow>.yml, its `runs-on` worked out with
+# the JSON <context> of needs, github and vars. Python's `or` and `and` give back an operand, as `||` and `&&` do.
+runs_on() {
+  job "$1" "$1" | sed -n 's/^    runs-on: \${{ \(.*\) }}$/\1/p' | python3 -c '
+import json, re, sys
+context, values = json.loads(sys.argv[1]), {}
+def name(match):
+    if match.group(0).startswith("\x27"):
+        return match.group(0)
+    value = context
+    for key in match.group(0).split("."):
+        value = value.get(key) if isinstance(value, dict) else None
+    values[f"v{len(values)}"] = value
+    return f"v{len(values) - 1}"
+expression = re.sub(r"\x27[^\x27]*\x27|[A-Za-z_][\w.-]*", name, sys.stdin.read())
+print(eval(expression.replace("||", " or ").replace("&&", " and "), {}, values) or "")' "$2"
+}
+# context <result of choose-runner> <its label> <private>: what GitHub gives runs-on, with AGENT_RUNNER set to mac-mini.
+context() {
+  jq -cn --arg result "$1" --arg label "$2" --argjson private "$3" \
+    '{needs: {"choose-runner": {result: $result, outputs: {runner: $label}}}, github: {event: {repository: {private: $private}}},
+      vars: {AGENT_RUNNER: "mac-mini"}}'
+}
 
-scenario "an agent job goes to the owner's runner only as a step on GitHub's runner chose it, and only in a private repository"
+scenario "an agent job goes to the owner's runner only as a step on GitHub's runner chose it or was refused, and only in a private repository"
 private='github.event.repository.private && vars.AGENT_RUNNER'
 # shellcheck disable=SC2016
 label='AGENT_RUNNER: ${{ vars.AGENT_RUNNER }}'
@@ -274,10 +297,12 @@ home="        if: runner.environment == 'self-hosted'"
 # The label e2e chose comes after the pull request's code ran, so review trusts it only when it is the variable's.
 # shellcheck disable=SC2016
 review='runs-on: ${{ (needs.e2e.outputs.runner == vars.AGENT_RUNNER && vars.AGENT_RUNNER) || '\''ubuntu-latest'\'' }}'
+# shellcheck disable=SC2016
+fallback='runs-on: ${{ needs.choose-runner.outputs.runner || (needs.choose-runner.result == '\''failure'\'' && github.event.repository.private && vars.AGENT_RUNNER) || '\''ubuntu-latest'\'' }}'
 choose="Choose the owner's runner while its heartbeat is fresh, or GitHub's"
 found=$(grep -h -v '^[[:space:]]*#' "$root"/factory/workflows/*.yml | grep -F AGENT_RUNNER | sed 's/^ *//' \
   | awk -v private="$private" -v label="$label" -v seen="$seen" \
-    -v review="$review" '!($0 == label || $0 == seen || $0 == review || $0 == "if: " private || index($0, private " && (") == 1 || index($0, "if: " private " && (") == 1)' || true)
+    -v review="$review" -v fallback="$fallback" '!($0 == label || $0 == seen || $0 == review || $0 == fallback || $0 == "if: " private || index($0, private " && (") == 1 || index($0, "if: " private " && (") == 1)' || true)
 [ -z "$found" ] || fail "expected a workflow to read AGENT_RUNNER only to choose a runner, in a job or step that runs only in a private repository, got:
 $found"
 for workflow in implement fix retro ci; do
@@ -294,7 +319,7 @@ for workflow in implement fix retro ci; do
     # shellcheck disable=SC2016
     grep -qxF '          STARTED: ${{ steps.started.outputs.time }}' <<<"$chosen" && grep -qF 'agent-runner.sh "$STARTED"' <<<"$chosen" \
       || fail "expected the step of e2e that chooses the runner to take the heartbeat's age at the time e2e started"
-    runs_on="    $review"
+    job ci review | grep -qxF -- "    $review" || fail "expected review of ci.yml to run where e2e chose: $review"
   else
     job "$workflow" "$chooser" | grep -qxF "    runs-on: ubuntu-latest" || fail "expected $chooser of $workflow.yml to run on GitHub's runner"
     job "$workflow" "$agent" | grep -qxF "    needs: $chooser" || fail "expected $agent of $workflow.yml to need $chooser"
@@ -307,10 +332,17 @@ for workflow in implement fix retro ci; do
     [ "${gate#"$private"}" = "${run_agent#!cancelled()}" ] || fail "expected $chooser of $workflow.yml to run on the condition of $agent, got:
 $gate
 $run_agent"
+    while IFS=, read -r result given in_private expected when; do
+      got=$(runs_on "$workflow" "$(context "$result" "$given" "$in_private")")
+      [ "$got" = "$expected" ] || fail "expected $agent of $workflow.yml to run on $expected when $when, got: $got"
+    done <<'EOF'
+success,mac-mini,true,mac-mini,choose-runner chose the owner's runner
+success,,true,ubuntu-latest,choose-runner found the heartbeat stale
+skipped,,false,ubuntu-latest,choose-runner was skipped in a public repository
+failure,,true,mac-mini,GitHub refused choose-runner in a private repository
+failure,,false,ubuntu-latest,choose-runner failed in a public repository
+EOF
   fi
   job "$workflow" "$chooser" | awk -v output="$output" 'index($0, output) == 1' | grep -q . || fail "expected $chooser of $workflow.yml to give the label it chose as its output runner"
-  # shellcheck disable=SC2016
-  [ "$workflow" = ci ] || runs_on='    runs-on: ${{ needs.'"$chooser"'.outputs.runner || '\''ubuntu-latest'\'' }}'
-  job "$workflow" "$agent" | grep -qxF -- "$runs_on" || fail "expected $agent of $workflow.yml to run where $chooser chose: $runs_on"
   [ "$(job "$workflow" "$agent" | grep -c -x -F -- "$home")" = 1 ] || fail "expected $agent of $workflow.yml to give itself a home folder on a self-hosted runner: $home"
 done
