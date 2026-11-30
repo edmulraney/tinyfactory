@@ -213,7 +213,7 @@ case "$1" in
     exit 0 ;;
 esac
 
-# Every closed pull request, paged: GitHub's search returns 1,000 results at most.
+# Every closed pull request, paged: GitHub's search caps its results at fewer than a busy month's merges.
 merged=$(gh api "repos/{owner}/{repo}/pulls?state=closed&per_page=100" --paginate \
     --jq ".[] | select((.merged_at // \"\") | startswith(\"$month\")) | .number") \
   || die "Could not list the pull requests merged in $month, so what its tickets cost is not known."
