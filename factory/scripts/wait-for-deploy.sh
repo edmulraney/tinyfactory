@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Waits until a deployment reports that it is running a given commit, by polling its health endpoint.
 # Usage: wait-for-deploy.sh <base-url> <commit-sha> [<later-commit-sha>...]
-#        A later commit holds the given one, so production running it counts as live too (decisions M597).
+#        A later commit holds the given one, so production running it counts as live too.
 #        Exits 0 when the commit is live, 2 when its deployment was skipped, 1 after 10 minutes.
 #        GH_TOKEN (statuses: read) is optional: without it a skipped deployment is waited for in full.
 set -uo pipefail

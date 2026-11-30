@@ -2,7 +2,7 @@
 # Runs the factory scripts' own tests, in factory/tests/*.test.sh, as the first part of `pnpm test` (decisions H3).
 # Usage: test-factory.sh [<commit-of-main>]   (from the repo root)
 #        Only the test files that the change since that commit can affect run (decisions H429a). With no commit,
-#        the commit is where the branch left origin/main (H596a). Every file runs when that cannot be worked out (H429d).
+#        the commit is where the branch left origin/main. Every file runs when that cannot be worked out (H429d).
 set -euo pipefail
 
 given="${1:-}"
@@ -57,12 +57,12 @@ affected() {
 }
 if [ -z "$main" ]; then
   echo "test-factory.sh found no commit that this branch shares with origin/main, so every test file runs."
-# Read as checks-needed.sh reads them (decisions H268d), with what the working tree holds uncommitted (H596a).
+# Read as checks-needed.sh reads them (decisions H268d), with what the working tree holds uncommitted.
 elif ! changed=$(git -c core.quotePath=false diff --name-only --no-renames "$main" \
   && git -c core.quotePath=false ls-files --others --exclude-standard); then
   echo "test-factory.sh could not work out which test files the change since $main can affect, so every test file runs."
 elif [ -z "$given" ] && [ -z "$changed" ]; then
-  # A run on main itself is a test of main (decisions H596b).
+  # A run on main itself is a test of main.
   echo "Nothing has changed since origin/main, so every test file runs."
 elif chosen=$(affected); then
   echo "The change since $main can affect $(grep -c . <<<"$chosen" || true) of the $(grep -c . <<<"$tests" || true) test files, and only those run."

@@ -78,7 +78,7 @@ cost_of() {
   done
 
   # A stop can be flagged on the ticket, its pull request or both (decisions H246d).
-  # Every label, as the ticket's type is the one of its labels that has a budget (decisions H612a).
+  # Every label, as the ticket's type is the one of its labels that has a budget.
   # shellcheck disable=SC2016
   labels='.[] | select(.event == "labeled" or .event == "unlabeled") | [$on, .event, .label.name, .created_at] | @tsv'
   if [ -n "$issue" ]; then
@@ -105,7 +105,7 @@ cost_of() {
     # Decisions H221d.
     | ($labels | map(select(.on == "ticket" and .event == "labeled" and .label == "ready") | .at) | min) as $ready
     | ($facts.merged_at | at) as $merged
-    # The labels the ticket holds, and the budget of the one that has one: a ticket has one type (decisions H612a).
+    # The labels the ticket holds, and the budget of the one that has one: a ticket has one type.
     | ($labels | map(select(.on == "ticket")) | sort_by(.at)
         | reduce .[] as $e ([]; if $e.event == "labeled" then . + [$e.label] | unique else . - [$e.label] end)) as $held
     | [$budgets | split("\n")[] | select(. != "") | split("\t") | select(.[0] as $type | $held | index($type))

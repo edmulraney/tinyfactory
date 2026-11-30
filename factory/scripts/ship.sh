@@ -464,7 +464,8 @@ fix_conflicting || unfinished "$last" "a fix round was not started for every ope
 "$script_dir/start-retests.sh" || unfinished "$last" "not every pull request labelled \`waits-for-main\`, or sent back by its owner, got its fix round (\`start-retests.sh\` failed); the next merge starts it"
 
 # Production comes to run the last commit of the group that changes app code, or a later one that holds it:
-# a commit that changes none is not waited for, and one Vercel skipped is passed over (decisions M597, M455g, M33).
+# a commit that changes none is not waited for, as Vercel does not always deploy it or mark it skipped, and
+# one Vercel skipped is passed over (decisions M455g, M33).
 live=""; skipped=""; unchanged=""; later=""; code=0
 if [ -n "${PRODUCTION_URL:-}" ]; then
   for pr in $newest_first; do

@@ -119,7 +119,7 @@ done < <(each_job | grep -v '^ci ')
 
 scenario "no failed run starts two retros: the retro starts on no other workflow's end"
 ! grep -q 'workflow_run' "$workflows/retro.yml" || fail "expected retro.yml not to start when another workflow ends"
-# A label on a ticket names no run, so it adds no retro of one (decisions A574a).
+# A label on a ticket names no run, so it adds no retro of one.
 [ "$(sed -n '/^on:$/,/^[a-z]/p' "$workflows/retro.yml" | grep -oE '^  [a-z_]+:' | sort | tr -d ' \n')" = "issues:workflow_dispatch:" ] \
   || fail "expected retro.yml to start when a job asks for it or a ticket is labelled, and in no other way"
 grep -qx '  workflow_dispatch:' "$workflows/retro.yml" || fail "expected retro.yml to start when a job asks for it"

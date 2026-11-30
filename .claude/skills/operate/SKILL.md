@@ -25,7 +25,7 @@ Comment only for what happened at one moment and stays true: a permission the ow
 2. **Choose tickets that share no file:** read each for the scripts, skills and documents it names, and start the second of two that share one when the first has merged.
 3. **Start alone** a ticket that rewrites what every merge goes through (the merge scripts, the workflow that runs the checks).
 4. **A fix for something in "What breaks" goes first.**
-5. **Before the owner leaves you a queue,** tell them the Actions minutes it needs, its tickets times what `factory/scripts/minutes.sh` shows a ticket cost in the past week, and ask them to check their budget covers it. Name no GitHub limit: you can read none ([A623](../../../factory/decisions/623.md)).
+5. **Before the owner leaves you a queue,** tell them the Actions minutes it needs, its tickets times what `factory/scripts/minutes.sh` shows a ticket cost in the past week, and ask them to check their budget covers it. Name no GitHub limit: you can read none.
 
 ## Watching
 

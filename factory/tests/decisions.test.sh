@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for factory/scripts/decisions.sh: a decision record, or the rows asked for (decisions H130a, H130b, H579).
+# Tests for factory/scripts/decisions.sh: a decision record, or the rows asked for (decisions H130a, H130b).
 . "$(dirname "$0")/helpers.sh"
 
 header=$(sed -n '3,10p' "$root/factory/decisions.md")

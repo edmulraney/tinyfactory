@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Closes a ticket just filed when another run filed the same ticket first, so two runs leave one (decisions T620).
+# Closes a ticket just filed when another run filed the same ticket first, so two runs leave one.
 # Usage: close-duplicate.sh <ticket-number> [<other-title>...]   by a script that files a ticket only when none is open,
 #                                       after it filed one. The same ticket is an open one with a smaller number, the
 #                                       filed ticket's author, and its title or one of the other titles.

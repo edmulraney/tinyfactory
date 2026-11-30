@@ -49,7 +49,7 @@ case "$kind" in
           || die "Could not take in-progress off issue #$number."
         stopped="flagged issue #$number" ;;
       *" in-progress "*) ;;
-      # start-build.sh took ready off, so only wait-for-ticket.sh leaves it without in-progress (decisions T622a).
+      # start-build.sh took ready off, so only wait-for-ticket.sh leaves it without in-progress.
       *" ready "*) stopped="left issue #$number to wait for the ticket it needs" ;;
     esac
     if [ -n "$stopped" ]; then

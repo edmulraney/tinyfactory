@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Leaves a ticket, whose build found that it needs another open ticket merged first, to wait for it (decisions T622a).
+# Leaves a ticket, whose build found that it needs another open ticket merged first, to wait for it.
 # Usage: wait-for-ticket.sh <ticket> <needed ticket> <reason>
 #        The engineer runs it, then stops. The ticket's body gains the line `After #<needed ticket>`, the ticket takes
 #        `ready` for `in-progress`, and a comment gives the reason: start-waiting.sh starts its build once the needed

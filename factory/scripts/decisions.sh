@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints a decision record, each ticket's rows under their section, or only the rows asked for (decisions H130a, H579).
+# Prints a decision record, each ticket's rows under their section, or only the rows asked for (decisions H130a).
 # Usage: decisions.sh [record]                    (from the repo root; default: factory/decisions.md)
 #        decisions.sh <record> <ID or word>...    the rows with those IDs and the rows that hold a word, in any case
 set -euo pipefail

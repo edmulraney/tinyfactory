@@ -178,7 +178,7 @@ sessions() {
     return
   }
   mkdir -p "$kept" || { echo "review.sh: could not make $kept, so no review ran." >&2; return; }
-  # A reviewer cannot run a script, and reads why a list was not made where the list would be (decisions A615a, A615c).
+  # A reviewer cannot run a script, and reads why a list was not made where the list would be.
   "$script_dir/stale-documents.sh" HEAD "$head" > "$documents" 2>&1 || cat "$documents" >&2
   for role in "${roles[@]}"; do
     # Each line says whose it is: the two write to one log as they go.

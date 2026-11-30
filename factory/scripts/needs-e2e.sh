@@ -11,7 +11,7 @@ app='^(apps/|packages/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$)'
 # GitHub lists at most this many of a pull request's files, so a list this long may be cut short.
 max_files=3000
 
-# The comment in ci.yml about skipped tests carries the reason (decisions M608).
+# The comment in ci.yml about skipped tests carries the reason.
 emit() { echo "$2" >&2; echo "run=$1"; echo "reason=$2"; exit 0; }
 
 # Skips when the newest commit ci.yml said passed differs from HEAD_SHA in no app file, and returns otherwise. Only a

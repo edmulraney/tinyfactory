@@ -13,12 +13,12 @@ idea="${1:?Usage: propose.sh <idea> <file>}"
 file="${2:?Usage: propose.sh <idea> <file>}"
 [ -f "$file" ] || { echo "propose.sh: $file is not a file." >&2; exit 1; }
 
-# The owner reads every comment, and a script counts the same on every run (decisions A583a).
+# The owner reads every comment, and a script counts the same on every run.
 most_words=250
 most_decisions=3
 
 # A table's bars, the rule under its heads and a heading's marks are not words.
-# The map has a row for each state of the journey, which Peta cannot write shorter (decisions A606b).
+# The map has a row for each state of the journey, which Peta cannot write shorter.
 words=$(awk '/^## / { map = ($0 == "## Journey") } !map' "$file" | tr -s '|[:space:]' '\n' | grep -cvE '^[-:#]*$' || true)
 # Each line under that heading is a decision for the owner, however it is marked, but "None".
 decisions=$(awk '
@@ -26,7 +26,7 @@ decisions=$(awk '
   ours && !/^[[:space:]]*$/ && !/^[[:space:]]*None\.?[[:space:]]*$/ { rows++ }
   END { print rows + 0 }' "$file")
 
-# Every row of the map is in a slice or stays as it is, so no state of the journey is left to nobody (decisions A606a).
+# Every row of the map is in a slice or stays as it is, so no state of the journey is left to nobody.
 map_format='Write each as "- <screen>, <state>: <what a person sees>, then <where they go next> (slice 1)" or "- <screen>, <state>: unchanged".'
 problems=$(awk -v format="$map_format" '
   /^## / { part = $0; next }
@@ -48,7 +48,7 @@ problems=$(awk -v format="$map_format" '
     }
   }' "$file")
 [ -z "$problems" ] || problems+=$'\n'
-# A proposal says first whether to build the idea, and slices it whatever it says (decisions A610a, A610b).
+# A proposal says first whether to build the idea, and slices it whatever it says.
 if grep -qxE '## (Should it be built|Tickets)' "$file"; then
   shape=$(awk '
     !first && !/^[[:space:]]*$/ { first = $0 }

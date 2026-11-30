@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shows on a pull request, in a comment, each acceptance criterion's page at each width (decisions P98, P607).
+# Shows on a pull request, in a comment, each acceptance criterion's page at each width (decisions P98).
 # Usage: post-screenshots.sh <pr-number> <head-sha> <dir>
 #        <dir> is the end-to-end job's artifact: test-results/results.json (Playwright's JSON report) and screenshots.
 #        Needs GH_TOKEN (contents: write, pull-requests: write) and GITHUB_REPOSITORY.
@@ -22,7 +22,7 @@ screenshots=$(jq -c --arg issue "$issue" '
   [ .. | objects | select(has("specs")) | .specs[]
     | select(.file | startswith("acceptance/\($issue)-"))
     | .title as $title
-    # A test holds one entry for each Playwright project, which is one width (decisions P607).
+    # A test holds one entry for each Playwright project, which is one width.
     | [ .tests[]
         | select(any(.annotations[]?; .type == "opened-a-page"))
         | (.results | last | .attachments // [] | map(select(.name == "screenshot" and .contentType == "image/png")) | last) as $shot

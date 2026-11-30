@@ -82,7 +82,7 @@ undoes_button_merge() {
 }
 # owner_part <commit> <other commit>: what the pull request changes at <commit> that only the owner decides: each file
 # the rule holds, with the lines owner-decides.sh prints for it, and the file itself, or its change read as a
-# reviewer's is where main changed the file between the two commits' bases (decisions M629a, A160b).
+# reviewer's is where main changed the file between the two commits' bases (decisions A160b).
 owner_part() {
   local from other names path change lines
   from=$(git merge-base HEAD "$1") && other=$(git merge-base HEAD "$2") \
@@ -117,8 +117,8 @@ if [ -z "$hold" ]; then
   status=0
   shown=$("$script_dir/owner-decides.sh" <<<"$diff" 2>&1) || status=$?
   if [ "$status" -ne 0 ] && ! undoes_button_merge; then
-    # An approval of an older commit stands when the owner's part reads the same at both (decisions M629a): never
-    # one that followed "Request changes", which covers every file, nor one of a workflow change (decisions M629b).
+    # An approval of an older commit stands when the owner's part reads the same at both: never
+    # one that followed "Request changes", which covers every file, nor one of a workflow change.
     if [ "$status" -eq 1 ] && git cat-file -e "$approved^{commit}" 2>/dev/null && ! grep -q '^factory/workflows/' <<<"$files" \
         && [ "$(jq -r --arg owner "$owner" 'any(.reviews[]; .author.login == $owner and .state == "CHANGES_REQUESTED")' <<<"$reviews")" = false ]; then
       was=$(owner_part "$approved" "$head") && now=$(owner_part "$head" "$approved") \
@@ -155,7 +155,7 @@ assumptions=$(jq -rs '
 [ -z "$assumptions" ] || assumptions="**Before you approve, what the reviewers could not check:**"$'\n\n'"$assumptions"$'\n\n'
 # The first line says what a person must do (decisions A371a).
 if [ -n "$hold" ]; then
-  # The request says an approval was of an older commit (decisions M629a).
+  # The request says an approval was of an older commit.
   older=""
   [ -z "$approved" ] || older="The owner approved an older commit, \`${approved:0:7}\`, and that approval does not count for \`${head:0:7}\`${stale:+: $stale}."$'\n\n'
   body=$(printf 'Approve this pull request: it merges as soon as the repo owner approves.\n\n%s%sBoth reviews passed, but this pull request %s:\n\n```\n%s\n```\n' "$older" "$assumptions" "$hold" "$shown")
