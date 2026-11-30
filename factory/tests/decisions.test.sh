@@ -2,9 +2,9 @@
 # Tests for factory/scripts/decisions.sh: a decision record, or the rows asked for (decisions H130a, H130b, H579).
 . "$(dirname "$0")/helpers.sh"
 
-header=$(sed -n '3,9p' "$root/factory/decisions.md")
-columns='| ID | Decision | Why | Tradeoffs | Source |
-|---|---|---|---|---|'
+header=$(sed -n '3,10p' "$root/factory/decisions.md")
+columns='| ID | Decision | Why | Tradeoffs | Rejected | Source |
+|---|---|---|---|---|---|'
 revisit='| ID | Idea | Parked because | Revisit when | Source |
 |---|---|---|---|---|'
 
@@ -16,7 +16,7 @@ rows() {
   mkdir -p decisions
   printf '%s\n%s\n' "$columns" "$2" > "decisions/$1.md"
 }
-row() { printf '| %s | Decision %s. | Why. | Other: no. | %s |' "$1" "$1" "$2"; }
+row() { printf '| %s | Decision %s. | Why. | Costs: none. | Other: no. | %s |' "$1" "$1" "$2"; }
 ids() { awk -F'|' '/^\| [A-Z][0-9]/ { gsub(/ /, "", $2); printf "%s ", $2 }' <<<"$out"; }
 
 show() { run "$scripts/decisions.sh" decisions.md; }
@@ -47,6 +47,18 @@ $(row A5 '#20')
 $revisit
 | R3 | An idea. | Parked. | Some day. | #20 |"
 [ "$(grep -c '^| ID ' <<<"$out")" = 3 ] || fail "a ticket's own column names were printed among the rows"
+
+scenario "gives a row of a file in the five columns before Rejected an empty Rejected cell"
+record
+mkdir decisions
+printf '%s\n%s\n' '| ID | Decision | Why | Tradeoffs | Source |
+|---|---|---|---|---|' '| T4 | Decision T4. | Why. | Costs: none, with `\|\| true`. | #20 |' > decisions/20.md
+rows 21 "$(row T21 '#21')"
+show
+expect_status 0
+expect_output "$columns
+| T4 | Decision T4. | Why. | Costs: none, with \`\\|\\| true\`. | | #20 |
+$(row T21 '#21')"
 
 scenario "sorts a section's rows by the number in the ID, then its letter, whatever file holds them"
 record
@@ -128,9 +140,9 @@ pick() { run "$scripts/decisions.sh" decisions.md "$@"; }
 chosen() {
   record
   rows 20 "$(row T4 '#20')
-| T40 | Fix rounds are counted. | Each costs Actions minutes. | Polling: [T4](20.md). | #20 |
+| T40 | Fix rounds are counted. | Each costs Actions minutes. | Costs: none. | Polling: [T4](20.md). | #20 |
 $(row A5 '#20')"
-  rows 31 "| A31a | A reviewer reads the diff. | A FIX ROUND is billed. | No review: slop. | #31 |
+  rows 31 "| A31a | A reviewer reads the diff. | A FIX ROUND is billed. | Costs: none. | No review: slop. | #31 |
 $(row A31b '#31')"
   printf '\n%s\n| R3 | An idea. | Parked. | Some day. | #31 |\n' "$revisit" >> decisions/31.md
 }

@@ -6,13 +6,18 @@ set -euo pipefail
 [ $# -gt 0 ] || set -- factory/decisions.md product/decisions.md architecture/decisions.md
 
 # The header every record carries under its title, word for word (decisions H11).
-header='- One row per decision, and nothing else: no paragraph, list or note. This file holds only the sections; `factory/scripts/decisions.sh <this file>` prints the whole record.
+header='- One row per decision that `CLAUDE.md` says to record, and nothing else: no paragraph, list or note. This file holds only the sections; `factory/scripts/decisions.sh <this file>` prints the whole record.
 - **File:** a ticket'"'"'s rows go in `decisions/<ticket>.md` beside this file (`setup.md` for a Source of `setup`), as tables with a section'"'"'s columns and no heading. A pull request adds its own file and edits no shared one.
 - **ID:** the section'"'"'s letter and the number of the ticket adding the row (`T62`), with a letter after it when the ticket adds several to one section (`A69a`, `A69b`); never renumbered or reused. Rows numbered in order (`T4`) came first and keep their IDs. Everything cites a decision by its ID.
-- **Decision:** what is true now, in one present-tense sentence of 25 words or fewer. **Why:** the one reason to keep it, in one sentence of 30 or fewer.
-- **Tradeoffs:** what the choice gives up, naming the alternative, and what it gains for the product, its users or the business, in 30 words or fewer; never empty, or the row is a description and belongs in a comment.
+- **Decision:** what is true now, in one present-tense sentence of 25 words or fewer. **Why:** the evidence or event that forced the choice, in 30 words or fewer.
+- **Tradeoffs:** what the choice costs and what it gains, technically and for users or the business, in 40 words or fewer; never empty.
+- **Rejected:** an alternative that was really tried, measured or weighed, and what happened, in 30 words or fewer; empty when there was none.
 - **Source:** the tickets that hold the story (`#47`), or `setup`. A row that adds a check links here to the failure the check prevents: the ticket or pull request where it happened. The row alone gives the reason; a row over a limit is several decisions, so split it.
-- A changed decision is rewritten in the file it lives in and keeps its ID; its old choice is named in Tradeoffs. "To revisit" rows (Idea, Parked because, Revisit when) keep the same limits.'
+- A changed decision is rewritten in the file it lives in and keeps its ID; its old choice goes in Rejected. "To revisit" rows (Idea, Parked because, Revisit when) take 25, 30 and 30 words. A file written in five columns, before Rejected, keeps them until it is rewritten whole.'
+
+# The five columns of a file written before Rejected had a column. Once main holds no file in them,
+# they go, with every line that reads $old (#753).
+old='| ID | Decision | Why | Tradeoffs | Source |'
 
 # main is fetched where the checkout holds none, and --depth would cut a full clone short (decisions H105b).
 branch="${GITHUB_BASE_REF:-main}"
@@ -24,7 +29,7 @@ if git rev-parse --git-dir >/dev/null 2>&1 \
   # shellcheck disable=SC2086
   git fetch --quiet $depth origin "$branch" 2>/dev/null && tip=$(git rev-parse FETCH_HEAD) || tip=""
 fi
-[ -n "$tip" ] || echo "origin/$branch could not be read, so new rows were not checked for their ticket's number"
+[ -n "$tip" ] || echo "origin/$branch could not be read, so new rows were not checked for their ticket's number, nor new files for their six columns"
 
 failed=0
 rows=0
@@ -59,22 +64,39 @@ for record in "$@"; do
   fi
   # The rows main holds were in the record's own file before they had a folder (decisions H130a).
   on_main=""
+  five=""
   if [ -n "$tip" ]; then
     on_main=$(git grep -h -e '^|' "$tip" -- "./$record" "./$folder" 2>/dev/null \
       | awk -F'|' '{ gsub(/[ \t\r]/, "", $2); print $2 }' || true)
+    # The files main holds in the five columns before Rejected: only these may keep them.
+    five=$(git grep -l -F -e "$old" "$tip" -- "./$folder" 2>/dev/null | sed 's|.*/||' || true)
   fi
   status=0
   # A record keeps one format, and each cell its word limit (decisions H10, H12).
-  report=$(HEADER="$header" ON_MAIN="$on_main" awk -v record="$record" -v folder="$folder" -v compare="${tip:+1}" '
+  report=$(HEADER="$header" ON_MAIN="$on_main" FIVE="$five" OLD="$old" awk -v record="$record" -v folder="$folder" -v compare="${tip:+1}" '
     function problem(text) { print FILENAME ":" FNR ": " text; bad = 1 }
     function trim(text) { gsub(/^[ \t]+|[ \t]+$/, "", text); return text }
     function words(text,   parts) { return split(trim(text), parts, /[ \t]+/) }
+    # The kind of table a header starts: "Decision" or "Idea".
+    function kind_of(header) { return substr(columns[header], 1, index(columns[header], "|") - 1) }
+    # Sets the column names, the word limits and the delimiter row of the table a header starts.
+    function open_table(header,   i) {
+      fields = split(columns[header], name, "|")
+      split(limits[header], limit, "|")
+      delimiter = "|"
+      for (i = 1; i <= fields + 2; i++) delimiter = delimiter "---|"
+    }
     BEGIN {
       lines = split(ENVIRON["HEADER"], expected, "\n")
-      columns["| ID | Decision | Why | Tradeoffs | Source |"] = "Decision|Why|Tradeoffs"
+      new = "| ID | Decision | Why | Tradeoffs | Rejected | Source |"
+      old = ENVIRON["OLD"]
+      columns[new] = "Decision|Why|Tradeoffs|Rejected"; limits[new] = "25|30|40|30"
+      columns[old] = "Decision|Why|Tradeoffs"; limits[old] = "25|30|30"
       columns["| ID | Idea | Parked because | Revisit when | Source |"] = "Idea|Parked because|Revisit when"
-      starts = "\"| ID | Decision | Why | Tradeoffs | Source |\" or \"| ID | Idea | Parked because | Revisit when | Source |\""
-      limit[2] = 25; limit[3] = 30; limit[4] = 30
+      limits["| ID | Idea | Parked because | Revisit when | Source |"] = "25|30|30"
+      starts = "\"" new "\" or \"| ID | Idea | Parked because | Revisit when | Source |\""
+      files_in_five = split(ENVIRON["FIVE"], listed, "\n")
+      for (i = 1; i <= files_in_five; i++) five[listed[i]] = 1
       ids = split(ENVIRON["ON_MAIN"], held, "\n")
       for (i = 1; i <= ids; i++) on_main[held[i]] = 1
     }
@@ -122,13 +144,18 @@ for record in "$@"; do
     }
     FILENAME == record && table == 0 {
       if (!headed) problem("a table needs a \"## \" heading above it")
-      if (!($0 in columns)) problem("a table starts with " starts)
-      else if (letter != "") kind[letter] = $0
+      if (!($0 in columns) || $0 == old) {
+        problem("a table starts with " starts)
+        open_table(new)
+      } else {
+        open_table($0)
+        if (letter != "") kind[letter] = $0
+      }
       table = 1
       next
     }
     FILENAME == record && table == 1 {
-      if ($0 != "|---|---|---|---|---|") problem("the line under a table'"'"'s column names is \"|---|---|---|---|---|\"")
+      if ($0 != delimiter) problem("the line under a table'"'"'s column names is \"" delimiter "\"")
       table = 2
       next
     }
@@ -145,16 +172,23 @@ for record in "$@"; do
       if (!($0 in columns)) {
         problem("a table starts with " starts)
         heads = ""
-        split("Decision|Why|Tradeoffs", name, "|")
+        open_table(new)
       } else {
         heads = $0
-        split(columns[$0], name, "|")
+        open_table($0)
+      }
+      if (heads != "" && kind_of(heads) == "Decision") {
+        if (heads == old && compare && !(substr(FILENAME, length(folder) + 2) in five))
+          problem("a new file, or one rewritten in six columns, starts its tables with \"" new "\"; only a file main holds in five columns keeps them")
+        if (FILENAME in shape && shape[FILENAME] != heads)
+          problem("a file is in one shape, and this one'"'"'s first table starts with \"" shape[FILENAME] "\"")
+        shape[FILENAME] = heads
       }
       table = 1
       next
     }
     table == 1 {
-      if ($0 != "|---|---|---|---|---|") problem("the line under a table'"'"'s column names is \"|---|---|---|---|---|\"")
+      if ($0 != delimiter) problem("the line under a table'"'"'s column names is \"" delimiter "\"")
       table = 2
       next
     }
@@ -168,8 +202,9 @@ for record in "$@"; do
       if (row !~ /\|[ \t]*$/) { problem("a table row ends with \"|\""); next }
       sub(/\|[ \t]*$/, "", row)
       cells = split(row, cell, "|")
-      if (cells != 5) { problem("a row has 5 cells, and this one has " cells); next }
-      for (i = 1; i <= 5; i++) cell[i] = trim(cell[i])
+      if (cells != fields + 2) { problem("a row has " (fields + 2) " cells, and this one has " cells); next }
+      for (i = 1; i <= cells; i++) cell[i] = trim(cell[i])
+      source = cell[cells]
       id = cell[1]
       row_name = id == "" ? "this row" : id
       named = 0
@@ -184,22 +219,22 @@ for record in "$@"; do
         initial = substr(id, 1, 1)
         if (!(initial in home))
           problem(row_name ": ID starts with the letter of its section, and " record " has no section with the letter " initial)
-        else if (heads != "" && (initial in kind) && kind[initial] != heads)
+        else if (heads != "" && (initial in kind) && kind_of(kind[initial]) != kind_of(heads))
           problem(row_name ": rows of \"" home[initial] "\" go in a table that starts with \"" kind[initial] "\"")
       }
-      for (i = 2; i <= 4; i++) {
-        if (cell[i] == "") problem(row_name ": " name[i - 1] " is empty")
-        else if (words(cell[i]) > limit[i]) problem(row_name ": " name[i - 1] " is " words(cell[i]) " words, and the limit is " limit[i])
+      for (i = 2; i <= fields + 1; i++) {
+        if (cell[i] == "") { if (name[i - 1] != "Rejected") problem(row_name ": " name[i - 1] " is empty") }
+        else if (words(cell[i]) > limit[i - 1]) problem(row_name ": " name[i - 1] " is " words(cell[i]) " words, and the limit is " limit[i - 1])
       }
-      if (cell[5] == "") problem(row_name ": Source is empty")
-      else if (cell[5] !~ /^(setup|#[1-9][0-9]*(, #[1-9][0-9]*)*)$/) problem(row_name ": Source is ticket numbers (\"#47\" or \"#39, #47\") or \"setup\"")
+      if (source == "") problem(row_name ": Source is empty")
+      else if (source !~ /^(setup|#[1-9][0-9]*(, #[1-9][0-9]*)*)$/) problem(row_name ": Source is ticket numbers (\"#47\" or \"#39, #47\") or \"setup\"")
       else if (ticket != "") {
         # A row lives in the file of a ticket its Source names: the one that added it, or one
         # that has since rewritten it and moved it (decisions H130c).
         if (ticket == "setup") {
-          if (cell[5] != "setup") problem(row_name ": setup.md holds the rows whose Source is \"setup\", and this one goes in the file of a ticket in its Source (" cell[5] ")")
-        } else if (cell[5] == "setup") problem(row_name ": a row whose Source is \"setup\" goes in setup.md")
-        else if (!index(", " cell[5] ",", ", #" ticket ",")) problem(row_name ": " ticket ".md holds the rows of ticket #" ticket ", and the Source of this one (" cell[5] ") does not name it")
+          if (source != "setup") problem(row_name ": setup.md holds the rows whose Source is \"setup\", and this one goes in the file of a ticket in its Source (" source ")")
+        } else if (source == "setup") problem(row_name ": a row whose Source is \"setup\" goes in setup.md")
+        else if (!index(", " source ",", ", #" ticket ",")) problem(row_name ": " ticket ".md holds the rows of ticket #" ticket ", and the Source of this one (" source ") does not name it")
         if (compare && named && !(id in on_main)) {
           # A row main does not hold is named after the ticket that adds it, which is its file'"'"'s
           # (decisions H105a).
