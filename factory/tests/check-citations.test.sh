@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for factory/scripts/check-citations.sh: a citation in a Markdown file is a link to its file (decisions H531a).
+# Tests for factory/scripts/check-citations.sh: a citation in a Markdown file is a link to its file.
 . "$(dirname "$0")/helpers.sh"
 
 # repo: a git repo holding two decision records and a free-tier log, with nothing committed.

@@ -32,7 +32,7 @@ case "$whose" in
   fresh-run)
     [[ "$head" =~ ^[0-9a-f]{40,64}$ ]] || { echo "$usage" >&2; exit 2; }
     marker="<!-- factory:fresh-run-round $head -->" ;;
-  # A start of the checks is a comment approve-merge.sh posted, which names the commit (decisions M543b).
+  # A start of the checks is a comment approve-merge.sh posted, which names the commit.
   start-checks)
     [[ "$head" =~ ^[0-9a-f]{40,64}$ ]] || { echo "$usage" >&2; exit 2; }
     marker="<!-- factory:checks-started $head -->" ;;

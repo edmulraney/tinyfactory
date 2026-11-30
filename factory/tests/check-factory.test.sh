@@ -325,7 +325,7 @@ scenario "fails on a reviewer's tool that runs a script from the repo, naming th
 reviewers 'Bash(gh pr view:*),Bash(factory/scripts/events.sh:*),Bash(git log:*)'
 run "$scripts/check-factory.sh"
 expect_status 1
-expect_output "factory/workflows/ci.yml: a reviewer's tools run no script from the repo (H293d)"
+expect_output "factory/workflows/ci.yml: a reviewer's tools run no script from the repo"
 expect_output "  line 9, in the job review: Bash(factory/scripts/events.sh:*)"
 expect_no_output "Bash(gh pr view:*)"
 expect_no_output "in the job checks"

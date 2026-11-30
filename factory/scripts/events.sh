@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the factory's events as a table: each workflow's trigger, what it does and what starts it (decisions H293a).
+# Prints the factory's events as a table: each workflow's trigger, what it does and what starts it.
 # Usage: events.sh   (from the repo root)
 set -euo pipefail
 

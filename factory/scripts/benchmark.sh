@@ -17,7 +17,7 @@ set -- factory/benchmark/*.json
 set -- $(printf '%s\n' "$@" | sort -t / -k 3 -n)
 
 # reviewer <name>: sets $schema, $opening, $turns and $tools to that reviewer's format and the first line of its prompt,
-# and the turn limit and the tools less `gh` of the `review` job in ci.yml, read from there so the two cannot differ (decisions A345a).
+# and the turn limit and the tools less `gh` of the `review` job in ci.yml, read from there so the two cannot differ.
 reviewer() {
   local job
   job=$(awk '/^  [A-Za-z0-9_-]+:/ { at = $1; sub(/:.*/, "", at) } at == "review"' factory/workflows/ci.yml)
@@ -63,7 +63,7 @@ review() {
   local answer prompt schema opening turns tools
   reviewer "$2"
   opening=${opening//$number/$pr}
-  # What ci.yml tells the reviewer, then what stands in for the pull request on GitHub (decisions A345a).
+  # What ci.yml tells the reviewer, then what stands in for the pull request on GitHub.
   prompt="$opening
 
 This pull request is a replay, so use no \`gh\`. For the diff, run \`git diff $base HEAD\`. The ticket's title and text follow.
@@ -75,7 +75,7 @@ $(jq -r .ticket.body "$case")"
     --allowedTools "$tools" --disallowedTools "Bash(gh:*)" \
     --setting-sources project --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
     --json-schema "$schema" --output-format json) || true
-  # A review cut short found nothing and missed nothing (decisions A345c).
+  # A review cut short found nothing and missed nothing.
   jq -e '(.structured_output.findings | type == "array")
     and (.total_cost_usd | type == "number") and (.duration_ms | type == "number")' <<<"$answer" >/dev/null 2>&1 \
     || die "$1's review of pull request #$pr ended with no findings, so the benchmark stopped: its table holds only the cases before this one. claude printed: ${answer:-nothing}"
@@ -88,7 +88,7 @@ echo "|---|---|---|"
 for case in "$@"; do
   pr=$(basename "$case" .json)
   base=$(awk -v pr="$pr" '$1 == pr { print $2 }' <<<"$bases")
-  # A repository that holds the case's commit and nothing later: main's history names the known problems (decisions A345a).
+  # A repository that holds the case's commit and nothing later: main's history names the known problems.
   git init --quiet --initial-branch=case "$work/tree" \
     && git -C "$work/tree" fetch --quiet "$PWD" "$(jq -r .commit "$case")" \
     && git -C "$work/tree" checkout --quiet --detach FETCH_HEAD \
@@ -97,7 +97,7 @@ for case in "$@"; do
   review Adam ADAM
   review Ryan RYAN
   rm -rf "$work/tree"
-  # Found by either reviewer, in a file of the problem and in the case's words (decisions A345b).
+  # Found by either reviewer, in a file of the problem and in the case's words.
   jq -r --arg pr "$pr" --slurpfile findings "$work/findings" '
     .problems[] | . as $known
     | (if any($findings[]; (.file | ltrimstr("./")) as $file

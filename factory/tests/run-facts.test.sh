@@ -385,7 +385,7 @@ run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
 expect_fact '.failed[0].log' "(log not available after a minute: an empty log, with no error)"
 
-scenario "a failed step's log that holds colour codes, which gh refuses unless asked: read, and the codes stripped (A370)"
+scenario "a failed step's log that holds colour codes, which gh refuses unless asked: read, and the codes stripped"
 github; a_build_cut_short
 printf '2026-11-16T07:35:19.1000000Z \033[36;1mpnpm lint\033[0m\n2026-11-16T07:35:20.1000000Z \033[31msrc/page.tsx: unused variable\033[0m\n' > "$T/log-31"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
@@ -844,7 +844,7 @@ run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --first-run 72 900 "$T/s
 expect_status 0
 expect_fact '.changed_steps[] | select(.step | startswith("Trust")) | "\(.conclusion): \(.log)"' "success: (log not available after a minute: gh: Not Found (HTTP 404))"
 
-scenario "the first run of a changed workflow: a changed step's log that holds colour codes is read, and the codes stripped (A370)"
+scenario "the first run of a changed workflow: a changed step's log that holds colour codes is read, and the codes stripped"
 github; a_first_run
 printf '2026-11-16T09:01:04.1000000Z \033[32mtrusted https://myapp-abc.vercel.app\033[0m\n' > "$T/log-51"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --first-run 72 900 "$T/sessions"

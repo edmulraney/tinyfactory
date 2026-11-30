@@ -77,7 +77,7 @@ if ! workflows=$(git ls-files --cached --others --exclude-standard 'factory/work
 fi
 for file in $scripts $workflows; do
   case "$file" in factory/*) ;; *) continue ;; esac
-  # events.sh prints a workflow's first line as what it does (decisions H293a).
+  # events.sh prints a workflow's first line as what it does.
   needed=0
   case "$file" in factory/workflows/*) needed=1 ;; esac
   found=$(awk -v needed="$needed" '
@@ -96,7 +96,8 @@ for file in $scripts $workflows; do
     failed=1
   fi
 done
-# A reviewer's tools run only gh and git (decisions H293d, H300).
+# A reviewer's tools run only gh and git: the pull request's files sit beside the checkout, and a script run from them would be code nobody has reviewed;
+# on #299 both reviewers passed a list that allowed one (#300).
 for file in $workflows; do
   [ "$file" = factory/workflows/ci.yml ] || continue
   found=$(awk '
@@ -111,7 +112,7 @@ for file in $workflows; do
     }
   ' "$file")
   if [ -n "$found" ]; then
-    echo "$file: a reviewer's tools run no script from the repo (H293d). Each Bash entry in the review job's --allowedTools begins \`gh \` or \`git \`:"
+    echo "$file: a reviewer's tools run no script from the repo. Each Bash entry in the review job's --allowedTools begins \`gh \` or \`git \`:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi
@@ -131,7 +132,7 @@ for file in $scripts $workflows; do
     failed=1
   fi
 done
-# Anyone can raise these five events, so a job one of them starts acts only for a trusted account (decisions W563b).
+# Anyone can raise these five events, so a job one of them starts acts only for a trusted account (#563).
 for file in $workflows; do
   found=$(awk -v events="issues|issue_comment|pull_request_review|pull_request_review_comment|pull_request_target" '
     function close_job() {
@@ -159,12 +160,12 @@ for file in $workflows; do
     END { close_job(); if (outsiders) printf "%s", problems }
   ' "$file")
   if [ -n "$found" ]; then
-    echo "$file: \`issues\`, \`issue_comment\`, \`pull_request_review\`, \`pull_request_review_comment\` or \`pull_request_target\` starts it, and anyone can raise those. Each job's \`if:\` names the account the event vouches for (\`author_association\`, \`github.repository_owner\`, a bot's full login, or \`pull_request.merged == true\`, which only an account that may write makes true), and a step of it runs \`factory/scripts/trusted.sh\` (decisions W563b):"
+    echo "$file: \`issues\`, \`issue_comment\`, \`pull_request_review\`, \`pull_request_review_comment\` or \`pull_request_target\` starts it, and anyone can raise those. Each job's \`if:\` names the account the event vouches for (\`author_association\`, \`github.repository_owner\`, a bot's full login, or \`pull_request.merged == true\`, which only an account that may write makes true), and a step of it runs \`factory/scripts/trusted.sh\`:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi
 done
-# A merge keeps both of two items added to a marked list, so a number written by hand would be there twice (decisions M485e).
+# A merge keeps both of two items added to a marked list, so a number written by hand would be there twice (#485).
 if ! marked=$(git ls-files --cached --others --exclude-standard | git check-attr --stdin merge | sed -n 's/: merge: list$//p'); then
   echo "check-factory.sh could not read from git which files .gitattributes marks as lists, so their lists were not checked."
   exit 1
@@ -172,7 +173,7 @@ fi
 while IFS= read -r file; do
   [ -f "$file" ] || continue
   if found=$(grep -nE '^[[:space:]]*([02-9]|[0-9]{2,})[.)] ' "$file"); then
-    echo "$file: .gitattributes marks it \`merge=list\`, so each item of an ordered list is written \`1.\`, which Markdown numbers in order when it is shown (decisions M485e):"
+    echo "$file: .gitattributes marks it \`merge=list\`, so each item of an ordered list is written \`1.\`, which Markdown numbers in order when it is shown:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi

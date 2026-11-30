@@ -73,7 +73,7 @@ echo plan > factory/plan.md
 # A folder whose name only starts like a listed one is not covered by it.
 mkdir factory/scripts-old
 echo old > factory/scripts-old/ship.sh
-# A benchmark case is owned by name (decisions H345); a note beside it is not a case.
+# A benchmark case is owned by name; a note beside it is not a case.
 mkdir factory/benchmark
 echo '{}' > factory/benchmark/7.json
 echo note > factory/benchmark/notes.md

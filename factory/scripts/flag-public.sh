@@ -8,7 +8,7 @@ set -euo pipefail
 title="Protect the repository now that it is public"
 die() { echo "$1" >&2; exit 1; }
 
-# Only one the workflows' own token opened: on a public repository anyone can open a ticket with this title (decisions T567a).
+# Only one the workflows' own token opened: on a public repository anyone can open a ticket with this title.
 open=$(gh api "repos/{owner}/{repo}/issues?state=open&per_page=100" --paginate \
   --jq ".[] | select(.pull_request == null and .user.login == \"github-actions[bot]\" and .user.type == \"Bot\"
       and .title == \"$title\") | .number") \
@@ -28,7 +28,7 @@ else
   steps="1. $add
 2. $protect"
 fi
-# The first line says what a person must do (decisions A371a).
+# The first line says what a person must do.
 body="$first
 
 This repository became public.
@@ -43,7 +43,7 @@ Anyone with a GitHub account can also open an issue or a pull request, and comme
 
 ## What the factory still refuses
 
-The factory acts only for an account with write access to this repository, and for its own two bots (decisions U563a). An issue, a comment or a review from any other account starts no build, no agent and no merge, and no agent reads its text. GitHub gives a pull request from a fork no secret, so no agent runs on it.
+The factory acts only for an account with write access to this repository, and for its own two bots. An issue, a comment or a review from any other account starts no build, no agent and no merge, and no agent reads its text. GitHub gives a pull request from a fork no secret, so no agent runs on it.
 
 ## What is left to you
 

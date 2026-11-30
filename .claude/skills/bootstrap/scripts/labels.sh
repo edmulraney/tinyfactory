@@ -7,7 +7,6 @@ set -euo pipefail
 # The repo is an argument, because a workflow's token cannot ask who the logged-in user is.
 repo="$1"
 
-# Which labels, and why: decisions T353a.
 gh label create ready       -R "$repo" --force --color 0E8A16 --description "Approved for an agent to build"
 gh label create needs-human -R "$repo" --force --color D93F0B --description "Agents stopped; a human must decide"
 gh label create factory     -R "$repo" --force --color 5319E7 --description "A change to the factory itself; Fred builds it"

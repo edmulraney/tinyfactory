@@ -28,19 +28,19 @@ run=$(retry "$script_dir/ci-run.sh" "$head" databaseId,conclusion) \
   || not_merged "GitHub did not return the checks for ${head:0:7}, so nothing shows they passed"
 id="${run%% *}"; checks="${run#* }"
 
-# No ci run of the commit ran its jobs, so a second approval would find none either (decisions M543a).
+# No ci run of the commit ran its jobs, so a second approval would find none either.
 # A draft is still being built, and a fix round runs only for a pull request the factory opened.
 if [ -z "$run" ] && [ "$(jq -r '"\(.isDraft) \(.author.login)"' <<<"$view")" = "false app/claude" ]; then
   unrun="no ci run of ${head:0:7} ran its jobs"
   started=$(retry "$script_dir/fix-rounds.sh" "$pr" start-checks "$head") \
     || not_merged "GitHub did not return this pull request's comments, so whether the checks for ${head:0:7} were started before is not known"
   if [ "$started" -ne 0 ]; then
-    # Once for a commit (decisions M543b), then the owner's own click starts them (decisions M543c).
+    # Once for a commit, then the owner's own click starts them.
     notify_not_merged "$unrun, and the fix round the factory started for that commit left it so" \
       "Convert this pull request to a draft, then mark it ready for review: that starts its checks, and it merges when they pass." || exit 1
     exit 0
   fi
-  # The record first, so that a start GitHub refuses is not made again at the next approval (decisions M543b).
+  # The record first, so that a start GitHub refuses is not made again at the next approval.
   retry gh pr comment "$pr" --body "<!-- factory:checks-started $head -->Nothing to do: the factory is starting the checks for ${head:0:7}, and this pull request merges when they pass, with the approval it has.
 
 No ci run of ${head:0:7} ran its jobs. A fix round that is not one of the three marks this pull request ready for review again, which starts them." >/dev/null \

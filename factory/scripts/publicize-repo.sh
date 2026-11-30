@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes this repository public with the protections a public one needs, or refuses and says why (decisions S385a).
+# Makes this repository public with the protections a public one needs, or refuses and says why.
 # Usage: publicize-repo.sh   (from the repo root, with a `gh` login that has admin rights on the repository)
 #        Sets only what differs, then reads each setting back and prints it. A call that fails stops it with exit 1.
 set -euo pipefail

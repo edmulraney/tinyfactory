@@ -21,7 +21,7 @@ Comment only for what happened at one moment and stays true: a permission the ow
 
 ## Starting tickets
 
-1. **Start each ticket in the queue** with the `promote` skill as soon as the points below allow it. Those waiting with `ready` start, highest in the board's Backlog column first, when a place frees (`factory/decisions.md` [T335a](../../../factory/decisions/335.md)). One waiting for the owner goes in the state issue.
+1. **Start each ticket in the queue** with the `promote` skill as soon as the points below allow it. Those waiting with `ready` start, highest in the board's Backlog column first, when a place frees. One waiting for the owner goes in the state issue.
 2. **Choose tickets that share no file:** read each for the scripts, skills and documents it names, and start the second of two that share one when the first has merged.
 3. **Start alone** a ticket that rewrites what every merge goes through (the merge scripts, the workflow that runs the checks).
 4. **A fix for something in "What breaks" goes first.**
@@ -59,7 +59,7 @@ Each row's ticket was filed to remove the need for you to act; read whether its 
 | Symptom | How to confirm | What to do | Ticket |
 |---|---|---|---|
 | A build ends with no pull request ready for review | The comment on the ticket; the last entry's `terminal_reason` and `result` in `issue-<n>/` on the `sessions` branch | Do what the comment's first line says | #69, #467 |
-| A pull request conflicts with `main` | `gh pr view <n> --json mergeable` | A merge starts its fix round, not one of the three. If none started: `gh workflow run fix.yml -f pr=<n>`, unless it waits to merge ([M485c](../../../factory/decisions/485.md)) | #89, #124 |
+| A pull request conflicts with `main` | `gh pr view <n> --json mergeable` | A merge starts its fix round, not one of the three. If none started: `gh workflow run fix.yml -f pr=<n>`, unless it waits to merge | #89, #124 |
 | A fix round ran for seconds and pushed nothing | Its log says "Skipping action due to workflow validation" | `gh workflow run fix.yml -f pr=<n>` | #89, #142 |
 | A fix round was announced and never ran | The pull request's next comment starts "Start the fix round again", and the `fix` run failed at its first step | `gh workflow run fix.yml -f pr=<n>` | #433 |
 | Fix rounds are counted that no engineer ran | `factory/scripts/fix-rounds.sh <n>` against the pull request's comments | A hand step: delete only the announcement comments of the rounds with no session | #89 |

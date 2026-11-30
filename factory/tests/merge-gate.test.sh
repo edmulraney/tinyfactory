@@ -292,7 +292,7 @@ gate
 expect_status 0
 expect_no_call "gh issue view 12 --json title,author"
 
-# GitHub refuses the whole diff of a very large pull request: the gate asks it for none (decisions M373).
+# GitHub refuses the whole diff of a very large pull request: the gate asks it for none.
 lockfile() { seq "$1" "$(($1 + 30000))" > pnpm-lock.yaml; }
 
 scenario "decides a pull request too large for GitHub's diff from git: a workflow's changed line is held, and shown"

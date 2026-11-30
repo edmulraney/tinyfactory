@@ -29,14 +29,14 @@ jq -e 'has("pull_request") | not' <<<"$idea" >/dev/null || refuse "#$issue is a 
 [ "$(jq -r .state <<<"$idea")" = open ] || refuse "issue #$issue is closed"
 jq -e 'any(.labels[]; .name == "idea")' <<<"$idea" >/dev/null || refuse "issue #$issue is not labelled idea"
 
-# An idea is its author's to edit, so Peta reads one only a trusted account opened; a refusal writes nothing to it (decisions A563e).
+# An idea is its author's to edit, so Peta reads one only a trusted account opened; a refusal writes nothing to it.
 author=$(jq -r '.user.login // ""' <<<"$idea")
 trusted=0
 "$script_dir/trusted.sh" "$author" || trusted=$?
 [ "$trusted" -ne 1 ] || refuse "issue #$issue was opened by ${author:-an account GitHub no longer names}, and Peta runs only for an idea opened by an account that may write to this repository"
 [ "$trusted" -eq 0 ] || die "Whether $author, who opened issue #$issue, may write to this repository is not known, so Peta did not run."
 
-# Peta acts on nobody's comment but the owner's (decisions A353c), and on none that asks the mention agent (decisions A372h).
+# Peta acts on nobody's comment but the owner's, so nobody else can steer her, and on none that asks the mention agent.
 # In lower case, because GitHub's `contains`, which starts the mention agent, ignores case.
 if [ -n "$comment" ]; then
   started_by=$(gh api "repos/{owner}/{repo}/issues/comments/$comment") \
@@ -66,8 +66,8 @@ limit=$("$script_dir/usage-limit.sh" wait "$issue" "Peta's run on this idea") \
   || die "Whether the Claude usage limit holds every agent is not known, so Peta did not run for issue #$issue."
 [ -z "$limit" ] || refuse "$limit"
 
-# Her own comments, and each `Filed #<n>` file-slice.sh writes in her session, are the Claude app's (decisions A563e).
-# Anyone else's is left out, so she cannot act on it (decisions A353c), as is the owner's that holds @claude (decisions A372h).
+# Her own comments, and each `Filed #<n>` file-slice.sh writes in her session, are the Claude app's.
+# Anyone else's is left out, so she cannot act on it, as is the owner's that holds @claude.
 comments=$(gh api "repos/{owner}/{repo}/issues/$issue/comments?per_page=100" --paginate \
     --jq ".[] | select((.user.login == \"$owner\" and ((.body // \"\") | ascii_downcase | contains(\"@claude\") | not))
         or (.user.login == \"claude[bot]\" and .user.type == \"Bot\"))
@@ -77,7 +77,7 @@ comments=$(gh api "repos/{owner}/{repo}/issues/$issue/comments?per_page=100" --p
 if [ "$go" = true ]; then
   # A proposal is a comment of Peta's with the heading propose.sh asks of one; the owner's that quotes it is none.
   if ! jq -es 'any(.[]; .login == "claude[bot]" and (.body | test("(^|\n)## Tickets\r?(\n|$)")))' <<<"$comments" >/dev/null; then
-    # The first line says what a person must do (decisions A371a).
+    # The first line says what a person must do.
     gh issue comment "$issue" --body "Add the \`ready\` label again once Peta's proposal is on this idea, and she files its tickets.
 
 The label accepted nothing, because this idea holds no proposal yet. It was taken off." >/dev/null \

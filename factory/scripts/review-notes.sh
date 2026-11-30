@@ -15,7 +15,7 @@ die() { echo "$1" >&2; exit 1; }
 collecting() {
   local tickets in_flight held flagged=""
   [ "${1:-}" != unflagged ] || flagged=' and ([.labels[].name] | index("needs-human") == null)'
-  # Only one the workflows' own token opened, as `keep` does: anyone can open a ticket with this title (decisions A563g).
+  # Only one the workflows' own token opened, as `keep` does: anyone can open a ticket with this title.
   tickets=$(gh api "repos/{owner}/{repo}/issues?state=open&labels=factory&per_page=100" --paginate \
     --jq ".[] | select(.pull_request == null and .user.login == \"github-actions[bot]\" and .user.type == \"Bot\"
         and (.title | startswith(\"$titled\"))$flagged) | .number") || return 1

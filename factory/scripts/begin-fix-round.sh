@@ -15,7 +15,7 @@ skip() { echo "go=false" >> "$outputs"; echo "no fix round: $1"; exit 0; }
 die() { echo "go=false" >> "$outputs"; echo "$1" >&2; exit 1; }
 # not_begun <what GitHub did not do> <message>: the pull request was told a round began, so it is told that none did.
 not_begun() {
-  # The first line says what a person must do (decisions A371a).
+  # The first line says what a person must do.
   retry gh pr comment "$pr" --body "Start the fix round again on $fix_page.
 
 No fix round began, though the comment before this one says one did: $1.$(run_log)" >/dev/null \
@@ -59,7 +59,7 @@ if [ -n "$requested" ]; then
     || die "The owner's fix rounds of pull request #$pr could not be counted, so no fix round was begun."
   [ "$answered" -eq 0 ] || skip "the owner's fix round already ran for what $owner asked for on pull request #$pr, and pushed nothing: it waits for its owner"
 fi
-# Nothing failed where no ci run of the head ran its jobs, and the round starts them (decisions A543a); a draft is still being built.
+# Nothing failed where no ci run of the head ran its jobs, and the round starts them; a draft is still being built.
 unchecked=false
 if [ ! -s "$failures" ] && [ "$draft" != true ]; then
   run=$(retry "$script_dir/ci-run.sh" "$head" databaseId) \
@@ -84,7 +84,7 @@ fresh=$("$script_dir/needs-fresh-run.sh" "$pr" "$failures") \
 workflow=""
 [ "${fresh%% *}" != true ] || workflow="${fresh#true }"
 
-# The owner's round is the owner's whatever the label says, and merges main too; any other for a labelled pull request is its retest (decisions A368a).
+# The owner's round is the owner's whatever the label says, and merges main too; any other for a labelled pull request is its retest.
 retest=false
 [ "$marked" != true ] || [ -n "$requested" ] || [ "$unchecked" = true ] || retest=true
 
@@ -152,7 +152,7 @@ elif [ "$retest" = true ]; then
 elif [ "$unchecked" = true ]; then
   counted=start-checks; label="fix round to start the checks"
   message="A fix round to start the checks: $name is marking this pull request ready for review again, which starts the checks its last commit ${head:0:7} never had. Nothing failed, so it is not one of the three fix rounds."
-  # The head stays the one the owner approved, which a push would not (decisions A543a).
+  # The head stays the one the owner approved, which a push would not.
   {
     echo "===== no checks ran ====="
     echo "No ci run of ${head:0:7}, the last commit of this pull request, ran its jobs, as when GitHub starts one only while it takes the pull request for a draft."
@@ -169,7 +169,7 @@ elif [ "$conflict" = true ]; then
 else
   counted=true; label="fix round $((rounds + 1)) of 3"
   message="Fix round $((rounds + 1)) of 3: $name is addressing what failed."
-  # Said to the one session that can act on it, and not in every engineer's skill (decisions A368d).
+  # Said to the one session that can act on it, and not in every engineer's skill.
   {
     echo "===== when no change to this pull request can fix what failed ====="
     echo "A job may have failed for a reason outside this pull request: a setting, a secret, a service, or code on main that only another ticket may change."
@@ -181,8 +181,8 @@ retry gh pr comment "$pr" --body "$message$run_link" >/dev/null \
   || die "Could not say on pull request #$pr that a fix round has begun, so it was not begun."
 
 # Last, so that a pull request no round was begun for still waits for its owner.
-# It is worked on again, so it takes a place among the tickets being built (decisions T361b).
-# The label comes off with it: one retest for each time a pull request is labelled (decisions A368a).
+# It is worked on again, so it takes a place among the tickets being built.
+# The label comes off with it: one retest for each time a pull request is labelled.
 unmark=""
 [ "$marked" != true ] || unmark=waits-for-main
 retry gh pr edit "$pr" --remove-label needs-human ${unmark:+--remove-label "$unmark"} >/dev/null \

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for free-tier.sh, which prints the log from its own file and the folder beside it (decisions H483).
+# Tests for free-tier.sh, which prints the log from its own file and the folder beside it.
 . "$(dirname "$0")/helpers.sh"
 
 # numbered <n>: an entry numbered in order, as free-tier/entry-<n>.md holds it.
