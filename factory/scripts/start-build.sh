@@ -51,7 +51,7 @@ trusted=0
 if [ "$trusted" -eq 1 ]; then
   by="\`$author\`"
   [ -n "$author" ] || by="an account GitHub no longer names"
-  # The first line says what a person must do (decisions A371a). ready comes off, or start-waiting.sh would start it again.
+  # The first line says what a person must do. ready comes off, or start-waiting.sh would start it again.
   gh issue comment "$issue" --body "File this ticket again from an account that may write to this repository, if it is to be built.
 
 Not started: $by opened this ticket and may not write to this repository. A ticket's text stays its author's to change, so the factory builds only a ticket opened by an account that may write here, or by the factory itself. The \`ready\` label was taken off." >/dev/null \
@@ -98,7 +98,7 @@ if [ -n "$limit" ]; then
   refuse "the Claude usage limit holds every agent until $limit, so issue #$issue waits with ready"
 fi
 
-# A free place goes to the first ticket in the queue, and a newly labelled one takes it only in its turn (decisions T323, T335a).
+# A free place goes to the first ticket in the queue, and a newly labelled one takes it only in its turn.
 if [ "${GITHUB_EVENT_NAME:-}" != workflow_dispatch ]; then
   turn=0
   "$script_dir/start-waiting.sh" "$issue" || turn=$?
@@ -107,7 +107,7 @@ if [ "${GITHUB_EVENT_NAME:-}" != workflow_dispatch ]; then
       || die "Issue #$issue waits, because the free place went to a ticket ahead of it in the queue, but it could not be told so. It keeps the ready label, and is started when a place frees."
     refuse "the free place went to a ticket ahead of it in the queue, so issue #$issue waits with ready until a place frees"
   fi
-  # start-waiting.sh told the ticket which one (decisions T339a).
+  # start-waiting.sh told the ticket which one.
   [ "$turn" -ne 4 ] || refuse "issue #$issue comes after a ticket that is still open, so it waits with ready until that ticket closes"
   [ "$turn" -eq 0 ] \
     || die "Issue #$issue was not started: start-waiting.sh could not settle its turn in the queue, for the reason it gives above. It keeps the ready label; take it off and add it again to start the build."

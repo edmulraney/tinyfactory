@@ -16,7 +16,7 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
-# Holds what gh says when a log does not come (decisions A370).
+# Holds what gh says when a log does not come.
 error_file=$(mktemp) || die "Could not make a temporary file, so the facts of the run were not read."
 trap 'rm -f "$error_file"' EXIT
 
@@ -58,7 +58,7 @@ totals='cost_usd: (($agents | map(.cost_usd // 0) | add // 0) * 100 | round / 10
 job_log() {  # job_log <job-id>: sets $log, empty when it never came
   local try
   for try in 1 2 3 4 5 6; do
-    # gh refuses to print a log that holds a colour code unless asked (decisions A370).
+    # gh refuses to print a log that holds a colour code unless asked.
     log=$(gh api "repos/{owner}/{repo}/actions/jobs/$1/logs" --allow-escape-sequences 2>"$error_file") && [ -n "$log" ] && return
     log=""; [ "$try" = 6 ] || sleep 10
   done
@@ -102,7 +102,7 @@ if [ "${1:-}" = --first-run ]; then
     inside && /^\+/ { print line++; next }
     inside && /^ / { line++ }' <<<"$diff")
   # A step is known by its name, so each added line is placed in the step that holds it: its name, a line of
-  # its `run:`, its `if:` (decisions A334). GitHub keeps the pull request's last commit at refs/pull/<n>/head.
+  # its `run:`, its `if:`. GitHub keeps the pull request's last commit at refs/pull/<n>/head.
   # The line numbers reach awk through the environment (decisions H632a).
   names=""
   if [ "$(grep -c . <<<"$added")" -gt 1 ]; then

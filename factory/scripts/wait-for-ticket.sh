@@ -44,7 +44,7 @@ if ! gh issue edit "$ticket" --add-label ready --remove-label in-progress >/dev/
   die "Issue #$ticket was not left to wait for #$needed: its labels could not be changed. Its body is as it was."
 fi
 
-# The first line says what a person must do (decisions A371a).
+# The first line says what a person must do.
 gh issue comment "$ticket" --body "Nothing to do: the factory builds this ticket once #$needed has closed.
 
 The build stopped, because this ticket needs #$needed merged first: $reason

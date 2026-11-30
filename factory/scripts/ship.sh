@@ -39,7 +39,7 @@ test_again() {
   group_page=$("$script_dir/workflow-page.sh" merge-group.yml)
   for pull; do
     number="${pull%%:*}"
-    # The first line says what a person must do (decisions A371a).
+    # The first line says what a person must do.
     body="Start the test of this pull request's group on $group_page. This pull request still waits to merge, and that run tests and merges it.
 
 Not merged: $why.$(run_log)"
@@ -356,14 +356,14 @@ for pr in $shipped; do
   [ -n "$issue" ] || continue
   retry gh issue edit "$issue" --remove-label in-progress --remove-label needs-human >/dev/null \
     || unfinished "$pr" "the \`in-progress\` and \`needs-human\` labels could not be taken off ticket #$issue"
-  # Closed here, before the queue is read, not in GitHub's own time after the merge (decisions T359b).
+  # Closed here, before the queue is read, not in GitHub's own time after the merge.
   retry gh issue close "$issue" >/dev/null || unfinished "$pr" "ticket #$issue could not be closed"
   closed+="--closed $issue "
   # Closing the ticket here starts no workflow, so the idea it is the last open slice of is closed here (decisions T569b).
   retry "$script_dir/close-idea.sh" "$issue" || unfinished "$pr" "whether ticket #$issue was the last open slice of an idea is not known, so no idea was closed; close the idea by hand if every ticket under its \"Sub-issues\" has closed"
 done
 
-# A merge shows that jobs start again, and the sweep still runs again what this leaves (decisions H386a, H386b).
+# A merge shows that jobs start again, and the sweep still runs again what this leaves.
 "$script_dir/rerun-refused.sh" \
   || echo "The jobs GitHub refused for billing were not all run again (\`rerun-refused.sh\` failed); \`flag-idle.yml\` runs them again at its next look." >&2
 
@@ -372,7 +372,7 @@ done
   || echo "Not every rule file over its word budget got its ticket (\`cut-rule-files.sh\` failed); the next merge files it." >&2
 
 # The places these merges freed go to tickets that wait, one that comes after a merged ticket
-# included: GitHub may still list that one as open (decisions T339f).
+# included: GitHub may still list that one as open.
 # shellcheck disable=SC2086
 "$script_dir/start-waiting.sh" $closed || unfinished "$last" "the tickets that wait with \`ready\` were not all started (\`start-waiting.sh\` failed); each is started when a place next frees"
 
@@ -460,7 +460,7 @@ fix_conflicting() {
 }
 fix_conflicting || unfinished "$last" "a fix round was not started for every open pull request these merges left in conflict"
 
-# A merge may be what a pull request labelled `waits-for-main` waited for, or one its owner sent back (decisions A368a, A396a).
+# A merge may be what a pull request labelled `waits-for-main` waited for, or one its owner sent back (decisions A396a).
 "$script_dir/start-retests.sh" || unfinished "$last" "not every pull request labelled \`waits-for-main\`, or sent back by its owner, got its fix round (\`start-retests.sh\` failed); the next merge starts it"
 
 # Production comes to run the last commit of the group that changes app code, or a later one that holds it:

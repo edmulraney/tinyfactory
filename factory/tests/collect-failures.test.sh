@@ -28,7 +28,7 @@ expect_not_in_file "line 50"
 expect_not_in_file "2026-11-16T"
 expect_not_in_file "##[group]"
 
-scenario "reads a log that holds terminal escape sequences, which gh refuses unless asked, and strips them (A284)"
+scenario "reads a log that holds terminal escape sequences, which gh refuses unless asked, and strips them"
 checks_failed
 printf '2026-11-17T14:36:21.3610161Z \033[36;1mpnpm lint\033[0m\n2026-11-17T14:36:22.0000000Z \033[31msrc/page.tsx: unused variable\033[0m\n' > "$T/log-30"
 collect 7
