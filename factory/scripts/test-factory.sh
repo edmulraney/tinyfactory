@@ -28,15 +28,15 @@ affected() {
     echo "$tests"
     return 0
   fi
-  # The root's package.json runs every test file by its `test` script alone, also when that cannot be read (decisions H713b).
+  # The root's package.json runs every test file by its `test` script alone, also when that cannot be read.
   if grep -qxF 'package.json' <<<"$changed" && { ! before=$(git show "$main:package.json" 2>/dev/null | jq -c '.scripts.test' 2>/dev/null) \
     || ! now=$(jq -c '.scripts.test' package.json 2>/dev/null) || [ "$before" != "$now" ]; }; then
     echo "$tests"
     return 0
   fi
-  # A changed file of the factory's by its name (decisions H713a), and a changed script's own test file, named after it.
+  # A changed file of the factory's by its name, and a changed script's own test file, named after it.
   names=$(sed -n -E '/^(factory|\.claude)\//s|.*/||p' <<<"$changed"; sed -n -E 's|^factory/scripts/(.*)\.sh$|\1.test.sh|p' <<<"$changed")
-  # The root's package.json by the shell files that read it, outside a comment (decisions H713b).
+  # The root's package.json by the shell files that read it, outside a comment.
   if grep -qxF 'package.json' <<<"$changed"; then
     found=$(git -c core.quotePath=false grep -l -E -e '^[[:space:]]*([^#[:space:]].*)?\$root/package\.json' -- '*.sh') || [ $? -eq 1 ] || return 1
     names+=$'\n'$(sed -E 's|.*/||' <<<"$found")
@@ -87,7 +87,7 @@ for file in $tests; do
   number=$((number + 1))
   numbered+="$number $file"$'\n'
 done
-# Each file's result goes to standard error as it finishes, so a run that is cut off names what failed (decisions H699).
+# Each file's result goes to standard error as it finishes, so a run that is cut off names what failed.
 # shellcheck disable=SC2016
 if [ -n "$numbered" ] && ! printf '%s' "$numbered" | xargs -P "$processors" -n 2 \
   bash -c 'status=0; bash "$2" > "$0/$1.report" 2>&1 || status=$?; echo "$status" > "$0/$1.status"

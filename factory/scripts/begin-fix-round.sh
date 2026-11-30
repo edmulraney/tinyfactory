@@ -48,7 +48,7 @@ if [ -n "$owner" ]; then
   # The file is deleted when the owner's review cannot be read: the engineer must not get half the evidence.
   # A file an earlier run left would read as this round's.
   [ -z "$review_file" ] || rm -f "$review_file"
-  # Written apart from the log tails, which the owner did not write, then given to the engineer with them (decisions A695b).
+  # Written apart from the log tails, which the owner did not write, then given to the engineer with them.
   requested=$("$script_dir/owner-review.sh" "$pr" "$owner" "${review_file:-$failures}") \
     || { rm -f "$failures"; die "What $owner asked for on pull request #$pr could not be read, so no fix round was begun."; }
   [ -z "$requested" ] || [ -z "$review_file" ] || cat "$review_file" >> "$failures"
@@ -192,7 +192,7 @@ if [ -n "$requested" ] && [ -n "$issue" ]; then
     || not_begun "GitHub did not mark ticket #$issue as in progress again" "Could not mark issue #$issue as in progress again, so the owner's fix round on pull request #$pr was not begun."
 fi
 
-# Its agents run on the second model while the first's limit holds it; a run whose model cannot be read starts on the first (decisions A663a).
+# Its agents run on the second model while the first's limit holds it; a run whose model cannot be read starts on the first.
 "$script_dir/usage-limit.sh" start "$pr" "a fix round" >&2 || echo "#$pr: a fix round runs on the first model." >&2
 {
   echo "go=true"

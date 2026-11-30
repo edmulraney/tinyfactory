@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints the section of metrics.md that shows production's usage by week beside the tickets deployed (decisions H666a).
+# Prints the section of metrics.md that shows production's usage by week beside the tickets deployed.
 # Usage: usage.sh <rows file> <tickets file>
 #        The file holds what review-notes.yml's fixed query read from `usage_events`: a line for each week, then one for
 #        each event in it, as week, event (empty on the week's own line), times and people, split by tabs. An empty file

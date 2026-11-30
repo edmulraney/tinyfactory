@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for ci.yml's steps that reset a preview's database branch (M665a) and delete the people it copied (M660a).
+# Tests for ci.yml's steps that reset a preview's database branch and delete the people it copied.
 . "$(dirname "$0")/helpers.sh"
 
 name="Reset this preview's database branch from production's when it has had a migration this commit lacks"
@@ -149,7 +149,7 @@ line() { job checks | grep -n -F -- "$1" | head -n 1 | cut -d: -f1; }
 ! grep -q 'factory/scripts' <<<"$(step)" || fail "expected the step to hand the Neon key to no script"
 grep -qxF '        continue-on-error: true' <<<"$(step)" || fail "expected the step to fail no check"
 
-# The step of `e2e` that deletes the people a preview's branch copied from production (decisions M660a to M660c).
+# The step of `e2e` that deletes the people a preview's branch copied from production.
 deleting="Delete the people production holds from this preview's database branch"
 e2e_step() { job e2e | awk -v first="      - name: $deleting" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
 e2e_commands() { sed -n '/^        run: |$/,$p' <<<"$(e2e_step)" | sed -e 1d -e 's/^          //'; }

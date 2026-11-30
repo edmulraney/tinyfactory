@@ -11,7 +11,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
 
 # opened <yyyy-mm>: the file of each such ticket the factory's two bots opened in that month, one a line, but one closed
-# as a duplicate (decisions H662). The title says "to budget": "to its budget" takes the longest past the 60
+# as a duplicate. The title says "to budget": "to its budget" takes the longest past the 60
 # characters a ticket title may have.
 opened() {
   local titles
