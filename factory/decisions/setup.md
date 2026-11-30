@@ -1,4 +1,4 @@
-| ID | Decision | Why | Rejected | Source |
+| ID | Decision | Why | Tradeoffs | Source |
 |---|---|---|---|---|
 | T1 | Tickets are GitHub Issues. | The repo, tickets, pull requests and automation share one place, one login and one free plan. | Linear: another service to connect and pay attention to. | setup |
 | T2 | The `ready` label is the only thing that starts a build. | Nothing is built without a person's go-ahead, and a label is an event GitHub Actions can react to. | Starting on ticket creation: no go-ahead. Starting when a card is dragged: a board move cannot start a workflow. | setup |

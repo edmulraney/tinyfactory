@@ -4,7 +4,7 @@
 
 # Taken from the factory's own record, so the tests and the script cannot both be wrong about it in the same way.
 header=$(sed -n '3,9p' "$root/factory/decisions.md")
-columns='| ID | Decision | Why | Rejected | Source |
+columns='| ID | Decision | Why | Tradeoffs | Source |
 |---|---|---|---|---|'
 revisit='| ID | Idea | Parked because | Revisit when | Source |
 |---|---|---|---|---|'
@@ -92,11 +92,11 @@ rows 20 "| T4 | Decision. | $(words 31) | Other: no. | #20 |"
 check
 refuses "T4: Why is 31 words, and the limit is 30"
 
-scenario "refuses a 31-word Rejected cell"
+scenario "refuses a 31-word Tradeoffs cell"
 record
 rows 20 "| T4 | Decision. | Why. | $(words 31) | #20 |"
 check
-refuses "T4: Rejected is 31 words, and the limit is 30"
+refuses "T4: Tradeoffs is 31 words, and the limit is 30"
 
 scenario "names a To revisit row's cells by their own columns"
 record
@@ -106,11 +106,11 @@ check
 refuses "R1: Idea is 26 words, and the limit is 25"
 expect_output "R1: Revisit when is empty"
 
-scenario "refuses an empty Rejected cell"
+scenario "refuses an empty Tradeoffs cell"
 record
 rows 20 "| T4 | Decision. | Why. | | #20 |"
 check
-refuses "T4: Rejected is empty"
+refuses "T4: Tradeoffs is empty"
 
 scenario "refuses an empty Decision, Why or Source cell"
 record
@@ -202,7 +202,7 @@ refuses "this is none of them: - One more rule of my own."
 scenario "refuses a record whose header stops short"
 printf '# Decisions\n\n%s\n\n## T: Tickets\n\n%s\n' "$(sed -n '1,4p' <<<"$header")" "$columns" > decisions.md
 check
-refuses "decisions.md:8: the header is missing its line 5: - **Rejected:**"
+refuses "decisions.md:8: the header is missing its line 5: - **Tradeoffs:**"
 
 scenario "refuses a record with no header and no table"
 printf '# Decisions\n' > decisions.md
@@ -229,13 +229,13 @@ refuses 'decisions.md:16: the letter T already belongs to "## T: Tickets"'
 scenario "refuses a table with other columns, or with no line under them, in the record and in a ticket's file"
 printf '# Decisions\n\n%s\n\n## T: Tickets\n\n| Decision | Why | Instead of |\n|---|---|---|\n' "$header" > decisions.md
 check
-refuses 'decisions.md:13: a table starts with "| ID | Decision | Why | Rejected | Source |"'
+refuses 'decisions.md:13: a table starts with "| ID | Decision | Why | Tradeoffs | Source |"'
 record
 mkdir decisions
 printf '| Decision | Why | Instead of |\n|---|---|---|\n' > decisions/20.md
 check
-refuses 'decisions/20.md:1: a table starts with "| ID | Decision | Why | Rejected | Source |"'
-printf '| ID | Decision | Why | Rejected | Source |\n%s\n' "$good" > decisions/20.md
+refuses 'decisions/20.md:1: a table starts with "| ID | Decision | Why | Tradeoffs | Source |"'
+printf '| ID | Decision | Why | Tradeoffs | Source |\n%s\n' "$good" > decisions/20.md
 check
 refuses "decisions/20.md:2: the line under a table's column names is"
 
@@ -343,10 +343,10 @@ printf '%s\n| T6 | Decision. | Why. | | #22 |\n' "$columns" > other/22.md
 run "$scripts/check-decisions.sh" decisions.md other.md
 expect_status 1
 expect_output "decisions/20.md:3: T4: Decision is 26 words"
-expect_output "decisions/20.md:3: T4: Rejected is empty"
+expect_output "decisions/20.md:3: T4: Tradeoffs is empty"
 expect_output "decisions/20.md:3: T4: Source is ticket numbers"
 expect_output "decisions/21.md:3: T5: Why is 31 words"
-expect_output "other/22.md:3: T6: Rejected is empty"
+expect_output "other/22.md:3: T6: Tradeoffs is empty"
 expect_no_output "decision records ok"
 
 scenario "refuses a record that is not there"
@@ -369,7 +369,7 @@ cp decisions.md product/decisions.md
 mkdir product/decisions
 printf '%s\n| T4 | Decision. | Why. | | #20 |\n' "$columns" > product/decisions/20.md
 run "$scripts/check-decisions.sh"
-refuses "product/decisions/20.md:3: T4: Rejected is empty"
+refuses "product/decisions/20.md:3: T4: Tradeoffs is empty"
 expect_output "architecture/decisions/20.md:3: T4: Why is empty"
 rm -r product/decisions architecture/decisions
 run "$scripts/check-decisions.sh"
@@ -506,7 +506,7 @@ expect_output "origin/main could not be read, so new rows were not checked for t
 expect_output "decision records ok: 2 rows in 1 records"
 rows 69 "| T30 | Decision. | Why. | | #69 |"
 check
-refuses "T30: Rejected is empty"
+refuses "T30: Tradeoffs is empty"
 expect_no_output "$new_row_message"
 rows 70 "| T31 | Decision. | Why. | Other: no. | #69 |"
 check

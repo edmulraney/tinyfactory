@@ -3,7 +3,7 @@
 . "$(dirname "$0")/helpers.sh"
 
 header=$(sed -n '3,9p' "$root/factory/decisions.md")
-columns='| ID | Decision | Why | Rejected | Source |
+columns='| ID | Decision | Why | Tradeoffs | Source |
 |---|---|---|---|---|'
 revisit='| ID | Idea | Parked because | Revisit when | Source |
 |---|---|---|---|---|'
