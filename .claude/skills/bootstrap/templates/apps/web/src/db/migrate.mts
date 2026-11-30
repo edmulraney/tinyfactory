@@ -10,8 +10,8 @@ if (url) {
   const db = drizzle(url);
   await migrate(db, { migrationsFolder: "src/db/migrations" });
 
-  // Drizzle's migrator runs only a migration dated after the newest one the database has had, and
-  // skips an older one without a word. One generated earlier but merged later is such a migration.
+  // Drizzle's migrator applies only a migration dated after the newest one applied, and silently
+  // skips an older one, such as one generated earlier but merged later.
   const { rows } = await db.execute(sql`select created_at from drizzle.__drizzle_migrations`);
   const applied = new Set(rows.map((row) => Number(row.created_at)));
   const skipped = journal.entries.filter((entry) => !applied.has(entry.when)).map((entry) => entry.tag);

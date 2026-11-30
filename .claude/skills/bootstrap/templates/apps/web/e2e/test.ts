@@ -1,19 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test as base } from "@playwright/test";
 
-// Import `test` and `expect` from here, not from @playwright/test.
-// Every test that opens a page then ends with two checks of what it left on screen, so each
-// screen a ticket builds is checked without anyone remembering to. The page must not scroll
-// sideways, at either width playwright.config.ts runs the test at. And an accessibility scan
-// fails on problems rated serious or critical against WCAG 2 A and AA: unreadable contrast, a
-// control with no name, an image with no text. Why it is here from day one: decisions D6.
+// Import `test` and `expect` from here, not from @playwright/test. The fixture is automatic, so every
+// screen a test opens is checked without anyone remembering to (decisions D6).
 export const test = base.extend<{ screenChecks: void }>({
   screenChecks: [
     async ({ page }, use, testInfo) => {
       await use();
       if (!page.url().startsWith("http")) return; // the test never opened a page
-      // Playwright screenshots every test, a blank page included. This marks the ones worth
-      // showing on the pull request (factory/scripts/post-screenshots.sh; decisions P21).
+      // Playwright screenshots every test, a blank page included. This marks the ones
+      // factory/scripts/post-screenshots.sh shows on the pull request (decisions P21).
       testInfo.annotations.push({ type: "opened-a-page" });
       if (testInfo.status !== testInfo.expectedStatus) return; // already failing for another reason
       const { scrollWidth, clientWidth } = await page.evaluate(() => ({

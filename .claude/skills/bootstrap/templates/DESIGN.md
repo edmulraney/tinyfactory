@@ -47,4 +47,4 @@ These need judgement. A reviewer checks them on every change to the interface.
 
 ## What checks what
 
-Lint refuses what breaks the system above, and `apps/web/eslint.config.mjs` says beside each rule what it refuses. Every end-to-end test (`e2e/test.ts`) fails a page that scrolls sideways or fails the accessibility scan.
+Lint refuses what breaks the system above, by the rules in `apps/web/eslint.config.mjs`. Every end-to-end test (`e2e/test.ts`) fails a page that scrolls sideways or fails the accessibility scan.

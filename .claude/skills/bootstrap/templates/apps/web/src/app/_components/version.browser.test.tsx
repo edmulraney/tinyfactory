@@ -6,13 +6,12 @@ import { expect, it, vi } from "vitest";
 
 import { Version } from "./version";
 
-// An error boundary works only in a browser, so this renders as one does, where version.test.tsx
-// renders as the server does.
-it("keeps the rest of the page when the health cannot be read", async () => {
+// Error boundaries only catch in the browser, so this test renders in a DOM.
+it("renders the rest of the page when the health request fails", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  let refuse!: (reason: Error) => void;
-  vi.stubGlobal("fetch", () => new Promise((_, reject) => (refuse = reject)));
-  // No retry: the browser's cache would ask three more times, seconds apart, before it gave the failure.
+  let rejectFetch!: (reason: Error) => void;
+  vi.stubGlobal("fetch", () => new Promise((_, reject) => (rejectFetch = reject)));
+  // TanStack Query retries three times by default, seconds apart.
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const page = document.body.appendChild(document.createElement("div"));
   await act(async () =>
@@ -27,7 +26,7 @@ it("keeps the rest of the page when the health cannot be read", async () => {
   );
   expect(page.textContent).toBe("The waitlistReading the version");
 
-  await act(async () => refuse(new Error("The health route did not answer")));
+  await act(async () => rejectFetch(new Error("fetch failed")));
 
   expect(page.textContent).toBe("The waitlist");
 });
