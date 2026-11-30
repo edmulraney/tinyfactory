@@ -1,0 +1,69 @@
+{
+  "pr": 796,
+  "issue": 779,
+  "facts": {
+    "pr": 796,
+    "issue": 779,
+    "title": "docs: prune the decision rows of tickets 632 to 721",
+    "branch": "docs/779-prune-decisions-632-721",
+    "outcome": "merged",
+    "merged_at": "2026-11-30T23:23:55Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 2
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 8.89,
+    "turns": 180
+  },
+  "lesson": {
+    "summary": "Build #804 so that a reviewer gets its skill, the pull request's text, the ticket and the diff in its prompt: on #796 Ryan spent his first 8 of 40 turns reading those files, then ran out of turns in a 100-file diff, and his $2.57 session returned no verdict.",
+    "title": "Give a reviewer its skill and context in the prompt",
+    "cause": "process",
+    "detail": "The owner built #796 by hand (ticket #779 is labelled needs-human). It deletes 107 decision rows and 56 files, and rewrites citations in scripts, tests and skills. That makes the diff touch more than 100 files, so #824 (Markdown-only pull requests get Adam alone) would not have covered it. In the first review run, Ryan used 8 of his 40 turns reading his skill, pull-request.md, stale-documents.txt, ticket-779.md and two diff stats. He spent the rest checking deleted rows against citations. He was still grepping the workflows to check the rewritten rows when he hit `max_turns`, at $2.57 and 268 seconds, with no verdict. The factory handled this correctly: it said on the pull request that the review was unfinished, and it started no fix round. The owner's next push started fresh reviews anyway. The two FAIL verdicts were real catches of hand-built content: Adam found a sentence in factory/README.md restating a TASTE.md rule, and Ryan found a description claiming a README change that commit 145e918 had reverted. As with #679, #765 and #745, the CI review was the first review of a hand-built pull request. Those lessons found nothing to change, and this run gives no new reason to.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46528255763",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46529587617",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46534929705",
+      "https://github.com/edmulraney/tinyfactory/pull/796",
+      "https://github.com/edmulraney/tinyfactory/issues/779",
+      "https://github.com/edmulraney/tinyfactory/issues/804"
+    ],
+    "change": {
+      "kind": "script",
+      "target": "factory/scripts/review.sh",
+      "proposal": "As #804 says: `review.sh` gives each reviewer its skill with `--append-system-prompt-file`, and puts pull-request.md, the ticket, stale-documents.txt and the diff in the prompt. Above a size limit, the prompt tells the reviewer where to read the rest. This is the standard solution of putting fixed context in the prompt rather than spending tool turns on it. On #796 it would have returned the 8 reading turns of Ryan's 40, and his last turns were the verification he never finished. The tools, the isolation and `--max-turns 40` stay as they are.",
+      "removes": "Each reviewer's own tool calls to read its skill, the pull request's text, the ticket and the list of stale documents."
+    },
+    "cost": {
+      "amount": "Ryan's first session ran $2.57 and 268 seconds, all spent with no verdict. Those 4.5 minutes are more than the ticket's overrun: 64 Actions minutes against its budget of 60.",
+      "minutes": 4.5,
+      "kind": [
+        "lost-money"
+      ]
+    },
+    "saves": "About 8 of the 40 turns in each review session, a fifth of the limit. On #796 those turns were likely enough for Ryan's first session to give a verdict and not waste $2.57. That would also have kept the ticket within its 60-minute budget.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 804
+  }
+}
