@@ -1,0 +1,68 @@
+{
+  "pr": 746,
+  "issue": 719,
+  "facts": {
+    "run": 46468966283,
+    "workflow": "retro",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46468966283",
+    "conclusion": "success",
+    "pr": 746,
+    "issue": 719,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.73,
+    "turns": 24,
+    "changed_by": {
+      "pr": 752,
+      "issue": 744,
+      "title": "feat: start a sandboxed agent runner with `pnpm runner`",
+      "assumptions": {
+        "adam": [],
+        "ryan": [
+          {
+            "assumes": "GitHub's REST DELETE of a self-hosted runner succeeds for an ephemeral runner just killed in the middle of a job, rather than refusing because it still looks busy.",
+            "if_wrong": "`stop` leaves that runner registered, and under set -e skips the remaining deletions, with nothing that reports it."
+          }
+        ]
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "retro",
+        "step": "Give the job a home folder of its own on the owner's runner",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Nothing needs doing for #752: the first retro.yml run after it ran on GitHub's hosted runner and skipped the owner's-runner home-folder step, which is what the pull request claims for a public repository.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "Pull request #752 changed retro.yml so that `AGENT_RUNNER` is read only when `github.event.repository.private` is true. The same condition now guards both `runs-on` and the step \"Give the job a home folder of its own on the owner's runner\". tinyfactory has been public since flag-public run 45065373419 on 2026-11-23. The log of run 46468966283 shows \"Hosted Compute Agent\" and the image `ubuntu-26.04`, and the home-folder step was skipped. Every later step ran, and the retro of #746 completed in 117 seconds for $0.73. The change did what it claimed. This retro could not read whether `AGENT_RUNNER` was set, so the run would look the same if the variable were unset. A public repository cannot try the private path with a runner. Ryan's assumption, that GitHub deletes a runner killed in the middle of a job, is about the `stop` step in `runner.sh`, and no retro.yml run uses it.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46468966283",
+      "https://github.com/edmulraney/tinyfactory/pull/752",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/45065373419",
+      "https://github.com/edmulraney/tinyfactory/issues/656"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing: the run's one session, $0.73 over 24 turns and 117 seconds, was the retro of #746 doing its own job, and the change of #752 caused no fault.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the change of #752 worked on its first retro.yml run, which ran on the hosted runner and skipped the home-folder step, both as intended.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
