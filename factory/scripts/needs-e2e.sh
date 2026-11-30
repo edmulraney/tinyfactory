@@ -39,7 +39,7 @@ passed_on_same_app() {
 [ -d "$(dirname "$0")/../../apps" ] \
   || emit false "This repository holds no apps folder, so it has no end-to-end tests to run for pull request #$pr."
 
-# A read that fails runs the tests, and the exit is still 0.
+# A read that fails runs the tests, and the exit is still 0: a failed e2e job would start a fix round no engineer can fix.
 # A renamed file is listed under both its names: one moved out of the app changes the app too.
 files=$(gh api "repos/${GITHUB_REPOSITORY:-}/pulls/$pr/files" --paginate \
   --jq '.[] | .filename, (.previous_filename // empty)') \
