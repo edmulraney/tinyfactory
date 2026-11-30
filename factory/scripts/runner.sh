@@ -74,6 +74,7 @@ done
 gh variable set AGENT_RUNNER --repo "$repo" --body "$label"
 echo "$count runner(s) take the agent jobs of $repo. Stop with Ctrl-C."
 
-while sleep 60; do
+# Waited for in the background: bash runs a trap only once the command in front of it ends.
+while sleep 60 & wait $!; do
   [ "$(private)" != false ] || { echo "$repo is no longer private" >&2; exit 1; }
 done
