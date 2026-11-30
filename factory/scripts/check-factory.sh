@@ -4,7 +4,7 @@
 set -euo pipefail
 
 # A listing that failed is not a repo with no script in it (decisions H106). A new file is listed before it is added (decisions H464).
-if ! scripts=$(git ls-files --cached --others --exclude-standard 'factory/scripts/*.sh' 'factory/tests/*.sh' '.claude/skills/bootstrap/scripts/*.sh'); then
+if ! scripts=$(git ls-files --cached --others --exclude-standard 'factory/scripts/*.sh' 'factory/runner/*.sh' 'factory/tests/*.sh' '.claude/skills/bootstrap/scripts/*.sh'); then
   echo "check-factory.sh must be run inside a git repository: it could not list the scripts with git ls-files, so nothing was checked."
   exit 1
 fi

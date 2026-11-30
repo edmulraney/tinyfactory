@@ -40,7 +40,8 @@ a_runner() { echo "{\"id\":$1,\"name\":\"$2\",\"status\":\"$3\",\"labels\":[{\"n
 # machine <count> [checks]: a machine named mac with Docker running, whose every runner waits for a job until its
 # container is killed. Once <count> runners have started, the script's sleep of 60 seconds returns [checks] times, none
 # unless given, and then stops the script as `kill` does, with GitHub out of reach from then on with $T/offline-when-stopped.
-# With $T/public-after-a-job, a runner's job ends at once and leaves the repository public.
+# With $T/public-after-a-job, a runner's job ends at once and leaves the repository public. With $T/no-firewall,
+# Docker cannot set a container's firewall.
 machine() {
   echo "$1" > "$T/count"
   echo "${2:-0}" > "$T/checks"
@@ -51,6 +52,10 @@ machine() {
       info) [ ! -e "$T/docker-stopped" ] ;;
       build) [ -f "${@: -1}/Dockerfile" ] || { echo "no Dockerfile in ${@: -1}" >&2; exit 1; } ;;
       run)
+        if [ "$*" = "run --rm --cap-add NET_ADMIN --user root tinyfactory-runner firewall true" ]; then
+          [ ! -e "$T/no-firewall" ] || { echo "iptables: Permission denied (you must be root)" >&2; exit 4; }
+          exit 0
+        fi
         printf "%s\n" "${RUNNER_TOKEN:-}" >> "$T/tokens"
         if [ -e "$T/public-after-a-job" ]; then echo false > "$T/private"; exit 0; fi
         echo "container-${@: -2:1}" >> "$T/containers"
@@ -62,7 +67,7 @@ machine() {
   stub sleep '
     [ "$1" = 60 ] || exit 0
     for _ in $(seq 300); do
-      [ "$(grep -c "^docker run " "$T/calls")" -lt "$(cat "$T/count")" ] || break
+      [ "$(grep -c "^docker run --rm --label " "$T/calls")" -lt "$(cat "$T/count")" ] || break
       PATH=${PATH#*:} sleep 0.1
     done
     [ "$(grep -c "^sleep 60" "$T/calls")" -gt "$(cat "$T/checks")" ] || exit 0
@@ -110,20 +115,32 @@ for count in 0 two 1.5 -1; do
 done
 [ ! -s "$T/calls" ] || fail "expected no outside call"
 
-scenario "each runner takes one job in a container that is given the token in its environment and nothing of the machine"
+scenario "each runner takes one job behind the firewall, in a container given the token in its environment and nothing of the machine"
 github; machine 2
 run "$scripts/runner.sh"
 expect_status 0
 expect_call "gh variable set AGENT_RUNNER --repo owner/myapp --body agent-runner"
-expect_calls 2 "docker run --rm "
+expect_calls 2 "docker run --rm --label tinyfactory-runner=owner/myapp --env RUNNER_TOKEN --cap-add NET_ADMIN --user root tinyfactory-runner firewall bash -c "
+expect_no_output "Docker here cannot"
 for name in mac-1 mac-2; do
   expect_call "--ephemeral --replace --unattended --disableupdate >/dev/null && unset RUNNER_TOKEN && exec ./run.sh https://github.com/owner/myapp $name agent-runner"
 done
 [ "$(cat "$T/tokens")" = "secret-token"$'\n'"secret-token" ] || fail "expected each container to be given the token in its environment, got: $(cat "$T/tokens")"
 expect_no_call "secret-token"
-for option in " -v" "--volume" "--mount" "--privileged" "--network" "--pid" "--user"; do
+for option in " -v" "--volume" "--mount" "--privileged" "--network" "--pid"; do
   expect_no_call "$option"
 done
+
+scenario "Docker that cannot set the firewall: it says so as it starts, and each runner runs as before without it"
+github; machine 2
+touch "$T/no-firewall"
+run "$scripts/runner.sh"
+expect_status 0
+expect_output "iptables: Permission denied (you must be root)"
+expect_output "Docker here cannot shut a runner's container out of private addresses and this machine, so an agent job can reach both."
+[[ "$out" == *"Docker here cannot"*"take the agent jobs of owner/myapp"* ]] || fail "expected it to say so before its runners take jobs"
+expect_calls 2 "docker run --rm --label tinyfactory-runner=owner/myapp --env RUNNER_TOKEN tinyfactory-runner bash -c "
+expect_no_call "--cap-add NET_ADMIN --user root tinyfactory-runner firewall bash"
 
 scenario "stopped, it deletes the variable, kills its containers and removes its own runners, and no other machine's"
 github; machine 2
@@ -168,7 +185,7 @@ expect_output "The heartbeat could not be written: agent jobs go to GitHub's run
 expect_calls 2 "gh variable set AGENT_RUNNER_SEEN "
 expect_call "gh variable set AGENT_RUNNER --repo owner/myapp --body agent-runner"
 expect_no_output "no longer private"
-expect_calls 1 "docker run --rm "
+expect_calls 1 "docker run --rm --label "
 
 scenario "once Docker has ended, so that GitHub lists none of its runners online, it writes no further heartbeat"
 github; machine 1 3
@@ -184,7 +201,7 @@ github; machine 1
 echo "[$(a_runner 11 mac-1 online),$(a_runner 21 imac-1 online)]" > "$T/runners"
 run "$scripts/runner.sh" 1
 expect_status 0
-expect_calls 1 "docker run --rm "
+expect_calls 1 "docker run --rm --label "
 expect_no_call "gh variable delete"
 expect_call "docker kill container-mac-1"
 expect_call "gh api --method DELETE repos/owner/myapp/actions/runners/11"
@@ -207,7 +224,7 @@ touch "$T/no-token-once"
 run "$scripts/runner.sh" 1
 expect_status 0
 expect_calls 2 "registration-token"
-expect_calls 1 "docker run --rm "
+expect_calls 1 "docker run --rm --label "
 
 scenario "whether the repository is private cannot be read while it runs: it asks again, and neither a runner nor the script ends"
 github; machine 1 1
@@ -216,7 +233,7 @@ run "$scripts/runner.sh" 1
 expect_status 0
 expect_no_output "no longer private"
 expect_calls 4 "gh api repos/owner/myapp --jq .private"
-expect_calls 1 "docker run --rm "
+expect_calls 1 "docker run --rm --label "
 
 scenario "GitHub cannot be reached when it stops: its containers are killed all the same, and it says the variable may be left"
 github; machine 1
