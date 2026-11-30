@@ -18,7 +18,7 @@ changes=$(git status --porcelain) || { echo "could not read the state of the che
 committed=no
 if [ -n "$changes" ]; then
   git add -A >&2 || { echo "could not stage the unfinished work, so nothing was kept" >&2; exit 1; }
-  # The commit says it is the workflow's. --no-verify: a hook for finished work must not refuse unfinished work.
+  # The commit says it is the workflow's. --no-verify: a hook for finished work must not reject unfinished work.
   name="github-actions[bot]"; email="41898282+github-actions[bot]@users.noreply.github.com"
   GIT_AUTHOR_NAME="$name" GIT_AUTHOR_EMAIL="$email" GIT_COMMITTER_NAME="$name" GIT_COMMITTER_EMAIL="$email" \
     git commit --quiet --no-verify -m "chore: keep the unfinished work on $what" \
@@ -40,7 +40,7 @@ fi
 
 # The workflow's own token starts no workflow: checks do not run again on work nobody finished.
 remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-# The checkout's stored credential is emptied: sent together with the token in the address, GitHub refuses the pair.
+# The checkout's stored credential is emptied: sent together with the token in the address, GitHub rejects the pair.
 if ! git -c "http.https://github.com/.extraheader=" push --quiet "$remote" "HEAD:refs/heads/$branch" >&2; then
   [ "$committed" = no ] || git reset --quiet HEAD~1
   echo "could not push $branch, so the unfinished work was not kept" >&2

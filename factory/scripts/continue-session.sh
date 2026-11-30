@@ -3,7 +3,7 @@
 # Usage: continue-session.sh build  <execution-file> <wait-seconds> <role> <issue-number>
 #        continue-session.sh fix    <execution-file> <wait-seconds> <role> <pr-number> <head-before> [again]
 #        OUTPUT='<json>' continue-session.sh answer <execution-file> <wait-seconds> <role> <pr-number>
-#        Needs GH_TOKEN (build, fix: to read, and contents write, to save the transcript).
+#        Needs GH_TOKEN (build and fix: to read; contents: write, to save the transcript).
 set -euo pipefail
 
 kind="$1"; file="$2"; wait="$3"; role="$4"; number="$5"; before="${6:-}"; retried="${7:-}"
@@ -50,7 +50,7 @@ case "$kind" in
     # A verdict the action did not give is not asked for again.
     OUTPUT=$("$script_dir/review-verdict.sh" "$file"); export OUTPUT
     if [ -n "$OUTPUT" ]; then
-      # A verdict post-verdict.sh would refuse is sent back to its reviewer.
+      # A verdict post-verdict.sh would reject is sent back to its reviewer.
       long=$("$script_dir/long-fields.sh")
       [ -n "$long" ] || skip "the agent returned its result"
       missing="Your verdict was refused, because a field holds 40 words at most and a verdict 3 assumptions: $long. Give it again with each such field cut to 40 words or fewer, only the 3 assumptions whose failure would cost most, and nothing else changed."

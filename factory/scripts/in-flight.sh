@@ -2,10 +2,10 @@
 # Lists the tickets in flight, one per line starting with the ticket's number.
 # Usage: in-flight.sh        (needs GH_TOKEN and GITHUB_REPOSITORY, or a checkout gh can read)
 #                            A ticket whose draft a build cut short left, and that waits with `ready`, is listed as
-#                            `(waiting with ready; draft pull request #<n>, left unfinished)` and holds no place.
+#                            `(waiting with ready; draft pull request #<n>, left unfinished)` and holds no queue slot.
 #        in-flight.sh full   reads such a list on standard input, and calls nothing. When a further build may start
 #                            it prints nothing. Otherwise it prints three things: what is at its limit, on one line;
-#                            what frees a place, on one line; then each line of the list that holds one.
+#                            what frees a queue slot, on one line; then each line of the list that holds one.
 set -euo pipefail
 
 # Each is a judgement, not a measurement.
@@ -13,7 +13,7 @@ building_limit=5
 owner_limit=5
 
 if [ "${1:-}" = full ]; then
-  # A ticket cut short that waits with `ready` holds no place, or the waiting tickets would fill the places they wait for.
+  # A ticket cut short that waits with `ready` holds no queue slot, or the waiting tickets would fill the slots they wait for.
   list=$(grep -v '^[0-9]* #[0-9]* (waiting with ready; ' || true)
   # A ticket waits for the owner when each of its pull requests ready for review does.
   waits='^([0-9]+ #[0-9]+ \((pull request #[0-9]+, waiting for a person(; |\)$))+|- pull request #[0-9]+, which names no ticket, waiting for a person)$'

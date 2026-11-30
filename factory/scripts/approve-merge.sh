@@ -40,12 +40,12 @@ if [ -z "$run" ] && [ "$(jq -r '"\(.isDraft) \(.author.login)"' <<<"$view")" = "
       "Convert this pull request to a draft, then mark it ready for review: that starts its checks, and it merges when they pass." || exit 1
     exit 0
   fi
-  # The record first, so that a start GitHub refuses is not made again at the next approval.
+  # The record first, so that a start GitHub rejects is not retried at the next approval.
   retry gh pr comment "$pr" --body "<!-- factory:checks-started $head -->Nothing to do: the factory is starting the checks for ${head:0:7}, and this pull request merges when they pass, with the approval it has.
 
 No ci run of ${head:0:7} ran its jobs. A fix round that is not one of the three marks this pull request ready for review again, which starts them." >/dev/null \
     || not_merged "GitHub did not take the comment that says the checks for ${head:0:7} are being started, so they were not started"
-  # Never asked twice: a start that failed may have happened.
+  # Never retried: a start that failed may still have happened.
   if ! gh workflow run fix.yml -f pr="$pr" >/dev/null; then
     page=$("$script_dir/workflow-page.sh" fix.yml pr="$pr")
     notify_not_merged "$unrun, and GitHub did not start \`fix.yml\`, the fix round that starts them" \

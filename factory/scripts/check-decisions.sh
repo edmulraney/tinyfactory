@@ -47,7 +47,7 @@ for record in "$@"; do
   if [ -d "$folder" ]; then
     for file in "$folder"/*; do
       if [ -f "$file" ] && [ ! -s "$file" ]; then
-        # awk never opens an empty file, so it is refused here.
+        # awk never opens an empty file, so the check rejects it here.
         echo "$file: a ticket's file holds at least one row"
         failed=1
       elif [ -f "$file" ]; then
@@ -65,7 +65,6 @@ for record in "$@"; do
       | awk -F'|' '{ gsub(/[ \t\r]/, "", $2); print $2 }' || true)
   fi
   status=0
-  # A record keeps one format, and each cell its word limit.
   report=$(HEADER="$header" ON_MAIN="$on_main" awk -v record="$record" -v folder="$folder" -v compare="${tip:+1}" '
     function problem(text) { print FILENAME ":" FNR ": " text; bad = 1 }
     function trim(text) { gsub(/^[ \t]+|[ \t]+$/, "", text); return text }
@@ -189,7 +188,7 @@ for record in "$@"; do
       row_name = id == "" ? "this row" : id
       named = 0
       if (id == "") problem(row_name ": ID is empty")
-      # Both forms of ID: a row numbered in order (T4), and one named after its ticket (T62, A69a).
+      # Both forms of ID: a row numbered in order, like T4, and one named after its ticket, like T62 or A69a.
       else if (id !~ /^[A-Z][1-9][0-9]*[a-z]?$/) problem(row_name ": ID is a capital letter and a number, with at most one small letter after it, like T4 or A69a")
       else {
         named = 1

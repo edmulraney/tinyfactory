@@ -9,7 +9,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 dir=".claude/skills/bootstrap/scripts"
 
 repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
-# Read on a line of its own, so a failed listing stops here. The files endpoint: GitHub refuses `gh pr diff` for a very large diff (decisions H7).
+# On its own line, so a failed listing stops the script. GitHub rejects `gh pr diff` for a very large diff (decisions H7).
 files=$(gh api "repos/$repo/pulls/$pr/files" --paginate --jq '.[].filename')
 changed=$(grep -E "^$dir/[^/]+\.sh$" <<<"$files" || true)
 [ -n "$changed" ] || { echo "pull request #$pr changed no setup script; nothing to apply"; exit 0; }
@@ -19,7 +19,7 @@ commit="${2:-}"
 [ -n "$commit" ] || commit=$(gh pr view "$pr" --json mergeCommit --jq '.mergeCommit.oid // ""')
 [ -n "$commit" ] || { echo "pull request #$pr is not merged; nothing to apply"; exit 1; }
 
-# This checkout is main before the merge. The merged copy passed the merge gate, and the owner approved one given a secret (decisions M272a).
+# This checkout is main before the merge, so the merged copy runs: it passed the merge gate, and the owner approved any script given a secret (decisions M272a).
 tree=$(mktemp -d)
 trap 'rm -rf "$tree"' EXIT
 gh api "repos/$repo/tarball/$commit" | tar -xz --strip-components=1 -C "$tree"
@@ -41,7 +41,7 @@ run() {
     waiting=1
     failed=1
   fi
-  # The end of the output is where a script says what it did; a comment holds 65,536 characters.
+  # The end of the output is where a script says what it did, and a comment holds at most 65,536 characters.
   printf '```\n%s\n```\n\n' "$(tail -c 20000 <<<"$out")" >> "$body"
 }
 

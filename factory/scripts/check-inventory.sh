@@ -15,7 +15,7 @@ unlisted() {
 factory_files=$(git ls-files factory) || unlisted "files in factory/"
 documents=$(git ls-files '*.md') || unlisted "Markdown files"
 
-# A factory file the manifest lists, and a root document that is a seed.
+# Owned: a factory file the manifest lists, and a root document that is a seed.
 strays=""
 while IFS= read -r file; do
   [ -n "$file" ] || continue
@@ -32,7 +32,7 @@ while IFS= read -r file; do
   case "$file" in "" | */*) continue ;; esac
   # README.md is the front door each repo writes for itself, so it is neither a seed nor in the manifest.
   # LEARNINGS.md is this repo's own record, as README.md is.
-  # SECURITY.md is what a repo strangers can see tells them; a project set up is private and has none.
+  # SECURITY.md is for strangers who can see a public repo; a newly set-up project is private and has none.
   [ "$file" = PURPOSE.md ] || [ "$file" = README.md ] || [ "$file" = LEARNINGS.md ] || [ "$file" = SECURITY.md ] \
     || grep -qxF "$file" <<<"$seeds" || strays+="$file"$'\n'
 done <<<"$documents"
@@ -106,7 +106,7 @@ if [ -n "$differing" ]; then
     if [ "$(here_id "$sources/$1")" = "$(base_id "$sources/$1")" ]; then
       echo "$installed/$1 is not what $sources/$1 says, on $branch as well as here: a merged change was not installed. Start the install-workflows workflow for the pull request that made it; if it refused the change, put $sources/$1 back to what $installed/$1 holds, in a ticket of its own."
     else
-      # The installer would refuse it once merged: the diff that was reviewed would start from a source that never ran.
+      # The installer would reject it once merged: the diff that was reviewed would start from a source that never ran.
       echo "$sources/$1 on $branch already differs from $installed/$1, so a change on top of it could not be installed. First put $sources/$1 back to what $installed/$1 holds, in a ticket of its own; then make this change from there."
     fi
   }
@@ -152,7 +152,7 @@ if [ -n "$differing" ]; then
     elif [ "$(here_id "$sources/$name")" = "$(base_id "$sources/$name")" ]; then
       late+="$name"$'\n'
     elif [ "$(base_id "$sources/$name")" != absent ] && [ "$(base_id "$sources/$name")" != "$(base_id "$installed/$name")" ]; then
-      # (A source new to the branch is let through; that is how the sources first arrived.)
+      # A source new to the branch is let through: that is how the sources first arrived.
       late+="$name"$'\n'
     else
       echo "installed once this change merges: $sources/$name"

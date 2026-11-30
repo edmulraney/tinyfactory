@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# After a merge with GitHub's merge button: finishes shipping when main passes, and takes back a merge that broke it.
+# After a merge with GitHub's merge button: finishes shipping when main passes, and reverts a merge that broke it.
 # Usage: button-merge.sh tested <pr-number>   prints `tested=true` when the pull request's checks passed with main as
 #                                             it was before the merge, else `tested=false`, as after a failed read
 #        button-merge.sh finish <pr-number> <main> <before>   approve-merge.yml runs it once main is tested: <main> is
@@ -45,7 +45,7 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
     }
     view=$(retry gh pr view "$pr" --json state,author,mergedBy) \
       || stop "GitHub did not return this pull request, so whether the factory opened it is not known"
-    # Only the factory's own are tested and taken back, as the owner asked. `app/claude` is how gh writes the app that
+    # Only the factory's own are tested and reverted, as the owner asked. `app/claude` is how gh writes the app that
     # opens them, and `app/github-actions` the workflows' own token, whose merge ship.sh finished.
     if [ "$(jq -r .state <<<"$view")" != MERGED ] || [ "$(jq -r .author.login <<<"$view")" != app/claude ] \
         || [ "$(jq -r '.mergedBy.login // ""' <<<"$view")" = app/github-actions ]; then
@@ -74,7 +74,7 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
         exit "$status" ;;
 
       "failure success")
-        # Nothing that follows a merge is done for a merge that is taken back: its ticket would read as deployed.
+        # Nothing that follows a merge is done for a reverted merge: its ticket would read as deployed.
         message=$(FAILED="$printed" "$script_dir/revert.sh" button "$pr") \
           || stop "\`main\` failed once this pull request was merged, having passed before, and the ticket that takes it back could not be filed or its build started"
         echo "$message"

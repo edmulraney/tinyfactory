@@ -10,7 +10,7 @@ if [ ! -f "$file" ]; then
 fi
 folder="${file%.md}"
 
-# Main says which numbered entries are new. Unread, that one rule is skipped with a note.
+# main says which numbered entries are new. When main cannot be read, that one rule is skipped with a note.
 branch="${GITHUB_BASE_REF:-main}"
 tip=""
 if git rev-parse --git-dir >/dev/null 2>&1 \
@@ -34,7 +34,7 @@ set -- "$file"
 if [ -d "$folder" ]; then
   for entry in "$folder"/*; do
     if [ -f "$entry" ] && [ ! -s "$entry" ]; then
-      # awk never opens an empty file, so it is refused here.
+      # awk never opens an empty file, so the check rejects it here.
       echo "$entry: this file is empty, and a file here holds entries or a section of the log"
       failed=1
     elif [ -f "$entry" ] && [[ "$entry" != *.md ]]; then
