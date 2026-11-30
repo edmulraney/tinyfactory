@@ -29,7 +29,7 @@ why=$("$(dirname "$0")/only-merged-main.sh" "$reviewed" "$head" "$main" 2>&1) ||
 [ "$status" -le 1 ] || die "$why"
 [ "$status" -eq 0 ] || not_carried "$why"
 
-# Keeps the first line and the hidden list. An earlier carried line goes, so one commit is named.
+# Keeps the first line and the hidden list, which merge-gate.sh and run-facts.sh read. An earlier carried line goes, so one commit is named.
 file="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/carried-verdict.md"
 {
   echo "**$reviewer: PASS**"

@@ -17,7 +17,7 @@ body=$(jq -r '.body // ""' <<<"$json" | tr -d '\r')
 labels=" $(jq -r '[.labels[].name] | join(" ")' <<<"$json") "
 created=$(jq -r '.createdAt // ""' <<<"$json")
 # A ticket opened before the limit began is not counted; UTC times compare as text.
-# Tickets once averaged 513 words, and an engineer reads every word of the one it builds.
+# Tickets once averaged 513 words, and an engineer reads every word of the one it builds (#173).
 change_limit=120
 limit_began="2026-11-18T00:00:00Z"
 

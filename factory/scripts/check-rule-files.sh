@@ -23,7 +23,7 @@ skills=""; scripts=""
 if [ "$only_over" = false ]; then
   # A new file is listed before it is added (decisions H464).
   skills=$(git ls-files --cached --others --exclude-standard '.claude/skills/*/SKILL.md') || unlisted "skills"
-  # The tests' own files are left out.
+  # The tests' own files are left out: their comments describe made-up tickets.
   scripts=$(git ls-files --cached --others --exclude-standard 'factory/scripts/*.sh' '.claude/skills/bootstrap/scripts/*.sh') || unlisted "scripts"
 fi
 
@@ -95,7 +95,7 @@ scan() {
     }
     { sub(/\r$/, "") }
     comments_only && !/^[ \t]*#/ { next }
-    # A skill once held the state of each ticket, and it was wrong by the next merge.
+    # A skill once held the state of each ticket, and it was wrong by the next merge (#153).
     {
       lower = tolower($0)
       found("the state of a ticket beside its number", lower, "#[0-9]+[,:]? ?[(]?(is |was |still |now )*" states "([^a-z]|$)")

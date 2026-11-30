@@ -27,7 +27,7 @@ for script in $scripts; do
     failed=1
   fi
 done
-# A Mac's bash 3.2 expands this brace list and bash 5 does not: 27 tests once failed on a Mac. D is an open double quote, P an open $( .
+# A Mac's bash 3.2 expands this brace list and bash 5 does not: 27 tests once failed on a Mac (#121). D is an open double quote, P an open $( .
 for script in $scripts; do
   found=$(awk '{
     line = $0
@@ -70,7 +70,7 @@ for script in $scripts; do
     failed=1
   fi
 done
-# A header that grows is read on every run that opens the file: scripts once held 1,203 lines of comment to 2,998 of code.
+# A header that grows is read on every run that opens the file: scripts once held 1,203 lines of comment to 2,998 of code (#176).
 if ! workflows=$(git ls-files --cached --others --exclude-standard 'factory/workflows/*.yml'); then
   echo "check-factory.sh could not list the workflows with git ls-files, so no header was checked."
   exit 1

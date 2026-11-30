@@ -58,6 +58,7 @@ HELD="$held" awk -v file="$file" -v folder="$folder" -v main_read="${tip:+1}" -v
     if (automated > 1) {
       print entry_file ":" start ": entry " entry " has " automated " Automated lines, and an entry has one (a merge often leaves the entry before it without its own)"
       bad = 1
+    # Two merges on #86 put an entry in front of the Automated line of the entry before it.
     } else if (automated == 0 || last !~ /^- \*\*Automated:\*\*/) {
       print entry_file ":" start ": entry " entry " does not end with its Automated line" (next_entry == "" ? "" : " (a merge often puts the next entry, " next_entry ", in front of it)")
       bad = 1
@@ -132,7 +133,7 @@ HELD="$held" awk -v file="$file" -v folder="$folder" -v main_read="${tip:+1}" -v
     else if (id in used) problem(FNR, "entry " id " is already at " used[id])
     else {
       used[id] = FILENAME ":" FNR
-      # An entry main does not hold is named after the ticket that adds it: tickets built together took the same next number.
+      # An entry main does not hold is named after the ticket that adds it: tickets built together took the same next number (#86).
       if (kind == "numbered" && main_read && !(number in on_main))
         problem(FNR, "entry " number " is new, and a new entry is named after the ticket that adds it: it goes in " folder "/<ticket>.md, headed \"### #<ticket>. <title>\"")
     }

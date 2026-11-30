@@ -15,7 +15,7 @@ die() { echo "$1, so what $reviewer found before is not known and it reviews the
 comments=$(gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
     --jq '.[] | select(.user.login == "github-actions[bot]") | {body: (.body // "")}') \
   || die "Could not read the comments of pull request #$pr from GitHub"
-# By its first line. A review that ended with no verdict leaves the one before it the last.
+# By its first line: a passing review may quote a failing verdict. A review that ended with no verdict leaves the one before it the last.
 latest=$(jq -rs --arg pass "**$reviewer: PASS**" --arg fail "**$reviewer: FAIL**" \
     '[.[].body | gsub("\r"; "") | select((split("\n")[0]) as $first | $first == $pass or $first == $fail)] | last // ""' <<<"$comments") \
   || die "The comments of pull request #$pr could not be read as GitHub returned them"

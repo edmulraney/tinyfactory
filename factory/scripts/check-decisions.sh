@@ -217,7 +217,7 @@ for record in "$@"; do
         else if (!index(", " source ",", ", #" ticket ",")) problem(row_name ": " ticket ".md holds the rows of ticket #" ticket ", and the Source of this one (" source ") does not name it")
         if (compare && named && !(id in on_main)) {
           # A row main does not hold is named after the ticket that adds it, which is its file'"'"'s:
-          # tickets built together took the same next number, and the rows of one were renumbered.
+          # tickets built together took the same next number, and the rows of one were renumbered (#95).
           number = id
           gsub(/[^0-9]/, "", number)
           initial = substr(id, 1, 1)
