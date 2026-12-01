@@ -36,10 +36,18 @@ for file in "$root"/.tinyfactory/workflows/*.yml; do
   done < <(steps "$file")
 done
 
-scenario "an engineer whose skill starts reviewer subagents holds the Agent tool, and SendMessage behind ToolSearch"
+# Two reviewer subagents spent 26 turns a build, and one session reviews for both as well (decisions A913).
+scenario "each engineer's review step starts one subagent, which follows both review skills"
 for skill in factory-engineer implement; do
-  grep -q 'Start two subagents' "$root/.claude/skills/$skill/SKILL.md" || fail "expected the $skill skill to start reviewer subagents"
+  step=$(grep -E '^[0-9]+\. \*\*Review it\.\*\*' "$root/.claude/skills/$skill/SKILL.md") || fail "expected the $skill skill to have a review step"
+  [[ "$step" == *'Start one subagent'* ]] || fail "expected the review step of the $skill skill to start one subagent: $step"
+  [[ "$step" != *'subagents'* ]] || fail "expected the review step of the $skill skill to start no second subagent: $step"
+  for review in review-architecture review-code; do
+    [[ "$step" == *".claude/skills/$review/SKILL.md"* ]] || fail "expected the subagent of the $skill skill to follow $review: $step"
+  done
 done
+
+scenario "an engineer whose skill starts a reviewer subagent holds the Agent tool, and SendMessage behind ToolSearch"
 # Fred's and Esme's tools are the engineer step's first; Rosa's replace them.
 given=$(grep -m 1 -E '^ *available="' "$root/.tinyfactory/workflows/implement.yml" | cut -d '"' -f 2)
 for tool in Agent SendMessage ToolSearch; do
