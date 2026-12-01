@@ -92,7 +92,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.begin.outputs.main }}
-          fetch-depth: 0
       - uses: ./.github/actions/setup
       # Pushed nowhere, so each pull request stays the commit that was reviewed and approved.
       - name: Apply each pull request to main as its merge would, and run the checks on the result
