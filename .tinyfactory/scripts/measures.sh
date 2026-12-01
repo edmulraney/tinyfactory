@@ -27,6 +27,8 @@ naming() {
 # shellcheck disable=SC2016
 from='
   def at: sub("\\.[0-9]+Z$"; "Z") | fromdate;
+  def dollars: (. * 100 | round) as $cents
+    | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
   def ready: (.merged_at | at) - (.seconds // 0);
   def named($bug): . as $line
     | [$found | split("\n")[] | select(. != "") | fromjson
@@ -65,17 +67,15 @@ case "${1:-}" in
     record=$(gh api "repos/{owner}/{repo}/contents/measures.jsonl?ref=sessions" -H "Accept: application/vnd.github.raw") \
       || die "Could not download measures.jsonl from the sessions branch, so whether the sessions of pull request #$(jq -r .pr <<<"$line") were unusual is not known."
     # The ticket counts among its agents' sessions once, whether or not its line was recorded.
-    jq -nr --argjson line "$line" '
-      def usd: (. * 100 | round) as $cents
-        | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
+    jq -nr --argjson line "$line" --arg found "" "$from"'
       def median: sort | length as $n | if $n % 2 == 1 then .[($n - 1) / 2] else (.[$n / 2 - 1] + .[$n / 2]) / 2 end;
       ([inputs | select(.pr != $line.pr) | .agents // [] | .[]] + $line.agents | group_by(.role)
         | map({key: .[0].role, value: {median: (map(.turns) | median), count: length}}) | from_entries) as $usual
       | $line.agents[] | $usual[.role] as $agent
       | if .terminal_reason == "max_turns" then
-          "- **Unusual session:** `\(.role)` was cut short at its turn limit, after \(.turns) turns and \(.cost_usd | usd)"
+          "- **Unusual session:** `\(.role)` was cut short at its turn limit, after \(.turns) turns and \(.cost_usd | dollars)"
         elif .turns > 2 * $agent.median then
-          "- **Unusual session:** `\(.role)` took \(.turns) turns and \(.cost_usd | usd), more than twice the median of \($agent.median) turns over its \($agent.count) recorded sessions"
+          "- **Unusual session:** `\(.role)` took \(.turns) turns and \(.cost_usd | dollars), more than twice the median of \($agent.median) turns over its \($agent.count) recorded sessions"
         else empty end' <<<"$record" \
       || die "measures.jsonl holds a line that could not be read, so whether the sessions of pull request #$(jq -r .pr <<<"$line") were unusual is not known."
     exit 0 ;;
@@ -122,8 +122,6 @@ jq -rs --arg period "$period" --arg found "$found" --argjson conflict_rounds "$c
   def mean(f): (map(f) | add) / length;
   def tenth: (. * 10 | round) / 10;
   def hundredth: (. * 100 | round) / 100;
-  def dollars: (. * 100 | round) as $cents
-    | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
   def took: (. / 60 | round) as $m
     | if $m < 60 then "\($m) min" elif $m < 1440 then "\($m / 60 | floor) h \($m % 60) min"
       else "\($m / 1440 | floor) d \($m % 1440 / 60 | floor) h" end;
