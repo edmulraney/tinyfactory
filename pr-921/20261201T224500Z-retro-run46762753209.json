@@ -1,0 +1,1706 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "tools": [
+      "Bash",
+      "Glob",
+      "Grep",
+      "Read",
+      "StructuredOutput"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "claude-code-guide",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "6f7b2d86-e1c2-4d9b-888c-1bde2bd09fc7",
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/2684.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpFkcQSzADBMx5S7oFo",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01UtWsu2STg2ar7kjC6M6vZo",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 16555,
+        "cache_read_input_tokens": 6273,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 16555
+        },
+        "output_tokens": 17,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "d3af7f10-a8f3-480b-b448-da0420cb719d",
+    "timestamp": "2026-12-01T22:44:15.388Z",
+    "request_id": "req_011ChbpFkRkBL8zVp6hRUYFH",
+    "wire_tool_inputs": {
+      "toolu_01UtWsu2STg2ar7kjC6M6vZo": {
+        "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01UtWsu2STg2ar7kjC6M6vZo",
+          "type": "tool_result",
+          "content": "1\t---\n2\tname: retro\n3\tdescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n4\t---\n5\t\n6\t# Retro\n7\t\n8\tFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\n9\t\n10\t## What you are given\n11\t\n12\t- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or cut short at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n13\t- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n14\t- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n15\t- `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n16\t\n17\t## Steps\n18\t\n19\t1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session the prompt names as unusual may show an agent that lacked context.\n20\t2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n21\t3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n22\t   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n23\t   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n24\t   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n25\t4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n26\t5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:\n27\t   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);\n28\t   2. a script, lint rule or check that fails earlier;\n29\t   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n30\t   4. removing or rewording an instruction in a skill;\n31\t   5. adding an instruction to a skill.\n32\t\n33\t   For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n34\t\n35\t   \"Nothing\" is a valid answer for a one-off the factory handled well.\n36\t6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:\n37\t   - `lost-work`: as in step 3;\n38\t   - `lost-money`: a session's cost bought nothing;\n39\t   - `stopped`: the run stopped for a person.\n40\t\n41\t## A changed workflow's first run, or a request for help\n42\t\n43\tIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n44\t\n45\t## A defect met in use\n46\t\n47\tIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n48\t\n49\t## When to propose\n50\t\n51\tFor every kind of retro, `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n52\t\n53\t- `cost.kind` is not empty;\n54\t- step 4 lists a lesson.\n55\t\n56\tA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n57\t\n58\t## Output\n59\t\n60\t- `summary`: one sentence a person can act on.\n61\t- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n62\t- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n63\t- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n64\t- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n65\t- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n66\t- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n67\t- `repeats`: the file names of step 4's lessons.\n68\t- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n69\t- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n70\t"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "56c8f984-968a-4d0a-9cbb-d7d7ff0d3a2c",
+    "timestamp": "2026-12-01T22:44:15.405Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md",
+        "content": "---\nname: retro\ndescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n---\n\n# Retro\n\nFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\n\n## What you are given\n\n- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or cut short at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n- `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n\n## Steps\n\n1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session the prompt names as unusual may show an agent that lacked context.\n2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:\n   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);\n   2. a script, lint rule or check that fails earlier;\n   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n   4. removing or rewording an instruction in a skill;\n   5. adding an instruction to a skill.\n\n   For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n\n   \"Nothing\" is a valid answer for a one-off the factory handled well.\n6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:\n   - `lost-work`: as in step 3;\n   - `lost-money`: a session's cost bought nothing;\n   - `stopped`: the run stopped for a person.\n\n## A changed workflow's first run, or a request for help\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n\n## A defect met in use\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n\n## When to propose\n\nFor every kind of retro, `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n\n- `cost.kind` is not empty;\n- step 4 lists a lesson.\n\nA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n\n## Output\n\n- `summary`: one sentence a person can act on.\n- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n- `repeats`: the file names of step 4's lessons.\n- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n",
+        "numLines": 70,
+        "startLine": 1,
+        "totalLines": 70
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01UtWsu2STg2ar7kjC6M6vZo",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpFkcQSzADBMx5S7oFo",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_0163jJvFYYaf5YNdTvkjVXS5",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls -R | head -50; cat tickets.json | head -c 3000",
+            "description": "List session files and open tickets"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 16555,
+        "cache_read_input_tokens": 6273,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 16555
+        },
+        "output_tokens": 17,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "439f9499-5776-45b9-9f3b-ed6f26bd123d",
+    "timestamp": "2026-12-01T22:44:16.360Z",
+    "request_id": "req_011ChbpFkRkBL8zVp6hRUYFH",
+    "wire_tool_inputs": {
+      "toolu_0163jJvFYYaf5YNdTvkjVXS5": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls -R | head -50; cat tickets.json | head -c 3000",
+        "description": "List session files and open tickets"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed_warning",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.59,
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.59,
+          "resetsAt": 1796641200,
+          "status": "allowed"
+        }
+      }
+    },
+    "uuid": "6e7cb5e2-7785-4d7a-97d0-203217016c13",
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_0163jJvFYYaf5YNdTvkjVXS5",
+          "type": "tool_result",
+          "content": ".:\napps\nbenchmark\nbenchmark.jsonl\nfacts.json\nissue-564\nissue-567\nissue-592\nissue-626\nissue-627\nissue-680\nissue-718\nissue-721\nissue-722\nissue-723\nissue-724\nissue-735\nissue-737\nissue-738\nissue-740\nissue-741\nissue-758\nissue-763\nissue-766\nissue-767\nissue-768\nissue-769\nissue-784\nissue-789\nissue-790\nissue-797\nissue-799\nissue-801\nissue-803\nissue-804\nissue-805\nissue-806\nissue-807\nissue-808\nissue-809\nissue-810\nissue-811\nissue-813\nissue-814\nissue-815\nissue-816\nissue-817\nissue-824\nissue-834\nissue-838\n[{\"labels\":[\"factory\"],\"number\":731,\"pull_request\":false,\"title\":\"Apply the review notes of week 49\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":749,\"pull_request\":false,\"title\":\"Base a check on a provider's behaviour on its documentation\"},{\"labels\":[\"factory\"],\"number\":762,\"pull_request\":false,\"title\":\"Rename the factory's invented identifiers to standard terms\"},{\"labels\":[],\"number\":783,\"pull_request\":false,\"title\":\"Parked ideas removed from the decision record\"},{\"labels\":[\"factory\"],\"number\":812,\"pull_request\":false,\"title\":\"Hold each repeated workflow block once\"},{\"labels\":[\"factory\"],\"number\":820,\"pull_request\":false,\"title\":\"Apply the writing rules to the numbered free-tier entries\"},{\"labels\":[\"factory\"],\"number\":821,\"pull_request\":false,\"title\":\"Apply the writing rules to the tickets' free-tier entries\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":856,\"pull_request\":false,\"title\":\"Allow the engineer to write the bootstrap templates\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":878,\"pull_request\":false,\"title\":\"Recheck open retro tickets before filing a proposal\"},{\"labels\":[\"factory\"],\"number\":904,\"pull_request\":false,\"title\":\"Seed a benchmark for the engineer\"},{\"labels\":[\"factory\"],\"number\":910,\"pull_request\":false,\"title\":\"Run the review benchmarks left unrun\"},{\"labels\":[\"factory\"],\"number\":922,\"pull_request\":false,\"title\":\"Give a product with accounts its sign-in page\"},{\"labels\":[\"factory\"],\"number\":923,\"pull_request\":false,\"title\":\"Sign in by emailed link in end-to-end tests\"},{\"labels\":[\"factory\"],\"number\":924,\"pull_request\":false,\"title\":\"Test each criterion at the lowest level that proves it\"},{\"labels\":[\"factory\"],\"number\":925,\"pull_request\":false,\"title\":\"Render an async server page in a unit test\"},{\"labels\":[\"factory\"],\"number\":926,\"pull_request\":false,\"title\":\"Run the factory's tests with the awk a Mac ships\"}]",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "9ddeca38-6bbf-4bb7-97df-d7e8973d05eb",
+    "timestamp": "2026-12-01T22:44:16.597Z",
+    "tool_use_result": {
+      "stdout": ".:\napps\nbenchmark\nbenchmark.jsonl\nfacts.json\nissue-564\nissue-567\nissue-592\nissue-626\nissue-627\nissue-680\nissue-718\nissue-721\nissue-722\nissue-723\nissue-724\nissue-735\nissue-737\nissue-738\nissue-740\nissue-741\nissue-758\nissue-763\nissue-766\nissue-767\nissue-768\nissue-769\nissue-784\nissue-789\nissue-790\nissue-797\nissue-799\nissue-801\nissue-803\nissue-804\nissue-805\nissue-806\nissue-807\nissue-808\nissue-809\nissue-810\nissue-811\nissue-813\nissue-814\nissue-815\nissue-816\nissue-817\nissue-824\nissue-834\nissue-838\n[{\"labels\":[\"factory\"],\"number\":731,\"pull_request\":false,\"title\":\"Apply the review notes of week 49\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":749,\"pull_request\":false,\"title\":\"Base a check on a provider's behaviour on its documentation\"},{\"labels\":[\"factory\"],\"number\":762,\"pull_request\":false,\"title\":\"Rename the factory's invented identifiers to standard terms\"},{\"labels\":[],\"number\":783,\"pull_request\":false,\"title\":\"Parked ideas removed from the decision record\"},{\"labels\":[\"factory\"],\"number\":812,\"pull_request\":false,\"title\":\"Hold each repeated workflow block once\"},{\"labels\":[\"factory\"],\"number\":820,\"pull_request\":false,\"title\":\"Apply the writing rules to the numbered free-tier entries\"},{\"labels\":[\"factory\"],\"number\":821,\"pull_request\":false,\"title\":\"Apply the writing rules to the tickets' free-tier entries\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":856,\"pull_request\":false,\"title\":\"Allow the engineer to write the bootstrap templates\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":878,\"pull_request\":false,\"title\":\"Recheck open retro tickets before filing a proposal\"},{\"labels\":[\"factory\"],\"number\":904,\"pull_request\":false,\"title\":\"Seed a benchmark for the engineer\"},{\"labels\":[\"factory\"],\"number\":910,\"pull_request\":false,\"title\":\"Run the review benchmarks left unrun\"},{\"labels\":[\"factory\"],\"number\":922,\"pull_request\":false,\"title\":\"Give a product with accounts its sign-in page\"},{\"labels\":[\"factory\"],\"number\":923,\"pull_request\":false,\"title\":\"Sign in by emailed link in end-to-end tests\"},{\"labels\":[\"factory\"],\"number\":924,\"pull_request\":false,\"title\":\"Test each criterion at the lowest level that proves it\"},{\"labels\":[\"factory\"],\"number\":925,\"pull_request\":false,\"title\":\"Render an async server page in a unit test\"},{\"labels\":[\"factory\"],\"number\":926,\"pull_request\":false,\"title\":\"Run the factory's tests with the awk a Mac ships\"}]",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_0163jJvFYYaf5YNdTvkjVXS5",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpFzWKVrmFgxicF87xD",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01L15xdPdRwpdGhDRDWfVf8e",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3637,
+        "cache_read_input_tokens": 22828,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3637
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "032fca77-1180-498f-8295-e99a9a691820",
+    "timestamp": "2026-12-01T22:44:18.794Z",
+    "request_id": "req_011ChbpFzM9Y9SFJpXVRrkS6",
+    "wire_tool_inputs": {
+      "toolu_01L15xdPdRwpdGhDRDWfVf8e": {
+        "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01L15xdPdRwpdGhDRDWfVf8e",
+          "type": "tool_result",
+          "content": "1\t# The retro of a changed workflow's first run, or of a request for help\n2\t\n3\tIn place of steps 2 and 3 of the `retro` skill, follow the section for the run you were given.\n4\t\n5\t## A changed workflow's first run\n6\t\n7\tIn the facts, `changed_by` holds the pull request that changed the workflow and its reviewers' assumptions, and `changed_steps` holds each step its diff names in that workflow: its job, its conclusion and the end of its log, or none of them when the run never reached it.\n8\t\n9\tCompare what the pull request in `changed_by` claimed (`gh pr diff`) with what the run did (`changed_steps`). `summary` says whether it did, did not, or never reached the change. Only \"did not\" has a `change`. One that did has `cause` `one-off`, no `handling` and `retry` `not-applicable`.\n10\t\n11\t## A request for help\n12\t\n13\tIn the facts, `ask` holds the comment that asked `@claude` and its link.\n14\t\n15\tThe owner asked `@claude` for what the factory did not do by itself. Find what would have made the ask unneeded: the event that should have started the work, the script that should have done it, or what a comment should have told the owner. An ask that cost the owner time and is likely to come again has `cost.kind` `stopped`. A one-off, such as a setup step, has `cause` `one-off` and proposes nothing.\n16\t"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "1f3d211c-182c-4ff8-84a0-9994350a9333",
+    "timestamp": "2026-12-01T22:44:18.803Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md",
+        "content": "# The retro of a changed workflow's first run, or of a request for help\n\nIn place of steps 2 and 3 of the `retro` skill, follow the section for the run you were given.\n\n## A changed workflow's first run\n\nIn the facts, `changed_by` holds the pull request that changed the workflow and its reviewers' assumptions, and `changed_steps` holds each step its diff names in that workflow: its job, its conclusion and the end of its log, or none of them when the run never reached it.\n\nCompare what the pull request in `changed_by` claimed (`gh pr diff`) with what the run did (`changed_steps`). `summary` says whether it did, did not, or never reached the change. Only \"did not\" has a `change`. One that did has `cause` `one-off`, no `handling` and `retry` `not-applicable`.\n\n## A request for help\n\nIn the facts, `ask` holds the comment that asked `@claude` and its link.\n\nThe owner asked `@claude` for what the factory did not do by itself. Find what would have made the ask unneeded: the event that should have started the work, the script that should have done it, or what a comment should have told the owner. An ask that cost the owner time and is likely to come again has `cost.kind` `stopped`. A one-off, such as a setup step, has `cause` `one-off` and proposes nothing.\n",
+        "numLines": 16,
+        "startLine": 1,
+        "totalLines": 16
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01L15xdPdRwpdGhDRDWfVf8e",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpFzWKVrmFgxicF87xD",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01ELWLNKq9q4FoD8cayyLxfw",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory && ls .sessions/pr-921/; .tinyfactory/scripts/thread.sh 903 | head -80",
+            "description": "List PR 921 sessions and read ticket 903"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3637,
+        "cache_read_input_tokens": 22828,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3637
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "ef07bf0c-231f-444a-9136-3a8c0f397d4e",
+    "timestamp": "2026-12-01T22:44:19.651Z",
+    "request_id": "req_011ChbpFzM9Y9SFJpXVRrkS6",
+    "wire_tool_inputs": {
+      "toolu_01ELWLNKq9q4FoD8cayyLxfw": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && ls .sessions/pr-921/; .tinyfactory/scripts/thread.sh 903 | head -80",
+        "description": "List PR 921 sessions and read ticket 903"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01ELWLNKq9q4FoD8cayyLxfw",
+          "type": "tool_result",
+          "content": "20261201T222519Z-review-run46758902080.json\n20261201T223224Z-retro-run46760445380.json\n# Ticket #903: Give a retro its run's facts in its prompt\n\nOpened by edmulraney, 2026-12-01T17:50:40Z. State: closed. Labels: factory.\n\n## Change\nA retro takes 20.1 turns a session, most of them spent finding what happened: which sessions ran, their turns and cost, which check failed. `run-facts.sh` and `measures.sh` already compute those. The retro's prompt holds them, so its turns go to the cause.\n\n## How we will know it works\nA test shows the retro's prompt holds the run's facts, and the measures show the retro's turns a session before and after.\n\n\n===== comment by github-actions[bot], 2026-12-01T22:30:26Z =====\n- **Claude usage:** $4.81 at API prices, in 2 sessions on claude-opus-5-5; the budget for a `factory` ticket is $12.00\n- **Actions minutes:** 86, in 6 runs; over the budget of 75 minutes for a `factory` ticket\n- **Fix rounds:** 0\n- **Ready to merged:** 40 min\n- **Unusual session:** `review` took 22 turns and $1.17, more than twice the median of 9 turns over its 7 recorded sessions",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "643013af-d7c6-4cda-b3ba-cae70b840e5f",
+    "timestamp": "2026-12-01T22:44:21.216Z",
+    "tool_use_result": {
+      "stdout": "20261201T222519Z-review-run46758902080.json\n20261201T223224Z-retro-run46760445380.json\n# Ticket #903: Give a retro its run's facts in its prompt\n\nOpened by edmulraney, 2026-12-01T17:50:40Z. State: closed. Labels: factory.\n\n## Change\nA retro takes 20.1 turns a session, most of them spent finding what happened: which sessions ran, their turns and cost, which check failed. `run-facts.sh` and `measures.sh` already compute those. The retro's prompt holds them, so its turns go to the cause.\n\n## How we will know it works\nA test shows the retro's prompt holds the run's facts, and the measures show the retro's turns a session before and after.\n\n\n===== comment by github-actions[bot], 2026-12-01T22:30:26Z =====\n- **Claude usage:** $4.81 at API prices, in 2 sessions on claude-opus-5-5; the budget for a `factory` ticket is $12.00\n- **Actions minutes:** 86, in 6 runs; over the budget of 75 minutes for a `factory` ticket\n- **Fix rounds:** 0\n- **Ready to merged:** 40 min\n- **Unusual session:** `review` took 22 turns and $1.17, more than twice the median of 9 turns over its 7 recorded sessions",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01ELWLNKq9q4FoD8cayyLxfw",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "061e5878-756d-453a-8ab4-a2fc101f3551"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 349,
+    "estimated_tokens_delta": 299,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "8ea10fbe-ab0b-4060-b222-c4d7326ba775"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpGLEUVcms1EwJJeoYE",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS7AoKEAgUGAI4AUIIdGhpbmtpbmcSDC6fWYFZW1jye++E7xoMj2H+4mhD59wi6iN5IjB68jPkz4wop8ma5tMZnYRbQD+yL7Qx/fTC6ULtXPnW0ZiNqhl+gpUVNHn5ubK3TJAqiQpYvBqREOM2N9Rk9WQxYFVDG8CWeH0pWhTMvgILV1WSNXu5PQGZd1cSw+i2R4Mp5Wq/uf+kAeRCaFgDAqv5osvj0VIPlF0+AAS5UgtmcBGvXKpIaLmSG+C9Mxi9HIITZjb18CDe0n3IhBiJgA38umoEKfMuHlBvhpa8C7F7lPhW7tsFXZ1pFvJqFZCTxvcSOZhAK1zbeqBUgc9+Ajqp+JfeGMBDsIm7AwC/3BMD2s7EcNQZjMTw0dSe8H3addomHCN4JRO7Zo1W0QLor6IqYUswtpCBfyJ8EVRQNEA+ka2n+/xn+I8IyVW9vjUpM2ESL+yRv9KbZ5gcMlgBoUrPmByOSzju2dzvSpydGt8DPd0Vx3unuAM5Mt4TuMZzlTcmYaDg1yPmvbhjBqBxQ0tqQDCMe2urWDDpdFFCCx1HBi+QUuNfiPbiXBTLO4Ndl593KfN8PTQPt67mZzMbsAU76he855ajLSNoIT1Ei3auJABj12MtqlMLbrONnCCrv9qEOuer6KSM58YGm2htV+rLUNZBaEs6wSLIDuIUxEV2Ktbb9EgG+77D962M+rUn3aY/oeH2FYrgE0Hec61muvAbR5f2lQ+o9LJ0Z8nkTY8vKUIB0PJi1fCjCteAjN4OsrtOz1+S7HyKgwET/AK8ZZgnyYiRxGKMDICJCYy3i91t9zi63N56eheVc/5OVe63+7jfWU8bDowLwpyqIUj9ZEtFBXf9amTEIslrtYhFa7nt/th5jJ2EuLIMvhIZ8Lmif5FMhPXOpY+tSb/Tb1Eui9Nch2A3NdS2gEgjJxx21RTeDKiSeuoc/xGi2R1ahEG3+yPTjaFG9/AGvtia6At46M+CIPzu2FJemNWmS70GQhMInNeQAFpF/pzBcHFMtSY+QJchMOALk1Pp9Nn5vlPsX/PCeSFunmyhd+MYza1wQfcMJqL393AHlfwO5F68ypx+yIF0O+QmPCU1ovSpzgpWSBMl7ug51wOU5khb9Y1gRjrgElmylwyz/9wWo+uBgFPCUWGvvrhxbh9md+wfBmEOaqgs/UblhJTF0MwFp39FWvixVUQ5Fr4er/75UwGi0JGEKQSkp7kBg21zVlU7qW06fL17tT78QoJ7l5WRfumGqFy2g++n2zyJmvX+mY00ToYDT4KWgvLBy5Ax3IjVCgbm3EEzcD+JAh+QGfUH8Apztw6piFK6fBkY2vxI/kP8vxnKOUrvPQ+Am2Wk8x8K5O8qQlCoAQ+jOMKsU2EIV4r/YZyKsPWv3eCitILcOXOP6IXLXrU1pCQky/cq1ZGlhm0kvoHZmRTqdTxe4sBaWYlDDE3CtIwrNg318tqNYZ1dmBUYg0BQRIDCxnOYJ+J7lgZp73Yi9X8wf5HJgvIT2iG31rnYjHIFaLIGreF1tIalOL4Nvq1wP3ZBl0aUp1nuZ26qfRS3jk6/7Wg724UKuMDVwz27bXdjQ8/vyhmsjaptPL7rpuAJlyXmGvkoYSoActDBS+n9E3MstEnCyy2Hi4n94fOAKb0dG75h0AZvCImXDHFXDVV9LhvY/I5dQgkHyPmKIhcq+ferOXSigPL6DEogoLYNJyCJOytzmLHqaC9WLPWT2DUssBXQk/MIc9G1cV8/UzzIp5Tz4CADhFziR0t9tGeUYbUAo4HlkzHnAf2xktTBbMzLE1DTpK+6a+ZaN1Diomr+0QsaJ4d+784dJx180R777AS4wBQ8vSwsNHax9BgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1250,
+        "cache_read_input_tokens": 26465,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1250
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "78eee034-9dd0-4cb3-b9b7-0e37d8feecb9",
+    "timestamp": "2026-12-01T22:44:24.854Z",
+    "request_id": "req_011ChbpGL6HYFwnAEp9SoTcr",
+    "thinking_duration_ms": 1653,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpGLEUVcms1EwJJeoYE",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01B9ULgjKTYLaNfc5sGdvtFc",
+          "name": "Bash",
+          "input": {
+            "command": "gh pr diff 921 | head -300",
+            "description": "Show PR 921 diff"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1250,
+        "cache_read_input_tokens": 26465,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1250
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "6f3f6774-aa1c-4195-b94e-cf816b74392a",
+    "timestamp": "2026-12-01T22:44:25.130Z",
+    "request_id": "req_011ChbpGL6HYFwnAEp9SoTcr",
+    "wire_tool_inputs": {
+      "toolu_01B9ULgjKTYLaNfc5sGdvtFc": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && gh pr diff 921 | head -300",
+        "description": "Show PR 921 diff"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01B9ULgjKTYLaNfc5sGdvtFc": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01B9ULgjKTYLaNfc5sGdvtFc",
+          "type": "tool_result",
+          "content": "diff --git a/.claude/skills/retro/SKILL.md b/.claude/skills/retro/SKILL.md\nindex 8a64a360..5956f2d3 100644\n--- a/.claude/skills/retro/SKILL.md\n+++ b/.claude/skills/retro/SKILL.md\n@@ -9,14 +9,14 @@ Find the cause of the run's friction and write it down. Fix nothing and change n\n \n ## What you are given\n \n-- **The facts** as JSON, at the path the prompt gives. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n+- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or cut short at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n - **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n - **Earlier lessons**, one JSON file each, in the folder the prompt names.\n - `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n \n ## Steps\n \n-1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session with many more turns than its agent's usual may show an agent that lacked context.\n+1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session the prompt names as unusual may show an agent that lacked context.\n 2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n 3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n    - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\ndiff --git a/.tinyfactory/scripts/retro-prompt.sh b/.tinyfactory/scripts/retro-prompt.sh\nnew file mode 100755\nindex 00000000..0999c844\n--- /dev/null\n+++ b/.tinyfactory/scripts/retro-prompt.sh\n@@ -0,0 +1,49 @@\n+#!/usr/bin/env bash\n+# Prints a retro's prompt: what it is of, where its files are, which sessions were unusual and the run's facts.\n+# Usage: retro-prompt.sh <subject> <sessions-dir>\n+#        sessions-dir is a checkout of the sessions branch holding facts.json, as run-facts.sh printed it, and\n+#        tickets.json when the open tickets could be listed. For the facts of a pull request it names each session over\n+#        twice its agent's median turns or cut short at its turn limit (measures.sh unusual), which needs GH_TOKEN\n+#        (contents: read); when measures.jsonl cannot be downloaded, the prompt says so and the retro goes on.\n+set -euo pipefail\n+\n+script_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+die() { echo \"$1\" >&2; exit 1; }\n+usage=\"Usage: retro-prompt.sh <subject> <sessions-dir>\"\n+subject=\"${1:?$usage}\"; sessions=\"${2:?$usage}\"\n+\n+facts=$(jq -ce 'select(type == \"object\")' \"$sessions/facts.json\" 2>/dev/null) \\\n+  || die \"$sessions/facts.json holds no facts that can be read, so the retro has no prompt.\"\n+\n+unusual=\"\"\n+# measures.jsonl records a pull request's sessions, so only a pull request's are compared with it. A session with no cost,\n+# unreadable or ended with no result, is left out, as ticket-cost.sh leaves it out of the record.\n+if jq -e '(.pr | type) == \"number\" and any(.agents[]?; .cost_usd != null)' <<<\"$facts\" >/dev/null; then\n+  if found=$(jq -c '.agents |= map(select(.cost_usd != null))' <<<\"$facts\" | \"$script_dir/measures.sh\" unusual 2>&1); then\n+    unusual=${found:-\"No session took more than twice its agent's median turns or was cut short at its turn limit.\"}\n+  else\n+    # measures.sh says what it could not read, and that the unusual sessions are not known.\n+    unusual=\"$found\"\n+    echo \"$found\" >&2\n+  fi\n+fi\n+\n+tickets=\"The open tickets could not be listed.\"\n+[ ! -f \"$sessions/tickets.json\" ] || tickets=\"The open tickets are in $sessions/tickets.json.\"\n+\n+# The action passes the prompt to its process in one environment variable, which Linux caps at 131072 bytes.\n+logs=\"\"\n+if [ \"$(printf '%s' \"$facts\" | wc -c)\" -gt 100000 ]; then\n+  facts=$(jq -c 'del(.failed[]?.log, .changed_steps[]?.log)' <<<\"$facts\")\n+  logs=\" The steps' logs are left out here, to keep the prompt within what the action can pass; $sessions/facts.json holds them.\"\n+fi\n+\n+# The facts are one line of JSON, so no log in them can end the prompt's multi-line step output early.\n+cat <<EOF\n+Read .claude/skills/retro/SKILL.md and follow it for $subject in this repository.\n+Transcripts are under $sessions/ at the paths the facts list. Earlier lessons are the JSON files in $sessions/lessons/.\n+$tickets\n+${unusual:+$unusual\n+}The run's facts, which $sessions/facts.json also holds.$logs\n+$facts\n+EOF\ndiff --git a/.tinyfactory/tests/file-proposal.test.sh b/.tinyfactory/tests/file-proposal.test.sh\nindex 43dc4103..949c1c65 100644\n--- a/.tinyfactory/tests/file-proposal.test.sh\n+++ b/.tinyfactory/tests/file-proposal.test.sh\n@@ -482,17 +482,19 @@ run jq -e '(.required | index(\"held_by\") != null) and (.properties.held_by.type\n expect_status 0\n grep -qF '`held_by`' \"$skill\" || fail \"expected the skill to name \\`held_by\\`\"\n \n-scenario \"the workflow lists the open tickets before every try of the agent, tells each where, and goes on without them\"\n+scenario \"the workflow lists the open tickets before it writes the prompt every try is given, and goes on without them\"\n list=$(grep -n '.tinyfactory/scripts/open-issues.sh > .sessions/tickets.json' \"$workflow\" | cut -d: -f1)\n+prompt=$(grep -n '.tinyfactory/scripts/retro-prompt.sh' \"$workflow\" | head -n 1 | cut -d: -f1)\n first=$(grep -n 'uses: anthropics/claude-code-action' \"$workflow\" | head -n 1 | cut -d: -f1)\n-[ -n \"$list\" ] && [ -n \"$first\" ] || fail \"expected the workflow to list the open tickets and run the agent\"\n-[ \"${list:-0}\" -lt \"${first:-0}\" ] || fail \"expected the tickets listed before the agent runs\"\n+[ -n \"$list\" ] && [ -n \"$prompt\" ] && [ -n \"$first\" ] || fail \"expected the workflow to list the open tickets, write the prompt and run the agent\"\n+[ \"${list:-0}\" -lt \"${prompt:-0}\" ] && [ \"${prompt:-0}\" -lt \"${first:-0}\" ] || fail \"expected the tickets listed before the prompt is written, and that before the agent runs\"\n grep -qF '> .sessions/tickets.json || {' \"$workflow\" || fail \"expected a failed listing not to stop the retro\"\n grep -qF 'rm -f .sessions/tickets.json' \"$workflow\" || fail \"expected a failed listing to leave no file\"\n # The step that continues a session to rewrite its proposal is no try.\n tries=$(($(grep -c 'uses: anthropics/claude-code-action' \"$workflow\") - $(grep -c -- '--resume' \"$workflow\")))\n-prompted=$(grep -c 'The open tickets are in .sessions/tickets.json' \"$workflow\")\n-[ \"$tries\" = \"$prompted\" ] || fail \"expected each of the $tries tries to be told where the tickets are, and $prompted were\"\n+# shellcheck disable=SC2016\n+prompted=$(grep -cxF '          prompt: ${{ steps.prompt.outputs.text }}' \"$workflow\")\n+[ \"$tries\" = \"$prompted\" ] || fail \"expected each of the $tries tries to be given the prompt, and $prompted were\"\n \n scenario \"the workflow saves the lesson before it files, and files only through the script\"\n save=$(grep -n 'save-session.sh lesson' \"$workflow\" | cut -d: -f1)\ndiff --git a/.tinyfactory/tests/retro-prompt.test.sh b/.tinyfactory/tests/retro-prompt.test.sh\nnew file mode 100644\nindex 00000000..3f2fb1ad\n--- /dev/null\n+++ b/.tinyfactory/tests/retro-prompt.test.sh\n@@ -0,0 +1,128 @@\n+#!/usr/bin/env bash\n+# Tests for retro-prompt.sh, which writes a retro's prompt with the run's facts, and the step of retro.yml that runs it.\n+. \"$(dirname \"$0\")/helpers.sh\"\n+\n+workflows=\"$root/.tinyfactory/workflows\"\n+job() { awk -v job=\"  $2:\" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' \"$workflows/$1.yml\"; }\n+# step <workflow> <job> <name>: the step's lines, read from the source, so a change there fails here.\n+step() { job \"$1\" \"$2\" | awk -v first=\"      - name: $3\" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }\n+commands() { sed -n '/^        run: |$/,$p' <<<\"$1\" | sed '1d; s/^          //'; }\n+\n+# The facts of pull request #72: a build by fred of 91 turns, a review by adam of 12, a transcript that could not be\n+# read, a review by adam that ended with no result, and a failed ci job.\n+pr_facts() {\n+  mkdir -p .sessions\n+  jq -n '{pr: 72, issue: 57, title: \"feat: test\", outcome: \"merged\", fix_rounds: 1, owner_rounds: 0,\n+    failed_jobs: [{job: \"test\", times: 1}],\n+    agents: [{role: \"fred\", file: \"issue-57/20261201T100000Z-fred-run1.json\", turns: 91, cost_usd: 4.5, seconds: 1200, terminal_reason: \"completed\"},\n+             {role: \"adam\", file: \"pr-72/20261201T110000Z-adam-run2.json\", turns: 12, cost_usd: 0.75, seconds: 300, terminal_reason: \"completed\"},\n+             {role: \"ryan\", file: \"pr-72/20261201T110000Z-ryan-run2.json\", unreadable: true},\n+             {role: \"adam\", file: \"pr-72/20261201T120000Z-adam-run3.json\", turns: 0, cost_usd: null, seconds: 0, terminal_reason: null}],\n+    cost_usd: 5.25, turns: 103}' > .sessions/facts.json\n+  echo '[{\"number\":800,\"title\":\"Fix something\",\"labels\":[\"factory\"]}]' > .sessions/tickets.json\n+}\n+# The facts of failed workflow run 900, which no pull request had: its failed step, the end of that step's log and its one session.\n+run_facts() {\n+  mkdir -p .sessions\n+  jq -n --arg log \"${1:-npm ERR! 404 Not Found}\" '{run: 900, workflow: \"implement\", url: \"https://github.example/runs/900\", conclusion: \"failure\",\n+    pr: null, issue: 57, failed: [{job: \"implement\", step: \"Install the tools\", log: $log}], factory_failure: true,\n+    agents: [{role: \"fred\", file: \"issue-57/20261201T100000Z-fred-run900.json\", turns: 5, cost_usd: 0.2, seconds: 60}], cost_usd: 0.2, turns: 5}' > .sessions/facts.json\n+}\n+# The record holds fred's builds of 30, 40 and 50 turns and adam's review of 10.\n+github() {\n+  : > \"$T/fail\"\n+  for turns in 30 40 50; do jq -cn --argjson turns \"$turns\" '{pr: 1, agents: [{role: \"fred\", turns: $turns}, {role: \"adam\", turns: 10}]}'; done > \"$T/measures.jsonl\"\n+  stub gh '\n+    [ ! -s \"$T/fail\" ] || { echo \"gh: HTTP 502\" >&2; exit 1; }\n+    case \"$*\" in\n+      \"api repos/{owner}/{repo}/contents/measures.jsonl?ref=sessions -H Accept: application/vnd.github.raw\") cat \"$T/measures.jsonl\" ;;\n+      *) echo \"unexpected call: gh $*\" >&2; exit 1 ;;\n+    esac'\n+}\n+prompt() { run env GH_TOKEN=workflow-token \"$scripts/retro-prompt.sh\" \"${1:-pull request #72}\" .sessions; }\n+# The prompt's last line: the facts it holds.\n+facts_given() { tail -n 1 <<<\"$out\"; }\n+\n+scenario \"the prompt holds the run's facts: its sessions with their turns and cost, and the job that failed\"\n+github; pr_facts\n+prompt\n+expect_status 0\n+[ \"$(head -n 1 <<<\"$out\")\" = \"Read .claude/skills/retro/SKILL.md and follow it for pull request #72 in this repository.\" ] || fail \"expected the prompt to begin with the retro's subject\"\n+[ \"$(facts_given | jq -c .)\" = \"$(jq -c . .sessions/facts.json)\" ] || fail \"expected the prompt to end with the facts, found: $(facts_given)\"\n+[ \"$(facts_given | jq -c '[.agents[] | select(.role == \"fred\") | .turns, .cost_usd]')\" = \"[91,4.5]\" ] || fail \"expected fred's turns and cost in the prompt\"\n+[ \"$(facts_given | jq -r '.failed_jobs[0].job')\" = test ] || fail \"expected the failed job in the prompt\"\n+expect_output \"Transcripts are under .sessions/ at the paths the facts list. Earlier lessons are the JSON files in .sessions/lessons/.\"\n+expect_output \"The open tickets are in .sessions/tickets.json.\"\n+expect_output \"The run's facts, which .sessions/facts.json also holds.\"\n+\n+scenario \"the prompt names a session over twice its agent's median turns, and compares no session that gave no cost\"\n+github; pr_facts\n+prompt\n+expect_status 0\n+expect_output '- **Unusual session:** `fred` took 91 turns and $4.50, more than twice the median of 45 turns over its 4 recorded sessions'\n+expect_no_output '`adam` took'\n+expect_no_output '`ryan`'\n+expect_call \"gh api repos/{owner}/{repo}/contents/measures.jsonl?ref=sessions\"\n+\n+scenario \"the prompt says no session was unusual when none was, and a session with no result lowers no median\"\n+github; pr_facts\n+# Fred's median is 45 over 30, 40, 50 and 85 turns, and would be 40 with a session of 0 turns.\n+jq '.agents[0].turns = 85 | .agents += [{role: \"fred\", file: \"issue-57/20261201T090000Z-fred-run0.json\", turns: 0, cost_usd: null}]' \\\n+  .sessions/facts.json > facts && mv facts .sessions/facts.json\n+prompt\n+expect_status 0\n+expect_output \"No session took more than twice its agent's median turns or was cut short at its turn limit.\"\n+expect_no_output \"Unusual session\"\n+\n+scenario \"the retro goes on, its prompt saying the unusual sessions are not known, when the record cannot be downloaded\"\n+github; pr_facts\n+echo yes > \"$T/fail\"\n+prompt\n+expect_status 0\n+expect_output \"Could not download measures.jsonl from the sessions branch, so whether the sessions of pull request #72 were unusual is not known.\"\n+expect_no_output \"No session took more\"\n+[ \"$(facts_given | jq -r .pr)\" = 72 ] || fail \"expected the facts in the prompt still\"\n+\n+scenario \"the facts of a failed run with no pull request hold its failed step and log, and are compared with no record\"\n+github; run_facts\n+rm -f .sessions/tickets.json\n+prompt \"the failed workflow run 900\"\n+expect_status 0\n+[ \"$(facts_given | jq -r '.failed[0] | \"\\(.step): \\(.log)\"')\" = \"Install the tools: npm ERR! 404 Not Found\" ] || fail \"expected the failed step and its log in the prompt\"\n+[ \"$(sed -n 3p <<<\"$out\")\" = \"The open tickets could not be listed.\" ] || fail \"expected the third line to say the open tickets could not be listed\"\n+[ \"$(sed -n 4p <<<\"$out\")\" = \"The run's facts, which .sessions/facts.json also holds.\" ] || fail \"expected no line on unusual sessions before the facts\"\n+expect_no_call \"gh\"\n+\n+scenario \"a log that holds the step output's end line stays inside the prompt the workflow's step writes\"\n+github; run_facts $'first line\\nEND-OF-THE-RETRO-PROMPT\\nlast line'\n+mkdir -p .tinyfactory && ln -s \"$scripts\" .tinyfactory/scripts\n+: > \"$T/output\"\n+run env GH_TOKEN=workflow-token SUBJECT=\"the failed workflow run 900\" RUNNER_TEMP=\"$T/tmp\" GITHUB_OUTPUT=\"$T/output\" \\\n+  bash -e -o pipefail -c \"$(commands \"$(step retro retro \"Write the retro's prompt\")\")\"\n+expect_status 0\n+# Read as GitHub reads a multi-line output: from the line after `name<<END` to the line that is END.\n+given=$(awk 'index($0, \"text<<\") == 1 { end = substr($0, 7); on = 1; next } on && $0 == end { exit } on' \"$T/output\")\n+[ \"$(tail -n 1 <<<\"$given\" | jq -r '.failed[0].log')\" = $'first line\\nEND-OF-THE-RETRO-PROMPT\\nlast line' ] \\\n+  || fail \"expected the whole log in the prompt, found: $given\"\n+grep -q \"^Read .claude/skills/retro/SKILL.md and follow it for the failed workflow run 900 in this repository.$\" <<<\"$given\" \\\n+  || fail \"expected the prompt to begin with the retro's subject, found: $given\"\n+\n+scenario \"facts too long for the prompt leave out the steps' logs, which the facts file keeps\"\n+github; run_facts \"$(head -c 120000 /dev/zero | tr '\\0' x)\"\n+prompt \"the failed workflow run 900\"\n+expect_status 0\n+expect_output \"The steps' logs are left out here, to keep the prompt within what the action can pass; .sessions/facts.json holds them.\"\n+[ \"$(facts_given | jq -r '.failed[0] | \"\\(.step) \\(.log)\"')\" = \"Install the tools null\" ] || fail \"expected the failed step without its log, found: $(facts_given | head -c 300)\"\n+[ \"$(printf '%s' \"$out\" | wc -c)\" -lt 131072 ] || fail \"expected the prompt within 131072 bytes\"\n+\n+scenario \"a short log stays in the prompt\"\n+github; run_facts\n+prompt \"the failed workflow run 900\"\n+expect_no_output \"left out\"\n+\n+scenario \"stops with a message, and prints no prompt, when the facts cannot be read\"\n+github; mkdir -p .sessions; echo 'not json' > .sessions/facts.json\n+prompt\n+expect_failure\n+expect_output \".sessions/facts.json holds no facts that can be read, so the retro has no prompt.\"\n+expect_no_output \"Read .claude/skills/retro/SKILL.md\"\ndiff --git a/.tinyfactory/workflows/retro.yml b/.tinyfactory/workflows/retro.yml\nindex 82faf610..1d51ea3e 100644\n--- a/.tinyfactory/workflows/retro.yml\n+++ b/.tinyfactory/workflows/retro.yml\n@@ -153,8 +153,6 @@ jobs:\n             echo \"Give a pull request number or a workflow run id.\"; exit 1\n           fi\n           jq . .sessions/facts.json\n-          jq -r '\"sessions=\" + ([.agents[]? | select(.unreadable | not) | \"`\\(.role)` \\(.turns) turns, \" + (if .cost_usd == null then \"no cost given\" else \"$\\(.cost_usd * 100 | round / 100)\" end)] | join(\"; \") | if . == \"\" then \"none\" else . end)' \\\n-            .sessions/facts.json >> \"$GITHUB_OUTPUT\"\n \n       # The session may not list issues, and one read here costs nothing; without it the retro files as before.\n       # Before it, three retros in one night filed the same proposal (#196, #208, #214).\n@@ -168,6 +166,17 @@ jobs:\n             echo \"the open tickets could not be listed: the retro goes on without them\"\n           }\n \n+      # The facts are in the prompt, so the session spends no turn finding what happened.\n+      - name: Write the retro's prompt\n+        id: prompt\n+        if: steps.facts.outputs.go == 'true'\n+        env:\n+          GH_TOKEN: ${{ github.token }}\n+          SUBJECT: ${{ steps.facts.outputs.subject }}\n+        run: |\n+          .tinyfactory/scripts/retro-prompt.sh \"$SUBJECT\" .sessions > \"$RUNNER_TEMP/prompt.md\"\n+          { echo 'text<<END-OF-THE-RETRO-PROMPT'; cat \"$RUNNER_TEMP/prompt.md\"; echo END-OF-THE-RETRO-PROMPT; } >> \"$GITHUB_OUTPUT\"\n+\n       # The service that failed may still be down: three tries, alike but in name.\n       - name: Find the cause and write the lesson\n         id: first\n@@ -182,12 +191,7 @@ jobs:\n           # The scripts that start this do so with the workflow's own token, so the actor is a bot.\n           allowed_bots: \"*\"\n           settings: ${{ env.AGENT_SETTINGS }}\n-          prompt: |\n-            Read .claude/skills/retro/SKILL.md and follow it for ${{ steps.facts.outputs.subject }} in this repository.\n-            The facts are in .sessions/facts.json. Transcripts are under .sessions/ at the paths the facts list.\n-            Earlier lessons are the JSON files in .sessions/lessons/.\n-            The open tickets are in .sessions/tickets.json, unless they could not be listed.\n-            Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.\n+          prompt: ${{ steps.prompt.outputs.text }}\n           claude_args: |\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n             --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n@@ -212,12 +216,7 @@ jobs:\n             actions: read\n           allowed_bots: \"*\"\n           settings: ${{ env.AGENT_SETTINGS }}\n-          prompt: |\n-            Read .claude/skills/retro/SKILL.md and follow it for ${{ steps.facts.outputs.subject }} in this repository.\n-            The facts are in .sessions/facts.json. Transcripts are under .sessions/ at the paths the facts list.\n-            Earlier lessons are the JSON files in .sessions/lessons/.\n-            The open tickets are in .sessions/tickets.json, unless they could not be listed.\n-            Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.\n+          prompt: ${{ steps.prompt.outputs.text }}\n           claude_args: |\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n             --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n@@ -243,12 +242,7 @@ jobs:\n             actions: read",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "51ec3faa-f061-489d-8807-0fe94c06ab58",
+    "timestamp": "2026-12-01T22:44:26.050Z",
+    "tool_use_result": {
+      "stdout": "diff --git a/.claude/skills/retro/SKILL.md b/.claude/skills/retro/SKILL.md\nindex 8a64a360..5956f2d3 100644\n--- a/.claude/skills/retro/SKILL.md\n+++ b/.claude/skills/retro/SKILL.md\n@@ -9,14 +9,14 @@ Find the cause of the run's friction and write it down. Fix nothing and change n\n \n ## What you are given\n \n-- **The facts** as JSON, at the path the prompt gives. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n+- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or cut short at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n - **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n - **Earlier lessons**, one JSON file each, in the folder the prompt names.\n - `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n \n ## Steps\n \n-1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session with many more turns than its agent's usual may show an agent that lacked context.\n+1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session the prompt names as unusual may show an agent that lacked context.\n 2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n 3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n    - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\ndiff --git a/.tinyfactory/scripts/retro-prompt.sh b/.tinyfactory/scripts/retro-prompt.sh\nnew file mode 100755\nindex 00000000..0999c844\n--- /dev/null\n+++ b/.tinyfactory/scripts/retro-prompt.sh\n@@ -0,0 +1,49 @@\n+#!/usr/bin/env bash\n+# Prints a retro's prompt: what it is of, where its files are, which sessions were unusual and the run's facts.\n+# Usage: retro-prompt.sh <subject> <sessions-dir>\n+#        sessions-dir is a checkout of the sessions branch holding facts.json, as run-facts.sh printed it, and\n+#        tickets.json when the open tickets could be listed. For the facts of a pull request it names each session over\n+#        twice its agent's median turns or cut short at its turn limit (measures.sh unusual), which needs GH_TOKEN\n+#        (contents: read); when measures.jsonl cannot be downloaded, the prompt says so and the retro goes on.\n+set -euo pipefail\n+\n+script_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n+die() { echo \"$1\" >&2; exit 1; }\n+usage=\"Usage: retro-prompt.sh <subject> <sessions-dir>\"\n+subject=\"${1:?$usage}\"; sessions=\"${2:?$usage}\"\n+\n+facts=$(jq -ce 'select(type == \"object\")' \"$sessions/facts.json\" 2>/dev/null) \\\n+  || die \"$sessions/facts.json holds no facts that can be read, so the retro has no prompt.\"\n+\n+unusual=\"\"\n+# measures.jsonl records a pull request's sessions, so only a pull request's are compared with it. A session with no cost,\n+# unreadable or ended with no result, is left out, as ticket-cost.sh leaves it out of the record.\n+if jq -e '(.pr | type) == \"number\" and any(.agents[]?; .cost_usd != null)' <<<\"$facts\" >/dev/null; then\n+  if found=$(jq -c '.agents |= map(select(.cost_usd != null))' <<<\"$facts\" | \"$script_dir/measures.sh\" unusual 2>&1); then\n+    unusual=${found:-\"No session took more than twice its agent's median turns or was cut short at its turn limit.\"}\n+  else\n+    # measures.sh says what it could not read, and that the unusual sessions are not known.\n+    unusual=\"$found\"\n+    echo \"$found\" >&2\n+  fi\n+fi\n+\n+tickets=\"The open tickets could not be listed.\"\n+[ ! -f \"$sessions/tickets.json\" ] || tickets=\"The open tickets are in $sessions/tickets.json.\"\n+\n+# The action passes the prompt to its process in one environment variable, which Linux caps at 131072 bytes.\n+logs=\"\"\n+if [ \"$(printf '%s' \"$facts\" | wc -c)\" -gt 100000 ]; then\n+  facts=$(jq -c 'del(.failed[]?.log, .changed_steps[]?.log)' <<<\"$facts\")\n+  logs=\" The steps' logs are left out here, to keep the prompt within what the action can pass; $sessions/facts.json holds them.\"\n+fi\n+\n+# The facts are one line of JSON, so no log in them can end the prompt's multi-line step output early.\n+cat <<EOF\n+Read .claude/skills/retro/SKILL.md and follow it for $subject in this repository.\n+Transcripts are under $sessions/ at the paths the facts list. Earlier lessons are the JSON files in $sessions/lessons/.\n+$tickets\n+${unusual:+$unusual\n+}The run's facts, which $sessions/facts.json also holds.$logs\n+$facts\n+EOF\ndiff --git a/.tinyfactory/tests/file-proposal.test.sh b/.tinyfactory/tests/file-proposal.test.sh\nindex 43dc4103..949c1c65 100644\n--- a/.tinyfactory/tests/file-proposal.test.sh\n+++ b/.tinyfactory/tests/file-proposal.test.sh\n@@ -482,17 +482,19 @@ run jq -e '(.required | index(\"held_by\") != null) and (.properties.held_by.type\n expect_status 0\n grep -qF '`held_by`' \"$skill\" || fail \"expected the skill to name \\`held_by\\`\"\n \n-scenario \"the workflow lists the open tickets before every try of the agent, tells each where, and goes on without them\"\n+scenario \"the workflow lists the open tickets before it writes the prompt every try is given, and goes on without them\"\n list=$(grep -n '.tinyfactory/scripts/open-issues.sh > .sessions/tickets.json' \"$workflow\" | cut -d: -f1)\n+prompt=$(grep -n '.tinyfactory/scripts/retro-prompt.sh' \"$workflow\" | head -n 1 | cut -d: -f1)\n first=$(grep -n 'uses: anthropics/claude-code-action' \"$workflow\" | head -n 1 | cut -d: -f1)\n-[ -n \"$list\" ] && [ -n \"$first\" ] || fail \"expected the workflow to list the open tickets and run the agent\"\n-[ \"${list:-0}\" -lt \"${first:-0}\" ] || fail \"expected the tickets listed before the agent runs\"\n+[ -n \"$list\" ] && [ -n \"$prompt\" ] && [ -n \"$first\" ] || fail \"expected the workflow to list the open tickets, write the prompt and run the agent\"\n+[ \"${list:-0}\" -lt \"${prompt:-0}\" ] && [ \"${prompt:-0}\" -lt \"${first:-0}\" ] || fail \"expected the tickets listed before the prompt is written, and that before the agent runs\"\n grep -qF '> .sessions/tickets.json || {' \"$workflow\" || fail \"expected a failed listing not to stop the retro\"\n grep -qF 'rm -f .sessions/tickets.json' \"$workflow\" || fail \"expected a failed listing to leave no file\"\n # The step that continues a session to rewrite its proposal is no try.\n tries=$(($(grep -c 'uses: anthropics/claude-code-action' \"$workflow\") - $(grep -c -- '--resume' \"$workflow\")))\n-prompted=$(grep -c 'The open tickets are in .sessions/tickets.json' \"$workflow\")\n-[ \"$tries\" = \"$prompted\" ] || fail \"expected each of the $tries tries to be told where the tickets are, and $prompted were\"\n+# shellcheck disable=SC2016\n+prompted=$(grep -cxF '          prompt: ${{ steps.prompt.outputs.text }}' \"$workflow\")\n+[ \"$tries\" = \"$prompted\" ] || fail \"expected each of the $tries tries to be given the prompt, and $prompted were\"\n \n scenario \"the workflow saves the lesson before it files, and files only through the script\"\n save=$(grep -n 'save-session.sh lesson' \"$workflow\" | cut -d: -f1)\ndiff --git a/.tinyfactory/tests/retro-prompt.test.sh b/.tinyfactory/tests/retro-prompt.test.sh\nnew file mode 100644\nindex 00000000..3f2fb1ad\n--- /dev/null\n+++ b/.tinyfactory/tests/retro-prompt.test.sh\n@@ -0,0 +1,128 @@\n+#!/usr/bin/env bash\n+# Tests for retro-prompt.sh, which writes a retro's prompt with the run's facts, and the step of retro.yml that runs it.\n+. \"$(dirname \"$0\")/helpers.sh\"\n+\n+workflows=\"$root/.tinyfactory/workflows\"\n+job() { awk -v job=\"  $2:\" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' \"$workflows/$1.yml\"; }\n+# step <workflow> <job> <name>: the step's lines, read from the source, so a change there fails here.\n+step() { job \"$1\" \"$2\" | awk -v first=\"      - name: $3\" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }\n+commands() { sed -n '/^        run: |$/,$p' <<<\"$1\" | sed '1d; s/^          //'; }\n+\n+# The facts of pull request #72: a build by fred of 91 turns, a review by adam of 12, a transcript that could not be\n+# read, a review by adam that ended with no result, and a failed ci job.\n+pr_facts() {\n+  mkdir -p .sessions\n+  jq -n '{pr: 72, issue: 57, title: \"feat: test\", outcome: \"merged\", fix_rounds: 1, owner_rounds: 0,\n+    failed_jobs: [{job: \"test\", times: 1}],\n+    agents: [{role: \"fred\", file: \"issue-57/20261201T100000Z-fred-run1.json\", turns: 91, cost_usd: 4.5, seconds: 1200, terminal_reason: \"completed\"},\n+             {role: \"adam\", file: \"pr-72/20261201T110000Z-adam-run2.json\", turns: 12, cost_usd: 0.75, seconds: 300, terminal_reason: \"completed\"},\n+             {role: \"ryan\", file: \"pr-72/20261201T110000Z-ryan-run2.json\", unreadable: true},\n+             {role: \"adam\", file: \"pr-72/20261201T120000Z-adam-run3.json\", turns: 0, cost_usd: null, seconds: 0, terminal_reason: null}],\n+    cost_usd: 5.25, turns: 103}' > .sessions/facts.json\n+  echo '[{\"number\":800,\"title\":\"Fix something\",\"labels\":[\"factory\"]}]' > .sessions/tickets.json\n+}\n+# The facts of failed workflow run 900, which no pull request had: its failed step, the end of that step's log and its one session.\n+run_facts() {\n+  mkdir -p .sessions\n+  jq -n --arg log \"${1:-npm ERR! 404 Not Found}\" '{run: 900, workflow: \"implement\", url: \"https://github.example/runs/900\", conclusion: \"failure\",\n+    pr: null, issue: 57, failed: [{job: \"implement\", step: \"Install the tools\", log: $log}], factory_failure: true,\n+    agents: [{role: \"fred\", file: \"issue-57/20261201T100000Z-fred-run900.json\", turns: 5, cost_usd: 0.2, seconds: 60}], cost_usd: 0.2, turns: 5}' > .sessions/facts.json\n+}\n+# The record holds fred's builds of 30, 40 and 50 turns and adam's review of 10.\n+github() {\n+  : > \"$T/fail\"\n+  for turns in 30 40 50; do jq -cn --argjson turns \"$turns\" '{pr: 1, agents: [{role: \"fred\", turns: $turns}, {role: \"adam\", turns: 10}]}'; done > \"$T/measures.jsonl\"\n+  stub gh '\n+    [ ! -s \"$T/fail\" ] || { echo \"gh: HTTP 502\" >&2; exit 1; }\n+    case \"$*\" in\n+      \"api repos/{owner}/{repo}/contents/measures.jsonl?ref=sessions -H Accept: application/vnd.github.raw\") cat \"$T/measures.jsonl\" ;;\n+      *) echo \"unexpected call: gh $*\" >&2; exit 1 ;;\n+    esac'\n+}\n+prompt() { run env GH_TOKEN=workflow-token \"$scripts/retro-prompt.sh\" \"${1:-pull request #72}\" .sessions; }\n+# The prompt's last line: the facts it holds.\n+facts_given() { tail -n 1 <<<\"$out\"; }\n+\n+scenario \"the prompt holds the run's facts: its sessions with their turns and cost, and the job that failed\"\n+github; pr_facts\n+prompt\n+expect_status 0\n+[ \"$(head -n 1 <<<\"$out\")\" = \"Read .claude/skills/retro/SKILL.md and follow it for pull request #72 in this repository.\" ] || fail \"expected the prompt to begin with the retro's subject\"\n+[ \"$(facts_given | jq -c .)\" = \"$(jq -c . .sessions/facts.json)\" ] || fail \"expected the prompt to end with the facts, found: $(facts_given)\"\n+[ \"$(facts_given | jq -c '[.agents[] | select(.role == \"fred\") | .turns, .cost_usd]')\" = \"[91,4.5]\" ] || fail \"expected fred's turns and cost in the prompt\"\n+[ \"$(facts_given | jq -r '.failed_jobs[0].job')\" = test ] || fail \"expected the failed job in the prompt\"\n+expect_output \"Transcripts are under .sessions/ at the paths the facts list. Earlier lessons are the JSON files in .sessions/lessons/.\"\n+expect_output \"The open tickets are in .sessions/tickets.json.\"\n+expect_output \"The run's facts, which .sessions/facts.json also holds.\"\n+\n+scenario \"the prompt names a session over twice its agent's median turns, and compares no session that gave no cost\"\n+github; pr_facts\n+prompt\n+expect_status 0\n+expect_output '- **Unusual session:** `fred` took 91 turns and $4.50, more than twice the median of 45 turns over its 4 recorded sessions'\n+expect_no_output '`adam` took'\n+expect_no_output '`ryan`'\n+expect_call \"gh api repos/{owner}/{repo}/contents/measures.jsonl?ref=sessions\"\n+\n+scenario \"the prompt says no session was unusual when none was, and a session with no result lowers no median\"\n+github; pr_facts\n+# Fred's median is 45 over 30, 40, 50 and 85 turns, and would be 40 with a session of 0 turns.\n+jq '.agents[0].turns = 85 | .agents += [{role: \"fred\", file: \"issue-57/20261201T090000Z-fred-run0.json\", turns: 0, cost_usd: null}]' \\\n+  .sessions/facts.json > facts && mv facts .sessions/facts.json\n+prompt\n+expect_status 0\n+expect_output \"No session took more than twice its agent's median turns or was cut short at its turn limit.\"\n+expect_no_output \"Unusual session\"\n+\n+scenario \"the retro goes on, its prompt saying the unusual sessions are not known, when the record cannot be downloaded\"\n+github; pr_facts\n+echo yes > \"$T/fail\"\n+prompt\n+expect_status 0\n+expect_output \"Could not download measures.jsonl from the sessions branch, so whether the sessions of pull request #72 were unusual is not known.\"\n+expect_no_output \"No session took more\"\n+[ \"$(facts_given | jq -r .pr)\" = 72 ] || fail \"expected the facts in the prompt still\"\n+\n+scenario \"the facts of a failed run with no pull request hold its failed step and log, and are compared with no record\"\n+github; run_facts\n+rm -f .sessions/tickets.json\n+prompt \"the failed workflow run 900\"\n+expect_status 0\n+[ \"$(facts_given | jq -r '.failed[0] | \"\\(.step): \\(.log)\"')\" = \"Install the tools: npm ERR! 404 Not Found\" ] || fail \"expected the failed step and its log in the prompt\"\n+[ \"$(sed -n 3p <<<\"$out\")\" = \"The open tickets could not be listed.\" ] || fail \"expected the third line to say the open tickets could not be listed\"\n+[ \"$(sed -n 4p <<<\"$out\")\" = \"The run's facts, which .sessions/facts.json also holds.\" ] || fail \"expected no line on unusual sessions before the facts\"\n+expect_no_call \"gh\"\n+\n+scenario \"a log that holds the step output's end line stays inside the prompt the workflow's step writes\"\n+github; run_facts $'first line\\nEND-OF-THE-RETRO-PROMPT\\nlast line'\n+mkdir -p .tinyfactory && ln -s \"$scripts\" .tinyfactory/scripts\n+: > \"$T/output\"\n+run env GH_TOKEN=workflow-token SUBJECT=\"the failed workflow run 900\" RUNNER_TEMP=\"$T/tmp\" GITHUB_OUTPUT=\"$T/output\" \\\n+  bash -e -o pipefail -c \"$(commands \"$(step retro retro \"Write the retro's prompt\")\")\"\n+expect_status 0\n+# Read as GitHub reads a multi-line output: from the line after `name<<END` to the line that is END.\n+given=$(awk 'index($0, \"text<<\") == 1 { end = substr($0, 7); on = 1; next } on && $0 == end { exit } on' \"$T/output\")\n+[ \"$(tail -n 1 <<<\"$given\" | jq -r '.failed[0].log')\" = $'first line\\nEND-OF-THE-RETRO-PROMPT\\nlast line' ] \\\n+  || fail \"expected the whole log in the prompt, found: $given\"\n+grep -q \"^Read .claude/skills/retro/SKILL.md and follow it for the failed workflow run 900 in this repository.$\" <<<\"$given\" \\\n+  || fail \"expected the prompt to begin with the retro's subject, found: $given\"\n+\n+scenario \"facts too long for the prompt leave out the steps' logs, which the facts file keeps\"\n+github; run_facts \"$(head -c 120000 /dev/zero | tr '\\0' x)\"\n+prompt \"the failed workflow run 900\"\n+expect_status 0\n+expect_output \"The steps' logs are left out here, to keep the prompt within what the action can pass; .sessions/facts.json holds them.\"\n+[ \"$(facts_given | jq -r '.failed[0] | \"\\(.step) \\(.log)\"')\" = \"Install the tools null\" ] || fail \"expected the failed step without its log, found: $(facts_given | head -c 300)\"\n+[ \"$(printf '%s' \"$out\" | wc -c)\" -lt 131072 ] || fail \"expected the prompt within 131072 bytes\"\n+\n+scenario \"a short log stays in the prompt\"\n+github; run_facts\n+prompt \"the failed workflow run 900\"\n+expect_no_output \"left out\"\n+\n+scenario \"stops with a message, and prints no prompt, when the facts cannot be read\"\n+github; mkdir -p .sessions; echo 'not json' > .sessions/facts.json\n+prompt\n+expect_failure\n+expect_output \".sessions/facts.json holds no facts that can be read, so the retro has no prompt.\"\n+expect_no_output \"Read .claude/skills/retro/SKILL.md\"\ndiff --git a/.tinyfactory/workflows/retro.yml b/.tinyfactory/workflows/retro.yml\nindex 82faf610..1d51ea3e 100644\n--- a/.tinyfactory/workflows/retro.yml\n+++ b/.tinyfactory/workflows/retro.yml\n@@ -153,8 +153,6 @@ jobs:\n             echo \"Give a pull request number or a workflow run id.\"; exit 1\n           fi\n           jq . .sessions/facts.json\n-          jq -r '\"sessions=\" + ([.agents[]? | select(.unreadable | not) | \"`\\(.role)` \\(.turns) turns, \" + (if .cost_usd == null then \"no cost given\" else \"$\\(.cost_usd * 100 | round / 100)\" end)] | join(\"; \") | if . == \"\" then \"none\" else . end)' \\\n-            .sessions/facts.json >> \"$GITHUB_OUTPUT\"\n \n       # The session may not list issues, and one read here costs nothing; without it the retro files as before.\n       # Before it, three retros in one night filed the same proposal (#196, #208, #214).\n@@ -168,6 +166,17 @@ jobs:\n             echo \"the open tickets could not be listed: the retro goes on without them\"\n           }\n \n+      # The facts are in the prompt, so the session spends no turn finding what happened.\n+      - name: Write the retro's prompt\n+        id: prompt\n+        if: steps.facts.outputs.go == 'true'\n+        env:\n+          GH_TOKEN: ${{ github.token }}\n+          SUBJECT: ${{ steps.facts.outputs.subject }}\n+        run: |\n+          .tinyfactory/scripts/retro-prompt.sh \"$SUBJECT\" .sessions > \"$RUNNER_TEMP/prompt.md\"\n+          { echo 'text<<END-OF-THE-RETRO-PROMPT'; cat \"$RUNNER_TEMP/prompt.md\"; echo END-OF-THE-RETRO-PROMPT; } >> \"$GITHUB_OUTPUT\"\n+\n       # The service that failed may still be down: three tries, alike but in name.\n       - name: Find the cause and write the lesson\n         id: first\n@@ -182,12 +191,7 @@ jobs:\n           # The scripts that start this do so with the workflow's own token, so the actor is a bot.\n           allowed_bots: \"*\"\n           settings: ${{ env.AGENT_SETTINGS }}\n-          prompt: |\n-            Read .claude/skills/retro/SKILL.md and follow it for ${{ steps.facts.outputs.subject }} in this repository.\n-            The facts are in .sessions/facts.json. Transcripts are under .sessions/ at the paths the facts list.\n-            Earlier lessons are the JSON files in .sessions/lessons/.\n-            The open tickets are in .sessions/tickets.json, unless they could not be listed.\n-            Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.\n+          prompt: ${{ steps.prompt.outputs.text }}\n           claude_args: |\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n             --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n@@ -212,12 +216,7 @@ jobs:\n             actions: read\n           allowed_bots: \"*\"\n           settings: ${{ env.AGENT_SETTINGS }}\n-          prompt: |\n-            Read .claude/skills/retro/SKILL.md and follow it for ${{ steps.facts.outputs.subject }} in this repository.\n-            The facts are in .sessions/facts.json. Transcripts are under .sessions/ at the paths the facts list.\n-            Earlier lessons are the JSON files in .sessions/lessons/.\n-            The open tickets are in .sessions/tickets.json, unless they could not be listed.\n-            Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.\n+          prompt: ${{ steps.prompt.outputs.text }}\n           claude_args: |\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n             --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n@@ -243,12 +242,7 @@ jobs:\n             actions: read",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01B9ULgjKTYLaNfc5sGdvtFc",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "a008a581-e71c-4a0c-ac6a-1b642de88942"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "fe9c5512-5dab-4785-86a4-56e3a86eeabe"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 361,
+    "estimated_tokens_delta": 211,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "f1f98353-8074-4730-8a3c-dfd821f0618e"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpGgrww2XLbH6c4GcjC",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSmwsKEAgUGAI4AUIIdGhpbmtpbmcSDNgyxgmXISYgfHTYABoMYMU/2t7ywuhniFMjIjAaASL/+j+IrD9xy4Fk11QtAFYHwKTaQ1KK3O9U0Xvb+yQAniE0oXcLiOBV3/KnRlwquAqHbtPvL5lDVma8h/TZWGSw/dvhmI23xGakXv46mLDElTOZn4bph2urS9WHbvozxGsenlkGEvE88NIrWiq6V5siKxW80CuxxyzLpybKYQXjBMGssszCTqu8R4/zoOPreon+B46FnsUxov/GH4MdgU+UqiKpDn7tDrtGvVQiDYICUBwpU0MDo4RWfNPHhQZEJ7bu5bPP1+nLY20ih4aLCrugHAwzoevauTGMR+gxh5mxxj4VN1WDCVYRkezwmdC1O8jxpR4PxIFynv6nmys4MvMlMvG4Mow/NVSGvb/xEqadlR2IcK1gB/9HW736r4k21ff9LpZdJsRGclw9SyrNeO7dMGWpsKjG6WOsoMB6Cr2RunZX2rwkk71KEZcRm2ULKq8SLc+5v2PoxlsFWwW+rM8qxOSgbaRX0URcm495hSIC/kRgWZ57xgh4HzkUFnCsnXpkABgmMQy4xLXUUCFIlwPW/0ZiUoA/+4EkRC+NsaA2M+aGcJaETLkm5pNm4I2O2HtLB7tndV2+r7JH+qIZVnQd5fGHrlEqVQBQHctTPCknD6jnyVkboGG+CGTphSV/tE/gpLKPYPkRm3GpjhzmAfbqG4vvLUpBD2qFn5SsTR1EQcVY032ggSC6e3lBoOlwjeXQsI9XliGuQHfOreBytKTYCermGN5tCF8ppjmqMhmG/5ZN2yQDqSk4SPHZ2V/EEFa19MrnfMay92Brxl6defose8h/pklXgrVZARCSFuP+nOy/bjKBANM0PMRK/m25ImE1j8Qo7yotZrb7z2BL3TK1J8Zn2jONL9a8ynQjyqhOxPdLflgBX5nKC/XRWZ4ucLmiogehu3dvgrxiFPV3h2hkzlVwG1TSTAv+4OF0+JExEDN9/pIr/48ITwxW0urukjhlNUc+MCb+4xwhNCk9UgxFNX8HE8BwSInbVadbKRQfIK9P8rD5y6K35eVRQtAoq7dVFukIQSotC+0eqTeB8xjjPSYUmWcyPHcfBplSgvXD/ElJa2Q0yCHRIy6BngobuYrt2XqDAiAIpmZxBGKESZWUmE8vHWh7d/JCXMTjqfeDme8CG7WWMJ4Vue5HG7AewyhRHy0Fyl62jnkOH10PoL7OHBIRS/pilGHiXxPWln/pToG3exyShnSsVauLZ7th5LFsS8rW3mzidpETSJAH8nEojOb9rIg4RcsHX90j1CvbcZ+MVvRvAQE1KeuFcaVr2DQl60FE/NJQTnTA+P+YlxugTNRlDJrQZszFZpp38Sc/uI8d9ecQuldbcRElyYWflGnhwBHLVLPR69/5vlG7ZwWCU80XVobM06MAk1FUQ9uvDgeJ2lz2NGooqIJM9ctzEwwMQKxqyWkVzPMZ9o6YNmOZ1uXKWbNyC6Fe/7YFSq8DVOwkUeOlcdR4WDeMA7zY3kqzrPEgBRiNT0NRUqH+g+2DKO/2ndtjw4K3/rAYLoayuCwjbnDWldOsqddpXCG/svRetWGIuRJVM/EE3iLJUJ1LQyAA5mXggohUI1WOvl8pux7wYHTgRXSmNbFBt0mMEyn+S9189LtnkxOC8H6auDhH2rE4JJn4cWhTYbcPMvSHx0dEYISDcf2pz/Mr++y/Eb2/7qRSuBARraQIeerpT8jLAZvo5VtpT7mVNvzkGja+7SLyBz/JHEuEKcOP/fOsckpdnSHxVdkvWOQvKb5q2HcIpYxFfryJAilMRjxV9BemVrqlk+zAtu8FuxWdeqn9nFFRmD1ct/atKlEdwz6lq7v8I3+fvjjSxhY9yaEfH9viKSQMdxQFeWA6GAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 9483,
+        "cache_read_input_tokens": 27715,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 9483
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "0975f59c-d1ad-4641-b456-0f98af4aff35",
+    "timestamp": "2026-12-01T22:44:29.711Z",
+    "request_id": "req_011ChbpGgin2mDg1hqsofpad",
+    "thinking_duration_ms": 1943,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpGgrww2XLbH6c4GcjC",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01YFFF793UnjEEkPKwNRCRnT",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/pr-921 && f=20261201T223224Z-retro-run46760445380.json; jq -r 'type' $f; jq -c '.[0:3] | map(del(.tools?, .mcp_servers?, .slash_commands?, .agents?, .skills?, .plugins?))' $f | head -c 4000",
+            "description": "Inspect the start of the retro transcript"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 9483,
+        "cache_read_input_tokens": 27715,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 9483
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "ae113627-e46e-4247-991e-a2b3319a3aa3",
+    "timestamp": "2026-12-01T22:44:31.315Z",
+    "request_id": "req_011ChbpGgin2mDg1hqsofpad",
+    "wire_tool_inputs": {
+      "toolu_01YFFF793UnjEEkPKwNRCRnT": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/pr-921 && f=20261201T223224Z-retro-run46760445380.json; jq -r 'type' $f; jq -c '.[0:3] | map(del(.tools?, .mcp_servers?, .slash_commands?, .agents?, .skills?, .plugins?))' $f | head -c 4000",
+        "description": "Inspect the start of the retro transcript"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01YFFF793UnjEEkPKwNRCRnT",
+    "decision_reason_type": "other",
+    "decision_reason": "A variable in this command can't be checked before it runs",
+    "message": "A variable in this command can't be checked before it runs",
+    "uuid": "1c58b5b6-d16d-4d55-9a4e-0fd60a8f1cb4",
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "A variable in this command can't be checked before it runs",
+          "is_error": true,
+          "tool_use_id": "toolu_01YFFF793UnjEEkPKwNRCRnT"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "b91ef6d3-8c84-428a-bc33-dc36fb9dcf41",
+    "timestamp": "2026-12-01T22:44:31.323Z",
+    "tool_use_result": "Error: A variable in this command can't be checked before it runs",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01YFFF793UnjEEkPKwNRCRnT",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpH5Szz1CUvZMMw8K6y",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_019NSfDvVnLfGaiZ8NXX5sLK",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/pr-921 && jq -c '.[0:3] | map(del(.tools?, .mcp_servers?, .slash_commands?, .agents?, .skills?, .plugins?))' 20261201T223224Z-retro-run46760445380.json | head -c 4000",
+            "description": "Inspect the start of the retro transcript"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 465,
+        "cache_read_input_tokens": 37198,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 465
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "49c082fe-6499-4555-b50a-e1aa35823f9a",
+    "timestamp": "2026-12-01T22:44:33.994Z",
+    "request_id": "req_011ChbpH5K5SVQ1xk1p1wDVS",
+    "wire_tool_inputs": {
+      "toolu_019NSfDvVnLfGaiZ8NXX5sLK": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/pr-921 && jq -c '.[0:3] | map(del(.tools?, .mcp_servers?, .slash_commands?, .agents?, .skills?, .plugins?))' 20261201T223224Z-retro-run46760445380.json | head -c 4000",
+        "description": "Inspect the start of the retro transcript"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_019NSfDvVnLfGaiZ8NXX5sLK",
+          "type": "tool_result",
+          "content": "[{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"/home/runner/work/tinyfactory/tinyfactory\",\"session_id\":\"6c949747-f2a4-48c4-8858-1f0d1d917930\",\"model\":\"claude-opus-5-5\",\"permissionMode\":\"default\",\"terminal_slash_commands\":[\"doctor\",\"color\",\"focus\",\"reload-plugins\"],\"apiKeySource\":\"none\",\"claude_code_version\":\"2.1.330\",\"output_style\":\"default\",\"capabilities\":[\"interrupt_receipt_v1\",\"interrupt_cancel_queued_v1\",\"interrupt_send_now_v1\",\"interrupt_requeue_taken_v1\",\"msg_lifecycle_v1\",\"request_marker_lists_v1\",\"ask_user_question_unanswered_v1\",\"lifecycle_wakeup_source_v1\",\"sdk_mcp_tools_list_changed\",\"sdk_mcp_manifests\",\"mcp_read_resource_v1\",\"mcp_tool_ui_meta_v1\",\"ui_surface_v1\",\"mcp_call_result_not_for_model_v1\",\"mcp_call_check_permissions_v1\",\"voice_call_talk_line_v1\",\"withdrawn_files_note_v2\",\"withdrawn_tools_v1\",\"ui_pane_widget_v1\",\"reload_plugins_refuse_if_busy_v1\",\"get_usage_detached_v1\",\"silent_resend_files_v1\"],\"analytics_disabled\":false,\"product_feedback_disabled\":false,\"served_by_anthropic\":true,\"uuid\":\"802cad39-3dd5-4a90-9dc2-6b4ff8eec610\",\"original_cwd\":\"/home/runner/work/tinyfactory/tinyfactory\",\"additional_directories\":[],\"messaging_socket_path\":\"/run/user/1001/cc-socks/2748.sock\",\"fast_mode_state\":\"off\",\"fast_mode_disabled_reason\":\"sdk_opt_in_required\",\"per_turn_effort_active\":true,\"ultrathink_available\":false,\"ultrathink_typed_raises\":false,\"view_mode\":\"default\"},{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5-5\",\"id\":\"msg_011ChboF7ZaUjbisxA7aVmny\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01D7eBqc4EmQyPuxCk5oRQeW\",\"name\":\"Read\",\"input\":{\"file_path\":\"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md\"},\"caller\":{\"type\":\"direct\"}}],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":6319,\"cache_read_input_tokens\":6273,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":6319},\"output_tokens\":16,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"input_transformations\":[],\"diagnostics\":null,\"context_management\":null},\"parent_tool_use_id\":null,\"session_id\":\"6c949747-f2a4-48c4-8858-1f0d1d917930\",\"uuid\":\"cfebcdfd-e821-4b06-94d9-cb983f877fd1\",\"timestamp\":\"2026-12-01T22:31:00.109Z\",\"request_id\":\"req_011ChboF7Nv1szQEK8cTguZY\",\"wire_tool_inputs\":{\"toolu_01D7eBqc4EmQyPuxCk5oRQeW\":{\"file_path\":\"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md\"}}},{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01D7eBqc4EmQyPuxCk5oRQeW\",\"type\":\"tool_result\",\"content\":\"1\\t---\\n2\\tname: retro\\n3\\tdescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\\n4\\t---\\n5\\t\\n6\\t# Retro\\n7\\t\\n8\\tFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\\n9\\t\\n10\\t## What you are given\\n11\\t\\n12\\t- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or cut short at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their \\\"Request changes\\\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\\n13\\t- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\\n14\\t- **Earlier lessons**, one JSON file each, in the folder the prompt names.\\n15\\t- `.tinyfactory/scripts/thread.sh <n>`,",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "8245b488-41fe-4905-8019-94eec491e5ff",
+    "timestamp": "2026-12-01T22:44:34.026Z",
+    "tool_use_result": {
+      "stdout": "[{\"type\":\"system\",\"subtype\":\"init\",\"cwd\":\"/home/runner/work/tinyfactory/tinyfactory\",\"session_id\":\"6c949747-f2a4-48c4-8858-1f0d1d917930\",\"model\":\"claude-opus-5-5\",\"permissionMode\":\"default\",\"terminal_slash_commands\":[\"doctor\",\"color\",\"focus\",\"reload-plugins\"],\"apiKeySource\":\"none\",\"claude_code_version\":\"2.1.330\",\"output_style\":\"default\",\"capabilities\":[\"interrupt_receipt_v1\",\"interrupt_cancel_queued_v1\",\"interrupt_send_now_v1\",\"interrupt_requeue_taken_v1\",\"msg_lifecycle_v1\",\"request_marker_lists_v1\",\"ask_user_question_unanswered_v1\",\"lifecycle_wakeup_source_v1\",\"sdk_mcp_tools_list_changed\",\"sdk_mcp_manifests\",\"mcp_read_resource_v1\",\"mcp_tool_ui_meta_v1\",\"ui_surface_v1\",\"mcp_call_result_not_for_model_v1\",\"mcp_call_check_permissions_v1\",\"voice_call_talk_line_v1\",\"withdrawn_files_note_v2\",\"withdrawn_tools_v1\",\"ui_pane_widget_v1\",\"reload_plugins_refuse_if_busy_v1\",\"get_usage_detached_v1\",\"silent_resend_files_v1\"],\"analytics_disabled\":false,\"product_feedback_disabled\":false,\"served_by_anthropic\":true,\"uuid\":\"802cad39-3dd5-4a90-9dc2-6b4ff8eec610\",\"original_cwd\":\"/home/runner/work/tinyfactory/tinyfactory\",\"additional_directories\":[],\"messaging_socket_path\":\"/run/user/1001/cc-socks/2748.sock\",\"fast_mode_state\":\"off\",\"fast_mode_disabled_reason\":\"sdk_opt_in_required\",\"per_turn_effort_active\":true,\"ultrathink_available\":false,\"ultrathink_typed_raises\":false,\"view_mode\":\"default\"},{\"type\":\"assistant\",\"message\":{\"model\":\"claude-opus-5-5\",\"id\":\"msg_011ChboF7ZaUjbisxA7aVmny\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[{\"type\":\"tool_use\",\"id\":\"toolu_01D7eBqc4EmQyPuxCk5oRQeW\",\"name\":\"Read\",\"input\":{\"file_path\":\"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md\"},\"caller\":{\"type\":\"direct\"}}],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":2,\"cache_creation_input_tokens\":6319,\"cache_read_input_tokens\":6273,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":6319},\"output_tokens\":16,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"input_transformations\":[],\"diagnostics\":null,\"context_management\":null},\"parent_tool_use_id\":null,\"session_id\":\"6c949747-f2a4-48c4-8858-1f0d1d917930\",\"uuid\":\"cfebcdfd-e821-4b06-94d9-cb983f877fd1\",\"timestamp\":\"2026-12-01T22:31:00.109Z\",\"request_id\":\"req_011ChboF7Nv1szQEK8cTguZY\",\"wire_tool_inputs\":{\"toolu_01D7eBqc4EmQyPuxCk5oRQeW\":{\"file_path\":\"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md\"}}},{\"type\":\"user\",\"message\":{\"role\":\"user\",\"content\":[{\"tool_use_id\":\"toolu_01D7eBqc4EmQyPuxCk5oRQeW\",\"type\":\"tool_result\",\"content\":\"1\\t---\\n2\\tname: retro\\n3\\tdescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\\n4\\t---\\n5\\t\\n6\\t# Retro\\n7\\t\\n8\\tFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\\n9\\t\\n10\\t## What you are given\\n11\\t\\n12\\t- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or cut short at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their \\\"Request changes\\\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\\n13\\t- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\\n14\\t- **Earlier lessons**, one JSON file each, in the folder the prompt names.\\n15\\t- `.tinyfactory/scripts/thread.sh <n>`,",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_019NSfDvVnLfGaiZ8NXX5sLK",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpHGz3jPqgVDJt3r3nR",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS+gYKEAgUGAI4AUIIdGhpbmtpbmcSDBScMEzjvga2MFnzlRoM8lhvndQZ4CoTH5H9IjB8CtreSd4j3kJ5LdO/5PBi292WfqKTLVKEIJ7JpuGU18nvXjxA8nWZ0DcPX5LkPboqlwYeYRHj1YDz4j9Sw077FxpqG5sbBbtg6tj4wTDxhnegZowc18uH+qfKS5rz+gGC3l8rvnHAYGWWzgtjPOP7XHwUQPg+ldMcWlsf+uPF0mVazYQ1F/7LJttKrOhJYap4610u3AP12fssgpyqOvv7q6fXe1fiUqF92+wVI3rYd5tz4SxxA/7ldgosUM6MFrxY0DZMM03JpjMMsA1qeq8rZNVRPiqXYT2C+40oBLrhZLfyXmEjAlmO0TJZWuj7mhoMbpbb+MNKCEtTC7dyHMPY0kfmVSRSgSzzSEeGPe/hVNPSYdryaNOWqYgcU6JH2rD2tqNRGsU5nl/FPYbGm9LHIZLSFfJqBSMi7J2ESvu9Nvqsn+kLC88Ne4uPH73UetJFImVqiAmb5G5zI1gbv+oNC02MR9Ioe91jh9R/3zn8Vff/BSqiTsKhdZpRNvoMv6KR1+8AVco5vv5Rjhtx8FFbHLmvdQnvyPgvoEpqgci5zxJPB1bsM6h4lwahW272dYp3ul1QaHSvXs4FVSf/EOgtZGfkKnVzn2oKZKPtwnm4X+ObwlfvhhGDZfziucoN7cRaYlfsgICh7AKxFe2euAJmB0+++Vda/j3P2uDJ93mzyf/nSdwTQh+kgQPbehlPnfCX3nXCkCipLi/wIIHJH6+CtpQgYm+teeyXMwAZo5TZR9NGsx+acolGv1Rbl8javPZMHPh4AoiWN6Kj8VxR9bcwP83uorlzGrTsFciC7feXSHCZprD9eC6yn1wN/VWMhR88QPaR4A40QIMV1hmrsdDALsS8pQbgnfRPslILD+n38YwfxbluuhnZYre6WfrQsHh74s3tisjdo33ZSlGZeWvoVWBFuV9UqhEihndBBwyPyaX1mdCKHFf/hRNmNNFUFN1OPqwCbpADYxJCxET9gPB9nLv9xMMjVfxNI3YbeSlR6NGuWOoYNynwbhHt/GRaBmYd43ai2t6DbiPWgkyeJefPnEgpfk3be9BfkXy3z3P18KWXaN0389PM76TRPCIKLn3BZAhAx73Tm+hMqUhzpe960KjeKo+w2aTpDRgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2142,
+        "cache_read_input_tokens": 37663,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2142
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "2c6364a3-c458-4d74-b143-5ef310a34868",
+    "timestamp": "2026-12-01T22:44:36.629Z",
+    "request_id": "req_011ChbpHGrMFKHixf8pN2BX1",
+    "thinking_duration_ms": 1185,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpHGz3jPqgVDJt3r3nR",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "I'm checking whether the retro in run 46760445380 actually got the facts in its prompt."
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2142,
+        "cache_read_input_tokens": 37663,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2142
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "5b8d508f-e6a6-4bf1-83b9-90c90eb3eebf",
+    "timestamp": "2026-12-01T22:44:36.630Z",
+    "request_id": "req_011ChbpHGrMFKHixf8pN2BX1"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpHGz3jPqgVDJt3r3nR",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01VE7CZBCBBLT7TzAAS2gSri",
+          "name": "Bash",
+          "input": {
+            "command": "jq -r '.[] | select(.type==\"assistant\") | .message.content[]? | select(.type==\"tool_use\") | \"\\(.name) \\(.input|tostring|.[0:200])\"' 20261201T223224Z-retro-run46760445380.json",
+            "description": "List the retro session's tool calls"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2142,
+        "cache_read_input_tokens": 37663,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2142
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "54b71c25-f1b2-4004-ae96-e2f31bba777e",
+    "timestamp": "2026-12-01T22:44:37.340Z",
+    "request_id": "req_011ChbpHGrMFKHixf8pN2BX1",
+    "wire_tool_inputs": {
+      "toolu_01VE7CZBCBBLT7TzAAS2gSri": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/pr-921 && jq -r '.[] | select(.type==\"assistant\") | .message.content[]? | select(.type==\"tool_use\") | \"\\(.name) \\(.input|tostring|.[0:200])\"' 20261201T223224Z-retro-run46760445380.json",
+        "description": "List the retro session's tool calls"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01VE7CZBCBBLT7TzAAS2gSri": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-921"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01VE7CZBCBBLT7TzAAS2gSri",
+          "type": "tool_result",
+          "content": "Read {\"file_path\":\"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md\"}\nBash {\"command\":\"cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls -R | head -50 && cat tickets.json | head -c 4000\",\"description\":\"List session files and open tickets\"}\nBash {\"command\":\"ls pr-921; f=pr-921/20261201T222519Z-review-run46758902080.json; wc -c $f; head -c 1500 $f; echo; python3 -I -c \\\"\\nimport json,sys\\nd=json.load(open('$f'))\\nprint(type(d), (list(d.keys())\nBash {\"command\":\"ls pr-921 && wc -c pr-921/20261201T222519Z-review-run46758902080.json && head -c 1500 pr-921/20261201T222519Z-review-run46758902080.json\",\"description\":\"Inspect review transcript\"}\nBash {\"command\":\"jq -r '.[] | select(.type==\\\"assistant\\\") | .message.content[] | if .type==\\\"tool_use\\\" then \\\"TOOL: \\\" + (.input|tostring|.[0:300]) elif .type==\\\"text\\\" then \\\"TEXT: \\\" + (.text|.[0:400])\nBash {\"command\":\"jq -r '.[] | select(.type==\\\"assistant\\\") | .message.content[] | select(.type==\\\"tool_use\\\" and .name==\\\"StructuredOutput\\\") | .input' pr-921/20261201T222519Z-review-run46758902080.json; j\nBash {\"command\":\"ls lessons | wc -l; grep -l -i \\\"review\\\" lessons/*.json | xargs grep -l -i \\\"unusual\\\\|turns\\\" | head -30\",\"description\":\"Find earlier lessons about unusual review sessions\"}\nBash {\"command\":\"for f in lessons/*.json; do jq -r --arg f \\\"$f\\\" 'select((.summary // \\\"\\\" | test(\\\"review\\\";\\\"i\\\")) and ((.summary // \\\"\\\")+(.detail // \\\"\\\") | test(\\\"unusual|turns|median\\\";\\\"i\\\"))) | \\\"\nBash {\"command\":\"cd /home/runner/work/tinyfactory/tinyfactory/.sessions/lessons && jq -r 'select(((.summary // \\\"\\\")+(.detail // \\\"\\\")) | test(\\\"review\\\";\\\"i\\\")) | select(((.summary // \\\"\\\")+(.detail // \\\"\nGrep {\"pattern\":\"\\\"summary\\\": \\\"[^\\\"]*review[^\\\"]*(turn|median|unusual|webfetch|fetch|document)[^\\\"]*\\\"\",\"path\":\"/home/runner/work/tinyfactory/tinyfactory/.sessions/lessons\",\"output_mode\":\"content\",\"-i\":tr\nBash {\"command\":\"jq -r '[.[] | select(.type==\\\"user\\\")][0].message.content | if type==\\\"string\\\" then . else (.[0].text // .[0].content|tostring) end' pr-921/20261201T222519Z-review-run46758902080.json | h\nBash {\"command\":\"jq -r '.[0:4][] | .type + \\\" \\\" + (.subtype // \\\"\\\") + \\\" \\\" + (tostring|.[0:200])' pr-921/20261201T222519Z-review-run46758902080.json | cut -c1-300; jq -r '.[] | select(.type==\\\"result\\\")\nBash {\"command\":\"jq -r '.[] | select(.type==\\\"user\\\") | .message.content | if type==\\\"array\\\" then .[] | select(.type==\\\"tool_result\\\") | (.content|tostring|.[0:700]) else empty end' pr-921/20261201T222519\nBash {\"command\":\"git -C /home/runner/work/tinyfactory/tinyfactory log --oneline -4; git -C /home/runner/work/tinyfactory/tinyfactory log --stat -1 --grep=\\\"#921\\\" | head -30\",\"description\":\"Show the merged\nBash {\"command\":\"git -C /home/runner/work/tinyfactory/tinyfactory log --stat -3\",\"description\":\"Show the last three commits with file stats\"}\nBash {\"command\":\"/home/runner/work/tinyfactory/tinyfactory/.tinyfactory/scripts/thread.sh 921 | head -60\",\"description\":\"Read the pull request's text and comments\"}\nBash {\"command\":\"/home/runner/work/tinyfactory/tinyfactory/.tinyfactory/scripts/thread.sh 921\",\"description\":\"Read the pull request's text and comments\"}\nGrep {\"pattern\":\"inputs\\\\.prompt|100,000|100000|ARG_MAX|131072\",\"path\":\"/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-921/20261201T222519Z-review-run46758902080.json\",\"output_mode\":\"content\",\"head\nBash {\"command\":\"jq -r '.[] | select(.type==\\\"user\\\") | .message.content | if type==\\\"array\\\" then .[] | select(.type==\\\"tool_result\\\") | (.content|tostring) else empty end' pr-921/20261201T222519Z-review-\nStructuredOutput {\"summary\":\"Nothing to change: the 22-turn, $1.17 review of #921 was spent on checks worth doing. It confirmed that the retro prompt's 100,000-byte cap fits under Linux's 131,072-byte limit on an envi",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "009253b1-a4d0-49c0-9577-73e791769875",
+    "timestamp": "2026-12-01T22:44:37.370Z",
+    "tool_use_result": {
+      "stdout": "Read {\"file_path\":\"/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md\"}\nBash {\"command\":\"cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls -R | head -50 && cat tickets.json | head -c 4000\",\"description\":\"List session files and open tickets\"}\nBash {\"command\":\"ls pr-921; f=pr-921/20261201T222519Z-review-run46758902080.json; wc -c $f; head -c 1500 $f; echo; python3 -I -c \\\"\\nimport json,sys\\nd=json.load(open('$f'))\\nprint(type(d), (list(d.keys())\nBash {\"command\":\"ls pr-921 && wc -c pr-921/20261201T222519Z-review-run46758902080.json && head -c 1500 pr-921/20261201T222519Z-review-run46758902080.json\",\"description\":\"Inspect review transcript\"}\nBash {\"command\":\"jq -r '.[] | select(.type==\\\"assistant\\\") | .message.content[] | if .type==\\\"tool_use\\\" then \\\"TOOL: \\\" + (.input|tostring|.[0:300]) elif .type==\\\"text\\\" then \\\"TEXT: \\\" + (.text|.[0:400])\nBash {\"command\":\"jq -r '.[] | select(.type==\\\"assistant\\\") | .message.content[] | select(.type==\\\"tool_use\\\" and .name==\\\"StructuredOutput\\\") | .input' pr-921/20261201T222519Z-review-run46758902080.json; j\nBash {\"command\":\"ls lessons | wc -l; grep -l -i \\\"review\\\" lessons/*.json | xargs grep -l -i \\\"unusual\\\\|turns\\\" | head -30\",\"description\":\"Find earlier lessons about unusual review sessions\"}\nBash {\"command\":\"for f in lessons/*.json; do jq -r --arg f \\\"$f\\\" 'select((.summary // \\\"\\\" | test(\\\"review\\\";\\\"i\\\")) and ((.summary // \\\"\\\")+(.detail // \\\"\\\") | test(\\\"unusual|turns|median\\\";\\\"i\\\"))) | \\\"\nBash {\"command\":\"cd /home/runner/work/tinyfactory/tinyfactory/.sessions/lessons && jq -r 'select(((.summary // \\\"\\\")+(.detail // \\\"\\\")) | test(\\\"review\\\";\\\"i\\\")) | select(((.summary // \\\"\\\")+(.detail // \\\"\nGrep {\"pattern\":\"\\\"summary\\\": \\\"[^\\\"]*review[^\\\"]*(turn|median|unusual|webfetch|fetch|document)[^\\\"]*\\\"\",\"path\":\"/home/runner/work/tinyfactory/tinyfactory/.sessions/lessons\",\"output_mode\":\"content\",\"-i\":tr\nBash {\"command\":\"jq -r '[.[] | select(.type==\\\"user\\\")][0].message.content | if type==\\\"string\\\" then . else (.[0].text // .[0].content|tostring) end' pr-921/20261201T222519Z-review-run46758902080.json | h\nBash {\"command\":\"jq -r '.[0:4][] | .type + \\\" \\\" + (.subtype // \\\"\\\") + \\\" \\\" + (tostring|.[0:200])' pr-921/20261201T222519Z-review-run46758902080.json | cut -c1-300; jq -r '.[] | select(.type==\\\"result\\\")\nBash {\"command\":\"jq -r '.[] | select(.type==\\\"user\\\") | .message.content | if type==\\\"array\\\" then .[] | select(.type==\\\"tool_result\\\") | (.content|tostring|.[0:700]) else empty end' pr-921/20261201T222519\nBash {\"command\":\"git -C /home/runner/work/tinyfactory/tinyfactory log --oneline -4; git -C /home/runner/work/tinyfactory/tinyfactory log --stat -1 --grep=\\\"#921\\\" | head -30\",\"description\":\"Show the merged\nBash {\"command\":\"git -C /home/runner/work/tinyfactory/tinyfactory log --stat -3\",\"description\":\"Show the last three commits with file stats\"}\nBash {\"command\":\"/home/runner/work/tinyfactory/tinyfactory/.tinyfactory/scripts/thread.sh 921 | head -60\",\"description\":\"Read the pull request's text and comments\"}\nBash {\"command\":\"/home/runner/work/tinyfactory/tinyfactory/.tinyfactory/scripts/thread.sh 921\",\"description\":\"Read the pull request's text and comments\"}\nGrep {\"pattern\":\"inputs\\\\.prompt|100,000|100000|ARG_MAX|131072\",\"path\":\"/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-921/20261201T222519Z-review-run46758902080.json\",\"output_mode\":\"content\",\"head\nBash {\"command\":\"jq -r '.[] | select(.type==\\\"user\\\") | .message.content | if type==\\\"array\\\" then .[] | select(.type==\\\"tool_result\\\") | (.content|tostring) else empty end' pr-921/20261201T222519Z-review-\nStructuredOutput {\"summary\":\"Nothing to change: the 22-turn, $1.17 review of #921 was spent on checks worth doing. It confirmed that the retro prompt's 100,000-byte cap fits under Linux's 131,072-byte limit on an envi",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01VE7CZBCBBLT7TzAAS2gSri",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "c0c09647-d0c2-4a70-8d98-3df31ae1698e"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "bc198589-31cf-499c-976a-48e5a828eb66"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 318,
+    "estimated_tokens_delta": 168,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "f926bca1-8b64-4113-9797-b5f9c916e5f4"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpHXJks2xfVr4RYVAJj",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS7gkKEAgUGAI4AUIIdGhpbmtpbmcSDCMUW6jlcjmZSXI3zhoMmh8jpiwTHkklpE97IjDEIuK+7mv3m7Rjq87hBNWccIhPVkkfekFeFYUejVVQe5nqH4MidpuwURCAGdRCY74qiwnFcweSpc1sI3sD6KV8H9rvJvJyuONpiswpbizT1Hq+IItyY5yvHNhGNyTxNh11f5JrPmoybpOLak5sX31i1l/+Pi8jIndiZb6SwxmMdxd9tV7gqJmkrEZ9LuEIlwZJEIS6n1yp+hOZeQkpwg3wUnXBU32MZUL5Upgg52wMoWRRpBjmOlPf+yoH12L8N04rNu19djyp9N5od8H+AYQVcOP++G2mnKngchg9SpD4KLVzT9fH0aLot5EDP69eJ1ee4fCf9vwN4tRiQiMySUl8Ix9j33EX4iYyJOKK4yfMoyCbCf93vpgxeg64BM+Nb+jVGrgifiriaQ09QSj38rL/0am9PK3HZE1DpN7GD9IUnxs+4/8EZVIyaIds37gQ5nXMJN7p/bBR0TxfswqGzszCEu0yUE9NeznBwu1alwwNR+//6sxPJAwpYGybID/GbbhETAY6i+1RT1LOjzsMyFLnWk6BMlJZ/iDSNJqTneSJ8Rlw67oy0HSdOV1Ljx0IlXtDQ88m/LfXGtEAwAj31SQz3J3bE8xBPaQWuybUXYg2EwdR67NwEAfoDERIPKvt/YtetjdLCwQi1AvvIGt0VHexU2E/JpmIgbSbUgBlvZORVmLJYVn0pp7cFxvzHGJnac3OfipaPCLqt446ZAQ0XFT0wFn50nacddVHrU42jW5Ty5Ef67u+lqs+Pjg7z9ge4HkX52SG4oz7iG5nJnnd0riesY4GGfbNqsvDp8yuCCsgHwl2zqXHe42VcHW6ttM3elpE21DJhFXmmkFpINe2VQZ8lPN74NQRLcHH1ZlZs9tlnP13yH25pBSrri4ROpp80cD/AxIqDiaxetPFlNxtEpAa4KTmV+VfAgzUWY+xvAql2r6gqhNujA2Pg7nuZwA5mcGE6aRtksXvJJVjikymeSE4Hr388QymF2CIaqd5z+qCTugZH+65KnGDketjF4MFVUsoc7Ve+8mtp5jmgd9rS4e+fDmL+3gP55izJ7J8Bq9FmGyJq+j/x1XlNLHiS/fwvB/n0MYngyD0dLz73aG1dlj2cxCgRjVGIgfxBVfKiDE16fZyNk+Oa7Jthg/WMTT2S/svu6UdH7N+vBlpQLkQ3E9F0QUYBhhUOYwUC5/Dykpjvh52GC6BMYtI4yGTwF0lutD0SI8KGV4rFeDa4YR8LmzQWN1GS3i8rRAL6BycN+XOyLvNo7nwcVDuvvKSFXjDBn/X5rydSOU1t+LQxEVkVOc14iU1bHPTLIJss6QALfsn1lyaBVhKt+pnvWao3PXMSidqIAmeKw/LnKYr8SaYDKFN5182hph5+9XWZ5UoYl/2dPD91jxPqlmeEKRbGFIJYaiOVhV2nUuhRO2RWLGvuNTcS68/GdBhsv72rMUdnHjjQZDljq5u8dKmb4tRl5/tdtN4cNJJlYKklYxEf4BV4IPfflf3HDrZKkj0qKRitbyPNsep1vvTfPRUoCdfzuJ5XZEFnvhajBsE385VByDZyy3ESy5vwJxuxUFoF8lW9VyNGpKXgUZUomw5EAEWkvngHwMIQ9JLvH9wfYI5eH8zghgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2066,
+        "cache_read_input_tokens": 39805,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2066
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "9e05870e-222a-4dd7-aa97-2a5be9c33fab",
+    "timestamp": "2026-12-01T22:44:40.366Z",
+    "request_id": "req_011ChbpHXBKApNVNHX5KsZjt",
+    "thinking_duration_ms": 1341,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpHXJks2xfVr4RYVAJj",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01VZaQ1Hbu7jLifsw2qtvw1B",
+          "name": "Bash",
+          "input": {
+            "command": "jq -r '.[] | select(.type==\"user\") | .message.content | if type==\"array\" then .[] | select(.type==\"tool_result\") | (.content|tostring) else . end' 20261201T223224Z-retro-run46760445380.json | grep -o '.\\{80\\}\"seconds\":165.\\{40\\}\\|.\\{60\\}165 seconds.\\{20\\}' | head; jq -r '.[] | select(.type==\"result\") | \"\\(.num_turns) \\(.total_cost_usd) \\(.duration_ms)\"' 20261201T223224Z-retro-run46760445380.json",
+            "description": "Check whether any tool result supplied the review session's seconds"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2066,
+        "cache_read_input_tokens": 39805,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2066
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "3fd3df97-99c0-4ff2-b544-541413f5c40b",
+    "timestamp": "2026-12-01T22:44:42.627Z",
+    "request_id": "req_011ChbpHXBKApNVNHX5KsZjt",
+    "wire_tool_inputs": {
+      "toolu_01VZaQ1Hbu7jLifsw2qtvw1B": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/pr-921 && jq -r '.[] | select(.type==\"user\") | .message.content | if type==\"array\" then .[] | select(.type==\"tool_result\") | (.content|tostring) else . end' 20261201T223224Z-retro-run46760445380.json | grep -o '.\\{80\\}\"seconds\":165.\\{40\\}\\|.\\{60\\}165 seconds.\\{20\\}' | head; jq -r '.[] | select(.type==\"result\") | \"\\(.num_turns) \\(.total_cost_usd) \\(.duration_ms)\"' 20261201T223224Z-retro-run46760445380.json",
+        "description": "Check whether any tool result supplied the review session's seconds"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01VZaQ1Hbu7jLifsw2qtvw1B": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-921"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01VZaQ1Hbu7jLifsw2qtvw1B",
+          "type": "tool_result",
+          "content": "21 0.3969956 80268",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "144cc868-b87a-416c-bbb9-1361d2ab728d",
+    "timestamp": "2026-12-01T22:44:42.666Z",
+    "tool_use_result": {
+      "stdout": "21 0.3969956 80268",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01VZaQ1Hbu7jLifsw2qtvw1B",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "4dc0629c-1f2c-4371-884d-054386892b7b"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "df392c27-862b-4e0b-aa6e-ba61d26e5048"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 386,
+    "estimated_tokens_delta": 236,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "ecb74ae6-c8b4-494b-b68b-3bfcf4f76c52"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpHuw3RPoiD4rmXrUVB",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS/gsKEAgUGAI4AUIIdGhpbmtpbmcSDBty9i0Gc8qcAb37XxoMjh6Mxv3MlcEH1EoiIjBi1Psum5OwZnCCB5bGvxU9xX5dFFElX6kJZKqaNAYkV/r9Mcb05M9yeTGN+cuPexEqmwvM2Xb7erYhf5H78JkiB2Gn94xRsyQzXHFg43YfMaB1QS5vVQ5D5/su97xFc9VC6lej+qgTolYAnVmoasPmdUPFxw/CJSLO2vN0NlnMIFrcjWAs4XiEo7jHg6wE0nr65ZVxh6uZdg4ExdDqhba7raLLRWuNIbMzqf8ZDIcO8K30l2fooTI7plqqgM28HkOkjE7D861+hPlucEFUdd5Pxh1neCyuInyhE1vf8eiLVCtdqXg6SKM3cgeQ/dVFflWJqfIEHUxEPRvz7xhSQ6febPzqfOxRi6QEY2OSJ3LpHP1ydBtIUKaOR4crcxrRYln8ACuowYfVnjPwWlAWL9uT+6H51pUXObIH9mMi/XWFbBu4toTgcqAiq3sXywXFyb7e1NN8MpAjOGDbs1/hPE5pbDGmrt5pa8IlqTyV6hJ098ehAep30dn232PTe+XgL/kWbpbSahf4wQ4lJFPQZ+yAK80s8frbZJxWOHNS+t9O4/kkTiZgKl9kGq1h1nL2Ddidftn57sGheR0HUdCvFE02MDUx1I0jjOIN2l9+isCcv8cLyAMfxVaNam7/TsgnscHTGbzR1J3998tQtYKr1P8WAQvdMh90KU4oSb7iwmi8ZUWgmCBLoX5B1hEg6bGy9BsPvcoKH9MPqunbqeqTdcR+5h6zeOfkRvRce+XvlaGkDlGz2UPoEnP3dLdQCXnc3rWgKmD0DQJIl4rYWuH0qGwZlVtdgVmHARsVIDQO/pCGbRxnNPyL1IbOddhUBGcKKK6HJvKk2s0kx4npUN7IEXEiEwqtt9R8AnxXDfpQmWIZbMVwZlqo8yMlJPcZGbBuaR3CPb7N3RFIyt5QN6HBuBhp1G5dtRLAWseKcaRfvEZzj6/MBP5Z+vjYieAgjiKdo8paBaqgk0XufuE+dd50UmTZo1I7bntTYCL2vtfKprwkFWAqCnWEvytBTyrmg0RoJq4dv3+UhEtOZAWhLsoikfzrmsj7n9A8UyU4KI8rk+h89mo5eqiZL2BP6P+Bd+ehKLq0KRrLhbS5f0PZDBsFVY1hS1Y2pMTtHqVenpdbfl7DyGmeCKzQC3j9YaDvkzZqDzRSY4oIPDCUqd99xbN3Nj7cuBKAopwjWSLPNw6767cfZPYgnbq34G99oDPyxCGBQTPkkoqGgL547kTglhadffkF769+T8G85MgXt1Dk2/C3CFVmDTYQKJVX2FXfEVU4nRL9nJ80mBrmDIRI83MMkjPV1ju9QCW0BDgUrvwtYPyjm2fKxdZs0nlQvvTkeiot+Q2arlp36j3olGl9dCCIypoKXPUXOhyzPR+8raVO2XmRTvFA7ufgyJoNV5eDORRd/dA+YaiZcQaksToxorlIfRX+hOEcA2fa6YHmsla3Wl+XImjiI++UH11HudAveT0K7s11ZbXX28S/NwWnDeMC4Nx5MMABnHXaS1uTf8PXQKF+OdUM9V0FMx8R8IAFERqNl6KVchGIuHzG8wf6Tvc6LRXaGZlyhsjEX/0gyhmBUPhteuXy/Lm71Ts9a5byQGC1HYIXv7ToejIEd8w8AGNoetme9lAv4MyojfG3FLAlyp1dW2izfuqnCUB324wTlzu6+RuIc5FPxR5FIBfFMJ02vpXDyEmSav+FJHC1Xn1IraGOQeUCtAvt/kzi0I4IvYcSO4/FDlYtnCfBhud3FznSSxV5gbBlHF6rK1PsxZdQwIrA+LdaXzLLGqVQ3OrHpjtpkNtNDPkCh02TU+4bZ6Obo5lsGl71b/Wyv0o/ln852xk1GYQCq8vE/Wp433l0c8ekp2cNNVUHRQUPcV+iwfE9bAVn5pDuq/+tYl35XKzUw7W1jiNwmwiz3s8NEfp4NQ5A5maUk5sCfoCtd8DCE2hMsifwCPEZnvkbR8o56zHKiuqzXI6bC5UhSAccO86sdURlGAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 496,
+        "cache_read_input_tokens": 41871,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 496
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "fd1230fb-fb7a-40e3-abf7-1ff8a6f3c763",
+    "timestamp": "2026-12-01T22:44:46.552Z",
+    "request_id": "req_011ChbpHunMtFPXyd6XcACu7",
+    "thinking_duration_ms": 2465,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbpHuw3RPoiD4rmXrUVB",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01593dhXHCdc8JmKRyYWs2Sm",
+          "name": "StructuredOutput",
+          "input": {
+            "summary": "Nothing to change: run 46760445380 did what #921 claimed. The new \"Write the retro's prompt\" step succeeded, and the retro session got its run's facts in its prompt, never opened .sessions/facts.json, and finished in 21 turns and $0.40.",
+            "title": "",
+            "cause": "one-off",
+            "detail": "PR #921 added retro-prompt.sh and a \"Write the retro's prompt\" step. That step puts the run's facts and the line on unusual sessions into the prompt that every try of the retro is given. In this run the step ended in success, and the first try did too, so the second and third tries were skipped as they should be. The session never read facts.json. Even so, its lesson quotes figures that only the facts hold, such as the review's 165 seconds, and no tool result in its transcript holds them. So they came from the prompt. Its lesson was saved and printed. The step log's `with: prompt:` line shows only the prompt's first line. The session's own output shows the whole prompt arrived. Ticket #903's turn measure (20.1 turns a session before the change) needs more retros than this one at 21 turns, and measures.sh records them as they come.",
+            "evidence": [
+              "https://github.com/edmulraney/tinyfactory/actions/runs/46760445380",
+              "https://github.com/edmulraney/tinyfactory/pull/921",
+              ".sessions/pr-921/20261201T223224Z-retro-run46760445380.json"
+            ],
+            "change": {
+              "kind": "none",
+              "target": "",
+              "proposal": "None. The changed step ran and the retro was given its facts in the prompt as the pull request claimed.",
+              "removes": "nothing"
+            },
+            "cost": {
+              "amount": "No fault cost anything. The retro session took 21 turns, $0.40 and 80 seconds.",
+              "minutes": 0,
+              "kind": []
+            },
+            "saves": "Nothing: no change is proposed, and the run's $0.40 retro worked as designed.",
+            "repeats": [],
+            "handling": [],
+            "retry": "not-applicable",
+            "propose": false,
+            "held_by": 0
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 496,
+        "cache_read_input_tokens": 41871,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 496
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "573e449b-fdb1-424a-8293-da5c674ac3a8",
+    "timestamp": "2026-12-01T22:44:54.112Z",
+    "request_id": "req_011ChbpHunMtFPXyd6XcACu7",
+    "wire_tool_inputs": {
+      "toolu_01593dhXHCdc8JmKRyYWs2Sm": {
+        "summary": "Nothing to change: run 46760445380 did what #921 claimed. The new \"Write the retro's prompt\" step succeeded, and the retro session got its run's facts in its prompt, never opened .sessions/facts.json, and finished in 21 turns and $0.40.",
+        "title": "",
+        "cause": "one-off",
+        "detail": "PR #921 added retro-prompt.sh and a \"Write the retro's prompt\" step. That step puts the run's facts and the line on unusual sessions into the prompt that every try of the retro is given. In this run the step ended in success, and the first try did too, so the second and third tries were skipped as they should be. The session never read facts.json. Even so, its lesson quotes figures that only the facts hold, such as the review's 165 seconds, and no tool result in its transcript holds them. So they came from the prompt. Its lesson was saved and printed. The step log's `with: prompt:` line shows only the prompt's first line. The session's own output shows the whole prompt arrived. Ticket #903's turn measure (20.1 turns a session before the change) needs more retros than this one at 21 turns, and measures.sh records them as they come.",
+        "evidence": [
+          "https://github.com/edmulraney/tinyfactory/actions/runs/46760445380",
+          "https://github.com/edmulraney/tinyfactory/pull/921",
+          ".sessions/pr-921/20261201T223224Z-retro-run46760445380.json"
+        ],
+        "change": {
+          "kind": "none",
+          "target": "",
+          "proposal": "None. The changed step ran and the retro was given its facts in the prompt as the pull request claimed.",
+          "removes": "nothing"
+        },
+        "cost": {
+          "amount": "No fault cost anything. The retro session took 21 turns, $0.40 and 80 seconds.",
+          "minutes": 0,
+          "kind": []
+        },
+        "saves": "Nothing: no change is proposed, and the run's $0.40 retro worked as designed.",
+        "repeats": [],
+        "handling": [],
+        "retry": "not-applicable",
+        "propose": false,
+        "held_by": 0
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01593dhXHCdc8JmKRyYWs2Sm",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "uuid": "3a4ae985-fb72-46bf-9a82-57e1f0873779",
+    "timestamp": "2026-12-01T22:44:54.116Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01593dhXHCdc8JmKRyYWs2Sm",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 38472,
+    "stop_reason": "tool_use",
+    "session_id": "6ffde43f-feea-46b2-a2fe-f821115c19b3",
+    "total_cost_usd": 0.4044368,
+    "usage": {
+      "input_tokens": 16,
+      "cache_creation_input_tokens": 36094,
+      "cache_read_input_tokens": 239818,
+      "output_tokens": 3322,
+      "output_tokens_details": {
+        "thinking_tokens": 923
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 36094,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1145,
+          "cache_read_input_tokens": 41871,
+          "cache_creation_input_tokens": 496,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 496
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 12062,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0012172,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-opus-5-5": {
+        "inputTokens": 16,
+        "outputTokens": 3322,
+        "cacheReadInputTokens": 239818,
+        "cacheCreationInputTokens": 36094,
+        "webSearchRequests": 0,
+        "costUSD": 0.40321959999999996,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 923,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 36094,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01YFFF793UnjEEkPKwNRCRnT",
+        "tool_input": {
+          "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/pr-921 && f=20261201T223224Z-retro-run46760445380.json; jq -r 'type' $f; jq -c '.[0:3] | map(del(.tools?, .mcp_servers?, .slash_commands?, .agents?, .skills?, .plugins?))' $f | head -c 4000",
+          "description": "Inspect the start of the retro transcript"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 11,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"summary\":\"Nothing to change: run 46760445380 did what #921 claimed. The new \\\"Write the retro's prompt\\\" step succeeded, and the retro session got its run's facts in its prompt, never opened .sessions/facts.json, and finished in 21 turns and $0.40.\",\"title\":\"\",\"cause\":\"one-off\",\"detail\":\"PR #921 added retro-prompt.sh and a \\\"Write the retro's prompt\\\" step. That step puts the run's facts and the line on unusual sessions into the prompt that every try of the retro is given. In this run the step ended in success, and the first try did too, so the second and third tries were skipped as they should be. The session never read facts.json. Even so, its lesson quotes figures that only the facts hold, such as the review's 165 seconds, and no tool result in its transcript holds them. So they came from the prompt. Its lesson was saved and printed. The step log's `with: prompt:` line shows only the prompt's first line. The session's own output shows the whole prompt arrived. Ticket #903's turn measure (20.1 turns a session before the change) needs more retros than this one at 21 turns, and measures.sh records them as they come.\",\"evidence\":[\"https://github.com/edmulraney/tinyfactory/actions/runs/46760445380\",\"https://github.com/edmulraney/tinyfactory/pull/921\",\".sessions/pr-921/20261201T223224Z-retro-run46760445380.json\"],\"change\":{\"kind\":\"none\",\"target\":\"\",\"proposal\":\"None. The changed step ran and the retro was given its facts in the prompt as the pull request claimed.\",\"removes\":\"nothing\"},\"cost\":{\"amount\":\"No fault cost anything. The retro session took 21 turns, $0.40 and 80 seconds.\",\"minutes\":0,\"kind\":[]},\"saves\":\"Nothing: no change is proposed, and the run's $0.40 retro worked as designed.\",\"repeats\":[],\"handling\":[],\"retry\":\"not-applicable\",\"propose\":false,\"held_by\":0}",
+    "structured_output": {
+      "summary": "Nothing to change: run 46760445380 did what #921 claimed. The new \"Write the retro's prompt\" step succeeded, and the retro session got its run's facts in its prompt, never opened .sessions/facts.json, and finished in 21 turns and $0.40.",
+      "title": "",
+      "cause": "one-off",
+      "detail": "PR #921 added retro-prompt.sh and a \"Write the retro's prompt\" step. That step puts the run's facts and the line on unusual sessions into the prompt that every try of the retro is given. In this run the step ended in success, and the first try did too, so the second and third tries were skipped as they should be. The session never read facts.json. Even so, its lesson quotes figures that only the facts hold, such as the review's 165 seconds, and no tool result in its transcript holds them. So they came from the prompt. Its lesson was saved and printed. The step log's `with: prompt:` line shows only the prompt's first line. The session's own output shows the whole prompt arrived. Ticket #903's turn measure (20.1 turns a session before the change) needs more retros than this one at 21 turns, and measures.sh records them as they come.",
+      "evidence": [
+        "https://github.com/edmulraney/tinyfactory/actions/runs/46760445380",
+        "https://github.com/edmulraney/tinyfactory/pull/921",
+        ".sessions/pr-921/20261201T223224Z-retro-run46760445380.json"
+      ],
+      "change": {
+        "kind": "none",
+        "target": "",
+        "proposal": "None. The changed step ran and the retro was given its facts in the prompt as the pull request claimed.",
+        "removes": "nothing"
+      },
+      "cost": {
+        "amount": "No fault cost anything. The retro session took 21 turns, $0.40 and 80 seconds.",
+        "minutes": 0,
+        "kind": []
+      },
+      "saves": "Nothing: no change is proposed, and the run's $0.40 retro worked as designed.",
+      "repeats": [],
+      "handling": [],
+      "retry": "not-applicable",
+      "propose": false,
+      "held_by": 0
+    },
+    "ttft_ms": 2232,
+    "type": "result",
+    "duration_ms": 40965,
+    "uuid": "9bae1c08-4300-43e5-b083-1c6c281af23a",
+    "ttft_stream_ms": 1667,
+    "time_to_request_ms": 167,
+    "first_content_frame_ms": 1667,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-haiku-5-5": {
+        "inputTokens": 12062,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0012172,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-opus-5-5": {
+        "inputTokens": 16,
+        "outputTokens": 3322,
+        "cacheReadInputTokens": 239818,
+        "cacheCreationInputTokens": 36094,
+        "webSearchRequests": 0,
+        "costUSD": 0.40321959999999996,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 923,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 36094,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
