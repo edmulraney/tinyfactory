@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Keeps facts that change by themselves out of rule files and script comments, and keeps rule files short.
-# Usage: check-rule-files.sh          (from the repo root)
+# Usage: check-rule-files.sh          (from the repo root) fails a rule file more than a fifth over its budget, and one over
+#                                     it that holds more words than where the branch left origin/main
 #        check-rule-files.sh --over   prints "<words> <budget> <file>" for each rule file over its budget, and checks
 #                                     only the list; it needs no git repository
 set -euo pipefail
@@ -26,6 +27,22 @@ if [ "$only_over" = false ]; then
   # The tests' own files are left out: their comments describe made-up tickets.
   scripts=$(git ls-files --cached --others --exclude-standard '.tinyfactory/scripts/*.sh' '.claude/skills/bootstrap/scripts/*.sh') || unlisted "scripts"
 fi
+
+# The commit this change began from, looked for only once a file is over its budget. A pull request's checkout holds
+# no main, so it is fetched, and --depth would cut a full clone short. A new project has no origin until its first push.
+branch="${GITHUB_BASE_REF:-main}"
+began_from() {
+  local tip depth=""
+  if ! tip=$(git rev-parse --quiet --verify "origin/$branch^{commit}" 2>/dev/null); then
+    [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" != true ] || depth="--depth=1"
+    # shellcheck disable=SC2086
+    git fetch --quiet $depth origin "$branch" 2>/dev/null && tip=$(git rev-parse FETCH_HEAD) || return 1
+  fi
+  # A checkout with no history has no merge base to find, and is compared with main as it is now.
+  git merge-base HEAD "$tip" 2>/dev/null || echo "$tip"
+}
+looked=false
+base=""
 
 failed=0
 rule_files=""
@@ -55,12 +72,30 @@ while IFS= read -r line || [ -n "$line" ]; do
   [ "$words" -gt "$budget" ] || continue
   if [ "$only_over" = true ]; then
     echo "$words $budget $file"
-  # More than a fifth over fails; less merges.
-  elif [ $((words * 5)) -gt $((budget * 6)) ]; then
+    continue
+  fi
+  # More than a fifth over fails, whatever the change did to the file.
+  if [ $((words * 5)) -gt $((budget * 6)) ]; then
     echo "$file: it holds $words words and its budget is $budget, and lint fails a file more than a fifth over its budget. Cut it: a line stays only when an agent needs it to do its work well, to avoid a mistake or to save tokens (the write skill, pattern 1)"
     failed=1
+    continue
+  fi
+  [ "$looked" = true ] || { base=$(began_from) || base=""; looked=true; }
+  if [ -z "$base" ]; then
+    echo "$file: it holds $words words and its budget is $budget. origin/$branch could not be read, so whether this change lengthened it is not known, and this fails nothing"
+    continue
+  fi
+  before=0
+  if git rev-parse --quiet --verify "$base:$file" >/dev/null; then
+    before=$(git cat-file blob "$base:$file" | wc -w | tr -d ' ') \
+      || { echo "$file could not be read from ${base:0:7}, where this change began, so whether this change lengthened it is not known"; exit 1; }
+  fi
+  # A cut ticket costs a build and two reviews; the session that lengthened the file cuts it for less (#912).
+  if [ "$words" -gt "$before" ]; then
+    echo "$file: it holds $words words and its budget is $budget, and this change lengthened it from $before words. Cut it to its budget: a line stays only when an agent needs it to do its work well, to avoid a mistake or to save tokens (the write skill, pattern 1)"
+    failed=1
   else
-    echo "$file: it holds $words words and its budget is $budget. This fails nothing: once the pull request merges, the factory files a ticket that cuts a file more than a tenth over its budget"
+    echo "$file: it holds $words words and its budget is $budget. This fails nothing, as this change does not lengthen it: once the pull request merges, the factory files a ticket that cuts a file more than a tenth over its budget"
   fi
 done < "$list"
 [ "$only_over" = false ] || exit "$failed"
