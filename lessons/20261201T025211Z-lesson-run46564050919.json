@@ -1,0 +1,80 @@
+{
+  "pr": 840,
+  "issue": 803,
+  "facts": {
+    "pr": 840,
+    "issue": 803,
+    "title": "feat: start a first-run retro only when a changed step failed",
+    "branch": "feat/803-retro-only-failed-first-runs",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T02:48:54Z",
+    "fix_rounds": 2,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 2
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 3,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 2,
+        "assumptions": [
+          {
+            "assumes": "GitHub's jobs API calls an unnamed step \"Run \" plus the first line of its script, or \"Run \" plus `uses:` (full SHA, no comment), and leaves `${{ }}` in a script's first line as written.",
+            "if_wrong": "Unnamed changed steps match no job step and count as not reached, so a skipped one starts no retro and nothing reports it."
+          },
+          {
+            "assumes": "GitHub's jobs API names an unnamed step \"Run \" plus its script's first line, or \"Run \" plus `uses:` with the full SHA and no comment, and leaves `${{ }}` in a script's first line unevaluated.",
+            "if_wrong": "An unnamed changed step matches no job step and counts as not reached, so a skipped one starts no retro and nothing reports it."
+          }
+        ]
+      }
+    },
+    "cost_usd": 8.37,
+    "turns": 181
+  },
+  "lesson": {
+    "summary": "Build #749, so that Fred confirms how GitHub names a step before matching on it: in #840 both fix rounds came from guessing the name the jobs API gives an unnamed step, and the merged code still depends on that guess.",
+    "title": "Base a check on a provider's behaviour on its documentation",
+    "cause": "skill-missing",
+    "detail": "#803 made `first-runs.sh` start a retro only when a changed step failed or was skipped. Fred built that on the existing `run-facts.sh` `changed_steps`, which covered named steps only. Ryan's first FAIL showed that a skipped unnamed step such as `- run: pnpm lint` started no retro, which goes against the ticket. In the fix round Fred rebuilt GitHub's default step name in awk (\"Run \" plus the script's first line or the `uses:` value) and never looked it up. His only web searches were about the diff size limit. Ryan's second FAIL found that the awk kept a trailing YAML comment on a pinned `uses:` line, so that step matched no job step. The second fix passed review. Ryan's verdict still lists as unverified that GitHub's jobs API names an unnamed step this way. If that guess is wrong, a skipped unnamed step starts no retro and nothing reports it. The factory-engineer skill has no instruction to confirm a provider's behaviour before building on it, which is the gap the #726 lesson found with Neon.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/840",
+      "https://github.com/edmulraney/tinyfactory/issues/803",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46558753476",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46559622220",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46560590846",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46561345868",
+      "https://github.com/edmulraney/tinyfactory/issues/749"
+    ],
+    "change": {
+      "kind": "skill",
+      "target": ".claude/skills/factory-engineer/SKILL.md",
+      "proposal": "Build #749 as written: under step 5 (Verify it), a step that judges by how an outside service behaves cites that service's documentation in its decision row. When the documentation does not say, Fred builds the rest and files a ticket for that step. The standard engineering solution is to read the vendor's documentation or run a contract test against the real service. Here that means confirming how GitHub's jobs API names a step that has no `name:`. #749's wording already covers GitHub as well as Neon, so it needs no edit.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Two fix rounds cost $2.79 over 1,005 s. Round 1: Fred's fix $0.82 (401 s), Adam $0.34 (39 s) and Ryan $0.45 (66 s). Round 2: Fred's fix $0.45 (463 s), Adam $0.35 (14 s) and Ryan $0.39 (22 s). The ticket also used 113 Actions minutes against a budget of 60.",
+      "minutes": 16.75,
+      "kind": []
+    },
+    "saves": "At least round 2: $1.18 and 499 s (about 8.3 minutes) of sessions. That round fixed a hand-built copy of GitHub's default step name. Round 1 would also have been saved ($1.61, 506 s) if checking how GitHub names a step had shown Fred, during the build, that unnamed steps were left out.",
+    "repeats": [
+      "20261130T154555Z-lesson-run46453736517.json",
+      "20261130T184922Z-lesson-run46486996723.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 749
+  }
+}
