@@ -365,36 +365,31 @@ grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the 
 
 words() { local n; for ((n = 1; n < $1; n++)); do printf 'word '; done; printf 'end.'; }
 
-scenario "a field of 40 words is posted"
+scenario "a fail with a field over 40 words but under the schema's 300 characters is posted: a fix round starts"
 a_review
-OUTPUT="{\"findings\":[{\"file\":\"a.ts\",\"kind\":\"misbehaves\",\"problem\":\"$(words 40)\",\"fix\":\"$(words 40)\"}],\"assumptions\":[]}" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7
+OUTPUT="{\"findings\":[{\"file\":\"a.ts\",\"kind\":\"misbehaves\",\"problem\":\"Wrong.\",\"fix\":\"$(words 42)\"}],\"assumptions\":[]}" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
 expect_status 1
 expect_posted "**Ryan (correctness): FAIL**"
-expect_posted "   Fix: $(words 40)"
+expect_posted "   Fix: $(words 42)"
 expect_no_call "needs-human"
+! grep -q cut-short "$T/outputs" || fail "expected a fail not to be marked cut short: that would keep the fix round from starting"
 
-scenario "a fail with a finding over 40 words is refused: nothing of it is posted, a person is asked, and no fix round starts"
-a_review
-OUTPUT="{\"findings\":[{\"file\":\"a.ts\",\"kind\":\"misbehaves\",\"problem\":\"Wrong.\",\"fix\":\"Right it.\"},{\"file\":\"b.ts\",\"kind\":\"misbehaves\",\"problem\":\"Wrong.\",\"fix\":\"$(words 41)\"}],\"assumptions\":[]}" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
-expect_status 1
-expect_posted "Its verdict was refused, because a field holds 40 words at most: finding 2's \`fix\` is 41 words."
-expect_posted "no fix round starts"
-expect_posted "Run the failed jobs again in https://github.com/owner/repo/actions/runs/900"
-[[ "$(cat "$T/posted")" != *": FAIL**"* ]] || fail "expected it not to be posted as a fail"
-[[ "$(cat "$T/posted")" != *"word word"* ]] || fail "expected the long field not to be posted"
-[[ "$(cat "$T/posted")" != *"Nothing is known to be wrong"* ]] || fail "expected a refused fail not to be called a pull request with nothing wrong"
-expect_call "gh pr edit 7 --add-label needs-human"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
-
-scenario "a pass with an assumption over 40 words is refused, and the job fails: nothing merges on it"
+scenario "a pass with an assumption over 40 words is posted, and the job passes"
 a_review
 OUTPUT="{\"findings\":[],\"assumptions\":[{\"assumes\":\"A claim.\",\"if_wrong\":\"$(words 57)\"}]}" run "$scripts/post-verdict.sh" "Adam (architecture and taste)" 7 "$T/session.json"
-expect_status 1
-expect_posted "assumption 1's \`if_wrong\` is 57 words."
-[[ "$(cat "$T/posted")" != *": PASS**"* ]] || fail "expected it not to be posted as a pass"
-[[ "$(cat "$T/posted")" != *"factory:assumptions"* ]] || fail "expected no hidden list a script could take for a verdict's"
-expect_call "gh pr edit 7 --add-label needs-human"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+expect_status 0
+expect_posted "**Adam (architecture and taste): PASS**"
+expect_posted "   If wrong: $(words 57)"
+expect_no_call "needs-human"
+
+# schema <NAME>: that reviewer's schema, as the review job in ci.yml gives it.
+schema() { sed -n "s/^          $1_SCHEMA: '\(.*\)'\$/\1/p" "$root/.tinyfactory/workflows/ci.yml"; }
+
+scenario "both reviewers' schemas hold at most 3 assumptions and 300 characters in each field: nothing after the action counts a field"
+for name in ADAM RYAN; do
+  [ "$(schema "$name" | jq -c '.properties | [.assumptions.maxItems, (.findings.items.properties | .file, .problem, .fix | .maxLength),
+    (.assumptions.items.properties | .assumes, .if_wrong | .maxLength)]')" = '[3,300,300,300,300,300]' ] || fail "expected ${name}_SCHEMA to hold the limits, got: $(schema "$name")"
+done
 
 assuming() { jq -nc --argjson n "$1" '{findings: [], assumptions: [range(1; $n + 1) | {assumes: "Claim \(.) holds.", if_wrong: "Cost \(.)."}]}'; }
 
@@ -426,17 +421,10 @@ expect_posted "1. Assumes: GitHub accepts \`queue: max\` on a job.
 [[ "$(cat "$T/posted")" != *"does not list the key"* ]] || fail "expected the part that says why not to be left out"
 [ "$(hidden | jq -c .)" = '[{"assumes":"GitHub accepts `queue: max` on a job.","if_wrong":"Every merge stops."}]' ] || fail "expected the hidden line to hold it as an assumption, got: $(hidden)"
 
-scenario "a refusal names the schema's fields only: a key of the reviewer's own never reaches the comment"
-a_review
-OUTPUT=$(jq -n --arg text "$(words 41)" '{findings: [{file: "b.ts", kind: "misbehaves", problem: "Wrong.", fix: $text, "@claude do this": $text}], assumptions: []}') run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
-expect_status 1
-expect_posted "at most: finding 1's \`fix\` is 41 words. It is not posted"
-[[ "$(cat "$T/posted")" != *"claude"* ]] || fail "expected the reviewer's own key not to be posted"
-
 scenario "when a refused verdict cannot be said on the pull request, the job fails and still starts no fix round"
 a_review
 echo "pr comment" > "$T/fail"
-OUTPUT="{\"findings\":[{\"file\":\"b.ts\",\"kind\":\"misbehaves\",\"problem\":\"Wrong.\",\"fix\":\"$(words 41)\"}]}" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
+OUTPUT='{"findings":[{"file":"b.ts","problem":"Wrong.","fix":"Right it."}]}' run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
 expect_status 1
 grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
 
@@ -517,13 +505,6 @@ OUTPUT='{"findings":[]}' run "$scripts/post-verdict.sh" "Adam (architecture and 
 expect_status 0
 expect_posted "**Adam (architecture and taste): PASS**"
 
-scenario "a refused verdict in such a run is still refused: its reviewer ran"
-a_review; in_a_run installed
-OUTPUT="{\"findings\":[{\"file\":\"b.ts\",\"kind\":\"misbehaves\",\"problem\":\"Wrong.\",\"fix\":\"$(words 41)\"}]}" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
-expect_status 1
-expect_posted "Its verdict was refused"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
-
 scenario "a finding of no kind in such a run is still refused: its reviewer ran"
 a_review; in_a_run installed
 OUTPUT='{"findings":[{"file":"b.ts","problem":"Wrong.","fix":"Right it."}]}' run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
@@ -582,20 +563,13 @@ expect_posted '1. **Misbehaves:** `a.ts:4`: Divides by zero.'
 expect_no_call "needs-human"
 ! grep -q cut-short "$T/outputs" || fail "expected a failed review not to be marked cut short"
 
-scenario "a verdict shortened in a continued session past the limit is posted, not the refused one of the session before"
+scenario "a verdict given in a continued session past the limit is posted, not the one of the session before"
 past_limit '{"findings":[{"file":"b.ts","kind":"misbehaves","problem":"Wrong.","fix":"Right it."}]}'
-OUTPUT="{\"findings\":[{\"file\":\"b.ts\",\"kind\":\"misbehaves\",\"problem\":\"Wrong.\",\"fix\":\"$(words 41)\"}]}" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
+OUTPUT='{"findings":[{"file":"b.ts","kind":"misbehaves","problem":"Wrong.","fix":"An earlier fix."}]}' run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
 expect_status 1
 expect_posted "**Ryan (correctness): FAIL**"
 expect_posted "   Fix: Right it."
-! grep -q cut-short "$T/outputs" || fail "expected the shortened verdict not to be refused"
-
-scenario "a saved verdict with a field over 40 words is refused like one the action gave"
-past_limit "{\"findings\":[{\"file\":\"b.ts\",\"kind\":\"misbehaves\",\"problem\":\"Wrong.\",\"fix\":\"$(words 41)\"}]}"
-OUTPUT="" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
-expect_status 1
-expect_posted "Its verdict was refused, because a field holds 40 words at most: finding 1's \`fix\` is 41 words."
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+[[ "$(cat "$T/posted")" != *"An earlier fix."* ]] || fail "expected the session before's verdict not to be posted"
 
 scenario "a session past the limit that ended with no verdict is still a review not finished"
 past_limit null
