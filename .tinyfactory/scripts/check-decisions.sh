@@ -63,7 +63,6 @@ for record in "$@"; do
   if [ -n "$tip" ]; then
     on_main=$(git grep -h -e '^|' "$tip" -- "./$record" "./$folder" 2>/dev/null \
       | awk -F'|' '{ gsub(/[ \t\r]/, "", $2); print $2 }' || true)
-    on_main+=$'\n'$(git grep -h -e '^|' "$tip" -- "./${record#.tiny}" "./${folder#.tiny}" 2>/dev/null | awk -F'|' '{ gsub(/[ \t\r]/, "", $2); print $2 }' || true)   # until main has .tinyfactory/ (#734)
   fi
   status=0
   report=$(HEADER="$header" ON_MAIN="$on_main" awk -v record="$record" -v folder="$folder" -v compare="${tip:+1}" '
