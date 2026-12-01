@@ -14,13 +14,13 @@ jobs:
       contents: read
       issues: write         # to tell the ticket when its build could not be started
       pull-requests: read   # to see which tickets a build already holds
-      actions: write        # to start implement.yml (decisions A241c)
+      actions: write        # to start implement.yml
     steps:
       - uses: actions/checkout@v4
       - name: Start the build of the oldest ticket that holds review notes
         env:
           GH_TOKEN: ${{ github.token }}
-        run: factory/scripts/review-notes.sh start
+        run: .tinyfactory/scripts/review-notes.sh start
 
   metrics:
     runs-on: ubuntu-latest
@@ -31,7 +31,7 @@ jobs:
       pull-requests: read   # to list the merged pull requests
     steps:
       # In no script, and before the checkout, as the steps of ci.yml that hold the key (decisions M15). One fixed query
-      # reads whatever events the table holds, so a project's own appear unconfigured (decisions H666a).
+      # reads whatever events the table holds, so a project's own appear unconfigured.
       - name: Read production's usage by week
         if: vars.NEON_PROJECT_ID != ''
         # Usage that could not be read leaves no file, which the page says, and must not stop the page being written.
@@ -53,7 +53,7 @@ jobs:
           table=$(psql "$uri" -X -At -v ON_ERROR_STOP=1 -c "select to_regclass('public.usage_events') is not null")
           rows=""
           if [ "$table" = t ]; then
-            # Each of the 12 weeks that have ended, as metrics.sh counts them (decisions H613b): a line for the week, then one
+            # Each of the 12 weeks that have ended, as metrics.sh counts them: a line for the week, then one
             # for each event in it, as week, event, times and people.
             rows=$(psql "$uri" -X -At -F $'\t' -v ON_ERROR_STOP=1 <<'SQL'
           with weeks as (
@@ -75,4 +75,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           USAGE_ROWS: ${{ vars.NEON_PROJECT_ID != '' && format('{0}/usage.tsv', runner.temp) || '' }}
-        run: factory/scripts/metrics.sh
+        run: .tinyfactory/scripts/metrics.sh

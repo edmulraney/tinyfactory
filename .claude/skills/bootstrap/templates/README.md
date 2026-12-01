@@ -24,7 +24,7 @@ Every pull request has to pass `pnpm lint`, `pnpm typecheck`, `pnpm test` and `p
 3. **Checks run, and two reviewer agents review** the pull request. One that passes merges and deploys by itself.
 4. **Answer what is labelled `needs-human`:** approve the pull request, or submit a "Request changes" review that says what to change.
 
-The project board shows where every ticket is. `factory/README.md` is the factory's full guide.
+The project board shows where every ticket is. `.tinyfactory/README.md` is the factory's full guide.
 
 ## Where things are
 
@@ -36,4 +36,4 @@ The project board shows where every ticket is. `factory/README.md` is the factor
 | How the code is organised | `ARCHITECTURE.md` |
 | How the interface looks and behaves | `DESIGN.md` |
 | What good work looks like | `TASTE.md` |
-| The factory: agents, workflows and scripts | `.claude/skills/`, `.github/`, `factory/` |
+| The factory: agents, workflows and scripts | `.claude/skills/`, `.github/`, `.tinyfactory/` |

@@ -18,9 +18,9 @@ sets a width, and no ticket needs a criterion for one.
 
 The page a test leaves on screen is what its pull request shows for that criterion: CI posts the
 screenshot taken at the end of each test, captioned with the test's title
-(`factory/scripts/post-screenshots.sh`).
+(`.tinyfactory/scripts/post-screenshots.sh`).
 
 CI fails a pull request if any `AC<n>` in its ticket has no plain `test(…)` with that title prefix
 (`test.skip`, `test.fixme`, `test.only`, `test.fail` and `test.describe` do not count), if anything
-in the ticket's files is skipped (`factory/scripts/check-acceptance.sh`). Write
+in the ticket's files is skipped (`.tinyfactory/scripts/check-acceptance.sh`). Write
 the test first and watch it fail.

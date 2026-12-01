@@ -2,7 +2,7 @@
 name: resume
 
 on:
-  # By hand, for an owner who lifted the limit before its reset time; flag-idle.yml does the same once the time has passed (decisions A395e).
+  # By hand, for an owner who lifted the limit before its reset time; flag-idle.yml does the same once the time has passed.
   workflow_dispatch:
 
 jobs:
@@ -11,7 +11,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write       # to remove the hold from the sessions branch
-      issues: write         # to tell a waiting ticket which ticket it waits for (decisions T339a)
+      issues: write         # to tell a waiting ticket which ticket it waits for
       pull-requests: read   # to see which tickets are in flight
       actions: write        # to run again each run that waited, and to start implement.yml
     steps:
@@ -19,5 +19,5 @@ jobs:
       - name: Lift the hold and start again what waited
         env:
           GH_TOKEN: ${{ github.token }}
-          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}   # lets start-waiting.sh read the order of the board (decisions T335a)
-        run: factory/scripts/usage-limit.sh resume now
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}   # lets start-waiting.sh read the order of the board
+        run: .tinyfactory/scripts/usage-limit.sh resume now

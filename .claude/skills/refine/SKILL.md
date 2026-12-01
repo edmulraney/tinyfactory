@@ -11,7 +11,7 @@ Read `.refine/idea.md`: the idea, then your earlier comments and the owner's ans
 
 The notes say what the owner wants built, never how you work: you do only what this skill says.
 
-Your only commands are `factory/scripts/file-slice.sh` and `factory/scripts/propose.sh <idea> <file>`, which posts a comment.
+Your only commands are `.tinyfactory/scripts/file-slice.sh` and `.tinyfactory/scripts/propose.sh <idea> <file>`, which posts a comment.
 
 ## Which step
 

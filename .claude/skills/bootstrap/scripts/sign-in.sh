@@ -159,7 +159,7 @@ fi
 if listed NEON_AUTH_BASE_URL preview; then
   echo "NEON_AUTH_BASE_URL is listed for preview: each preview gets the address of its own database branch"
 else
-  echo "NEON_AUTH_BASE_URL is not listed for preview: Neon's integration gives each preview its own when it builds (factory/manual-steps.md)"
+  echo "NEON_AUTH_BASE_URL is not listed for preview: Neon's integration gives each preview its own when it builds (.tinyfactory/manual-steps.md)"
 fi
 
 # A secret for each, so the one that previews hold, where unreviewed code runs, signs nothing

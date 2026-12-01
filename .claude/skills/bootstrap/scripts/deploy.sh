@@ -59,7 +59,7 @@ if ! created=$(vc api /v13/deployments -X POST --input - --raw <<<"$deployment" 
 fi
 echo "deploying main ($sha) to production: $(tail -1 <<<"$created" | jq -r '.inspectorUrl // empty' 2>/dev/null || true)"
 
-if ! "$PWD/factory/scripts/wait-for-deploy.sh" "$url" "$sha"; then
+if ! "$PWD/.tinyfactory/scripts/wait-for-deploy.sh" "$url" "$sha"; then
   # A build may lack what a step still waiting for the owner sets, so setup lists that step instead.
   if [ -s "${SETUP_NEEDS_OWNER:-/dev/null}" ]; then
     echo "production did not report main's commit: the deployment runs again when you rerun setup after the steps above"

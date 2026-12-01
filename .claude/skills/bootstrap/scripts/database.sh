@@ -100,7 +100,7 @@ fi
 
 # Previews are kept for one day: a preview's database branch is deleted only when Vercel deletes the last deployment
 # of its git branch. At Vercel's default retention, a month of pull requests needs more branches than Neon's free plan
-# allows, and the next preview gets no database and fails to build (factory/free-tier/entry-1.md). Vercel's project
+# allows, and the next preview gets no database and fails to build (.tinyfactory/free-tier/entry-1.md). Vercel's project
 # API rejects this setting (`deploymentExpiration`), so the owner sets it and the script reads it back.
 team=$(jq -r '.dashboard // empty' <<<"$resource" | sed -E 's|https://vercel.com/([^/]+)/.*|\1|')
 settings="https://vercel.com/${team:-<your-team>}/$name/settings/build-and-deployment#deployment-retention-policy"
@@ -119,7 +119,7 @@ $settings
             Pre-Production Deployments → 1 day
             Production Deployments → leave at 30 days, so production can be rolled back
    click    Save
-It keeps the project inside Neon's free plan: see factory/free-tier/entry-1.md.
+It keeps the project inside Neon's free plan: see .tinyfactory/free-tier/entry-1.md.
 NOTE
   if [ "$created" = yes ]; then (open "$settings" || xdg-open "$settings") >/dev/null 2>&1 || true; fi
   mark needs-owner "database: the retention of previews is left for you to set at $settings"
