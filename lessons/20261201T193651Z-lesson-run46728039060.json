@@ -1,0 +1,67 @@
+{
+  "pr": 906,
+  "issue": 901,
+  "facts": {
+    "run": 46719171584,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46719171584",
+    "conclusion": "success",
+    "pr": 906,
+    "issue": 901,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.88,
+    "turns": 10,
+    "changed_by": {
+      "pr": 900,
+      "issue": 898,
+      "title": "fix: Report an end-to-end job stopped at its time limit",
+      "assumptions": {
+        "adam": [
+          {
+            "assumes": "After a job reaches its `timeout-minutes`, GitHub evaluates `cancelled()` as true and still runs those steps, and a later step can read the outputs they write.",
+            "if_wrong": "Neither step runs when the job times out, so the pull request still says nothing. The tests read the YAML and run it in bash, so they would still pass."
+          }
+        ],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "e2e",
+        "step": "Say that the end-to-end tests were cancelled",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Nothing needs doing: ci run 46719171584 on PR #906 never reached the step #900 added, because e2e finished normally and \"Say that the end-to-end tests were cancelled\" runs only when the job is cancelled. Adam's assumption that the step runs after a job hits `timeout-minutes` is still untested.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #900 added one step to ci.yml's e2e job, \"Say that the end-to-end tests were cancelled\", guarded by `if: cancelled()`. When it runs, it reads the pull request's head. It says nothing if a newer push cancelled the run. Otherwise it comments that the end-to-end tests did not finish and links the run. In run 46719171584 on PR #906, e2e finished and the run ended in `success`, so the step was skipped as its condition says and has no log. Adam and Ryan reviewed normally: $0.48 over 6 turns and $0.40 over 4 turns. The run neither confirms nor refutes the change. Adam's assumption is still open: after a job reaches `timeout-minutes`, GitHub evaluates `cancelled()` as true and runs the step. Only an e2e job that hits its time limit or is cancelled by hand can show it. The earlier lessons for #648's and #870's `cancelled()` steps also never reached them, but they recorded no assumption of this kind and had no fault, so none is listed as a repeat.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46719171584",
+      "https://github.com/edmulraney/tinyfactory/pull/900",
+      "https://github.com/edmulraney/tinyfactory/pull/906"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Nothing: the run passed, and its two reviews ($0.48 in 21 s and $0.40 in 8 s, $0.88 in all) were the normal ones for PR #906.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the run had no fault.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
