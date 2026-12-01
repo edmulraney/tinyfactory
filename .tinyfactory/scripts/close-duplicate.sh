@@ -13,6 +13,7 @@ filed="${1:?$usage}"; shift
 die() { echo "$1" >&2; exit 1; }
 
 # Listed: a search would miss a ticket seconds old. One page, newest first: the other run filed its ticket seconds ago.
+# Not one run at a time: the scripts run in three workflows, and GitHub cancels all but one run that waits in a group.
 open=$(gh api "repos/{owner}/{repo}/issues?state=open&sort=created&direction=desc&per_page=100") \
   && first=$(jq -r --argjson filed "$filed" '
     (map(select(.number == $filed))[0] // error("the list does not hold the ticket")) as $mine

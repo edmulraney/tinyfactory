@@ -67,7 +67,8 @@ in_words() { jq -rn --argjson at "$1" '$at | strftime("%Y-%m-%d %H:%M UTC")'; }
 
 # gate: sets $when to the reset time in words while the limit holds this job, else to nothing; $model to the model
 # the job's agents run on; and $held_model to the model the limit holds. MODEL set means an agent of the job has run
-# on it, so only a hold of that model holds the job.
+# on it, so only a hold of that model holds the job, even while the second model is free: GitHub runs a run again only
+# once it has ended.
 gate() {
   local held
   held=$(record) || return 1

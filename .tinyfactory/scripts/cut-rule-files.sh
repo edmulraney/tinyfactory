@@ -11,7 +11,9 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
 
 # opened <yyyy-mm>: prints, one a line, the file of each such ticket the factory's two bots opened in that month,
-# except one closed as a duplicate. The title says "to budget" because "to its budget" takes the longest path past the
+# except one closed as a duplicate. Only the bots file one, and the issue template labels a stranger's ticket `factory`:
+# two strangers' titles turned the next real ticket into a proposal (#812). Not open-issues.sh: it lists open issues
+# only, and keeps writers' tickets. The title says "to budget" because "to its budget" takes the longest path past the
 # 60 characters a ticket title may have.
 opened() {
   local titles

@@ -2,7 +2,8 @@
 # Creates a Claude subscription token and stores it as the repo secret CLAUDE_CODE_OAUTH_TOKEN.
 # Usage: agent-token.sh [name]   (name defaults to the directory name)
 #        Safe to re-run: skips making a token when the secret exists (FORCE=1 replaces it), and skips the
-#        agent-check run that proves the token once that run has passed.
+#        agent-check run that proves the token once that run has passed: making a token opens a browser and replaces
+#        one that works.
 set -uo pipefail
 . "$(dirname "$0")/present.sh"
 

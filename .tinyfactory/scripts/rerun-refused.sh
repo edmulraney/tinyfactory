@@ -9,7 +9,8 @@ die() { echo "$1, so nothing was run again." >&2; exit 1; }
 refusal="The job was not started because recent account payments have failed or your spending limit needs to be increased"
 
 # Each answer is read on a line of its own (decisions H7). GitHub lists the newest run first.
-# Runs of the last day, those still in progress among them.
+# Runs of the last day, those still in progress among them: with no limit, a call with no refusal since ran again an
+# earlier outage's refusals, already redone by hand (#220).
 # jq works the time out: GNU and BSD date disagree on how to ask for a day ago.
 since=$(jq -rn 'now - 86400 | todate') || die "The time a day ago could not be worked out"
 runs=$(gh api --method GET "repos/{owner}/{repo}/actions/runs" -f "created=>=$since" -f per_page=100 \
@@ -37,7 +38,8 @@ while read -r id conclusion attempt title; do
       found=1
       # The agent job of a refused choose-runner ran on the owner's runner, and would run a second time.
       ! grep -qxF "$job failure 0 choose-runner" <<<"$steps" || continue
-      # A run already rerun is left, whatever came of it.
+      # A run already rerun is left, whatever came of it: called while jobs are still refused, this would otherwise run it
+      # again on every call, and a later attempt that failed in a step is a real failure (#220).
       # Prepending to a list read newest first leaves the oldest first.
       # flag-idle, which calls this script, is never rerun beside itself.
       [ "$attempt" != 1 ] || [[ "$title" == "flag-idle: "* ]] || refused="$id $title"$'\n'"$refused"
@@ -47,7 +49,8 @@ while read -r id conclusion attempt title; do
     [ -z "$was_refused" ] || continue
     awk '$3 > 0 { began = 1 } END { exit !began }' <<<"$steps" || continue
   fi
-  # A run that started ahead of the refusals found ends the search.
+  # A run that started ahead of the refusals found ends the search: refusals of an earlier outage were started again by
+  # hand as new runs, and running them again would build a ticket twice (#220).
   [ -z "$found" ] || break
 done <<<"$runs"
 

@@ -72,6 +72,7 @@ if grep "^$issue " <<<"$in_flight" | grep -qv "left unfinished)$"; then
     gh issue comment "$issue" --body "Not started again: this ticket is labelled \`in-progress\`, so a build of it is running, or one ended without giving its place back. If no build of it is running, take \`in-progress\` off and add the \`ready\` label again." >/dev/null \
       || die "Issue #$issue is already in flight and was not started again, but it could not be told so. It keeps the ready label."
   fi
+  # Left on, ready queued a second build behind the first (#69).
   gh issue edit "$issue" --remove-label ready >/dev/null \
     || die "Issue #$issue is already in flight and was not started again, but the ready label could not be taken off it."
   refuse "issue #$issue is already in flight: $(grep "^$issue " <<<"$in_flight" | cut -d' ' -f2-)"

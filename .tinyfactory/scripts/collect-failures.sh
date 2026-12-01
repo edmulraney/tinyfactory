@@ -9,7 +9,7 @@ out="$1"; pr="$2"
 
 # The file is not left behind half-written.
 die() { rm -f "$out"; echo "$1" >&2; exit 1; }
-# Holds gh's error when a log fails to download.
+# Holds gh's error when a log fails to download: with none written, #226's round re-ran all eight steps to learn why (#236).
 error_file=$(mktemp) || die "Could not make a temporary file, so what failed on pull request #$pr was not collected."
 trap 'rm -f "$error_file"' EXIT
 
@@ -62,6 +62,7 @@ while IFS=$'\t' read -r id name steps; do
       log=""; sleep 10
     done
     if [ -n "$log" ]; then
+      # Stripped: false-alarm.sh and needs-fresh-run.sh match whole sentences, and a colour code inside one hides it (#284).
       sed -E -e 's/^[0-9T:.-]+Z //' -e $'s/\033\\[[0-9;?]*[A-Za-z]//g' <<<"$log" | { grep -v '^##\[group\]\|^##\[endgroup\]' || true; } | tail -n 150
     else
       echo "(log not available after a minute; read the failed job on the pull request's Checks tab)"

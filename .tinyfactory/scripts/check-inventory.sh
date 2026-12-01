@@ -139,7 +139,8 @@ if [ -n "$differing" ]; then
           "$installed/$1" "$branch" "$recent" "$branch"
         exit 1
       fi
-      # Asked of git, not searched for in a list of main's commits.
+      # Asked of git: `git rev-list | grep -q` was killed when grep stopped at its match, and pipefail read that as an
+      # edit (#187).
       git merge-base --is-ancestor "$made_with" "$tip" 2>/dev/null || made_with=none
     fi
     [ "$made_with" != none ] || return 1
@@ -164,6 +165,7 @@ if [ -n "$differing" ]; then
     elif [ "$(here_id "$installed/$name")" != "$(base_id "$installed/$name")" ]; then
       problems+="$installed/$name was edited directly. Undo that and change $sources/$name: the installer copies it in once that merges."$'\n'
     elif [ "$(here_id "$sources/$name")" = "$(base_id "$sources/$name")" ]; then
+      # A change to no workflow waits too: it is checked on its merge with main, so it fails in the same gap (#102).
       late+="$name"$'\n'
     elif [ "$(base_id "$sources/$name")" != absent ] && [ "$(base_id "$sources/$name")" != "$(base_id "$installed/$name")" ]; then
       # A source new to the branch is let through: that is how the sources first arrived.

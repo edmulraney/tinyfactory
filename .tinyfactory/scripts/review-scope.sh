@@ -7,7 +7,8 @@ set -euo pipefail
 
 usage='Usage: review-scope.sh "<reviewer name>" <pr-number> <head-sha>'
 reviewer="${1:?$usage}"; pr="${2:?$usage}"; head="${3:?$usage}"
-# A whole review misses nothing a narrowed one would catch.
+# A whole review misses nothing a narrowed one would catch. A later one is narrowed all the same: reviews that each start
+# cold never converge, and on #153 five pairs each failed something new, twice on lines passed before (#97).
 whole() { echo "$reviewer reviews the whole of pull request #$pr: $1."; exit 0; }
 die() { echo "$1, so what $reviewer found before is not known and it reviews the whole of pull request #$pr." >&2; exit 1; }
 

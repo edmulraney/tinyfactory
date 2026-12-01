@@ -3,6 +3,7 @@
 # Usage: . shipping.sh   (sourced by merge-gate.sh, approve-merge.sh and merge-queue.sh, which set $pr first; revert.sh, first-runs.sh and minutes.sh take only retry; begin-fix-round.sh takes retry and run_log, and ship.sh start_merge_group too)
 
 # retry <command> [args]: for a call safe to make twice, never the merge, nor a workflow start that a second would repeat.
+# GitHub answers 502 now and then, and the same call a moment later: one stopped the merge of #66 unsaid (#67).
 retry() {
   local out try
   for try in 1 2 3 4 5 6; do
@@ -35,6 +36,7 @@ run_log() {
 }
 
 # notify_not_merged <why> [what a person must do]: tells the pull request and flags it for the owner; fails when either could not be done.
+# The owner took the silent #66 for merged, and started the next ticket on a main that did not hold it (#67).
 notify_not_merged() {
   local body failed=0
   # The first line says what a person must do.
