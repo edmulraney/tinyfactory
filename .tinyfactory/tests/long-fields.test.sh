@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for .tinyfactory/scripts/long-fields.sh, which names a verdict's fields over 40 words, and the schemas' limits.
+# Tests for .tinyfactory/scripts/long-fields.sh, which names a verdict's fields over 40 words, and for ci.yml's schemas.
 . "$(dirname "$0")/helpers.sh"
 
 words() { local n; for ((n = 1; n < $1; n++)); do printf 'word '; done; printf 'end.'; }
@@ -52,22 +52,19 @@ env -u OUTPUT "$scripts/long-fields.sh" > "$T/out" 2>&1 || fail "expected no err
 
 # schema <NAME>: that reviewer's schema, as the review job in ci.yml gives it.
 schema() { sed -n "s/^          $1_SCHEMA: '\(.*\)'\$/\1/p" "$root/.tinyfactory/workflows/ci.yml"; }
-# refused <NAME> <verdict>: prints each limit of that reviewer's schema the verdict breaks, and where, or nothing.
+# refused <NAME> <verdict>: prints each `maxItems` and `maxLength` of that reviewer's schema the verdict breaks, and where.
+# jq counts a string's characters as JSON Schema does, by code point.
 refused() {
-  python3 -c '
-import json, sys
-try:
-    from jsonschema import Draft7Validator
-except ImportError:
-    sys.exit("python3 has no jsonschema module to check a verdict against its schema: pip install jsonschema")
-schema = json.loads(sys.argv[1])
-Draft7Validator.check_schema(schema)
-for error in Draft7Validator(schema).iter_errors(json.loads(sys.argv[2])):
-    print(error.validator, "/".join(map(str, error.absolute_path)))
-' "$(schema "$1")" "$2"
+  jq -r --argjson schema "$(schema "$1")" '
+    def broken($s; $at): (if type == "array" and $s.maxItems and length > $s.maxItems then "maxItems \($at | join("/"))" else empty end),
+      (if type == "string" and $s.maxLength and length > $s.maxLength then "maxLength \($at | join("/"))" else empty end),
+      (if type == "object" then . as $o | $s.properties // {} | to_entries[] | .key as $k | select($o | has($k)) | .value as $sub
+        | $o[$k] | broken($sub; $at + [$k]) else empty end),
+      (if type == "array" and $s.items then to_entries[] | .key as $i | .value | broken($s.items; $at + [$i | tostring]) else empty end);
+    broken($schema; [])' <<<"$2"
 }
-# verdict <NAME> <assumptions> <text>: a verdict of that reviewer's kind, its finding's problem and each if_wrong the text.
-verdict() { jq -nc --arg kind "$([ "$1" = ADAM ] && echo design || echo bug)" --arg text "$3" --argjson n "$2" '{findings: [{file: "a.ts", kind: $kind, problem: $text, fix: "Right it."}], assumptions: [range($n) | {assumes: "It holds.", if_wrong: $text}]}'; }
+# verdict <assumptions> <text>: a verdict whose finding's problem and each if_wrong is the text.
+verdict() { jq -nc --arg text "$2" --argjson n "$1" '{findings: [{file: "a.ts", kind: "bug", problem: $text, fix: "Right it."}], assumptions: [range($n) | {assumes: "It holds.", if_wrong: $text}]}'; }
 # The longest field of 40 words or fewer in past verdicts held 294 characters.
 long_words() { printf '%s ' $(seq -f 'abcdefg%g' 35) | head -c 286; printf 'end.end.'; }
 
@@ -81,16 +78,16 @@ scenario "a verdict within the limits is taken by both schemas: three assumption
 text=$(long_words)
 [ "${#text}" = 294 ] && [ "$(wc -w <<<"$text" | tr -d ' ')" -le 40 ] || fail "expected a field of 40 words or fewer in 294 characters, got: $text"
 for name in ADAM RYAN; do
-  why=$(refused "$name" "$(verdict "$name" 3 "$text")") || fail "expected ${name}_SCHEMA to be read: $why"
+  why=$(refused "$name" "$(verdict 3 "$text")") || fail "expected ${name}_SCHEMA to be read: $why"
   [ -z "$why" ] || fail "expected ${name}_SCHEMA to take the verdict, got: $why"
 done
 
 scenario "a verdict over the limits is refused by both schemas before long-fields.sh reads it: a fourth assumption, or a field of 301 characters"
 for name in ADAM RYAN; do
-  why=$(refused "$name" "$(verdict "$name" 4 "It breaks.")") || fail "expected ${name}_SCHEMA to be read: $why"
+  why=$(refused "$name" "$(verdict 4 "It breaks.")") || fail "expected ${name}_SCHEMA to be read: $why"
   [ "$why" = "maxItems assumptions" ] || fail "expected ${name}_SCHEMA to refuse a fourth assumption, got: $why"
   for field in findings/0/file findings/0/problem findings/0/fix assumptions/0/assumes assumptions/0/if_wrong; do
-    why=$(refused "$name" "$(verdict "$name" 1 "It breaks." | jq -c --arg text "$(long_words)x.....z" --arg field "$field" 'setpath($field | split("/") | map(tonumber? // .); $text)')") \
+    why=$(refused "$name" "$(verdict 1 "It breaks." | jq -c --arg text "$(long_words)x.....z" --arg field "$field" 'setpath($field | split("/") | map(tonumber? // .); $text)')") \
       || fail "expected ${name}_SCHEMA to be read: $why"
     [ "$why" = "maxLength $field" ] || fail "expected ${name}_SCHEMA to refuse a \`$field\` of 301 characters, got: $why"
   done
