@@ -28,8 +28,10 @@ All five must pass before a pull request is marked ready for review.
 ## Tests
 
 - Unit tests sit next to the code as `*.test.ts`.
-- Acceptance tests: `apps/web/e2e/acceptance/<issue-number>-<slug>.spec.ts`, one test per criterion, titled `AC<n>: …`. Write them first and watch them fail.
-- End-to-end tests import `test` and `expect` from `e2e/test.ts`, which adds an accessibility scan to every test that opens a page.
+- Each acceptance criterion has one test, written first and watched failing, at the lowest level that proves it:
+  - a key behaviour: Playwright, in `apps/web/e2e/acceptance/<issue-number>-<slug>.spec.ts`, titled `AC<n>: …`;
+  - any other criterion: Vitest, titled `#<issue-number> AC<n>: …`, through its module's use case, or on its component with React Testing Library.
+- End-to-end tests import `test` and `expect` from `e2e/test.ts`, which adds an accessibility scan to every test that opens a page, so one browser test opens each new page.
 
 ## Commits, branches and PR titles
 
@@ -37,7 +39,7 @@ Use Conventional Commits. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `te
 
 - **Ticket title:** an imperative verb, then what changes, e.g. `Export forecast as CSV`. 60 characters or fewer, which `.tinyfactory/scripts/check-ticket.sh` checks.
 - **Commit and PR title:** `<type>: <imperative summary>`, e.g. `feat: export forecast as CSV`. The summary is the ticket's title in the same words, and the whole title is 72 characters or fewer. PRs are squash-merged, so the PR title becomes the commit on `main`.
-- **Commit message:** the title alone, with nothing under it. The diff and the pull request say the rest.
+- **Commit message:** the title alone.
 - **Both say what changes, not where:** `Fix scaffold in an empty directory` could be any fix; `Fix scaffold failing lint in an empty directory` says which.
 - **Branch:** `<type>/<issue-number>-<slug>`, e.g. `feat/12-export-forecast-csv`. Work with no issue omits the number.
 - **Slug:** two to five words naming the outcome or feature a customer would recognise (`export-forecast-csv`, `not-found-page`), never the implementation (`add-util`, `refactor-table`, `fix-bug`).
@@ -72,7 +74,7 @@ A rule lives only in the document that states it. What a test or lint rule can e
 
 Plans and status notes are not files. A plan is an issue; a result is a commit message or a pull request. A file made to get a piece of work done is deleted in the change that finishes it. `pnpm lint` fails on a document nobody owns.
 
-The repo is the only memory. A rule, preference or lesson that should shape future work is written in this repo, never only in an assistant's private memory, local settings or a file on one person's machine.
+The repo is the only memory. A rule, preference or lesson that should shape future work is written in this repo, never only in an assistant's memory or on one person's machine.
 ## Off limits
 
 - **The factory's files:** `.claude/`, `.github/`, `.tinyfactory/`. Only a `factory` ticket changes them, and only **Fred** builds one. His pull request merges once its reviews pass, unless it changes what only the owner decides (`.tinyfactory/scripts/owner-decides.sh`), which waits for their approval:
@@ -81,7 +83,7 @@ The repo is the only memory. A rule, preference or lesson that should shape futu
   - **this rule:** the scripts that decide the hold.
 - **The product's bar:** `TASTE.md`, `DESIGN.md`, the design theme (`globals.css`, `components.json`), and lint, TypeScript and test configuration (including `e2e/test.ts`). **Esme** changes one when her ticket asks for it. Whoever changes one, the pull request waits for the owner.
 - **`CLAUDE.md` and the `write` skill `TASTE.md` imports:** the same wait, whoever changes one.
-- **Workflows** are changed in `.tinyfactory/workflows/`. The copies GitHub runs (`.github/workflows/`) are never edited: the installer copies them in once the pull request merges, so a changed workflow never runs before both reviewers pass it, or before the owner approves what only they decide. `pnpm lint` fails on an installed copy that was edited, or never installed.
+- **Workflows** are changed in `.tinyfactory/workflows/`. The copies GitHub runs (`.github/workflows/`) are never edited: the installer copies them in once the pull request merges, so a changed workflow runs only once approved. `pnpm lint` fails on an installed copy that was edited, or never installed.
 
 ## Every change is a ticket
 

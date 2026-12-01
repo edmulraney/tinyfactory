@@ -19,7 +19,8 @@ What "good" means here. Reviewers reject work that breaks these, and nothing els
 
 ## Tests
 
-- **Every acceptance criterion has a test that would fail without the change.**
+- **Every acceptance criterion has a test that would fail without the change,** at the lowest level that proves it (`CLAUDE.md`, "Tests").
+- **No test asserts how a screen looks.** A screenshot shows it.
 - **No tautological tests.** A test that restates the implementation, asserts on mocks it set up itself, or cannot fail proves nothing.
 - **Test behaviour, not structure.** Tests survive a refactor that keeps behaviour the same.
 - **Never weaken a test or a lint rule to get to green.** Fix the code, or say why the rule is wrong.

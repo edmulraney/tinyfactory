@@ -1,7 +1,9 @@
 # Acceptance tests
 
-A ticket's tests are in `<issue-number>-<slug>.spec.ts`, the slug naming the outcome
-(`12-not-found-page.spec.ts`), so this folder reads as a list of what the product does. One test per acceptance criterion, titled with its id:
+A ticket's key behaviours are tested here, in `<issue-number>-<slug>.spec.ts`, the slug naming the outcome
+(`12-not-found-page.spec.ts`), so this folder reads as a list of what the product does. Each other criterion
+is a Vitest test beside the code, titled `#<issue-number> AC<n>: …` (`CLAUDE.md`, "Tests"). One test per
+key behaviour, titled with its id:
 
 ```ts
 import { expect, test } from "../test";
@@ -20,7 +22,7 @@ The page a test leaves on screen is what its pull request shows for that criteri
 screenshot taken at the end of each test, captioned with the test's title
 (`.tinyfactory/scripts/post-screenshots.sh`).
 
-CI fails a pull request if any `AC<n>` in its ticket has no plain `test(…)` with that title prefix
-(`test.skip`, `test.fixme`, `test.only`, `test.fail` and `test.describe` do not count), if anything
-in the ticket's files is skipped (`.tinyfactory/scripts/check-acceptance.sh`). Write
-the test first and watch it fail.
+CI fails a pull request if a key behaviour of its ticket has no plain `test(…)` here with that title
+prefix, if another criterion has none here or in Vitest (`test.skip`, `test.fixme`, `test.only`,
+`test.fail` and `test.describe` do not count), or if anything in the ticket's files is skipped
+(`.tinyfactory/scripts/check-acceptance.sh`). Write the test first and watch it fail.

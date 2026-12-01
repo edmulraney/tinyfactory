@@ -72,6 +72,7 @@ The waitlist on the home page is the example of a feature.
 | The file that owns a table | `apps/web/src/domain/waitlist/repository.ts`, for a table in `apps/web/src/db/schema.ts` |
 | A migration | `apps/web/src/db/migrations/0000_waitlist.sql` |
 | A unit test through the index, with the repository replaced and failing | `apps/web/src/domain/waitlist/index.test.ts` |
+| A test of a screen's detail on its component, with React Testing Library | `apps/web/src/app/_components/waitlist-form.test.tsx` |
 | An acceptance test | `apps/web/e2e/acceptance/0-join-waitlist.spec.ts`, written as `apps/web/e2e/acceptance/README.md` says |
 
 The version under the waitlist is the example of data a client component reads.

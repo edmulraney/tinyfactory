@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shows on a pull request, in a comment, each acceptance criterion's page at each width.
+# Shows on a pull request, in a comment, each browser-tested criterion's page at each width.
 # Usage: post-screenshots.sh <pr-number> <head-sha> <dir>
 #        <dir> is the end-to-end job's artifact: test-results/results.json (Playwright's JSON report) and screenshots.
 #        Needs GH_TOKEN (contents: write, pull-requests: write) and GITHUB_REPOSITORY.

@@ -59,5 +59,6 @@ A new project starts with one feature, a waitlist on its home page, shaped as it
 - **The file that owns a table.** `.claude/skills/bootstrap/templates/apps/web/src/domain/waitlist/repository.ts`, for the table `.claude/skills/bootstrap/templates/apps/web/src/db/schema.ts` defines
 - **A migration.** `.claude/skills/bootstrap/templates/apps/web/src/db/migrations/0000_waitlist.sql`
 - **A unit test through the module's interface.** `.claude/skills/bootstrap/templates/apps/web/src/domain/waitlist/index.test.ts`
+- **A test of a screen's detail on its component.** `.claude/skills/bootstrap/templates/apps/web/src/app/_components/waitlist-form.test.tsx`
 - **An acceptance test.** `.claude/skills/bootstrap/templates/apps/web/e2e/acceptance/0-join-waitlist.spec.ts`
 - **A route handler that only answers.** `.claude/skills/bootstrap/templates/apps/web/src/app/api/health/route.ts`
