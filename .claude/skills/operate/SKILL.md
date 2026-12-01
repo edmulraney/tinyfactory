@@ -44,7 +44,7 @@ Between events, read what the watch prints as "to read when convenient": the ope
 2. a change to `.tinyfactory/workflows/` was installed: within two minutes `main` gets a commit `ci: install the workflow changes merged in #<n>`, or the pull request a comment saying why not;
 3. a fix round started for each open pull request that now conflicts (`gh pr view <n> --json mergeable`, never a merge on your own machine), unless it waits to merge.
 
-Then start the next ticket, and file a proof ticket (the `ticket` skill) for any line of the merged ticket's "How we will know it works" that only a later run can show. File none for a changed workflow's first run: a retro checks it.
+Then start the next ticket, and file a proof ticket (the `ticket` skill) for any line of the merged ticket's "How we will know it works" that only a later run can show. File none for a changed workflow's first run: the factory reports it.
 
 **A failed run or a `needs-human` flag.** Read the comment the factory left on the ticket or pull request, then `gh run view <id> --log-failed`, and find the row in "What breaks". With no row, find the cause and file a ticket that also asks for its row. A failed check or review gets a fix round, three at most: do nothing until the third fails.
 

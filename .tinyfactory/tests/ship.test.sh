@@ -439,17 +439,17 @@ a_changed_workflow_waits() {
   echo '[{"user":{"login":"github-actions[bot]"},"created_at":"2026-11-16T10:00:00Z","body":"Installed in abc1234\n\n<!-- factory:installed ci.yml -->"}]' > "$T/rounds-40"
 }
 
-scenario "after a merge, starts a retro for the first run of a workflow an earlier pull request changed"
+scenario "after a merge, starts a retro for the failed first run of a workflow an earlier pull request changed"
 ready_to_ship
 a_changed_workflow_waits
-echo '[{"id":901,"created_at":"2026-11-16T10:05:00Z","conclusion":"success","html_url":"https://github.example/runs/901"}]' > "$T/first-runs.json"
+echo '[{"id":901,"created_at":"2026-11-16T10:05:00Z","conclusion":"failure","html_url":"https://github.example/runs/901"}]' > "$T/first-runs.json"
 ship
 expect_status 0
 expect_calls 1 "gh pr merge 7"
 expect_call "gh workflow run retro.yml -f pr=40 -f run=901"
 expect_call "gh pr comment 40 --body <!-- factory:first-run ci.yml -->"
 expect_call "gh pr edit 40 --remove-label proof"
-expect_no_call "a retro was not started"
+expect_no_call "not every first run"
 
 scenario "confirms the deploy and then fails, saying so on the merged pull request, when the first runs could not be looked for"
 ready_to_ship
@@ -460,14 +460,14 @@ expect_status 1
 expect_calls 1 "gh pr merge 7"
 expect_call "gh pr comment 7 --body Deployed:"
 expect_no_call "gh workflow run retro.yml"
-expect_call "- a retro was not started for every first run of a changed workflow"
+expect_call "- not every first run of a changed workflow was reported or given its retro"
 
 scenario "a merge with no changed workflow waiting for its first run asks once and is told nothing"
 ready_to_ship
 ship
 expect_status 0
 expect_calls 1 "gh pr list --state merged --label proof"
-expect_no_call "a retro was not started"
+expect_no_call "not every first run"
 
 scenario "starts the workflow installer after a merge that changed a workflow's source"
 ready_to_ship
@@ -1471,7 +1471,7 @@ echo '[{"number":20}]' > "$T/ready.json"
 never_started 505 implement "$billing"
 echo "[$round,$round]" > "$T/rounds"
 a_changed_workflow_waits
-echo '[{"id":901,"created_at":"2026-11-16T10:05:00Z","conclusion":"success","html_url":"https://github.example/runs/901"}]' > "$T/first-runs.json"
+echo '[{"id":901,"created_at":"2026-11-16T10:05:00Z","conclusion":"failure","html_url":"https://github.example/runs/901"}]' > "$T/first-runs.json"
 echo "Take back pull request #5" > "$T/title"
 also_open 8 app/claude CONFLICTING
 waits 9 app/claude
