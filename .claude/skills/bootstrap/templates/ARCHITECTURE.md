@@ -122,7 +122,7 @@ Every request to an external service goes through `outboundFetch` or `outboundCa
 
 - **The timeout is 5 seconds for the whole response,** a database query included: `src/db/client.ts` gives the driver `outboundFetch`.
 - **A call that needs longer passes `timeoutMs`** and is listed here with its reason.
-- **An SDK that makes its own requests** is called through `outboundCall`, which gives it the same timeout.
+- **An SDK that makes its own requests** is called through `outboundCall`, which gives it the same timeout. Pass a function that hands its `AbortSignal` to the SDK, so the timeout cancels the request. Pass the SDK's promise only when the SDK takes no signal: the timeout then stops the wait, and the request runs on.
 - **Two errors.** A request that fails throws an `OutboundError`, and one that times out throws an `OutboundTimeout`, which is an `OutboundError`. A response with an error status is returned for the caller to read.
 - **Lint fails a `fetch` anywhere else** in `src`, except one that calls the app's own route by its path.
 

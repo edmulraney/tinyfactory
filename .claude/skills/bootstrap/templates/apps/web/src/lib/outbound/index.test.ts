@@ -107,4 +107,40 @@ describe("outboundCall", () => {
     expect(await error).toBeInstanceOf(OutboundTimeout);
     expect(await error).toMatchObject({ message: `Service did not respond within ${DEFAULT_TIMEOUT_MS} ms` });
   });
+
+  it("returns the result of a call given a signal, and leaves the signal unaborted", async () => {
+    let signal: AbortSignal | undefined;
+    const result = await outboundCall("Service", async (given) => {
+      signal = given;
+      return { items: 3 };
+    });
+    expect(result).toEqual({ items: 3 });
+    expect(signal?.aborted).toBe(false);
+  });
+
+  it("aborts the call's signal when the timeout runs out", async () => {
+    vi.useFakeTimers();
+    let signal: AbortSignal | undefined;
+    const error = outboundCall("Service", (given) => {
+      signal = given;
+      return new Promise(() => {});
+    }).catch((cause: unknown) => cause);
+    await vi.advanceTimersByTimeAsync(DEFAULT_TIMEOUT_MS - 1);
+    expect(signal?.aborted).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(signal?.aborted).toBe(true);
+    expect(await error).toBeInstanceOf(OutboundTimeout);
+  });
+
+  it("throws an OutboundTimeout when the client rejects with its own error on abort", async () => {
+    vi.useFakeTimers();
+    const sdk = (signal: AbortSignal) =>
+      new Promise<never>((_, reject) =>
+        signal.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))),
+      );
+    const error = outboundCall("Service", sdk, 1_000).catch((cause: unknown) => cause);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(await error).toBeInstanceOf(OutboundTimeout);
+    expect(await error).toMatchObject({ message: "Service did not respond within 1000 ms" });
+  });
 });
