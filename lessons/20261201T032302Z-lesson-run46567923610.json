@@ -1,0 +1,70 @@
+{
+  "pr": 852,
+  "issue": 816,
+  "facts": {
+    "pr": 852,
+    "issue": 816,
+    "title": "fix: Delete a preview database whose tests were skipped",
+    "branch": "fix/816-delete-skipped-preview-database",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T03:19:46Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 4.34,
+    "turns": 112
+  },
+  "lesson": {
+    "summary": "Build #856 so that Fred may write `.claude/skills/bootstrap/templates/`. In #852 he was refused a one-line fix to a seed template, and the pull request stopped for the owner for about 13 minutes.",
+    "title": "Allow the engineer to write the bootstrap templates",
+    "cause": "process",
+    "detail": "Ticket #816 changed when `ci.yml` deletes a preview's database branch. After that change, line 99 of the seed `.claude/skills/bootstrap/templates/ARCHITECTURE.md` said something false. The ticket named no file. allow-skill-write.sh allows a write under `.claude/` only to a path the ticket names, or in a fix round to a path the pull request already changes, so Fred's build was refused the edit and left the line as it was. Adam passed the pull request. Ryan failed it on that line. The fix round was refused the same write. It pushed nothing ($0.31) and asked the owner to make the edit. The owner pushed it about 13 minutes later, and both reviewers then passed it at a cost of $0.41. The earlier retro on this pull request found the same cause and filed #856. The templates are seed files that no session here loads as a skill or setting, so the gate protects nothing there.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/852",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46562972430",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46564449904",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46565217774",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46567009914",
+      "https://github.com/edmulraney/tinyfactory/issues/856"
+    ],
+    "change": {
+      "kind": "script",
+      "target": ".tinyfactory/scripts/allow-skill-write.sh",
+      "proposal": "Allow an Edit or Write whose path starts with `.claude/skills/bootstrap/templates/` and holds no `..`. Check this before the ticket check, so the rule applies in a build and in a fix round. The standard solution is a path allowlist on the permission request. No session here loads a template as a skill or setting, so Claude Code's `.claude/` protection guards nothing there. Both reviewers still read every change to a template. owner-decides.sh holds this script for the owner. Ticket #856 already holds this change.",
+      "removes": "The need for a ticket to name a bootstrap template before the engineer may write it."
+    },
+    "cost": {
+      "amount": "One fix round that pushed nothing ($0.31 over 37 seconds), a stop of about 13 minutes for the owner (03:01 to 03:14) on a one-line edit, and a second pair of reviews ($0.41). That is $0.72 in all.",
+      "minutes": 13.6,
+      "kind": [
+        "stopped",
+        "lost-money"
+      ]
+    },
+    "saves": "Fred's build ($1.75) would have fixed line 99 itself, and Ryan would have passed it the first time. That saves the $0.31 fix round, the $0.41 second pair of reviews and the owner's 13-minute stop.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 856
+  }
+}
