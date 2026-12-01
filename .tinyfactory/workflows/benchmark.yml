@@ -1,5 +1,5 @@
-# Benchmarks a model as the reviewers: what Adam and Ryan each find and miss of the known cases, and what it costs.
-# Usage: gh workflow run benchmark.yml -f model=claude-fable-5-2 -f effort=medium
+# Benchmarks a model and a variant of the review: what Adam and Ryan find and miss of the known cases, and its cost.
+# Usage: gh workflow run benchmark.yml -f model=claude-fable-5-2 -f effort=medium -f variant=no-tools -f cases=10
 name: benchmark
 
 on:
@@ -11,6 +11,14 @@ on:
       effort:
         description: The effort, as `claude --effort` takes it
         required: true
+      variant:
+        description: "two-sessions: the two sessions ci.yml runs; one-session: one session for both reviewers; no-tools: the two sessions with no tools"
+        type: choice
+        options: [two-sessions, one-session, no-tools]
+        default: two-sessions
+      cases:
+        description: How many cases to review, the first by pull request number; every case when empty
+        required: false
 
 permissions:
   contents: read
@@ -22,8 +30,14 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Give the benchmark seven minutes a case and ten to start
         id: count
+        env:
+          CASES: ${{ inputs.cases }}
         # Seven minutes is about three times a case's two reviews (free-tier entry #813).
-        run: echo "minutes=$(( $(find .tinyfactory/benchmark -name '*.json' 2>/dev/null | wc -l) * 7 + 10 ))" >> "$GITHUB_OUTPUT"
+        run: |
+          count=$(find .tinyfactory/benchmark -name '*.json' 2>/dev/null | wc -l)
+          # benchmark.sh refuses a number that is not one.
+          [[ ! "$CASES" =~ ^[1-9][0-9]*$ ]] || [ "$CASES" -ge "$count" ] || count="$CASES"
+          echo "minutes=$(( count * 7 + 10 ))" >> "$GITHUB_OUTPUT"
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code@2.1.330
       - name: Review each case
@@ -33,6 +47,8 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           MODEL: ${{ inputs.model }}
           EFFORT: ${{ inputs.effort }}
+          VARIANT: ${{ inputs.variant }}
+          CASES: ${{ inputs.cases }}
         run: |
           set -euo pipefail
-          .tinyfactory/scripts/benchmark.sh "$MODEL" "$EFFORT" | tee -a "$GITHUB_STEP_SUMMARY"
+          .tinyfactory/scripts/benchmark.sh "$MODEL" "$EFFORT" "$VARIANT" "${CASES:-all}" | tee -a "$GITHUB_STEP_SUMMARY"
