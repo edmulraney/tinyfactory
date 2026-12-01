@@ -95,12 +95,16 @@ if [ -z "$requested" ] && [ "$retest" = false ] && [ -z "$workflow" ] && [ "$unc
   # No failed job leaves only a conflict, or what the test of a group found, to fix.
   others=$(grep -c '^===== failed job: ' "$failures" || true)
   [ "$others" -ne 0 ] || conflict=true
-  # After the check above: a pull request its third round got to green is not told it stopped.
-  rounds=$("$script_dir/fix-rounds.sh" "$pr") \
-    || die "The fix rounds of pull request #$pr could not be counted, so no fix round was begun."
-  if [ "$rounds" -ge 3 ]; then
-    "$script_dir/stop-fix-rounds.sh" "$pr" || die "No fix round was begun for pull request #$pr."
-    skip "pull request #$pr has used its three fix rounds, and waits for a person"
+  # A conflict, whether GitHub reports it or a merge found it, is not bounded by the three, so a pull request that has
+  # used them still gets its round (#815). Checks that failed when a merge tested it with the base are.
+  if [ "$conflict" = false ] || ! grep -q '^===== conflict with ' "$failures"; then
+    # After the check above: a pull request its third round got to green is not told it stopped.
+    rounds=$("$script_dir/fix-rounds.sh" "$pr") \
+      || die "The fix rounds of pull request #$pr could not be counted, so no fix round was begun."
+    if [ "$rounds" -ge 3 ]; then
+      "$script_dir/stop-fix-rounds.sh" "$pr" || die "No fix round was begun for pull request #$pr."
+      skip "pull request #$pr has used its three fix rounds, and waits for a person"
+    fi
   fi
   if [ "$conflict" = true ]; then
     # Nothing else bounds these rounds, so a head gets one.

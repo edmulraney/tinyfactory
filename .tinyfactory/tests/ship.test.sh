@@ -834,7 +834,7 @@ expect_no_call "gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?per_pa
 expect_call "gh pr comment 7 --body Deployed:"
 expect_call "gh issue edit 12 --add-label deployed"
 
-scenario "leaves a conflicting pull request that has used its three fix rounds, and still starts a fix round for one that has a round left"
+scenario "starts a fix round for a conflicting pull request that has used its three fix rounds, as for one that has a round left"
 ready_to_ship
 also_open 8 app/claude CONFLICTING
 also_open 11 app/claude CONFLICTING
@@ -842,9 +842,8 @@ echo "[$round,$round,$round,{\"id\":5,\"user\":{\"login\":\"github-actions[bot]\
 echo "[$round,$round]" > "$T/rounds-11"
 ship
 expect_status 0
-expect_output "pull request #8 conflicts with main, but has used its three fix rounds"
-expect_no_call "gh workflow run fix.yml -f pr=8"
-expect_no_call "gh pr comment 8"
+expect_call "gh workflow run fix.yml -f pr=8"
+expect_no_call "gh pr edit 8"
 expect_no_call "gh workflow run retro.yml"
 expect_call "gh workflow run fix.yml -f pr=11"
 
@@ -1222,7 +1221,7 @@ apps/web/src/app/page.tsx"
 run "$scripts/ship.sh" "$T/result.json" "7:$head" "8:$head_8" "9:$head_9"
 expect_status 0
 [ "$(merges)" = "7 9 " ] || fail "expected #7 and #9 to merge, got: $(merges)"
-expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $head_8 -->Not merged: it does not fit \`main\` with the pull requests merged before it. Its engineer merges \`main\` into the branch and fixes what is shown below in a fix round"
+expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $head_8 conflict -->Not merged: it does not fit \`main\` with the pull requests merged before it. Its engineer merges \`main\` into the branch and fixes what is shown below in a fix round"
 expect_call "apps/web/src/app/page.tsx"
 # One round: the look for pull requests left in conflict, after the merges, starts no second.
 expect_calls 1 "gh workflow run fix.yml -f pr=8"
@@ -1242,7 +1241,7 @@ left_out 8 failed "lint: apps/web/broken is not allowed"
 run "$scripts/ship.sh" "$T/result.json" "7:$head" "8:$head_8" "9:$head_9"
 expect_status 0
 [ "$(merges)" = "7 9 " ] || fail "expected #7 and #9 to merge, got: $(merges)"
-expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $head_8 -->Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
+expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $head_8 failed -->Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
 expect_call "lint: apps/web/broken is not allowed"
 expect_calls 1 "gh workflow run fix.yml -f pr=8"
 
@@ -1255,16 +1254,32 @@ expect_no_call "gh pr merge"
 expect_calls 1 "gh workflow run fix.yml -f pr=8"
 expect_no_call "curl"
 
-scenario "one left out with no fix round left waits for a person, who is asked for a review and is given no command"
+scenario "one left out that has used its three fix rounds gets its round for a conflict, which is not one of them"
 a_group
 production_runs "$merged"
 echo "[$round,$round,$round]" > "$T/rounds-8"
+echo CONFLICTING > "$T/mergeable-8"
+echo "$head_8" > "$T/heads/8"
 found passed "7:$head" "8:$head_8"
 left_out 8 conflict "Git reports a conflict in:
 apps/web/src/app/page.tsx"
 run "$scripts/ship.sh" "$T/result.json" "7:$head" "8:$head_8"
 expect_status 0
-expect_first_line "gh pr comment 8 --body <!-- factory:merge-queue removed $head_8 -->Submit a \"Request changes\" review saying what to change, or close this pull request: a review starts a fix round that is not one of the three, and its engineer is given what is shown" "below."
+expect_call "Its engineer merges \`main\` into the branch and fixes what is shown below in a fix round"
+# collect-failures.sh reads the reason in the marker as a conflict, which GitHub may not report yet.
+expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $head_8 conflict -->Not merged: it does not fit \`main\` "
+expect_call "gh workflow run fix.yml -f pr=8"
+expect_no_call "gh pr edit 8"
+
+scenario "one left out because its checks failed with main, with no fix round left, waits for a person, who is asked for a review and is given no command"
+a_group
+production_runs "$merged"
+echo "[$round,$round,$round]" > "$T/rounds-8"
+found passed "7:$head" "8:$head_8"
+left_out 8 failed "lint failed"
+run "$scripts/ship.sh" "$T/result.json" "7:$head" "8:$head_8"
+expect_status 0
+expect_first_line "gh pr comment 8 --body <!-- factory:merge-queue removed $head_8 failed -->Submit a \"Request changes\" review saying what to change, or close this pull request: a review starts a fix round that is not one of the three, and its engineer is given what is shown" "below."
 expect_no_call "git fetch"
 expect_call "It gets no fix round, because it has used its three fix rounds."
 expect_call "gh pr edit 8 --add-label needs-human"
@@ -1291,7 +1306,7 @@ left_out 8 conflict "Git reports a conflict in:
 README.md"
 run "$scripts/ship.sh" "$T/result.json" "7:$head" "8:$head_8"
 expect_status 0
-expect_first_line "gh pr comment 8 --body <!-- factory:merge-queue removed $head_8 -->Merge \`main\` into this pull request's branch and fix what is shown below: the new commit is checked and merged like any" "other."
+expect_first_line "gh pr comment 8 --body <!-- factory:merge-queue removed $head_8 conflict -->Merge \`main\` into this pull request's branch and fix what is shown below: the new commit is checked and merged like any" "other."
 expect_call "It gets no fix round, because the factory did not open it."
 expect_no_call "git fetch"
 expect_call "gh pr edit 8 --add-label needs-human"

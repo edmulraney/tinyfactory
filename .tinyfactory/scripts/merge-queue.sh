@@ -3,14 +3,17 @@
 # Usage: merge-queue.sh add <pr-number> <head-sha>                 adds it to the queue and starts merge-group.yml; when
 #                                                                  a person disabled the workflow, a comment asks them to enable it
 #        merge-queue.sh list                                       prints "<pr-number> <head-sha>" for each, in the order added
-#        merge-queue.sh remove <pr-number> <head-sha> <comment>    posts the comment, which takes it off the queue
-#        merge-queue.sh removed <pr-number> <head-sha>             prints the comment that removed it at that commit, or nothing
+#        merge-queue.sh remove <pr-number> <head-sha> conflict|failed <comment>
+#                                                                  posts the comment, which takes it off the queue, and
+#                                                                  records why: it conflicts with main, or its checks failed
+#        merge-queue.sh removed <pr-number> <head-sha>             prints why it was removed at that commit on one line,
+#                                                                  then the comment that removed it; or nothing
 #        Needs GH_TOKEN (pull-requests: read; to add or remove, write; to add, actions: write) and, to list,
 #        GITHUB_REPOSITORY, whose owner is the repo's.
 #        A call to GitHub that fails stops it with a message and exit 1; `add` then tells the pull request too.
 set -euo pipefail
 
-usage="Usage: merge-queue.sh add <pr> <head> | list | remove <pr> <head> <comment> | removed <pr> <head>"
+usage="Usage: merge-queue.sh add <pr> <head> | list | remove <pr> <head> conflict|failed <comment> | removed <pr> <head>"
 action="${1:?$usage}"; pr="${2:-}"; head="${3:-}"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 . "$script_dir/shipping.sh"
@@ -23,8 +26,8 @@ newest() {
   local records
   records=$(gh api "repos/{owner}/{repo}/issues/$1/comments?per_page=100" --paginate --jq '
     .[] | select(.user.login == "github-actions[bot]") | (.body // "") as $body
-    | ($body | capture("^<!-- factory:merge-queue (?<event>added|removed) (?<head>[0-9a-f]+) -->")?) as $record
-    | select($record) | {id, event: $record.event, head: $record.head, body: $body} | tojson') || return 1
+    | ($body | capture("^<!-- factory:merge-queue (?<event>added|removed) (?<head>[0-9a-f]+)( (?<reason>conflict|failed))? -->")?) as $record
+    | select($record) | {id, event: $record.event, head: $record.head, reason: $record.reason, body: $body} | tojson') || return 1
   tail -n 1 <<<"$records"
 }
 
@@ -88,13 +91,15 @@ case "$action" in
     # GitHub numbers comments in the order they were made.
     sort -n <<<"$waiting" | sed -n 's/^[0-9]* //p' ;;
   remove)
-    comment="${4:?$usage}"
-    gh pr comment "$pr" --body "<!-- factory:merge-queue removed $head -->$comment" >/dev/null \
+    reason="${4:-}"; comment="${5:-}"
+    [[ "$reason" =~ ^(conflict|failed)$ ]] && [ -n "$comment" ] || { echo "$usage" >&2; exit 2; }
+    gh pr comment "$pr" --body "<!-- factory:merge-queue removed $head $reason -->$comment" >/dev/null \
       || die "The comment that tells pull request #$pr it no longer waits to merge could not be posted, so it still waits." ;;
   removed)
     record=$(newest "$pr") \
       || die "The comments of pull request #$pr could not be read from GitHub, so whether it was left out of a merge is not known."
     [ "$(jq -r '"\(.event) \(.head)"' <<<"${record:-null}")" = "removed $head" ] || exit 0
-    jq -r '.body | sub("^<!--[^>]*-->"; "")' <<<"$record" ;;
+    # A removal recorded before the reason was gets the three-round stop, as every removal did then (#815).
+    jq -r '"\(.reason // "failed")\n\(.body | sub("^<!--[^>]*-->"; ""))"' <<<"$record" ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac

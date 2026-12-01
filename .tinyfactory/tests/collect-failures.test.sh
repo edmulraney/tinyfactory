@@ -63,7 +63,7 @@ expect_output "wrote 0 lines"
 
 scenario "writes why a merge left the pull request out at this commit, which no job of its ci run shows"
 checks_failed; nothing_failed
-left_out "Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it.
+left_out failed "Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it.
 
 lint: apps/web/broken is not allowed"
 collect 7
@@ -74,9 +74,24 @@ expect_in_file "lint: apps/web/broken is not allowed"
 expect_not_in_file "factory:merge-queue"
 [ "$(grep -c '^===== ' "$T/failed.txt")" = 1 ] || fail "expected one heading: the scripts that read the file count them"
 
+scenario "says a pull request conflicts when a merge left it out for a conflict, which GitHub does not report"
+checks_failed; nothing_failed
+left_out conflict "Not merged: it does not fit \`main\` with the pull requests merged before it.
+
+Git reports a conflict in: apps/web/page.tsx"
+collect 7
+expect_status 0
+expect_in_file "===== conflict with main ====="
+expect_in_file "A merge left this pull request out because it does not fit main"
+expect_in_file "git fetch origin main && git merge origin/main"
+expect_in_file "===== left out of a merge ====="
+expect_in_file "Git reports a conflict in: apps/web/page.tsx"
+expect_not_in_file "GitHub reports that this pull request conflicts"
+! grep -qx conflict "$T/failed.txt" || fail "expected the reason merge-queue.sh prints not to be written as a line of its own"
+
 scenario "writes nothing of a merge that left the pull request out at an earlier commit"
 checks_failed; nothing_failed
-head=0000000000000000000000000000000000000001 left_out "Not merged: its checks failed."
+head=0000000000000000000000000000000000000001 left_out failed "Not merged: its checks failed."
 collect 7
 expect_status 0
 [ ! -s "$T/failed.txt" ] || fail "expected an empty file, got: $(cat "$T/failed.txt")"

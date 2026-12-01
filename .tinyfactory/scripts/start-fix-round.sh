@@ -12,9 +12,9 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
 
 # A draft gets no round, the owner's included: its engineer is still building it.
-pull=$(gh pr view "$pr" --json isDraft,labels --jq '"\(.isDraft) \([.labels[].name] | index("waits-for-main") != null)"') \
+pull=$(gh pr view "$pr" --json isDraft,labels --jq '"\(.isDraft) \([.labels[].name] | index("waits-for-main") != null) \([.labels[].name] | index("needs-human") != null)"') \
   || die "No fix round was started for pull request #$pr: GitHub did not say whether it is a draft."
-read -r draft marked <<<"$pull"
+read -r draft marked flagged <<<"$pull"
 if [ "$draft" = true ]; then
   echo "pull request #$pr is a draft, which its engineer is still building: no fix round was started"
   exit 0
@@ -46,6 +46,18 @@ else
     trap 'rm -f "$failures"' EXIT
     "$script_dir/collect-failures.sh" "$failures" "$pr" >&2 \
       || die "Pull request #$pr has used its three fix rounds, and what failed on it could not be read, so it was neither stopped nor checked again."
+    # A conflict with no failed job beside it gets a round outside the three, which begin-fix-round.sh begins.
+    if grep -q '^===== conflict with ' "$failures" && ! grep -q '^===== failed job: ' "$failures"; then
+      gh workflow run fix.yml -f pr="$pr" >/dev/null \
+        || die "The fix round for a conflict of pull request #$pr could not be started: GitHub did not start fix.yml."
+      echo "pull request #$pr has used its three fix rounds, and no job failed: fix.yml was started for the round for a conflict, which is not one of the three"
+      exit 0
+    fi
+    # Stopped already: each merge that leaves it in conflict would stop it again, with another comment and retro.
+    if [ "$flagged" = true ] && grep -q '^===== conflict with ' "$failures"; then
+      echo "pull request #$pr has used its three fix rounds, a job failed, and it waits for a person: no fix round was started"
+      exit 0
+    fi
     alarm=$("$script_dir/false-alarm.sh" "$pr" "$failures") \
       || die "Pull request #$pr has used its three fix rounds, and whether an engineer can fix what failed is not known, so it was neither stopped nor checked again."
     # Nor must a ci.yml main no longer holds: begin-fix-round.sh begins the round for a fresh run.
