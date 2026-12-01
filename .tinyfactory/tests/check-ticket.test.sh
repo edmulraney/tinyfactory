@@ -403,7 +403,7 @@ run "$scripts/check-ticket.sh" --draft factory "$name" missing.md
 expect_status 2
 expect_output "missing.md is not a file"
 
-# The first text of #574, with the path of the skill it changes, which asked for a second label for what `bug` already means.
+# The first text of #574, which asked for a second label for what `bug` already means, with the path of the skill it changes added.
 escaped_defect='## Change
 
 A defect the owner meets in the running product starts nothing: the retro runs only on a build'"'"'s friction. The owner found that a signed-in runner was asked to sign in and could keep one race. Tickets #348 and #349 had put both out of scope, and no step asked what a runner in a left-out state sees.
@@ -638,7 +638,7 @@ expect_status 1
 expect_output 'The line "No screen" under "## States" is not a row.'
 expect_output 'names no criterion and does not say "unchanged"'
 
-skill_message='names a skill or the seed, and no path under `.claude/skills/`.'
+skill_message='names a skill or the seed, and no file'"'"'s path under `.claude/skills/`.'
 
 # factory_ticket <change>: a factory ticket whose "Change" is <change>, checked.
 factory_ticket() {
@@ -650,11 +650,12 @@ $1
   run "$scripts/check-ticket.sh" 12
 }
 
-scenario "refuses a factory ticket that names a skill or the seed and no path under .claude/skills/"
+scenario "refuses a factory ticket that names a skill or the seed and no file's path under .claude/skills/, a folder's included"
 for named in 'The `operate` skill reads the variable with `gh api`.' \
   'The skills `operate` and `promote` read it.' \
   "The seed's \`outboundCall\` aborts its request." \
-  'The Seed lint config names no product.'; do
+  'The Seed lint config names no product.' \
+  'The `operate` skill in `.claude/skills/operate/` reads it.'; do
   factory_ticket "$named"
   expect_status 1
   expect_output "$skill_message"
