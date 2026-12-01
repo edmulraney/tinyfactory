@@ -156,7 +156,8 @@ left() {
   labels=$(gh issue view "$issue" --json labels --jq '.labels[].name') \
     || die "Could not read the labels of ticket #$issue, so its budget is not known."
   budget=$(budgets) || die "Could not read .tinyfactory/budget.txt, so the budget of ticket #$issue is not known."
-  budget=$(awk -F'\t' -v labels="$labels" 'BEGIN { n = split(labels, held, "\n"); for (i = 1; i <= n; i++) has[held[i]] = 1 }
+  # Through the environment: the awk a Mac ships rejects a newline in a value given with -v.
+  budget=$(LABELS="$labels" awk -F'\t' 'BEGIN { n = split(ENVIRON["LABELS"], held, "\n"); for (i = 1; i <= n; i++) has[held[i]] = 1 }
     has[$1] { print $3 }' <<<"$budget")
   # As the cost comment counts it: a ticket with no type, or two, has no budget.
   [ "$(grep -c . <<<"$budget")" = 1 ] || return 0

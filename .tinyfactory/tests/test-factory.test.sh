@@ -69,6 +69,32 @@ run "$scripts/test-factory.sh"
 expect_status 0
 expect_output "factory tests ok: 1 passed in 1 files"
 
+scenario "runs the tests with original-awk as their awk on a machine that has it"
+repo_with one.test.sh 'awk "ok - 1 scenarios passed"'
+stub original-awk 'echo "$1"'
+run "$scripts/test-factory.sh"
+expect_status 0
+expect_call "original-awk ok - 1 scenarios passed"
+expect_output "factory tests ok: 1 passed in 1 files"
+
+scenario "runs the tests with the machine's awk on a machine without original-awk"
+# shellcheck disable=SC2016
+repo_with one.test.sh 'awk "BEGIN { print \"ok - 1 scenarios passed\" }"'
+# Without the folder of blocked commands, which holds original-awk on a machine that has it.
+PATH="$T/bin:$_base/tools" run "$scripts/test-factory.sh"
+expect_status 0
+expect_output "factory tests ok: 1 passed in 1 files"
+
+scenario "stops with a message when original-awk cannot be put before the machine's awk, and leaves nothing behind"
+repo_with one.test.sh 'echo "ok - 1 scenarios passed"'
+stub original-awk 'exit 0'
+stub ln 'exit 1'
+run "$scripts/test-factory.sh"
+expect_status 1
+expect_output "test-factory.sh could not put original-awk before the machine's awk with ln, so no test was run."
+expect_no_output "factory tests ok"
+[ -z "$(ls -A "$TMPDIR")" ] || fail "expected an empty temporary folder, found: $(ls -A "$TMPDIR")"
+
 scenario "stops with a message outside a git repository: that is not a folder with no test in it"
 mkdir -p .tinyfactory/tests
 printf '#!/usr/bin/env bash\necho "ok - 1 scenarios passed"\n' > .tinyfactory/tests/one.test.sh

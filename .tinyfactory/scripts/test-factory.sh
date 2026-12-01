@@ -81,6 +81,16 @@ if ! results=$(mktemp -d); then
   exit 1
 fi
 trap 'rm -rf "$results"' EXIT
+# The awk a Mac ships, under Ubuntu's name, is the tests' awk where the machine has it, so a test that needs GNU awk
+# fails here and not only on a Mac (decisions H926). This script's own awk stays the machine's.
+tests_path=$PATH
+if mac_awk=$(command -v original-awk); then
+  if ! ln -s "$mac_awk" "$results/awk"; then
+    echo "test-factory.sh could not put original-awk before the machine's awk with ln, so no test was run."
+    exit 1
+  fi
+  tests_path="$results:$PATH"
+fi
 number=0
 numbered=""
 for file in $tests; do
@@ -89,7 +99,7 @@ for file in $tests; do
 done
 # Each file's result goes to standard error as it finishes, so a run that is cut off names what failed.
 # shellcheck disable=SC2016
-if [ -n "$numbered" ] && ! printf '%s' "$numbered" | xargs -P "$processors" -n 2 \
+if [ -n "$numbered" ] && ! printf '%s' "$numbered" | PATH="$tests_path" xargs -P "$processors" -n 2 \
   bash -c 'status=0; bash "$2" > "$0/$1.report" 2>&1 || status=$?; echo "$status" > "$0/$1.status"
     if [ "$status" -eq 0 ] && grep -qE "^ok - [0-9]+ scenarios passed$" "$0/$1.report" && ! grep -q "^not ok - " "$0/$1.report"; then
       echo "ok $2" >&2; else echo "FAILED $2" >&2; fi' "$results"; then
