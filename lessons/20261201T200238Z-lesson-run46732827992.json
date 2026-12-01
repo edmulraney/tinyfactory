@@ -1,0 +1,68 @@
+{
+  "pr": 909,
+  "issue": 907,
+  "facts": {
+    "run": 46730195124,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46730195124",
+    "conclusion": "failure",
+    "pr": 909,
+    "issue": 907,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.73,
+    "turns": 14,
+    "changed_by": {
+      "pr": 906,
+      "issue": 901,
+      "title": "feat: Measure the fixed block every agent turn reads",
+      "assumptions": {
+        "adam": [
+          {
+            "assumes": "Under `--tools \"...,Agent,SendMessage,ToolSearch\"`, Claude Code keeps SendMessage as a deferred tool that ToolSearch can load, as decision A901b and implement.yml say.",
+            "if_wrong": "Fred's and Esme's builds can't message their reviewer subagents. A build could then spend up to 200 turns of model cost waiting or retrying, with nothing reporting why."
+          }
+        ],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "review",
+        "step": "Adam reviews architecture and taste, and Ryan correctness, at the same time",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "PR #906's change to the review step did what it claimed on run 46730195124: Ryan held only Read, Glob, Grep, Bash, WebSearch, WebFetch and StructuredOutput, Adam only StructuredOutput, both with auto memory off, so no change is needed.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #906 added `--tools \"Read,Glob,Grep,Bash,WebSearch,WebFetch\"` and AGENT_SETTINGS with CLAUDE_CODE_DISABLE_AUTO_MEMORY=1 to ci.yml's review step. It also made review.sh drop ci.yml's `--tools` for Adam's whole-review session. On PR #909's first review, each session's init message shows the result. Ryan held exactly the six tools plus StructuredOutput, Adam held only StructuredOutput, and memory_paths was null for both. Ryan's first request read 26,052 tokens, against 40,143 in the session #906 measured before. That count also depends on the size of the pull request. The run concluded `failure` only because both reviewers returned FAIL, which is the verdict step working as designed. Adam's two continuations were word-count refusals of his verdict (\"Structured output provided successfully\" each time, then a slightly shorter field). #906 did not touch that code, and open ticket #905 already proposes removing it. The reviewer's assumption about SendMessage behind ToolSearch concerns implement.yml, which this ci run never reached.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46730195124",
+      "https://github.com/edmulraney/tinyfactory/pull/906",
+      "https://github.com/edmulraney/tinyfactory/pull/909",
+      "https://github.com/edmulraney/tinyfactory/issues/905"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing from #906's change. Adam's two word-count continuations cost $0.07 (4 turns, 10 seconds), and open ticket #905 already covers them.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the change worked as claimed.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
