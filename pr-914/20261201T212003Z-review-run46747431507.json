@@ -1,0 +1,1544 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "tools": [
+      "Bash",
+      "Glob",
+      "Grep",
+      "Read",
+      "StructuredOutput",
+      "WebFetch",
+      "WebSearch"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "6c944943-539a-42f1-8e2d-ccc7cf51b148",
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/2896.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbho9MBYo4vE47STPBz7",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSoQUKEAgUGAI4AUIIdGhpbmtpbmcSDD8aUWx6MLNY/95JcxoMwH7nTG4Y78V9ZF/KIjA9RkflYAOwZsFgCidh+QEAjZ5u6Da2TqcXKEpXwzMDto1oLjDldSj9QkW+sjC0X7cqvgSP/A1OL1DUsLI5p/Z2SrPLGiPgKGO3OWoLXfv0Dh469E7CwWNuMdZSDU6EbXwsOkIWRJ81PXJGGxEb4hIkPfqZ6YKzmuXyu1bo19mjoHSULKayxzPfPwJv0va7vLqKXPZY8UTrR+/m0ps17QdRLJXLaR4U8sm6e2wTSd8uyz9E0Y6plQylKxfIxFlAJoSiR6sdqhyePvJWyrCgNEeujnVrnURpNGF9qQa8xZbecGBTfgDujDnqfEjm47tt1yzm/cE1WRACRzVQtj58Z5VE/9mruN5B33JY/neWalKXZjxAS6mCA07hnd6OTX466VfMa7dLSH/DzVu7SBeckBnOZ6/skl31ZDzGhi1E29eWFQwea1avQYShvyd0F8DNhEZloJEhiQa+kLZBeOvoRPdlSuTq8tNnkVOLHMAz1sUFSvCmrUS8/stgci1MrkCNq9KUSbRDzGAnPLVh3HqNTXZDJ3QXG1kPnlXv7jzpI1h2Yo2Q3MrtOp8oe9NTHmwK2CaBvXgqVGM/ceSO2R8qTUZlRD+gz3X2w0WfHF3txSs6txuKGKaQs+jzsRyhUcy4SvR4nDkTU2lkERCrNOkl8Y4JQUAL0jlNG6xv21HOqah8qkTYz42I+/UbSmPyBV+gRQUKGykVWOZe26AMF9quweoBtvnekIkzsYyMe7O92A1mKlDCrGgehi4JbHTaOxrnqh0y4fj2HAOMXpwXsPsxUKJX2vrnW883FZfXM5m+vuwY61cV5E2466ABv915C0u4ZUnGGAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 21936,
+        "cache_read_input_tokens": 10370,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 21936
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "c81876e3-1da1-49e3-b879-902d8d96a911",
+    "timestamp": "2026-12-01T21:19:35.537Z",
+    "request_id": "req_011Chbho9AGwLvT3gxDsYJMq",
+    "thinking_duration_ms": 477,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbho9MBYo4vE47STPBz7",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01JVC96eMn8LVXajnLGNyvLs",
+          "name": "Bash",
+          "input": {
+            "command": "git diff b005432955d34492aa5e43bc9a31f8a7d39daf1c 32695faec0633b974bf53967f45eaef58a5e0be9 --stat && git log --oneline b005432955d34492aa5e43bc9a31f8a7d39daf1c..32695faec0633b974bf53967f45eaef58a5e0be9 | head -20",
+            "description": "Show what changed since last review"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 21936,
+        "cache_read_input_tokens": 10370,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 21936
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "2265e213-9824-4296-83d0-cc1825a0d8bc",
+    "timestamp": "2026-12-01T21:19:36.988Z",
+    "request_id": "req_011Chbho9AGwLvT3gxDsYJMq",
+    "wire_tool_inputs": {
+      "toolu_01JVC96eMn8LVXajnLGNyvLs": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && git diff b005432955d34492aa5e43bc9a31f8a7d39daf1c 32695faec0633b974bf53967f45eaef58a5e0be9 --stat && git log --oneline b005432955d34492aa5e43bc9a31f8a7d39daf1c..32695faec0633b974bf53967f45eaef58a5e0be9 | head -20",
+        "description": "Show what changed since last review"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01JVC96eMn8LVXajnLGNyvLs": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed_warning",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.57,
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.57,
+          "resetsAt": 1796641200,
+          "status": "allowed"
+        }
+      }
+    },
+    "uuid": "03ea9001-cd25-4dd3-9871-c9880604164b",
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01JVC96eMn8LVXajnLGNyvLs",
+          "type": "tool_result",
+          "content": " .github/workflows/benchmark.yml           |   6 +-\n .github/workflows/ci.yml                  |   8 +-\n .tinyfactory/decisions/810.md             |   2 +-\n .tinyfactory/decisions/891.md             |   2 +-\n .tinyfactory/decisions/908.md             |   3 +\n .tinyfactory/free-tier/427.md             |   2 +-\n .tinyfactory/owner-guide.md               |   2 +-\n .tinyfactory/scripts/benchmark.sh         |  31 ++--\n .tinyfactory/scripts/join-reviews.sh      |  22 +++\n .tinyfactory/scripts/review-verdict.sh    |   4 +-\n .tinyfactory/scripts/review.sh            |  65 +++++---\n .tinyfactory/tests/benchmark.test.sh      |   6 +-\n .tinyfactory/tests/join-reviews.test.sh   |  44 ++++++\n .tinyfactory/tests/review-verdict.test.sh |  11 ++\n .tinyfactory/tests/review.test.sh         | 245 ++++++++++++++++++------------\n .tinyfactory/workflows/benchmark.yml      |   6 +-\n .tinyfactory/workflows/ci.yml             |   8 +-\n 17 files changed, 307 insertions(+), 160 deletions(-)\n32695fa fix: Merge main, keeping long-fields.sh removed for one review session\nc61812b ci: install the workflow changes merged in #911\n7da7360 feat: Review a pull request in one session (#911)",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "cf23fe46-f132-449f-87e3-be5ea8df9b63",
+    "timestamp": "2026-12-01T21:19:37.269Z",
+    "tool_use_result": {
+      "stdout": " .github/workflows/benchmark.yml           |   6 +-\n .github/workflows/ci.yml                  |   8 +-\n .tinyfactory/decisions/810.md             |   2 +-\n .tinyfactory/decisions/891.md             |   2 +-\n .tinyfactory/decisions/908.md             |   3 +\n .tinyfactory/free-tier/427.md             |   2 +-\n .tinyfactory/owner-guide.md               |   2 +-\n .tinyfactory/scripts/benchmark.sh         |  31 ++--\n .tinyfactory/scripts/join-reviews.sh      |  22 +++\n .tinyfactory/scripts/review-verdict.sh    |   4 +-\n .tinyfactory/scripts/review.sh            |  65 +++++---\n .tinyfactory/tests/benchmark.test.sh      |   6 +-\n .tinyfactory/tests/join-reviews.test.sh   |  44 ++++++\n .tinyfactory/tests/review-verdict.test.sh |  11 ++\n .tinyfactory/tests/review.test.sh         | 245 ++++++++++++++++++------------\n .tinyfactory/workflows/benchmark.yml      |   6 +-\n .tinyfactory/workflows/ci.yml             |   8 +-\n 17 files changed, 307 insertions(+), 160 deletions(-)\n32695fa fix: Merge main, keeping long-fields.sh removed for one review session\nc61812b ci: install the workflow changes merged in #911\n7da7360 feat: Review a pull request in one session (#911)",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01JVC96eMn8LVXajnLGNyvLs",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "a38ac116-0ebc-4236-9c24-4b4c9ee176da"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 225,
+    "estimated_tokens_delta": 175,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "c80a0da0-5f8c-481d-888d-8594f2831fb5"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhoaLbFSNNEbsda2i7z",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS+QYKEAgUGAI4AUIIdGhpbmtpbmcSDCG7C2nj5NLiF+sPNxoM6SKNnFPxHZFjFf1MIjC+Q0YDLZKfHdAeW9xjMYnjDGzxoM8glXiKN+WN2rsRDHBpm6IKEW1mLLTE265cD7gqlgaxEDm8IlljXQNNrYdNZqP6JH/du7LyECJb6/wZI7cEK+T6T712e+NPj1vq5AOWa78MW0ywIJ4dV0l0rQFSy8UidEQ2PDVdC2baAQ0ogJefWRqx2LRJ7ed17LvV5rgBySeLRvgNaNtXBlO67Xj0HWBH0c0dyuSNmfQ9wdDdibiPFyQAyMOKj4iAzxfm4u1vuJAKxQ/PBwMBR1z9Jjj0SNX/xmy84Xs3ryZ7ht2PJwjSTgjiTij4M4eJlomK0nF+inapAtEp5jRYC6jHQE4hCn2jjvzH7x1SiC/OOyyGGb9qN0pRByJGue69fmmehG6EKTdgo38IzPjr/X04reXeBglzA9YEI2RTYcvGwNfCPnt6uu3ebdEpQJjcBE5uKB9aoIm/zRWHctLdxFJOUuzPljbNJ6mXpHhKhAZpyq1KR1QBVNQd0e4cyPSijZJ91N4oc1nL/lO+dws27Rvm0BgMQ8Q2uxMAANTvRyy65NpMmdg4j6gHHJo44o2ZjP1JA8yXWPfEtESYD/tdlBtGRBSVDGnwx/KnOMwZx4owh61j+OpPf0gqePSkKQXu1EZbYCXLUXb77EwTrLbNSITyRqaqvPm0ldG6ewEpifL9R2Y20j8eIwuzBxJ04Ck6u2fapcKF0gyFvzaA2t7WjTQMPzUVwBbVu4SayMqjl+8cB87Jb/0f42SQ2GRNb3hn3NjiFUFCWG7WUPFFy3Iaaz4b1aVKX9bYyfALrBXF5MtPflW7KKYWM1Hdwcg93rEb0HjrMLVsgG2PuOb+rect3hVM4cjxCSQeHNNYAAjI7c8caofaKwJO06L04nrC+67H57KixM3GNVI7sCJV8AWvAGQQB8CtDgDi8jCqY3kt7sUfeVXSyC82ECIGOXPzg0YWyIWjk2m2XeP3raIN8iz3sxOMPXyNOrpZ23pF2CnN4G70VC0nDJ8MaLTsoyylWYuO3rQ+CI+p30PPX96gsZLGAGtNo4CuXeR/n58XNzghEghoHOKlyX3bTvqIiGFWPMuGECBWGAP0OnFi/PGPGS2lKK/4QdUARN5jFrhF8wXBGAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 796,
+        "cache_read_input_tokens": 32306,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 796
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "1534b1f0-ab67-4855-8430-10c640f92413",
+    "timestamp": "2026-12-01T21:19:40.066Z",
+    "request_id": "req_011ChbhoZyX9uP8cfSSKyjwk",
+    "thinking_duration_ms": 1121,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhoaLbFSNNEbsda2i7z",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_014dChCYttDejVbcEeBSrrPL",
+          "name": "Grep",
+          "input": {
+            "pattern": "long-fields|40 words at most: |long\\b",
+            "path": "/home/runner/work/_temp/pull-request",
+            "output_mode": "content",
+            "glob": "!**/decisions/**"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 796,
+        "cache_read_input_tokens": 32306,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 796
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "12eaf888-84c7-4874-96c2-ad0e9938ffe7",
+    "timestamp": "2026-12-01T21:19:41.318Z",
+    "request_id": "req_011ChbhoZyX9uP8cfSSKyjwk",
+    "wire_tool_inputs": {
+      "toolu_014dChCYttDejVbcEeBSrrPL": {
+        "pattern": "long-fields|40 words at most: |long\\b",
+        "path": "/home/runner/work/_temp/pull-request",
+        "output_mode": "content",
+        "glob": "!**/decisions/**"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_014dChCYttDejVbcEeBSrrPL",
+          "type": "tool_result",
+          "content": "<persisted-output>\nOutput too large (21.2KB). Full output saved to: /home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/fdfeb60a-6398-426e-a0fc-d09d6bc95ef4/tool-results/toolu_014dChCYttDejVbcEeBSrrPL.txt\n\nPreview (first 2KB):\n/home/runner/work/_temp/pull-request/.claude/skills/bootstrap/templates/CLAUDE.md:3:You maintain this codebase for the long term, and how its code is built is up to you.\n/home/runner/work/_temp/pull-request/.claude/skills/bootstrap/templates/apps/web/e2e/smoke.spec.ts:3:// A smoke test of the deployment: feature tests belong in e2e/acceptance. The factory checks\n/home/runner/work/_temp/pull-request/.claude/skills/design/SKILL.md:29:- **Content that strains the layout.** Mix in what a real user brings: a long name, a count of one, a missing optional value, a number in the thousands. A name wraps. Nothing is squashed.\n/home/runner/work/_temp/pull-request/.claude/skills/research/SKILL.md:22:- **No quote long enough to identify someone.** A sentence can be searched for and leads to its author: paraphrase, and quote a few words at most.\n/home/runner/work/_temp/pull-request/.github/workflows/ci.yml:609:          # long-fields.sh counts the words.\n/home/runner/work/_temp/pull-request/.tinyfactory/benchmark/857.json:5:[Omitted long matching line]\n/home/runner/work/_temp/pull-request/.tinyfactory/benchmark/857.json:11:        \".tinyfactory/tests/long-fields.test.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/541.md:7:[Omitted long matching line]\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/672.md:5:- **What happened:** on 22 November 2026 Neon reported the project at 100% of its storage and warned that production might fail to connect. Production held about 42 MB, and the preview branches had written 1.29 GB since each was made from production. Each test writes a runner, races and a Garmin history; every push ran the suite again on the same branch, which lived as long as its pull request.\n...\n</persisted-output>"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "c1d56c1b-efb1-4c65-9991-dbfb26eb1074",
+    "timestamp": "2026-12-01T21:19:41.348Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "/home/runner/work/_temp/pull-request/.claude/skills/bootstrap/templates/CLAUDE.md:3:You maintain this codebase for the long term, and how its code is built is up to you.\n/home/runner/work/_temp/pull-request/.claude/skills/bootstrap/templates/apps/web/e2e/smoke.spec.ts:3:// A smoke test of the deployment: feature tests belong in e2e/acceptance. The factory checks\n/home/runner/work/_temp/pull-request/.claude/skills/design/SKILL.md:29:- **Content that strains the layout.** Mix in what a real user brings: a long name, a count of one, a missing optional value, a number in the thousands. A name wraps. Nothing is squashed.\n/home/runner/work/_temp/pull-request/.claude/skills/research/SKILL.md:22:- **No quote long enough to identify someone.** A sentence can be searched for and leads to its author: paraphrase, and quote a few words at most.\n/home/runner/work/_temp/pull-request/.github/workflows/ci.yml:609:          # long-fields.sh counts the words.\n/home/runner/work/_temp/pull-request/.tinyfactory/benchmark/857.json:5:[Omitted long matching line]\n/home/runner/work/_temp/pull-request/.tinyfactory/benchmark/857.json:11:        \".tinyfactory/tests/long-fields.test.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/541.md:7:[Omitted long matching line]\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/672.md:5:- **What happened:** on 22 November 2026 Neon reported the project at 100% of its storage and warned that production might fail to connect. Production held about 42 MB, and the preview branches had written 1.29 GB since each was made from production. Each test writes a runner, races and a Garmin history; every push ran the suite again on the same branch, which lived as long as its pull request.\n/home/runner/work/_temp/pull-request/.tinyfactory/manual-steps.md:63:- A preview's Neon database branch is deleted only when the last Vercel deployment for its git branch is deleted, and Vercel keeps previews 30 days. Neon's free plan allows 10 branches. So previews are kept one day, set in the dashboard because the project API rejects `deploymentExpiration`. On a busy day one day was still too long, so CI also deletes the database branch itself through Neon (`free-tier.md` [entry #672](free-tier/672.md)).\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/benchmark.sh:28:#        accepted finding and how many of its reviews were cut short, and one with what each session cost, how long it\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/benchmark.sh:246:    diff=\"The diff is too long for this prompt: run \\`git diff $base HEAD\\`.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-decisions.sh:57:        echo \"$file: only the files of tickets belong beside a record, and this is no file\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-decisions.sh:129:      problem(\"only the header, headings and their tables belong in a record, and this is none of them: \" substr($0, 1, 60))\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-decisions.sh:157:      problem(\"only tables of rows belong in a ticket'\"'\"'s file, and this is none of them: \" substr($0, 1, 60))\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-free-tier.sh:47:      echo \"$entry: only files belong beside the log, and this is no file\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-free-tier.sh:133:      problem(FNR, \"entry \" id \" does not belong in \" name \", which is named for entry \" owner)\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-free-tier.sh:151:  { problem(FNR, \"only entries belong in this file, and this line is in none: \" substr($0, 1, 60)) }\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-pr-conventions.sh:30:  problem \"PR title \\\"$title\\\" is ${#title} characters long, and the limit is 72. Name the change in one clause; the reason belongs in the description.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-pr-conventions.sh:99:      # Only a fence of the same character, at least as long, closes it: a ```` block may\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-pr-conventions.sh:200:  problem \"The paragraph on what changed is $paragraph words long, and the limit is 50. Keep a first sentence that says what changed and stands alone, and cut until it fits.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-pr-conventions.sh:204:  problem \"The description is $total words long, and the whole of it must be under 100.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-research.sh:16:  # No path climbs out of product/. A count of 0 passes with no file, and one too long for bash reads as passing.\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-research.sh:67:  # GitHub lists at most this many of a pull request's files, so a list this long may be cut short.\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-research.sh:89:      problem \"$file is $words words long, and a research file holds $max_words at most. Keep the findings as a table of claim and source, and cut until it fits.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-ticket.sh:28:  title_problem \"is ${#title} characters long, and the limit is 60. Name the change in one clause; the reason belongs in the body.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-ticket.sh:88:  echo \"- Section \\\"## Change\\\" is $words words long, and the limit is $change_limit. State the change and its reason; evidence is a link to the run or pull request, not the story of it.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/e2e-comment.sh:31:    # At most 50, so that a preview that fails every test of a large suite cannot make the comment too long to post.\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/minutes.sh:72:  # A job no runner took has no runner group, and is billed nothing however long it waited.\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/needs-e2e.sh:11:# GitHub lists at most this many of a pull request's files, so a list this long may be cut short.\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/only-merged-main.sh:21:# Along the branch's own line (first parents): a branch that was rewritten never reaches the earlier commit.\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/propose.sh:2:# Posts Peta's comment on an idea, and rejects one that is too long, asks the owner too much or is half a proposal.\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh:145:    \"The pull request's title, description, comments and reviews are too long for this prompt: read them in $github/pull-request.md.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh:150:      \"Ticket #$ticket, which the pull request closes, is too long for this prompt: read it in $github/ticket-$ticket.md.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh:153:    \"The lines of documents that name what the pull request changes are too long for this prompt: read them in $documents.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh:156:      \"The pull request's diff is too long for this prompt: run \\`git diff HEAD...$head\\`.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/run-facts.sh:201:    # A skipped step printed nothing, so log lines within its timestamps would belong to another step.\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/thread.sh:56:# Through stdin, as a long thread is more than one argument may hold.\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/ticket-files.sh:56:[ \"${#named[@]}\" -eq 0 ] || files+=\"The ticket also names files too long or not text for this prompt: read $(printf '%s, ' \"${named[@]}\" | sed 's/, $//') yourself.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/wait-for-preview.sh:56:      # A commit with no status was pushed along with a later one.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:246:expect_no_call \"too long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:277:expect_call \"The diff is too long for this prompt: run \\`git diff $base HEAD\\`.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-decisions.test.sh:182:refuses \"decisions.md:17: only the header, headings and their tables belong in a record, and this is none of them: Ideas raised and not acted on yet.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-decisions.test.sh:189:refuses \"decisions/20.md:4: only tables of rows belong in a ticket's file, and this is none of them: - see also the row above\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-decisions.test.sh:193:refuses \"decisions/20.md:1: only tables of rows belong in a ticket's file, and this is none of them: ## Tickets\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-decisions.test.sh:292:refuses \"decisions/old: only the files of tickets belong beside a record, and this is no file\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-factory.test.sh:173:long='--perl'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-factory.test.sh:177:    \"grep -m 1 -c$perl 'a' \\\"\\$1\\\"\" \"grep $long-regexp 'a' \\\"\\$1\\\"\" \"ls | xargs grep -l $long-regexp 'a'\" \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-factory.test.sh:204:  \"grep -q -- '-$perl' \\\"\\$1\\\"\" \"# BSD grep has no grep -$perl.\" \"echo \\\"write grep -E, not grep -$perl or grep $long-regexp\\\"\" \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-factory.test.sh:245:long=$(printf 'x%.0s' {1..118})\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-factory.test.sh:250:printf '%s\\n' '#!/usr/bin/env bash' \"# $long\" '# Usage: one.sh <pr-number>' '#        one.sh --all' '#   Needs GH_TOKEN.' 'set -eu' '# Why, further down.' '# And a second reason.' 'true' > .tinyfactory/scripts/one.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-factory.test.sh:269:repo_with one.test.sh \"# xx$long\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-factory.test.sh:278:printf '%s\\n' '#!/usr/bin/env bash' \"# xx$long\" 'true' > .tinyfactory/scripts/new.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-factory.test.sh:281:printf '%s\\n' '#!/usr/bin/env bash' \"# xx$long\" 'true' > .tinyfactory/scripts/ignored.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-free-tier.test.sh:90:refuses \"free-tier/entry-2.md:1: entry 3 does not belong in entry-2.md, which is named for entry 2\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-free-tier.test.sh:211:expect_output \"free-tier/141.md:1: only entries belong in this file, and this line is in none: A note on what to do next.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-free-tier.test.sh:213:expect_output \"free-tier/142.md: only files belong beside the log, and this is no file\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-inventory.test.sh:296:scenario \"fails a workflow change with the same message when main differs on every read, and says how long it waited\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-pr-conventions.test.sh:56:long=\"feat: export the forecast as CSV from the forecast page for every runner\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-pr-conventions.test.sh:57:[ \"${#long}\" -eq 72 ] || fail \"the test's own title is ${#long} characters, not 72\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-pr-conventions.test.sh:58:run \"$scripts/check-pr-conventions.sh\" \"$long\" \"$branch\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-pr-conventions.test.sh:61:scenario \"refuses a title of 73 characters, and says how long it is\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-pr-conventions.test.sh:64:expect_output \"is 73 characters long, and the limit is 72\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-pr-conventions.test.sh:130:scenario \"refuses a paragraph of 51 words, and says how long it is\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-pr-conventions.test.sh:134:refuses \"The paragraph on what changed is 51 words long, and the limit is 50. Keep a first sentence that says what changed and stands alone\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-pr-conventions.test.sh:141:refuses \"The paragraph on what changed is 60 words long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-pr-conventions.test.sh:185:refuses \"The description is 100 words long, and the whole of it must be under 100.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-pr-conventions.test.sh:399:scenario \"refuses an open pull request whose description is too long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-pr-conventions.test.sh:404:refuses \"The paragraph on what changed is 51 words long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-research.test.sh:104:scenario \"fails a count of no files, and one too long to compare, with no file missing\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-research.test.sh:176:expect_output \"product/research/a-profile.md is 501 words long, and a research file holds 500 at most.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:270:scenario \"refuses a title of 61 characters, and says how long it is\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:275:expect_output \"is 61 characters long, and the limit is 60\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:277:scenario \"names a title too long, and the sections that are missing too\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:282:expect_output \"is 61 characters long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:289:expect_output \"is 61 characters long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:306:scenario \"refuses a \\\"Change\\\" section of 121 words, and says how long it is\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:310:expect_output 'Section \"## Change\" is 121 words long, and the limit is 120.'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:318:expect_output \"is 121 words long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:325:expect_output \"is 130 words long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:356:expect_output \"is 121 words long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:384:expect_output \"is 61 characters long, and the limit is 60\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/check-ticket.test.sh:399:expect_output \"is 121 words long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/e2e-comment.test.sh:63:long=$(printf 'y%.0s' $(seq 1 400))\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/e2e-comment.test.sh:65:spec smoke.spec.ts 9 \"long\" \"$(test_at mobile unexpected \"$long\")\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/e2e-comment.test.sh:71:grep -qxF -- \"- **long** (smoke.spec.ts:9, at mobile width): ${long:0:300}\" <<<\"$out\" || fail \"expected a long error line cut to 300 characters\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:322:# long: a proposal whose \"## Change\" is over the 120 words check-ticket.sh allows.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:323:long='.lesson.change.proposal = ([range(130)] | map(\"word\") | join(\" \"))'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:344:saved \"$long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:353:grep -q '^prompt=The proposal your lesson files was refused.*Section \"## Change\" is 13[0-9] words long, and the limit is 120.*`change.proposal`' \"$T/outputs\" \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:377:grep -q '^prompt=.*is 61 characters long' \"$T/outputs\" || fail \"expected the prompt to give the problem\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:380:saved \"$long | $repeated\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:394:saved \"$long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:405:saved \"$long | $repeated\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:410:expect_call \"- Section \\\"## Change\\\" is 129 words long, and the limit is 120.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:416:saved \"$long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:429:saved \"$long | $repeated\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:447:saved \"$long\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/file-proposal.test.sh:457:saved \"$long | .lesson.held_by = 40\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/minutes.test.sh:175:scenario \"a job cancelled while it waited for a runner none took is billed nothing, however long it waited\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/needs-e2e.test.sh:206:scenario \"runs when the list is as long as GitHub lets one be, so may be cut short\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/post-verdict.test.sh:141:OUTPUT=\"{\\\"findings\\\":[$note,{\\\"file\\\":\\\"b.ts\\\",\\\"kind\\\":\\\"note\\\",\\\"problem\\\":\\\"A long function.\\\",\\\"fix\\\":\\\"Split it.\\\"}],\\\"assumptions\\\":[]}\" run \"$scripts/post-verdict.sh\" \"Ryan (correctness)\" 7\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/post-verdict.test.sh:149:2. `b.ts`: A long function.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/post-verdict.test.sh:156:two_notes=\"{\\\"findings\\\":[$note,{\\\"file\\\":\\\"b.ts\\\",\\\"kind\\\":\\\"note\\\",\\\"problem\\\":\\\"A long function.\\\",\\\"fix\\\":\\\"Split it.\\\"}]}\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/post-verdict.test.sh:169:2. `b.ts`: A long function.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/review-notes.test.sh:40:2. `b.ts`: A long function.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/review.test.sh:69:# answer <reviewer> pass|fail|long|unkind: that reviewer's verdict; unkind holds a finding of the other's kind.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/review.test.sh:76:    long) echo '{\"findings\":[{\"file\":\"'\"$1\"'.sh\",\"kind\":\"'\"$kind\"'\",\"problem\":\"Wrong.\",\"fix\":\"'\"$(printf 'word %.0s' $(seq 42))\"'\"}],\"assumptions\":[]}' ;;\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/review.test.sh:80:# says <reviewer> <n> pass|fail|long|unkind|api-error: the messages that reviewer's nth session prints, a line each.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/review.test.sh:321:prompt_holds adam 1 \"where to read the ticket\" \"Ticket #12, which the pull request closes, is too long for this prompt: read it in $T/runner/github/ticket-12.md.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/review.test.sh:334:prompt_holds ryan 1 \"where to read the diff\" \"The pull request's diff is too long for this prompt: run \\`git diff HEAD...$head\\`.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/review.test.sh:431:reviews; says review 1 pass long\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/run-facts.test.sh:151:scenario \"a failed run: gives no more than the last 60 lines of a long step\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/run-facts.test.sh:867:scenario \"the first run of a changed workflow: no more than the last 60 lines of a long changed step\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/start-build.test.sh:667:scenario \"stops, with ready left on, when how long a ticket has waited cannot be read\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/start-waiting.test.sh:157:scenario \"with five in flight nothing is started, and no ticket is asked how long it has waited\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/start-waiting.test.sh:526:scenario \"when how long a ticket has waited cannot be read, it fails and starts nothing: the newest is not started as the oldest\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/start-waiting.test.sh:561:# The board places all three, so none is asked how long it has waited.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/ticket-cost.test.sh:379:scenario \"a job cancelled while it waited for a runner is billed nothing, however long it waited\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/ticket-files.test.sh:65:[ \"$(files | tail -n 1)\" = \"The ticket also names files too long or not text for this prompt: read big.md yourself.\" ] \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/ticket-files.test.sh:85:[ \"$(files)\" = \"The ticket also names files too long or not text for this prompt: read data.json yourself.\" ] \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/ticket-files.test.sh:95:[ \"$(files)\" = \"The ticket also names files too long or not text for this prompt: read mock.png yourself.\" ] \\\n/home/runner/work/_temp/pull-request/CLAUDE.md:70:A ticket's rows go in a file of its own (`.tinyfactory/decisions/<ticket>.md`), so that two pull requests never edit the same file. `.tinyfactory/scripts/decisions.sh` prints the whole record. Tickets numbered 500 and below belong to the private project tinyfactory grew in; only their numbers and titles are kept here.",
+      "numLines": 123,
+      "totalLines": 123
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_014dChCYttDejVbcEeBSrrPL",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhoaLbFSNNEbsda2i7z",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01LWYaKTYVYKyAE4eSzpENQS",
+          "name": "Grep",
+          "input": {
+            "pattern": "long-fields",
+            "path": "/home/runner/work/_temp/pull-request",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 796,
+        "cache_read_input_tokens": 32306,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 796
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "b8e2534f-6976-4be9-83cd-9d7aa21d089a",
+    "timestamp": "2026-12-01T21:19:41.974Z",
+    "request_id": "req_011ChbhoZyX9uP8cfSSKyjwk",
+    "wire_tool_inputs": {
+      "toolu_01LWYaKTYVYKyAE4eSzpENQS": {
+        "pattern": "long-fields",
+        "path": "/home/runner/work/_temp/pull-request",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01LWYaKTYVYKyAE4eSzpENQS",
+          "type": "tool_result",
+          "content": "/home/runner/work/_temp/pull-request/.github/workflows/ci.yml:609:          # long-fields.sh counts the words.\n/home/runner/work/_temp/pull-request/.tinyfactory/benchmark/857.json:5:[Omitted long matching line]\n/home/runner/work/_temp/pull-request/.tinyfactory/benchmark/857.json:11:        \".tinyfactory/tests/long-fields.test.sh\""
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "f9fab846-c07c-4a2d-ab51-f0f7b0f5ec80",
+    "timestamp": "2026-12-01T21:19:41.999Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "/home/runner/work/_temp/pull-request/.github/workflows/ci.yml:609:          # long-fields.sh counts the words.\n/home/runner/work/_temp/pull-request/.tinyfactory/benchmark/857.json:5:[Omitted long matching line]\n/home/runner/work/_temp/pull-request/.tinyfactory/benchmark/857.json:11:        \".tinyfactory/tests/long-fields.test.sh\"",
+      "numLines": 3,
+      "totalLines": 3
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01LWYaKTYVYKyAE4eSzpENQS",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "83d81b7d-9cd0-4d4e-acbc-436c7703655f"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 249,
+    "estimated_tokens_delta": 199,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "4a2d3cea-2e42-4d3e-bcc1-015d40f5ae67"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhovLsGKCovmowBcbUr",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS2gcKEAgUGAI4AUIIdGhpbmtpbmcSDDEIfzDVbQ0gbAt4jxoM7kRyuiS0NBXuv8HNIjBl2TKcwICpPQ4MsPdSOx2T4cKFm/XRd9e6Wvo4Ns16TRdz+KPlVjGwyQ1fX4+FtyAq9wbL8uQ7L/DEalkTTp6riNnIqX27NYFTqI7S3W0ezDpHETrc67uv4yeMGOv8ydfjRDFuW2Oie/LpmMsaYGtP85g/IghQx5mSCZBHy+X+NquEL4qM5E8PmGJ8v32aEuZlCs4D0LfEzBtL6mp92ntHET0bbJmVKHk9kHD7Rs4b9T+f9EJJoxOSlfw8I+dzLEjkvG+lTldv4UkSqPwSJDBZfaLFYC/wOAJSC37sA3fp20wBFwqEKnyuKFbxsx9RkrDmetTCKeRDAj0ubnPuFasA12fMN4bkFpd4jofT0WmnGp7R7SQSPVn2riWkYb6CVMog6rOwYM5SFCYyIv3eS9Yt94zEHJLybmobx9bDDxhaGigPGSRT/Ye/S1HNGRz+BUanfl/3e/HJksXZQSYY2jwBSsOyRFwd2hp0cs/g+eV+JCcmnhe0I8+DvFlFgdfbC+yGSqiF7QC8LC/OY87gratrVeWpkfp7Y9L+TxgFEKpfxEfafH7VVTE+JfGqjBqAU40rl+uHGaRj5hbIJXvwINb69SZ3tWS2Wiq1TEZEW5aNs6V+Z188MOCr+3PPu/jmSKmm9lNNCzwA86KbrK5Al0wHXU19mkP3IX34FOutNsra2wCEZ9I6wQMmI+BcSGgkH8osAk/SxC1YqvbwXsU0E6BgahgAdHHCSOOAz1yfv79G4xrUcSV0PT6lckC9Lz9rC1LEdgAwMGbb4MN+6QTvgFNCbHWBxa78OkYPAkiMcT6oh2fKznxIhM00X5bPLVrWOCucLUP1cAJlucMpS1rO34db9RVGVVx15dY9N5AnUpjZV0gJqrzDpWk2KHEeFxpFsDP3OEJkwNmCT5JjOlFXyVzvH+MYgoRUdNTqnrWBV0y7/Sejn36ReXZUqbSRA7OWzOpiD4dIo3o8bDRqACuWv9h6/b00lxmwsRKrHEw7+kgsCt3YqYTp9XzxPE2WTNunKMBKTquBlIKP+k62UlhuKvi5OzKo4RpdaSwTLazDn7PlLhHhRyzDlwQEoiP+ifbRQCEtDr6N4ectGUgZMyLuSHs8iA/BX6GUOeLVHLyCWXRouV08w4eAJ6HT7YX9stum6z8I+cfWBG1YWEFpawdIzansC8wqtOPR16WmRmjYw5n9lT6OECU0/RokN5wxAcKIqtrYpfSh81KEWUFMbDY0bm00hdSsrvJz8qTLChgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1395,
+        "cache_read_input_tokens": 33102,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1395
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "c06ededf-0f3d-4cc0-b9d8-873fef0d69cd",
+    "timestamp": "2026-12-01T21:19:44.364Z",
+    "request_id": "req_011ChbhovCBnEee96KUo2nze",
+    "thinking_duration_ms": 1231,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhovLsGKCovmowBcbUr",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01J697AZxG9r1nYhufKDJf39",
+          "name": "Bash",
+          "input": {
+            "command": "git diff c61812b 32695fa -- .tinyfactory/scripts .tinyfactory/workflows | head -50; grep -n \"continue-session\\|words\\|refused\" /home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh",
+            "description": "Show PR's own script changes against main"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1395,
+        "cache_read_input_tokens": 33102,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1395
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "ede3565f-4c4f-41c1-b548-7613f4f73811",
+    "timestamp": "2026-12-01T21:19:45.717Z",
+    "request_id": "req_011ChbhovCBnEee96KUo2nze",
+    "wire_tool_inputs": {
+      "toolu_01J697AZxG9r1nYhufKDJf39": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && git diff c61812b 32695fa -- .tinyfactory/scripts .tinyfactory/workflows | head -50; grep -n \"continue-session\\|words\\|refused\" /home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh",
+        "description": "Show PR's own script changes against main"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01J697AZxG9r1nYhufKDJf39": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01J697AZxG9r1nYhufKDJf39",
+    "decision_reason_type": "subcommandResults",
+    "message": "This Bash command contains multiple operations. The following part requires approval: head -50; grep -n \"continue-session\\|words\\|refused\" /home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh",
+    "uuid": "55653536-38fc-4769-b221-93f541f9d95d",
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This Bash command contains multiple operations. The following part requires approval: head -50; grep -n \"continue-session\\|words\\|refused\" /home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh",
+          "is_error": true,
+          "tool_use_id": "toolu_01J697AZxG9r1nYhufKDJf39"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "bd6397a4-8ae2-4b14-81a2-ad02a1244ee6",
+    "timestamp": "2026-12-01T21:19:45.731Z",
+    "tool_use_result": "Error: This Bash command contains multiple operations. The following part requires approval: head -50; grep -n \"continue-session\\|words\\|refused\" /home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01J697AZxG9r1nYhufKDJf39",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhpCK4CiYxsXBASZmyN",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Frf2GgJz5K8AnWTSb7PcmF",
+          "name": "Bash",
+          "input": {
+            "command": "git diff c61812b 32695fa -- .tinyfactory/scripts .tinyfactory/workflows",
+            "description": "Show PR's own script changes against main"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 413,
+        "cache_read_input_tokens": 34497,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 413
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "15f5ea88-8469-48df-9268-0ee58c0e0788",
+    "timestamp": "2026-12-01T21:19:47.703Z",
+    "request_id": "req_011ChbhpC8dogQNSb7f25nwk",
+    "wire_tool_inputs": {
+      "toolu_01Frf2GgJz5K8AnWTSb7PcmF": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && git diff c61812b 32695fa -- .tinyfactory/scripts .tinyfactory/workflows",
+        "description": "Show PR's own script changes against main"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01Frf2GgJz5K8AnWTSb7PcmF": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01Frf2GgJz5K8AnWTSb7PcmF",
+          "type": "tool_result",
+          "content": "diff --git a/.tinyfactory/scripts/continue-session.sh b/.tinyfactory/scripts/continue-session.sh\nindex 83439f3..b4e992a 100755\n--- a/.tinyfactory/scripts/continue-session.sh\n+++ b/.tinyfactory/scripts/continue-session.sh\n@@ -50,13 +50,7 @@ case \"$kind\" in\n     missing=\"You have not given your result.\"\n     finish=\"Do not end your turn until you have given it.\"\n     # A verdict the action did not give is not asked for again.\n-    OUTPUT=$(\"$script_dir/review-verdict.sh\" \"$file\"); export OUTPUT\n-    if [ -n \"$OUTPUT\" ]; then\n-      # A verdict post-verdict.sh would refuse is sent back to its reviewer.\n-      long=$(\"$script_dir/long-fields.sh\")\n-      [ -n \"$long\" ] || skip \"the agent returned its result\"\n-      missing=\"Your verdict was refused, because a field holds 40 words at most: $long. Give it again with each such field cut to 40 words or fewer, and nothing else changed.\"\n-    fi\n+    [ -z \"$(\"$script_dir/review-verdict.sh\" \"$file\")\" ] || skip \"the agent returned its result\"\n     ;;\n   *) echo \"usage: continue-session.sh build|fix|answer <execution-file> <wait-seconds> <role> <number> [<head-before> [again]]\" >&2; exit 2 ;;\n esac\ndiff --git a/.tinyfactory/scripts/long-fields.sh b/.tinyfactory/scripts/long-fields.sh\ndeleted file mode 100755\nindex 6ccdf28..0000000\n--- a/.tinyfactory/scripts/long-fields.sh\n+++ /dev/null\n@@ -1,17 +0,0 @@\n-#!/usr/bin/env bash\n-# Says which fields of a review's verdict are over 40 words: its schema in ci.yml limits characters, not words.\n-# Usage: OUTPUT='<json>' long-fields.sh   (one reviewer's verdict, or one session's for both, under adam and ryan)\n-set -uo pipefail\n-\n-# Never fails: that a result is no verdict is for post-verdict.sh to say.\n-# Only the schema's fields are read: another key's name would go as written into a comment and $GITHUB_OUTPUT.\n-jq -r --argjson max_words 40 '\n-  def long(name; fields): arrays | to_entries[] | (.key + 1) as $n | .value | objects\n-    | . as $item | fields | . as $field | $item[$field] | strings\n-    | ([scan(\"\\\\S+\")] | length) as $words\n-    | select($words > $max_words) | \"\\(name) \\($n)'\"'\"'s `\\($field)` is \\($words) words\";\n-  def fields($whose): [(.findings | long(\"\\($whose)finding\"; \"file\", \"problem\", \"fix\")),\n-    (.assumptions | long(\"\\($whose)assumption\"; \"assumes\", \"if_wrong\"))];\n-  objects | if has(\"adam\") or has(\"ryan\") then (.adam | objects | fields(\"Adam'\"'\"'s \")) + (.ryan | objects | fields(\"Ryan'\"'\"'s \"))\n-    else fields(\"\") end | join(\"; \")' \\\n-  <<<\"${OUTPUT:-}\" 2>/dev/null || true\ndiff --git a/.tinyfactory/scripts/post-verdict.sh b/.tinyfactory/scripts/post-verdict.sh\nindex 43f9094..698409d 100755\n--- a/.tinyfactory/scripts/post-verdict.sh\n+++ b/.tinyfactory/scripts/post-verdict.sh\n@@ -31,16 +31,16 @@ state=$(jq -r --arg own \"$own\" '\n     | if $unkind != [] then \"unkind \\($unkind | join(\", \"))\"\n       elif any(.findings[]; '\"$passing\"' | not) then \"fail\" else \"pass\" end\n   end' <<<\"${OUTPUT:-}\" 2>/dev/null || true)\n-verdict=\"\"; unkind=\"\"; long=\"\"\n+verdict=\"\"; unkind=\"\"\n case \"$state\" in\n-  pass|fail) verdict=$state; long=$(\"$script_dir/long-fields.sh\") ;;\n+  pass|fail) verdict=$state ;;\n   \"unkind \"*) unkind=${state#unkind } ;;\n esac\n-# No verdict, or one rejected for being over a limit, has not failed the pull request.\n-if [ -z \"$verdict\" ] || [ -n \"$long\" ]; then\n+# No verdict, or one refused for its kinds, has not failed the pull request.\n+if [ -z \"$verdict\" ]; then\n   # Checked before anything is written; not for a rejected verdict, whose reviewer ran so had its token.\n   behind=\"\"\n-  [ -n \"$verdict\" ] || [ -n \"$unkind\" ] || behind=$(\"$script_dir/workflow-behind.sh\") || behind=\"\"\n+  [ -n \"$unkind\" ] || behind=$(\"$script_dir/workflow-behind.sh\") || behind=\"\"\n   if [ -n \"$behind\" ]; then\n     echo \"$reviewer: not reviewed. $behind\"\n     # An author that could not be read is taken for a person: a comment too many does no harm.\n@@ -50,11 +50,8 @@ if [ -z \"$verdict\" ] || [ -n \"$long\" ]; then\n   fi\n   # Written first: if GitHub cannot be told, the job still fails, and still starts no fix round.\n   echo \"cut-short=true\" >> \"${GITHUB_OUTPUT:-/dev/null}\"\n-  refused=\"It is not posted, so no fix round starts, and this pull request does not merge until it has been reviewed.\"\n-  if [ -n \"$long\" ]; then\n-    message=\"Its verdict was refused, because a field holds 40 words at most: $long. $refused\"\n-  elif [ -n \"$unkind\" ]; then\n-    message=\"Its verdict was refused, because each of its findings is \\`$own\\` or \\`out-of-scope\\`, and these are not: $unkind. $refused\"\n+  if [ -n \"$unkind\" ]; then\n+    message=\"Its verdict was refused, because each of its findings is \\`$own\\` or \\`out-of-scope\\`, and these are not: $unkind. It is not posted, so no fix round starts, and this pull request does not merge until it has been reviewed.\"\n   else\n     outcome=$(\"$script_dir/session-outcome.sh\" \"$file\")\n     cause=$(sed -n 's/^cause=//p' <<<\"$outcome\")\ndiff --git a/.tinyfactory/workflows/ci.yml b/.tinyfactory/workflows/ci.yml\nindex f4e4906..f80b027 100644\n--- a/.tinyfactory/workflows/ci.yml\n+++ b/.tinyfactory/workflows/ci.yml\n@@ -606,7 +606,6 @@ jobs:\n           HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n           # A review's format: findings of that reviewer's kinds, and no prose (decisions A55d).\n           # A field's 300 characters refuse none of 40 words or fewer: the longest of 866 in past verdicts held 294.\n-          # long-fields.sh counts the words.\n           ADAM_SCHEMA: '{\"type\":\"object\",\"properties\":{\"findings\":{\"type\":\"array\",\"description\":\"Each field is 40 words at most.\",\"items\":{\"type\":\"object\",\"properties\":{\"file\":{\"type\":\"string\",\"maxLength\":300},\"line\":{\"type\":\"integer\"},\"kind\":{\"type\":\"string\",\"enum\":[\"design\",\"out-of-scope\"]},\"problem\":{\"type\":\"string\",\"maxLength\":300},\"fix\":{\"type\":\"string\",\"maxLength\":300}},\"required\":[\"file\",\"kind\",\"problem\",\"fix\"]}},\"assumptions\":{\"type\":\"array\",\"maxItems\":3,\"description\":\"The costliest failure first. Each field is 40 words at most.\",\"items\":{\"type\":\"object\",\"properties\":{\"assumes\":{\"type\":\"string\",\"maxLength\":300},\"if_wrong\":{\"type\":\"string\",\"maxLength\":300}},\"required\":[\"assumes\",\"if_wrong\"]}}},\"required\":[\"findings\",\"assumptions\"]}'\n           RYAN_SCHEMA: '{\"type\":\"object\",\"properties\":{\"findings\":{\"type\":\"array\",\"description\":\"Each field is 40 words at most.\",\"items\":{\"type\":\"object\",\"properties\":{\"file\":{\"type\":\"string\",\"maxLength\":300},\"line\":{\"type\":\"integer\"},\"kind\":{\"type\":\"string\",\"enum\":[\"bug\",\"out-of-scope\"]},\"problem\":{\"type\":\"string\",\"maxLength\":300},\"fix\":{\"type\":\"string\",\"maxLength\":300}},\"required\":[\"file\",\"kind\",\"problem\",\"fix\"]}},\"assumptions\":{\"type\":\"array\",\"maxItems\":3,\"description\":\"The costliest failure first. Each field is 40 words at most.\",\"items\":{\"type\":\"object\",\"properties\":{\"assumes\":{\"type\":\"string\",\"maxLength\":300},\"if_wrong\":{\"type\":\"string\",\"maxLength\":300}},\"required\":[\"assumes\",\"if_wrong\"]}}},\"required\":[\"findings\",\"assumptions\"]}'\n           # `format`, so that a count of 0 is never taken for no count.",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "da7868e2-2453-4c68-8abf-c6a9ab547c82",
+    "timestamp": "2026-12-01T21:19:47.740Z",
+    "tool_use_result": {
+      "stdout": "diff --git a/.tinyfactory/scripts/continue-session.sh b/.tinyfactory/scripts/continue-session.sh\nindex 83439f3..b4e992a 100755\n--- a/.tinyfactory/scripts/continue-session.sh\n+++ b/.tinyfactory/scripts/continue-session.sh\n@@ -50,13 +50,7 @@ case \"$kind\" in\n     missing=\"You have not given your result.\"\n     finish=\"Do not end your turn until you have given it.\"\n     # A verdict the action did not give is not asked for again.\n-    OUTPUT=$(\"$script_dir/review-verdict.sh\" \"$file\"); export OUTPUT\n-    if [ -n \"$OUTPUT\" ]; then\n-      # A verdict post-verdict.sh would refuse is sent back to its reviewer.\n-      long=$(\"$script_dir/long-fields.sh\")\n-      [ -n \"$long\" ] || skip \"the agent returned its result\"\n-      missing=\"Your verdict was refused, because a field holds 40 words at most: $long. Give it again with each such field cut to 40 words or fewer, and nothing else changed.\"\n-    fi\n+    [ -z \"$(\"$script_dir/review-verdict.sh\" \"$file\")\" ] || skip \"the agent returned its result\"\n     ;;\n   *) echo \"usage: continue-session.sh build|fix|answer <execution-file> <wait-seconds> <role> <number> [<head-before> [again]]\" >&2; exit 2 ;;\n esac\ndiff --git a/.tinyfactory/scripts/long-fields.sh b/.tinyfactory/scripts/long-fields.sh\ndeleted file mode 100755\nindex 6ccdf28..0000000\n--- a/.tinyfactory/scripts/long-fields.sh\n+++ /dev/null\n@@ -1,17 +0,0 @@\n-#!/usr/bin/env bash\n-# Says which fields of a review's verdict are over 40 words: its schema in ci.yml limits characters, not words.\n-# Usage: OUTPUT='<json>' long-fields.sh   (one reviewer's verdict, or one session's for both, under adam and ryan)\n-set -uo pipefail\n-\n-# Never fails: that a result is no verdict is for post-verdict.sh to say.\n-# Only the schema's fields are read: another key's name would go as written into a comment and $GITHUB_OUTPUT.\n-jq -r --argjson max_words 40 '\n-  def long(name; fields): arrays | to_entries[] | (.key + 1) as $n | .value | objects\n-    | . as $item | fields | . as $field | $item[$field] | strings\n-    | ([scan(\"\\\\S+\")] | length) as $words\n-    | select($words > $max_words) | \"\\(name) \\($n)'\"'\"'s `\\($field)` is \\($words) words\";\n-  def fields($whose): [(.findings | long(\"\\($whose)finding\"; \"file\", \"problem\", \"fix\")),\n-    (.assumptions | long(\"\\($whose)assumption\"; \"assumes\", \"if_wrong\"))];\n-  objects | if has(\"adam\") or has(\"ryan\") then (.adam | objects | fields(\"Adam'\"'\"'s \")) + (.ryan | objects | fields(\"Ryan'\"'\"'s \"))\n-    else fields(\"\") end | join(\"; \")' \\\n-  <<<\"${OUTPUT:-}\" 2>/dev/null || true\ndiff --git a/.tinyfactory/scripts/post-verdict.sh b/.tinyfactory/scripts/post-verdict.sh\nindex 43f9094..698409d 100755\n--- a/.tinyfactory/scripts/post-verdict.sh\n+++ b/.tinyfactory/scripts/post-verdict.sh\n@@ -31,16 +31,16 @@ state=$(jq -r --arg own \"$own\" '\n     | if $unkind != [] then \"unkind \\($unkind | join(\", \"))\"\n       elif any(.findings[]; '\"$passing\"' | not) then \"fail\" else \"pass\" end\n   end' <<<\"${OUTPUT:-}\" 2>/dev/null || true)\n-verdict=\"\"; unkind=\"\"; long=\"\"\n+verdict=\"\"; unkind=\"\"\n case \"$state\" in\n-  pass|fail) verdict=$state; long=$(\"$script_dir/long-fields.sh\") ;;\n+  pass|fail) verdict=$state ;;\n   \"unkind \"*) unkind=${state#unkind } ;;\n esac\n-# No verdict, or one rejected for being over a limit, has not failed the pull request.\n-if [ -z \"$verdict\" ] || [ -n \"$long\" ]; then\n+# No verdict, or one refused for its kinds, has not failed the pull request.\n+if [ -z \"$verdict\" ]; then\n   # Checked before anything is written; not for a rejected verdict, whose reviewer ran so had its token.\n   behind=\"\"\n-  [ -n \"$verdict\" ] || [ -n \"$unkind\" ] || behind=$(\"$script_dir/workflow-behind.sh\") || behind=\"\"\n+  [ -n \"$unkind\" ] || behind=$(\"$script_dir/workflow-behind.sh\") || behind=\"\"\n   if [ -n \"$behind\" ]; then\n     echo \"$reviewer: not reviewed. $behind\"\n     # An author that could not be read is taken for a person: a comment too many does no harm.\n@@ -50,11 +50,8 @@ if [ -z \"$verdict\" ] || [ -n \"$long\" ]; then\n   fi\n   # Written first: if GitHub cannot be told, the job still fails, and still starts no fix round.\n   echo \"cut-short=true\" >> \"${GITHUB_OUTPUT:-/dev/null}\"\n-  refused=\"It is not posted, so no fix round starts, and this pull request does not merge until it has been reviewed.\"\n-  if [ -n \"$long\" ]; then\n-    message=\"Its verdict was refused, because a field holds 40 words at most: $long. $refused\"\n-  elif [ -n \"$unkind\" ]; then\n-    message=\"Its verdict was refused, because each of its findings is \\`$own\\` or \\`out-of-scope\\`, and these are not: $unkind. $refused\"\n+  if [ -n \"$unkind\" ]; then\n+    message=\"Its verdict was refused, because each of its findings is \\`$own\\` or \\`out-of-scope\\`, and these are not: $unkind. It is not posted, so no fix round starts, and this pull request does not merge until it has been reviewed.\"\n   else\n     outcome=$(\"$script_dir/session-outcome.sh\" \"$file\")\n     cause=$(sed -n 's/^cause=//p' <<<\"$outcome\")\ndiff --git a/.tinyfactory/workflows/ci.yml b/.tinyfactory/workflows/ci.yml\nindex f4e4906..f80b027 100644\n--- a/.tinyfactory/workflows/ci.yml\n+++ b/.tinyfactory/workflows/ci.yml\n@@ -606,7 +606,6 @@ jobs:\n           HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n           # A review's format: findings of that reviewer's kinds, and no prose (decisions A55d).\n           # A field's 300 characters refuse none of 40 words or fewer: the longest of 866 in past verdicts held 294.\n-          # long-fields.sh counts the words.\n           ADAM_SCHEMA: '{\"type\":\"object\",\"properties\":{\"findings\":{\"type\":\"array\",\"description\":\"Each field is 40 words at most.\",\"items\":{\"type\":\"object\",\"properties\":{\"file\":{\"type\":\"string\",\"maxLength\":300},\"line\":{\"type\":\"integer\"},\"kind\":{\"type\":\"string\",\"enum\":[\"design\",\"out-of-scope\"]},\"problem\":{\"type\":\"string\",\"maxLength\":300},\"fix\":{\"type\":\"string\",\"maxLength\":300}},\"required\":[\"file\",\"kind\",\"problem\",\"fix\"]}},\"assumptions\":{\"type\":\"array\",\"maxItems\":3,\"description\":\"The costliest failure first. Each field is 40 words at most.\",\"items\":{\"type\":\"object\",\"properties\":{\"assumes\":{\"type\":\"string\",\"maxLength\":300},\"if_wrong\":{\"type\":\"string\",\"maxLength\":300}},\"required\":[\"assumes\",\"if_wrong\"]}}},\"required\":[\"findings\",\"assumptions\"]}'\n           RYAN_SCHEMA: '{\"type\":\"object\",\"properties\":{\"findings\":{\"type\":\"array\",\"description\":\"Each field is 40 words at most.\",\"items\":{\"type\":\"object\",\"properties\":{\"file\":{\"type\":\"string\",\"maxLength\":300},\"line\":{\"type\":\"integer\"},\"kind\":{\"type\":\"string\",\"enum\":[\"bug\",\"out-of-scope\"]},\"problem\":{\"type\":\"string\",\"maxLength\":300},\"fix\":{\"type\":\"string\",\"maxLength\":300}},\"required\":[\"file\",\"kind\",\"problem\",\"fix\"]}},\"assumptions\":{\"type\":\"array\",\"maxItems\":3,\"description\":\"The costliest failure first. Each field is 40 words at most.\",\"items\":{\"type\":\"object\",\"properties\":{\"assumes\":{\"type\":\"string\",\"maxLength\":300},\"if_wrong\":{\"type\":\"string\",\"maxLength\":300}},\"required\":[\"assumes\",\"if_wrong\"]}}},\"required\":[\"findings\",\"assumptions\"]}'\n           # `format`, so that a count of 0 is never taken for no count.",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01Frf2GgJz5K8AnWTSb7PcmF",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhpCK4CiYxsXBASZmyN",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01X76kXEiQXs7AHz6Prks48K",
+          "name": "Grep",
+          "input": {
+            "pattern": "continue-session|words|refused|post-verdict",
+            "path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 413,
+        "cache_read_input_tokens": 34497,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 413
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "51f8b86c-b8e4-4193-aa17-f996b9f095ce",
+    "timestamp": "2026-12-01T21:19:48.502Z",
+    "request_id": "req_011ChbhpC8dogQNSb7f25nwk",
+    "wire_tool_inputs": {
+      "toolu_01X76kXEiQXs7AHz6Prks48K": {
+        "pattern": "continue-session|words|refused|post-verdict",
+        "path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01X76kXEiQXs7AHz6Prks48K",
+          "type": "tool_result",
+          "content": "27:#          Needs GH_TOKEN, GITHUB_REPOSITORY and HEAD_SHA as post-verdict.sh and save-session.sh do.\n91:  # The tickets it closes are numbers GitHub worked out, and none of the description's words.\n205:    GITHUB_OUTPUT=\"$work/$role/outputs\" RUNNER_TEMP=\"$kept\" \"$script_dir/continue-session.sh\" answer \"$file\" \"$wait\" \"$role\" \"$pr\" || true\n222:    # The transcript as post-verdict.sh reads one reviewer's: the answer is the part under that reviewer's name.\n226:  GITHUB_OUTPUT=\"$work/$role/outputs\" \"$script_dir/post-verdict.sh\" \"$name\" \"$pr\" \"$file\" || status=$?"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "af8b776e-2c7c-479b-8410-c4b5b659c1d1",
+    "timestamp": "2026-12-01T21:19:48.518Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "27:#          Needs GH_TOKEN, GITHUB_REPOSITORY and HEAD_SHA as post-verdict.sh and save-session.sh do.\n91:  # The tickets it closes are numbers GitHub worked out, and none of the description's words.\n205:    GITHUB_OUTPUT=\"$work/$role/outputs\" RUNNER_TEMP=\"$kept\" \"$script_dir/continue-session.sh\" answer \"$file\" \"$wait\" \"$role\" \"$pr\" || true\n222:    # The transcript as post-verdict.sh reads one reviewer's: the answer is the part under that reviewer's name.\n226:  GITHUB_OUTPUT=\"$work/$role/outputs\" \"$script_dir/post-verdict.sh\" \"$name\" \"$pr\" \"$file\" || status=$?",
+      "numLines": 5,
+      "totalLines": 5
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01X76kXEiQXs7AHz6Prks48K",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "e1a285c1-a30b-4502-bd6e-9796121d91db"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "b671c8dc-9939-450d-8b09-456818e1d948"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 321,
+    "estimated_tokens_delta": 171,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "241327df-aede-477d-b7bd-24f94c7a444b"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhpQCRX785MfQ85bdKh",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS+AkKEAgUGAI4AUIIdGhpbmtpbmcSDIYd3gMzFqqBblsenxoMGRkDgINo+q9XRFP+IjCV0QP8RAvfqn0Oqz9Wj+iGfXgWzsgqiA2z7RCTLTbrxF3EXWa3rwL3lwKD4bDdsCUqlQkRy95WiJS+Krm5T1aeM6RHmWHPDOhmPYWMy7pnJMZ/Kn5y2GGvIMWna0p7wnTVrJiU6kUMhxufmsuHy/JLP7NeLMpAUocdRC1dHq6lwFpcrddYBXQhgwxvPTKSvp3N+BEvy9H1eLqrEoDv6RRzHJ1iT5YdrjFnHukIfwGi7yFapQyL5DI0ibb2BSrTVOl+dOmUuhKLEhIhb4fR2nn+TEUPJ0cEcSojLme1oCsKbIfrefjlKLn2RMZdSwxwvCi1y/qbCu0YNCBPMjRU5oH9mBFYbeZo1s418d1aDtl0H9SboWslbXeKfTSroRgvHwWInNratTxcX1Nk1ccZFRI+QDo3JBam8VqKQHnYPxyOkZLMS3QCStW+Py6MXOVJL/7GcbDAJURa52niT5OqRo/oZb7UcrPRsazCOYAFnUUC/BU4D/Xx2mjDU9iv+3Y5uJPlnKnzw3cwT7P9PK0wVAPI/TNPrtK4u28b6MqOhwL5Xr0LQyTLTJF3JT7ZjzTlrAHaCk4koA1euF8KvhY1igs+JX2EuAxkR/gKMJyfD+4m5KDnp+X3FUuMdVs0ooBCNrG5zdDhknh+WMvDGSqU4FakSadClmDvIy1bMY9BjeNGTtm7iuVEQvdoRqUv13SBzpieZ4q5HLoA2+5fvLaPRvFhAFQgag1yrsdxp6gQ8sD8rBCAz/mmWaZu9lVv2uY9hn2cGOQDEuq7s+ryO8hMjWfKng8hn0d2iKpjoEGGxnEh3MJ4kfq21W3n+EwA7S1KSuekzRnb4Hwc++k8J8J+LMcT1LHHxvPdACUGFAJqoeNgyTitwwKKxWRExBTFN//UZKF+RksC+otm9/jwHXjBFgj74/27YQOfHskpzcioHykEvKtS3nr2WlLbzNlBFX8cK1t1AyX//SVxmk0aGgobUxupDasX9hM6pYZPltuXx/U5bnKhO8Nje19afLbhu3fzoAiyL42YGwNLXYKeebtiOFAh+GVvB5kEqkMM64WVhWL9WOI0CQllLzsBuBXHaE2xaR55AMN1FoXod/LHvywASppZdc+0K+GcuLWlq9eFlGdrvE3CrNdWajalYuHE/9ETtELO9xhhgUsn8aNjOQeV8kBLgLYwc5s4rynP601KbmCe52LH7avCRERSMtYfMQGueTDOerPpAjb5j3XkE76ZOGoCQvjUEU1cg42iUMM2ODnnvV7wmRLLDg9CpCKzoXmVFVsdMFovlEljsir0gQBSVmyKkQvAqo5pKMnKYcrMUCpk/PmlQty3wcZ2IT1C6TPbkuhC8VsYOX2klt7Uns04TojhghRu9guOGRYk8XBpuWVMzDAUwAjowxprvF7tJ6iz/fDGlHc2koGxL5CzJrrzwIlSO6nvccNd75ZDoiSNzhzMe20BoGY2lDbhdyGoQhPfvfO1fGGEd/T/UfkuhbVJflmxbi/fkBOspszmMFjHbX57eG5x9W0ElwUWxNF/9ssO3UqxczhUUqXGsoApMNVksC7RoxWcbBwGA21bze+URk9HAVBjjUY1Uinm5HzbRLoDxYW0DUIKIAMWgGTD9PX/BlRA6IPrgPFZ5wMYAQ=="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3720,
+        "cache_read_input_tokens": 34910,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3720
+        },
+        "output_tokens": 7,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "93e176a7-3c0a-45bc-a590-3353b5be1055",
+    "timestamp": "2026-12-01T21:19:52.835Z",
+    "request_id": "req_011ChbhpQ3VQ9wUj4quvUz6s",
+    "thinking_duration_ms": 2576,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhpQCRX785MfQ85bdKh",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01RjhKqSaoaW1xvFyKJnhAWu",
+          "name": "Grep",
+          "input": {
+            "pattern": "expect_not_cut_short\\(\\)|expect_cut_short\\(\\)|unkind\\)|says\\(\\) \\{",
+            "path": "/home/runner/work/_temp/pull-request/.tinyfactory/tests/review.test.sh",
+            "output_mode": "content",
+            "-A": 12
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3720,
+        "cache_read_input_tokens": 34910,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3720
+        },
+        "output_tokens": 7,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "731d3774-ab20-4762-a339-263fae349bf3",
+    "timestamp": "2026-12-01T21:19:54.044Z",
+    "request_id": "req_011ChbhpQ3VQ9wUj4quvUz6s",
+    "wire_tool_inputs": {
+      "toolu_01RjhKqSaoaW1xvFyKJnhAWu": {
+        "pattern": "expect_not_cut_short\\(\\)|expect_cut_short\\(\\)|unkind\\)|says\\(\\) \\{",
+        "path": "/home/runner/work/_temp/pull-request/.tinyfactory/tests/review.test.sh",
+        "output_mode": "content",
+        "-A": 12
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01RjhKqSaoaW1xvFyKJnhAWu",
+          "type": "tool_result",
+          "content": "77:    unkind) echo '{\"findings\":[{\"file\":\"'\"$1\"'.sh\",\"kind\":\"'\"$([ \"$1\" = adam ] && echo bug || echo design)\"'\",\"problem\":\"Wrong.\",\"fix\":\"Guard it.\"}],\"assumptions\":[]}' ;;\n78-  esac\n79-}\n80-# says <reviewer> <n> pass|fail|long|unkind|api-error: the messages that reviewer's nth session prints, a line each.\n81-# says review <n> <adam's> <ryan's>|api-error: those of the nth session for both, with each one's verdict.\n82:says() {\n83-  local result\n84-  if [ \"$3\" = api-error ]; then\n85-    result='\"is_error\":true,\"terminal_reason\":\"api_error\",\"api_error_status\":529'\n86-  elif [ \"$1\" = review ]; then\n87-    result='\"is_error\":false,\"terminal_reason\":\"completed\",\"structured_output\":{\"adam\":'\"$(answer adam \"$3\")\"',\"ryan\":'\"$(answer ryan \"$4\")\"'}'\n88-  else\n89-    result='\"is_error\":false,\"terminal_reason\":\"completed\",\"structured_output\":'\"$(answer \"$1\" \"$3\")\"\n90-  fi\n91-  printf '{\"type\":\"system\",\"subtype\":\"init\",\"session_id\":\"%s-session\"}\\n{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"%s-session\",%s}\\n' \"$1\" \"$1\" \"$result\" > \"$T/$1.$2\"\n92-}\n93-# sessions: the step given no GitHub token; verdicts: the step after it, which is given one; review: both, as the job\n94-# runs them, with what both printed and the exit of the second, which is the job's.\n--\n105:expect_cut_short() { grep -qx 'cut-short=true' \"$T/outputs\" || fail \"expected the job to be marked cut short, so that no fix round starts\"; }\n106:expect_not_cut_short() { ! grep -q cut-short \"$T/outputs\" || fail \"expected the job not to be marked cut short: that would keep the fix round from starting\"; }\n107-expect_saved() {\n108-  [ \"$(grep -c \"^$1: saved $1 session as pr-7/\" <<<\"$out\")\" = \"$2\" ] || fail \"expected $2 of $1's transcripts saved, got: $out\"\n109-}\n110-# marker <reviewer> <n>: the number on the lines that open and close each file in that reviewer's nth prompt.\n111-marker() { sed -n 's/^----- begin \\([0-9a-f]\\{32\\}\\) -----$/\\1/p' \"$T/$1.prompt.$2\" | sort -u; }\n112-# prompt_holds <reviewer> <n> <what> <text>: that reviewer's nth prompt holds the text, with $begin and $end for the\n113-# lines that open and close a file, as $T/<reviewer>.prompt.<n> keeps it.\n114-prompt_holds() {\n115-  local prompt\n116-  prompt=$(sed -E 's/^----- (begin|end) [0-9a-f]{32} -----$/----- \\1 -----/' \"$T/$1.prompt.$2\")\n117-  [[ \"$prompt\" == *\"$4\"* ]] || fail \"expected $1's prompt to hold $3, got: $(cat \"$T/$1.prompt.$2\")\"\n118-}"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "b993e01a-da04-460a-85c0-e138127794db",
+    "timestamp": "2026-12-01T21:19:54.061Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "77:    unkind) echo '{\"findings\":[{\"file\":\"'\"$1\"'.sh\",\"kind\":\"'\"$([ \"$1\" = adam ] && echo bug || echo design)\"'\",\"problem\":\"Wrong.\",\"fix\":\"Guard it.\"}],\"assumptions\":[]}' ;;\n78-  esac\n79-}\n80-# says <reviewer> <n> pass|fail|long|unkind|api-error: the messages that reviewer's nth session prints, a line each.\n81-# says review <n> <adam's> <ryan's>|api-error: those of the nth session for both, with each one's verdict.\n82:says() {\n83-  local result\n84-  if [ \"$3\" = api-error ]; then\n85-    result='\"is_error\":true,\"terminal_reason\":\"api_error\",\"api_error_status\":529'\n86-  elif [ \"$1\" = review ]; then\n87-    result='\"is_error\":false,\"terminal_reason\":\"completed\",\"structured_output\":{\"adam\":'\"$(answer adam \"$3\")\"',\"ryan\":'\"$(answer ryan \"$4\")\"'}'\n88-  else\n89-    result='\"is_error\":false,\"terminal_reason\":\"completed\",\"structured_output\":'\"$(answer \"$1\" \"$3\")\"\n90-  fi\n91-  printf '{\"type\":\"system\",\"subtype\":\"init\",\"session_id\":\"%s-session\"}\\n{\"type\":\"result\",\"subtype\":\"success\",\"session_id\":\"%s-session\",%s}\\n' \"$1\" \"$1\" \"$result\" > \"$T/$1.$2\"\n92-}\n93-# sessions: the step given no GitHub token; verdicts: the step after it, which is given one; review: both, as the job\n94-# runs them, with what both printed and the exit of the second, which is the job's.\n--\n105:expect_cut_short() { grep -qx 'cut-short=true' \"$T/outputs\" || fail \"expected the job to be marked cut short, so that no fix round starts\"; }\n106:expect_not_cut_short() { ! grep -q cut-short \"$T/outputs\" || fail \"expected the job not to be marked cut short: that would keep the fix round from starting\"; }\n107-expect_saved() {\n108-  [ \"$(grep -c \"^$1: saved $1 session as pr-7/\" <<<\"$out\")\" = \"$2\" ] || fail \"expected $2 of $1's transcripts saved, got: $out\"\n109-}\n110-# marker <reviewer> <n>: the number on the lines that open and close each file in that reviewer's nth prompt.\n111-marker() { sed -n 's/^----- begin \\([0-9a-f]\\{32\\}\\) -----$/\\1/p' \"$T/$1.prompt.$2\" | sort -u; }\n112-# prompt_holds <reviewer> <n> <what> <text>: that reviewer's nth prompt holds the text, with $begin and $end for the\n113-# lines that open and close a file, as $T/<reviewer>.prompt.<n> keeps it.\n114-prompt_holds() {\n115-  local prompt\n116-  prompt=$(sed -E 's/^----- (begin|end) [0-9a-f]{32} -----$/----- \\1 -----/' \"$T/$1.prompt.$2\")\n117-  [[ \"$prompt\" == *\"$4\"* ]] || fail \"expected $1's prompt to hold $3, got: $(cat \"$T/$1.prompt.$2\")\"\n118-}",
+      "numLines": 33,
+      "totalLines": 33
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01RjhKqSaoaW1xvFyKJnhAWu",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "567cba48-67b9-4724-9541-208828edc2e6"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "bc246ec9-fc34-4b2d-9f5f-f7d68be199d4"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 250,
+    "estimated_tokens_delta": 100,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "c1ce3398-cf2e-4706-a7d6-2a62fd258629"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 337,
+    "estimated_tokens_delta": 87,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "f52c7f74-ae7c-4c35-95e5-28545d608fa7"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhpotCoBXY1N1g4zkBC",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSvAoKEAgUGAI4AUIIdGhpbmtpbmcSDFjJ2pDZuw/fT6rCxxoM69+EpYVYEBF9eECyIjBPc/8wXAZwwLUCii5lechH0k7XLKQJIJ7Gd0GHXOF2+n+DMzwO2nY2ihFInbCvPCAq2QlbffDSP6pVIGyVRRXNbE0WHqJaJl6WIh3GZiblZLG+pW1nhu0/+iFW0+5qsIlIPSst9em6waWQHorQGFgFslEwx9aiWikQfPaUJQiGyfB3xZlHkT0BD+JgYz0crkByG1TIVKeWwhpdT7aXhVeLFaYNIVpdtCyB6ELhVKHGLSljL20J2E45SwQLnx7PcKoTaJFkkdfjZkHlAiBGc2Ob0Y/xq83VQT/bwqSaqMPavre8z4s0Q8tLRlzWYUX1xfWfkEOctk4H6u9T+6quCNcVg8DB+54rPThAW5r17UOAGOfZTka1tLJddfHwSmosA4M6hc3cZuGCZKsJ6SC+2QoDpEhM96tBXJ4pZaMW5zczR4gcXnQLdMwMCTZkwAA8tYY4d7Ms1etw45zZDSkx+HIfwR2pFFu1ft7sYAICIRRssGzlYtIrsJOmoDu6m2HMzMZBGKsP1W1f8O88B3087tRrwEp5m0mxsY5SLDNABqfB1ad3jLfAuvc1sOBoWYq8vaQ4pl4ZnGwfWj7xg2t+Q3M2Nlcsw04bgqE31+kDSuTiFpNJt/fABSncPF7gyZ6lN4p3U+3ybVaaAdCXPvtB7xRYEvg9V5Q5mDo7Fjpvchy4Q2PNX7Lxqt48ubza1YiGcYKa/oy+flgWDDVQzX5rYEHPHQXmRZBbrctuse3IWBV6Bky3iqobbnJNkqsoreE2d33DkbaT5+6DLaC7yHftGTabQS315z595uW0jTzHvhWRnvxX5l/udeB0MpynTe0toB7TJoOsnt0NW5QKE5DS7oZFJ89hQFIqQ0BnpyadJPVdTuTmYZY/khLV1V0xnaRG11d/dHN6bVe1vIWSGctZza4IFy7U+Ketfkwwb3F88u6Cye8mTt4CWbMjCogrBgvfO+oqJDQx6/UjavsFcP4Xf8H/1KDRjFB0KLP0nZydteQY+zIX+4I6k42RJWXTHtXpyIviCqoLDRgKCKwoDokJ/ZMbNZjPWBsFTFu7XgkTWfzbcCNck80QLtUSjnUzrgUH4LDpzhBaYoMfuVIPXCPd9aAp+KyfI/FkzK5bijnqa9HJiKtZ86LGuBwvFFakpZrhQBiupBIWy48/KHPdD/+ptw5PKai8Wdj0NyVnw68aS20qOqUMjH4SOPJwTyZMqOXRnRAvlrHRVVCuHsAsifD4wL8uJOZQ4tAIVM77xDQmgksc3E6S3onconJbj1Vy6p+aC9UI/h+ZZZJk0LlTYdS94q+R4PAqN/6eY7MzblkP9QCpmknh9c/uXYK5Qm8jB8Cv1WlzvWFxdjRtqysl0TopJEXcylcGPuCZC/13HvumBanuWpdHdIqDZgrv9Msm6Fr8mEIMdc/3Kh0vWM2u/frTSsNOJuUvxiAxgHiye22E8IRte9Tql+Eunda4H52gwmXFOfifdo7n0CUxDArCNFYhdoa38ue4JeVTOQr8RFxKuuydJ2TmSAaqfGGI5LtZRcRKj3snc0zNeQS2pVxZ+nW12QqXR9tODMzxDGOMvCGilJK3iNIhQTw3IR+8xfthCeopsh9fmS0OI4HNoXOgQzdiLQctywP9BV7yEXU/4OGLzDp7PP6/1wi/HQ+BF+vB8SxMQz6KqGjErditPXt71nR8WwT8nxhYKQNdr4AEfbCX0f6DLkBswDZLX5ofZetPzBgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1578,
+        "cache_read_input_tokens": 38630,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1578
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "5c46d1d7-a263-4354-be01-d90ff9fb73e3",
+    "timestamp": "2026-12-01T21:20:00.437Z",
+    "request_id": "req_011ChbhpojmyaF4Peg6GLTXv",
+    "thinking_duration_ms": 5295,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 3,
+    "estimated_tokens_delta": 3,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "045d4baf-612b-4f15-9528-1268a0d1cf9e"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 6,
+    "estimated_tokens_delta": 3,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "7769392b-2cc9-4aba-95d3-db9498a2376f"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 7,
+    "estimated_tokens_delta": 1,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "6881bf69-6fdf-41f4-80b8-e07fa558af1f"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 13,
+    "estimated_tokens_delta": 6,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "df775c92-65a7-41cc-bf1f-21a016e1bbb3"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 14,
+    "estimated_tokens_delta": 1,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "5b95d470-06ea-451e-97a1-76dab01fbb74"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 21,
+    "estimated_tokens_delta": 7,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "c4af379b-65e1-4072-9e46-2fcd11c1f9bc"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 26,
+    "estimated_tokens_delta": 5,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "2f2d0755-f9cd-4e10-8a73-d59f6d57f7c1"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 33,
+    "estimated_tokens_delta": 7,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "b428f551-2686-403e-8ded-9f753c384d2d"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 34,
+    "estimated_tokens_delta": 1,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "3e6d359e-cc38-4087-aed8-7f9e927bd2d9"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 35,
+    "estimated_tokens_delta": 1,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "bc192923-d208-4b63-bf59-c36e862983dc"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 244,
+    "estimated_tokens_delta": 209,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "ab9217f9-cfac-4ccd-938b-0c6cb5ff8fea"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhpotCoBXY1N1g4zkBC",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "The merge brought in the reviews for #911, and this PR matches the commit both reviews passed. I'm sending both verdicts now.\n\n",
+          "signature": "CAQSxwcKEQgUGAI4AUIJbmFycmF0aW9uEgwEmpbGcFX8rMumHE8aDJiOiXRDJ2yDGj7d1SIwyB8Lb6STupxF2ewDAWL52v8/VoMA6KwMXiIQFUEmsJOq5L3uYOD25t66ro95T0PLKuMGJFtMxc9/dwS06sws4XGXiu9oTaN2bVCoO2dKI0G3cw7zkMnwqm6MJMGeip+ZoJe8faPQ6Sz044FWix8AwoxAOl4Gp5CyuMnZ/mqENr1M9FQDcpblHIdgnFvbtU/HOKeBFstZ8TgAHQbNQzqG0eXytc6OvuDbE9QkWDKpPKKVS8mzS12euOkChTJwmHW4l/XawSrYZGLJHQL70orNyy6ubJvViq4ic1GCrFUBjH5Kwu4XQL5Spmdp3ULsGidMCfNfKMpcZt5yBlW7jmKhav6V8F0vpFqnk7PE+ettRfdP5mO8hxdnQK8ojYvHdR9petNggOGzlT23LGld/i1ChsIC/AFwv4WjpQqUKT7Hci9Ou7pia5ysZdjtKVpv0YXy6qm6Fbv7JSsd+UalPVI0Id4aXvcMIpAx7W/aEitQCOlHhD/hQJ6a76c6VDTVyD/9xPaZDZrg7CHKJsadxsR4sXIqNbxdznjQ1t8kGQCxHRY8xgYY89LuA39t41rUZZ7xuDNjB7Fd/6VZZokT+F3BLmuIEQydmlyxc5ymsoAaIikdQjkLRB+KD84gAHcCaSwgm7QvGMBL8Qqh1GUdJ/ypgY14KyJKAOC2PJJamOBtQkl8jIGEOY+EHMcrgtoEtMKz1LDoFiOJPk7Gl+aX3yL/nQbOywmfgtYkvDrVRmdqWpSSz1N7a8UYPnmJUGhMVPEKGGS7E+n9Jo2FnaRfhIs37sbWUW1Ut3NorBXNsGXVf2eQRYseLVRGG3GosoKlSs7SduNW8Yx20XD4sehyXQppYcKjCur/TFvJP4jpvEtfzVK/bm8zRcVHCk6JkCZr1zcQAFlUQ79/iEwF7raTdVoJcRZekPAJ2rLM9YvyZjGeI/GaImmrZ3whlNr5hQBmPunGI9mKuenCCuQ7eBfgAHpvBwv71PRdzWBT5xhkw/eAdDVuxYZHJRQpNjrTvAINRovFkNeS7tgwQGjj3UpURr57HNNbbiEODVm371UkFIfR0L/ICl5Dw8YI0RkLfrykX29PJ9twRElpY9CK2FLWL9JFzpj77Aw+fDI0WTb74YCAye5NjjxBOgdH6bxtWf/hpNc7QgBXiYL2U3rUQMPJFb8xicALidisvPY6Yf9JOw78d33aA0TM7plC7q9dbjo0MD0oawOkPBgZGAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1578,
+        "cache_read_input_tokens": 38630,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1578
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "cf187417-9999-4ffb-906c-6ebe0e492453",
+    "timestamp": "2026-12-01T21:20:00.440Z",
+    "request_id": "req_011ChbhpojmyaF4Peg6GLTXv",
+    "narration_block_indexes": [
+      0
+    ],
+    "thinking_duration_ms": 1,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhpotCoBXY1N1g4zkBC",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01H1QCTmPN3MBpiDaintTNmY",
+          "name": "StructuredOutput",
+          "input": {
+            "adam": {
+              "findings": [],
+              "assumptions": []
+            },
+            "ryan": {
+              "findings": [],
+              "assumptions": []
+            }
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1578,
+        "cache_read_input_tokens": 38630,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1578
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "e830a15c-2f84-4ce5-b28d-df1017dad955",
+    "timestamp": "2026-12-01T21:20:00.442Z",
+    "request_id": "req_011ChbhpojmyaF4Peg6GLTXv",
+    "wire_tool_inputs": {
+      "toolu_01H1QCTmPN3MBpiDaintTNmY": {
+        "adam": {
+          "findings": [],
+          "assumptions": []
+        },
+        "ryan": {
+          "findings": [],
+          "assumptions": []
+        }
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01H1QCTmPN3MBpiDaintTNmY",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "uuid": "ab6ffbdd-014e-4ae8-ba53-403170c4c3f6",
+    "timestamp": "2026-12-01T21:20:00.449Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01H1QCTmPN3MBpiDaintTNmY",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 28664,
+    "stop_reason": "tool_use",
+    "session_id": "fdfeb60a-6398-426e-a0fc-d09d6bc95ef4",
+    "total_cost_usd": 0.31787499999999996,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 29838,
+      "cache_read_input_tokens": 183815,
+      "output_tokens": 2118,
+      "output_tokens_details": {
+        "thinking_tokens": 756
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 29838,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 505,
+          "cache_read_input_tokens": 38630,
+          "cache_creation_input_tokens": 1578,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1578
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-opus-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 2118,
+        "cacheReadInputTokens": 183815,
+        "cacheCreationInputTokens": 29838,
+        "webSearchRequests": 0,
+        "costUSD": 0.31787499999999996,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 756,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 29838,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01J697AZxG9r1nYhufKDJf39",
+        "tool_input": {
+          "command": "git diff c61812b 32695fa -- .tinyfactory/scripts .tinyfactory/workflows | head -50; grep -n \"continue-session\\|words\\|refused\" /home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh",
+          "description": "Show PR's own script changes against main"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 9,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"adam\":{\"findings\":[],\"assumptions\":[]},\"ryan\":{\"findings\":[],\"assumptions\":[]}}",
+    "structured_output": {
+      "adam": {
+        "findings": [],
+        "assumptions": []
+      },
+      "ryan": {
+        "findings": [],
+        "assumptions": []
+      }
+    },
+    "ttft_ms": 4216,
+    "type": "result",
+    "duration_ms": 29135,
+    "uuid": "2c52bf64-4ca1-42b2-ba26-5fdb917387c0",
+    "ttft_stream_ms": 3739,
+    "time_to_request_ms": 150,
+    "first_content_frame_ms": 3739,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-opus-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 2118,
+        "cacheReadInputTokens": 183815,
+        "cacheCreationInputTokens": 29838,
+        "webSearchRequests": 0,
+        "costUSD": 0.31787499999999996,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 756,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 29838,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
