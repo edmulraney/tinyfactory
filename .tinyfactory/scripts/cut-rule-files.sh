@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Files a ticket that cuts each rule file `main` holds over its word budget, labelled `ready`.
+# Files a ticket that cuts each rule file `main` holds more than a tenth over its word budget, labelled `ready`.
 # Usage: cut-rule-files.sh                   after a merge. A file with such a ticket open gets no second, and the third
 #                                            for one file in a calendar month (UTC) is a proposal that waits for the owner
 #        cut-rule-files.sh count <yyyy-mm>   prints "<tickets> <file>" for each file such a ticket was opened for that month,
@@ -37,6 +37,10 @@ gh api "repos/{owner}/{repo}/tarball/main" | tar -xz --strip-components=1 -C "$t
 over=$(cd "$tree" && "$script_dir/check-rule-files.sh" --over) \
   || die "The list of rule files on main could not be read, so no ticket was filed: $over"
 [ -n "$over" ] || { echo "no rule file on main is over its word budget"; exit 0; }
+# A build and two reviews cost more than the sessions that read a file a tenth over its budget spend on the extra words (#806).
+awk '$1 * 10 <= $2 * 11 { print $3 " holds " $1 " words and its budget is " $2 ", a tenth over or less, so no ticket was filed" }' <<<"$over"
+over=$(awk '$1 * 10 > $2 * 11' <<<"$over")
+[ -n "$over" ] || exit 0
 
 open=$("$script_dir/open-issues.sh" factory | jq -r '.[] | "\(.number) \(.title)"') \
   || die "Could not list the open tickets, so whether one already cuts a rule file is not known, and no ticket was filed."

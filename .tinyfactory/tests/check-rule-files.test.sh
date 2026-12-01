@@ -127,7 +127,7 @@ repo
 printf '6 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
 check
 expect_status 0
-expect_output "CLAUDE.md: it holds 7 words and its budget is 6. This fails nothing: once the pull request merges, the factory files a ticket that cuts the file to its budget"
+expect_output "CLAUDE.md: it holds 7 words and its budget is 6. This fails nothing: once the pull request merges, the factory files a ticket that cuts a file more than a tenth over its budget"
 expect_output "rule files ok: 2 files"
 expect_no_output "SKILL.md: it holds"
 
