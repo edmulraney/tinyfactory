@@ -92,7 +92,7 @@ both() {
 finding() {  # finding <file> <problem> [fix]
   jq -nc --arg file "$1" --arg problem "$2" --arg fix "${3:-Change it.}" '{file: $file, line: 9, kind: "bug", problem: $problem, fix: $fix}'
 }
-benchmark() { run "$scripts/benchmark.sh" "${1-claude-fable-5-2}" "${2-medium}" "${3-two-sessions}" "${4-all}"; }
+benchmark() { run "$scripts/benchmark.sh" "${1-claude-fable-5-2}" "${2-medium}" "${3-two-sessions}" "${4-both}" "${5-all}"; }
 # Nothing the script made is left: its checkouts are in the temporary folder.
 expect_nothing_left() {
   [ -z "$(ls -A "$T/tmp")" ] || fail "expected nothing left in the temporary folder"
@@ -254,17 +254,17 @@ for pr in 101 7 8 9 10 11 12 13 14 15 16 100; do
   pull_request "$pr"
   a_case "$pr" '{"problem": "A problem", "files": ["a.sh"], "pattern": "a"}'
 done
-benchmark claude-fable-5-2 medium two-sessions 10
+benchmark claude-fable-5-2 medium two-sessions both 10
 expect_status 0
 expect_output "two-sessions, 10 cases:"
 first=$(grep -o 'review pull request #[0-9]*' "$T/calls" | sed 's/.*#//' | sort -un | paste -s -d ' ' -)
 [ "$first" = "7 8 9 10 11 12 13 14 15 16" ] || fail "expected the first 10 cases by number to be reviewed, not: $first"
 [ "$(grep -c '^| #' <<<"$out")" = 10 ] || fail "expected a row for each of the 10 cases"
 : > "$T/calls"
-benchmark claude-fable-5-2 medium two-sessions 10
+benchmark claude-fable-5-2 medium two-sessions both 10
 second=$(grep -o 'review pull request #[0-9]*' "$T/calls" | sed 's/.*#//' | sort -un | paste -s -d ' ' -)
 [ "$second" = "$first" ] || fail "expected the second run to review the same 10 cases, not: $second"
-benchmark claude-fable-5-2 medium two-sessions 50
+benchmark claude-fable-5-2 medium two-sessions both 50
 expect_status 0
 expect_output "two-sessions, 12 cases:"
 
@@ -335,6 +335,51 @@ expect_failure
 expect_output "The commit of .tinyfactory/benchmark/12.json holds no .claude/skills/review-architecture/SKILL.md or no .claude/skills/review-code/SKILL.md"
 expect_no_call "claude"
 expect_nothing_left
+
+scenario "adam alone: starts no session for Ryan, and prints only Adam's columns, rows and session"
+repo
+answer adam 1.00 60000 "$(finding src/health.ts "The query has no time limit.")"
+answer ryan 0.50 80000 "$(finding src/health.ts "The query has no time limit.")"
+benchmark claude-fable-5-2 medium two-sessions adam
+expect_status 0
+expect_calls 1 "claude -p"
+expect_call "claude -p You are Adam."
+expect_no_call "You are Ryan."
+grep -qx '| Pull request | Known problem | Adam |' <<<"$out" || fail "expected a column for Adam alone"
+grep -qx '|---|---|---|' <<<"$out" || fail "expected the header's rule to have three columns"
+grep -qx '| #7 | The query has no time limit | found |' <<<"$out" || fail "expected the row to hold Adam's result alone"
+expect_output "two-sessions, 1 case: 1 of 1 known problems found by Adam, \$1.00 in all."
+expect_output "| Adam | 1 | 0 |"
+expect_output "| Adam | \$1.00 | 60 s | 9 | \$1.00 |"
+expect_no_output "Ryan"
+expect_nothing_left
+
+scenario "ryan alone with no tools: starts no session for Adam, and a case left out has Ryan's column alone"
+repo
+git checkout -q --detach main
+head -c 100000 /dev/zero | tr '\0' a > big.txt
+git add big.txt && git commit -q -m "pull request 12"
+commit=$(git rev-parse HEAD)
+git push -q origin "HEAD:refs/pull/12/head"
+git checkout -q main
+a_case 12 '{"problem": "A big problem", "files": ["big.txt"], "pattern": "a"}'
+benchmark claude-fable-5-2 medium no-tools ryan
+expect_status 0
+expect_calls 1 "claude -p"
+expect_no_call "You are Adam."
+grep -qx '| #7 | The query has no time limit | missed |' <<<"$out" || fail "expected the row to hold Ryan's result alone"
+grep -qx '| #12 | A big problem | left out |' <<<"$out" || fail "expected the case left out to have Ryan's column alone"
+expect_output "0 of 1 known problems found by Ryan, \$0.50 in all."
+expect_no_output "Adam"
+
+scenario "one-session and one reviewer: refuses before any review"
+repo
+for alone in adam ryan; do
+  benchmark claude-fable-5-2 medium one-session "$alone"
+  expect_failure
+  expect_output "one-session is one session for both reviewers, so it cannot review with $alone alone"
+done
+expect_no_call "claude"
 
 scenario "a review cannot reach what merged after the case's commit: the later commit on main, or any ref"
 repo
@@ -481,13 +526,14 @@ for lacking in '"bug"' 'You are Ryan' 'max-turns 40' 'allowedTools "Read,Glob'; 
   expect_no_call "claude"
 done
 
-scenario "no model, no effort, a variant it does not know or a number of cases that is not one: prints the usage"
+scenario "no model, no effort, a variant or reviewer it does not know, or a number of cases that is not one: prints the usage"
 repo
 run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions
 expect_failure
-expect_output "Usage: benchmark.sh <model> <effort> <two-sessions|one-session|no-tools> <number of cases|all>"
+expect_output "Usage: benchmark.sh <model> <effort> <two-sessions|one-session|no-tools> <both|adam|ryan> <number of cases|all>"
 for wrong in 'claude-fable-5-2 ""' '"" medium' 'claude-fable-5-2 medium three-sessions' \
-  'claude-fable-5-2 medium two-sessions 0' 'claude-fable-5-2 medium two-sessions ten' 'claude-fable-5-2 medium two-sessions 07'; do
+  'claude-fable-5-2 medium two-sessions both 0' 'claude-fable-5-2 medium two-sessions both ten' 'claude-fable-5-2 medium two-sessions both 07' \
+  'claude-fable-5-2 medium two-sessions everyone'; do
   eval "benchmark $wrong"
   expect_failure
   expect_output "Usage: benchmark.sh <model> <effort>"
@@ -500,7 +546,7 @@ pull_request 9
 a_case 9 '{"problem": "The route has no test", "files": ["src/route.ts"], "pattern": "test"}'
 answer ryan 0.504 80000 "$(finding src/health.ts "The query has no time limit, so the check never ends.")"
 export GITHUB_RUN_ID=46643595226
-run "$scripts/benchmark.sh" claude-opus-5-5 high two-sessions all "$T/line"
+run "$scripts/benchmark.sh" claude-opus-5-5 high two-sessions both all "$T/line"
 unset GITHUB_RUN_ID
 expect_status 0
 expect_output "| Ryan | 1 | 1 |"
@@ -514,7 +560,7 @@ expect_nothing_left
 scenario "the run's line of one session for both reviewers: the session's totals, and run null outside a workflow run"
 repo
 unset GITHUB_RUN_ID
-run "$scripts/benchmark.sh" claude-fable-5-2 medium one-session all "$T/line"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium one-session both all "$T/line"
 expect_status 0
 [ "$(jq -c '[.run, .variant, .cases, .sessions]' "$T/line")" = '[null,"one-session",1,[{"session":"Adam and Ryan","cost":2,"turns":12}]]' ] \
   || fail "expected one session's totals and no run, found: $(cat "$T/line")"
@@ -528,19 +574,27 @@ commit=$(git rev-parse HEAD)
 git push -q origin "HEAD:refs/pull/12/head"
 git checkout -q main
 a_case 12 '{"problem": "A big problem", "files": ["big.txt"], "pattern": "a"}'
-run "$scripts/benchmark.sh" claude-fable-5-2 medium no-tools all "$T/line"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium no-tools both all "$T/line"
 expect_status 0
 [ "$(jq -c '[.cases, .left_out]' "$T/line")" = '[1,1]' ] || fail "expected one case reviewed and one left out, found: $(cat "$T/line")"
 rm .tinyfactory/benchmark/7.json
-run "$scripts/benchmark.sh" claude-fable-5-2 medium no-tools all "$T/line"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium no-tools both all "$T/line"
 expect_status 0
 [ "$(jq -c '[.cases, .left_out, .reviewers, .sessions]' "$T/line")" = '[0,1,[{"reviewer":"Adam","found":0,"missed":0},{"reviewer":"Ryan","found":0,"missed":0}],[]]' ] \
   || fail "expected no case reviewed and no session, found: $(cat "$T/line")"
 
+scenario "the run's line of one reviewer: that reviewer's found and missed, and its session alone"
+repo
+answer ryan 0.50 80000 "$(finding src/health.ts "The query has no time limit.")"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions ryan all "$T/line"
+expect_status 0
+[ "$(jq -c '[.reviewers, .sessions]' "$T/line")" = '[[{"reviewer":"Ryan","found":1,"missed":0}],[{"session":"Ryan","cost":0.5,"turns":9}]]' ] \
+  || fail "expected Ryan's totals alone, found: $(cat "$T/line")"
+
 scenario "claude --version prints no version: stops before any review, as the line could not say what ran it"
 repo
 rm "$T/version"
-run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions all "$T/line"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both all "$T/line"
 expect_failure
 expect_output "claude --version printed no version"
 expect_no_call "claude -p"
@@ -548,7 +602,7 @@ expect_no_call "claude -p"
 
 scenario "the line cannot be written: fails after printing the tables, saying it will not be recorded"
 repo
-run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions all "$T/missing/line"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both all "$T/missing/line"
 expect_failure
 expect_output "| Adam | 0 | 1 |"
 expect_output "The run's line could not be written to $T/missing/line, so it will not be recorded"
