@@ -22,7 +22,7 @@ on:
         options: [both, adam, ryan]
         default: both
       set:
-        description: "past: the cases whose problems past reviews raised; seeded: the cases with planted problems, where a finding that matches none is noise"
+        description: "past: the cases whose problems past reviews raised; seeded: the cases with planted problems, where a finding that matches no planted or known problem and no accepted finding is noise"
         type: choice
         options: [past, seeded]
         default: past

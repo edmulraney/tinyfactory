@@ -539,7 +539,7 @@ scenario "a case that is not one: no pattern, a pattern jq cannot match, no prob
 repo
 good=$(cat .tinyfactory/benchmark/7.json)
 for broken in 'del(.problems[0].pattern)' '.problems[0].pattern = "(time"' '.problems = []' '.problems[0].files = []' \
-  '.commit = "abc123"' 'del(.ticket.body)' '.patch = "a patch"'; do
+  '.commit = "abc123"' 'del(.ticket.body)' '.patch = "a patch"' '.known = []' '.accepted = []'; do
   jq "$broken" <<<"$good" > .tinyfactory/benchmark/7.json
   benchmark
   expect_failure
@@ -622,10 +622,10 @@ answer ryan 0.50 80000 "$(at 2 "$(finding change.txt "It sleeps 600 seconds, so 
   "$(at 2 "$(finding change.txt "The file has no trailing comment.")")"
 run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all "$T/line"
 expect_status 0
-expect_output "| Pull request | Planted problem | Adam | Ryan |"
+expect_output "| Pull request | Planted or known problem | Adam | Ryan |"
 expect_output "| #7 | The check sleeps for ten minutes | missed | found |"
 expect_output "| #7 | helper only forwards to run | missed | missed |"
-expect_output "claude-fable-5-2, effort medium, two-sessions, 1 seeded case: 1 of 2 planted problems found by either reviewer"
+expect_output "claude-fable-5-2, effort medium, two-sessions, 1 seeded case: 1 of 2 planted or known problems found by either reviewer"
 expect_output "| Reviewer | Found | Missed | Noise |"
 expect_output "| Adam | 0 | 2 | 0 |"
 expect_output "| Ryan | 1 | 1 | 1 |"
@@ -633,6 +633,67 @@ expect_no_output "The query has no time limit"
 [ "$(jq -c '[.set, .reviewers[1], (.unmatched_findings | map(.problem))]' "$T/line")" = '["seeded",{"reviewer":"Ryan","found":1,"missed":1,"unmatched":1},["The file has no trailing comment."]]' ] \
   || fail "expected the seeded set, Ryan's totals and the noise, found: $(cat "$T/line")"
 expect_nothing_left
+
+# edit_case <case> <jq>: changes the case's file with that jq.
+edit_case() { jq "$2" ".tinyfactory/benchmark/seeded/$1.json" > "$T/case" && mv "$T/case" ".tinyfactory/benchmark/seeded/$1.json"; }
+
+scenario "seeded: a finding that matches a known problem counts as found, one that matches an accepted finding as neither, and any other, or one far from their lines, as noise"
+repo
+seeded_case 7 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "lines": [2, 2], "pattern": "sleep"}'
+edit_case 7 '.known = [{"problem": "The second check was never built", "files": ["other.txt", "change.txt"], "lines": [40, 41], "pattern": "never built"}]
+  | .accepted = [{"finding": "A name says nothing", "files": ["change.txt"], "pattern": "name"}]'
+answer adam 1.00 60000 "$(at 46 "$(finding change.txt "The second check was never built.")")" \
+  "$(at 2 "$(finding change.txt "The variable's name says nothing.")")"
+answer ryan 0.50 80000 "$(at 2 "$(finding change.txt "It sleeps 600 seconds.")")" \
+  "$(finding other.txt "The variable's name says nothing.")" \
+  "$(at 47 "$(finding change.txt "The second check was never built.")")" \
+  "$(at 2 "$(finding change.txt "The file has no trailing comment.")")"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all "$T/line"
+expect_status 0
+expect_output "| #7 | The check sleeps for ten minutes | missed | found |"
+expect_output "| #7 | The second check was never built | found | missed |"
+expect_output "1 seeded case: 2 of 2 planted or known problems found by either reviewer"
+expect_output "| Adam | 1 | 1 | 0 |"
+expect_output "| Ryan | 1 | 1 | 3 |"
+[ "$(jq -c '.unmatched_findings | map([.reviewer, .file, .problem])' "$T/line")" = '[["Ryan","other.txt","The variable'"'"'s name says nothing."],["Ryan","change.txt","The second check was never built."],["Ryan","change.txt","The file has no trailing comment."]]' ] \
+  || fail "expected only Ryan's three findings that match nothing as noise, found: $(cat "$T/line")"
+
+scenario "seeded, no-tools and a diff that does not fit in the prompt: each planted and known problem of the case is left out"
+repo
+git checkout -q --detach main
+head -c 100000 /dev/zero | tr '\0' a > big.txt
+echo 7 > small.txt
+git add big.txt small.txt && git commit -q -m "pull request 7"
+commit=$(git rev-parse HEAD)
+git checkout -q main
+seeded_case 7 'diff --git a/small.txt b/small.txt
+--- a/small.txt
++++ b/small.txt
+@@ -1 +1,2 @@
+ 7
++sleep 600
+' '{"problem": "The check sleeps for ten minutes", "files": ["small.txt"], "lines": [2, 2], "pattern": "sleep"}'
+edit_case 7 '.known = [{"problem": "The second check was never built", "files": ["big.txt"], "pattern": "never built"}]'
+run "$scripts/benchmark.sh" claude-fable-5-2 medium no-tools both seeded all
+expect_status 0
+expect_output "| #7 | The check sleeps for ten minutes | left out | left out |"
+expect_output "| #7 | The second check was never built | left out | left out |"
+expect_output "no-tools, 0 seeded cases and 1 left out, whose diff does not fit in the prompt: 0 of 0 planted or known problems found by either reviewer"
+expect_no_call "claude -p"
+
+scenario "seeded: a known problem or an accepted finding with no text, no files, no pattern or lines that are not two is no seeded case"
+repo
+for broken in '.known = {}' '.known = [{"files": ["change.txt"], "pattern": "x"}]' '.known = [{"problem": "x", "files": [], "pattern": "x"}]' \
+  '.known = [{"problem": "x", "files": ["change.txt"], "pattern": "(x"}]' '.accepted = [{"problem": "x", "files": ["change.txt"], "pattern": "x"}]' \
+  '.accepted = [{"finding": "x", "files": ["change.txt"]}]' '.known = [{"problem": "x", "files": ["change.txt"], "pattern": "x", "lines": [3, 2]}]' \
+  '.accepted = [{"finding": "x", "files": ["change.txt"], "pattern": "x", "lines": [2]}]'; do
+  seeded_case 7 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "lines": [2, 2], "pattern": "sleep"}'
+  edit_case 7 "$broken"
+  run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all
+  expect_failure
+  expect_output ".tinyfactory/benchmark/seeded/7.json is not a seeded case"
+done
+expect_no_call "claude -p"
 
 scenario "seeded: a finding within 5 lines of the planted ones counts as found, and one further away or with no line as noise"
 repo
@@ -683,7 +744,7 @@ seeded_case 12 ""
 answer adam 1.00 60000 "$(finding change.txt "The value is not checked.")"
 run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded 1
 expect_status 0
-expect_output "1 seeded case: 0 of 0 planted problems found by either reviewer"
+expect_output "1 seeded case: 0 of 0 planted or known problems found by either reviewer"
 expect_output "| Adam | 0 | 0 | 1 |"
 expect_output "| Ryan | 0 | 0 | 0 |"
 expect_no_output "| #7 |"

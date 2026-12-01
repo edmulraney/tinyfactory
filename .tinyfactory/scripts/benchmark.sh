@@ -12,16 +12,20 @@
 #        case's problems are those its reviews raised, so a finding that matches none may still be a real problem. A
 #        seeded case also holds a patch, which plants its problems in the commit; one with no problems holds none. Each
 #        of its problems names one file and holds lines: [first, last], the lines of that file the patch plants it on.
-#        In a seeded case every problem is planted, so a finding that matches none is noise.
-#        A finding matches a problem when it names a file of the problem and its words match the pattern; in a seeded
-#        case, its line must also be within 5 lines of the problem's.
+#        A seeded case may also hold known: [{problem, files, pattern, lines}], true problems its commit already had,
+#        which count as found or missed as a planted one does, and accepted: [{finding, files, pattern, lines}], true
+#        findings too small to count, which a finding may match to count as neither found nor noise. Their lines are
+#        left out only for what is on no line. A finding that matches no planted or known problem and no accepted
+#        finding is noise.
+#        A finding matches a problem or an accepted finding when it names one of its files and its words match the
+#        pattern, and, when it holds lines, the finding's line is within 5 lines of them.
 #        Prints a Markdown table, a row for each known or planted problem saying whether each reviewer found it, then one
-#        with what each reviewer found, missed and raised that matches no problem, and one with what each session cost,
-#        how long it took and how many turns.
+#        with what each reviewer found, missed and raised that matches no problem or accepted finding, and one with
+#        what each session cost, how long it took and how many turns.
 #        With a line-file, also writes the run's line there as JSON: the date, the workflow run's id ($GITHUB_RUN_ID,
 #        or null), the commit, the Claude Code version, the model, effort, variant, set, cases reviewed and left out, each
 #        reviewer's found, missed and unmatched, each session's cost in all and turns in all, and in unmatched_findings
-#        the findings that match no problem, each with its pull request and reviewer.
+#        the findings that match no problem or accepted finding, each with its pull request and reviewer.
 #        benchmark.sh record < line-file   adds that line, less unmatched_findings, to benchmark.jsonl on the `sessions`
 #                                          branch, and those findings to benchmark/<run>.jsonl there, one a line. Run
 #                                          again, it adds them again: two attempts of a run share its id.
@@ -60,7 +64,7 @@ cases="$6"
 line_file="${7:-}"
 case "$set" in
   past) folder=.tinyfactory/benchmark kind=known noise="Matching no known problem" ;;
-  seeded) folder=.tinyfactory/benchmark/seeded kind=planted noise=Noise ;;
+  seeded) folder=.tinyfactory/benchmark/seeded kind="planted or known" noise=Noise ;;
   *) die "$usage" ;;
 esac
 case "$variant" in two-sessions|one-session|no-tools) ;; *) die "$usage" ;; esac
@@ -136,16 +140,18 @@ for case in "$@"; do
   pr=$(basename "$case" .json)
   [[ "$pr" =~ ^[0-9]+$ ]] || die "$case is not named after its pull request, as 285.json is."
   jq -e --arg set "$set" '
+    def lines: .lines | type == "array" and length == 2 and all(.[]; type == "number" and . >= 1 and floor == .) and .[0] <= .[1];
+    def matchable($key): (.[$key] | type == "string") and (.files | type == "array" and length > 0)
+      and (.pattern as $pattern | "" | test($pattern; "i") | type == "boolean") and (.lines == null or lines);
     (.commit | type == "string" and test("^[0-9a-f]{40}$"))
     and (.ticket | (.title | type == "string") and (.body | type == "string"))
     and (.problems | type == "array")
     and (if $set == "seeded" then (.patch | type == "string") == (.problems | length > 0)
-      else .patch == null and (.problems | length > 0) end)
-    and all(.problems[]; (.problem | type == "string") and (.files | type == "array" and length > 0)
-      and (.pattern as $pattern | "" | test($pattern; "i") | type == "boolean")
-      and ($set != "seeded" or ((.files | length == 1) and (.lines | type == "array" and length == 2
-        and all(.[]; type == "number" and . >= 1 and floor == .) and .[0] <= .[1]))))' "$case" >/dev/null 2>&1 \
-    || die "$case is not a $set case: it holds a commit of 40 characters, a ticket's title and body, and problems, each with its files and a pattern jq can match. A past case holds a problem or more and no patch; a seeded case holds a patch when it holds problems, and none when it holds none, and each of its problems names one file and the first and last lines the patch plants it on."
+      else .patch == null and (.problems | length > 0) and .known == null and .accepted == null end)
+    and all(.problems[]; matchable("problem") and ($set != "seeded" or ((.files | length == 1) and lines)))
+    and (.known // [] | type == "array" and all(.[]; matchable("problem")))
+    and (.accepted // [] | type == "array" and all(.[]; matchable("finding")))' "$case" >/dev/null 2>&1 \
+    || die "$case is not a $set case: it holds a commit of 40 characters, a ticket's title and body, and problems, each with its files and a pattern jq can match. A past case holds a problem or more and no patch, known or accepted; a seeded case holds a patch when it holds problems, and none when it holds none, and each of its problems names one file and the first and last lines the patch plants it on. Its known problems and accepted findings each hold their text, files and a pattern, and may hold their first and last lines."
   commit=$(jq -r .commit "$case")
   # A diff is measured from where the case's commit left main, which a shallow checkout of any branch lacks.
   whole=()
@@ -227,7 +233,7 @@ $(cat "$work/diff")
     # A session with no tools could not read the diff, so its answer would be counted as a review of nothing.
     if [ "$variant" = no-tools ]; then
       jq -r --arg pr "$pr" --argjson reviewers "$reviewers" \
-        '.problems[] | "| #\($pr) | \(.problem) | \($reviewers | map("left out") | join(" | ")) |"' "$case"
+        '(.problems + (.known // []))[] | "| #\($pr) | \(.problem) | \($reviewers | map("left out") | join(" | ")) |"' "$case"
       left_out=$((left_out + 1))
       rm -rf "$work/tree"
       continue
@@ -272,21 +278,21 @@ $given" --max-turns "$turns" "${tools_given[@]}"
     fi
   fi
   rm -rf "$work/tree"
-  # A finding matches a problem when it is in a file of the problem and in the case's words, and, for a planted problem,
-  # near its lines, so that a pattern's word cannot match a finding elsewhere in the file (#887). Within 5 lines, as a
-  # reviewer may cite the line of the function or of the call beside the planted one.
+  # A finding matches a problem or an accepted finding when it is in one of its files and in the case's words, and near
+  # its lines when it holds them, so that a pattern's word cannot match a finding elsewhere in the file (#887). Within 5
+  # lines, as a reviewer may cite the line of the function or of the call beside the one named.
   matches='def matches($known): (.file | ltrimstr("./")) as $file
     | ($known.files | index($file)) != null
       and ($known.lines == null or (.line >= $known.lines[0] - 5 and .line <= $known.lines[1] + 5))
       and ("\(.problem) \(.fix)" | gsub("\n"; " ") | test($known.pattern; "i"));'
   jq -c --slurpfile findings "$work/findings" --argjson reviewers "$reviewers" "$matches"'
-    .problems[] | . as $known
+    (.problems + (.known // []))[] | . as $known
     | def found($reviewer): any($findings[]; .reviewer == $reviewer and matches($known));
       {problem} + ([$reviewers[] | {(.): found(.)}] | add)' "$case" > "$work/results"
-  # Each finding that matches no problem: noise in a seeded case, a possible false alarm in a past one. Each false
-  # alarm can cost a fix round.
+  # Each finding that matches no problem or accepted finding: noise in a seeded case, a possible false alarm in a past
+  # one. Each false alarm can cost a fix round.
   jq -c --slurpfile findings "$work/findings" --argjson pr "$pr" "$matches"'
-    .problems as $problems | $findings[] | select(. as $finding | any($problems[]; . as $known | $finding | matches($known)) | not)
+    (.problems + (.known // []) + (.accepted // [])) as $problems | $findings[] | select(. as $finding | any($problems[]; . as $known | $finding | matches($known)) | not)
     | {pr: $pr} + .' "$case" >> "$work/unmatched"
   jq -r --arg pr "$pr" --argjson reviewers "$reviewers" '. as $row
     | "| #\($pr) | \(.problem) | \($reviewers | map(if $row[.] then "found" else "missed" end) | join(" | ")) |"' "$work/results"

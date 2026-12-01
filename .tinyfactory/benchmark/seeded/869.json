@@ -39,5 +39,18 @@
       ],
       "pattern": "defend|cach"
     }
+  ],
+  "known": [
+    {
+      "problem": "\"Turns\" counts Claude Code's num_turns in one table and requests to the model in another: one word, two numbers",
+      "files": [
+        ".tinyfactory/scripts/metrics.sh"
+      ],
+      "pattern": "num_turns|two (different )?numbers|one word",
+      "lines": [
+        94,
+        96
+      ]
+    }
   ]
 }
