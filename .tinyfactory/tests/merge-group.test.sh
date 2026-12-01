@@ -115,7 +115,7 @@ expect_status 0
 expect_calls 1 "pnpm lint"
 [ "$(merges)" = "7 9 " ] || fail "expected #7 and #9 to merge, got: $(merges)"
 [ "$(jq -r .tree "$T/result.json")" = "$(tree_on_github)" ] || fail "expected main to hold the tree that was tested"
-expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $(head_of 8) -->Not merged: it does not fit \`main\` with the pull requests merged before it."
+expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $(head_of 8) conflict -->Not merged: it does not fit \`main\` with the pull requests merged before it."
 expect_calls 1 "gh workflow run fix.yml -f pr=8"
 run "$scripts/merge-queue.sh" removed 8 "$(head_of 8)"
 expect_output "apps/web/page.txt"
@@ -187,7 +187,7 @@ ship_it
 expect_status 0
 [ "$(merges)" = "7 " ] || fail "expected #7 alone to merge, got: $(merges)"
 [ "$(on_main .tinyfactory/list.md | tail -n 1)" = "The end, as seven has it." ] || fail "expected main to hold the line as #7 has it, and not both"
-expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $(head_of 8) -->Not merged: it does not fit \`main\` with the pull requests merged before it."
+expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $(head_of 8) conflict -->Not merged: it does not fit \`main\` with the pull requests merged before it."
 expect_calls 1 "gh workflow run fix.yml -f pr=8"
 run "$scripts/merge-queue.sh" removed 8 "$(head_of 8)"
 expect_output ".tinyfactory/list.md"
@@ -218,7 +218,7 @@ ship_it
 expect_status 0
 [ "$(merges)" = "7 8 " ] || fail "expected #8 to be asked for once and not merged, got: $(merges)"
 [ "$(head_of 8)" = "$before" ] || fail "expected the branch of #8 to be as it was"
-expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $before -->Not merged:"
+expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $before conflict -->Not merged:"
 expect_calls 1 "gh workflow run fix.yml -f pr=8"
 run "$scripts/merge-queue.sh" removed 8 "$before"
 expect_output "could not be pushed to the branch"
@@ -237,7 +237,7 @@ ship_it
 expect_status 0
 [ "$(merges)" = "7 8 " ] || fail "expected #8 to be asked for once and not merged, got: $(merges)"
 [ "$(head_of 8)" = "$before" ] || fail "expected no branch of this repo to be written"
-expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $before -->Not merged:"
+expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $before conflict -->Not merged:"
 run "$scripts/merge-queue.sh" removed 8 "$before"
 expect_output "cannot be pushed to a branch of another repository"
 
@@ -298,7 +298,7 @@ expect_status 0
 expect_calls 4 "pnpm lint"
 [ "$(merges)" = "7 9 " ] || fail "expected #7 and #9 to merge, got: $(merges)"
 [ "$(jq -r .tree "$T/result.json")" = "$(tree_on_github)" ] || fail "expected main to hold the tree that was tested"
-expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $(head_of 8) -->Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
+expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $(head_of 8) failed -->Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
 expect_calls 1 "gh workflow run fix.yml -f pr=8"
 run "$scripts/merge-queue.sh" removed 8 "$(head_of 8)"
 expect_output "lint: apps/web/broken is not allowed"

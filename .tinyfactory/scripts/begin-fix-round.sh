@@ -95,10 +95,9 @@ if [ -z "$requested" ] && [ "$retest" = false ] && [ -z "$workflow" ] && [ "$unc
   # No failed job leaves only a conflict, or what the test of a group found, to fix.
   others=$(grep -c '^===== failed job: ' "$failures" || true)
   [ "$others" -ne 0 ] || conflict=true
-  # A conflict, whether GitHub reports it or a merge found it (ship.sh's send_back writes "does not fit"), is not
-  # bounded by the three, so a pull request that has used them still gets its round (#815). Checks that failed when a
-  # merge tested it with the base are.
-  if [ "$conflict" = false ] || ! grep -qE '^(===== conflict with |Not merged: it does not fit )' "$failures"; then
+  # A conflict, whether GitHub reports it or a merge found it, is not bounded by the three, so a pull request that has
+  # used them still gets its round (#815). Checks that failed when a merge tested it with the base are.
+  if [ "$conflict" = false ] || ! grep -q '^===== conflict with ' "$failures"; then
     # After the check above: a pull request its third round got to green is not told it stopped.
     rounds=$("$script_dir/fix-rounds.sh" "$pr") \
       || die "The fix rounds of pull request #$pr could not be counted, so no fix round was begun."

@@ -24,17 +24,23 @@ for try in 1 2 3 4 5 6; do
 done
 run=$("$(dirname "$0")/ci-run.sh" "$head" databaseId) \
   || die "Could not list the ci runs for ${head:0:7}, the head of pull request #$pr, so what failed on it is not known."
-if [ "$mergeable" = CONFLICTING ]; then
+# The test of a group ran in merge-group.yml, not in this pull request's ci run.
+left_out=$("$(dirname "$0")/merge-queue.sh" removed "$pr" "$head") \
+  || die "Could not read whether a merge left pull request #$pr out, so what there is to fix on it is not known."
+reason="${left_out%%$'\n'*}"; left_out="${left_out#*$'\n'}"
+# start-fix-round.sh and begin-fix-round.sh read this heading, whoever found the conflict.
+if [ "$mergeable" = CONFLICTING ] || [ "$reason" = conflict ]; then
   {
     echo "===== conflict with $base ====="
-    echo "GitHub reports that this pull request conflicts with $base as it is now, and runs no checks on it until it does not."
+    if [ "$mergeable" = CONFLICTING ]; then
+      echo "GitHub reports that this pull request conflicts with $base as it is now, and runs no checks on it until it does not."
+    else
+      echo "A merge left this pull request out because it does not fit $base with the pull requests merged before it."
+    fi
     echo "Merge $base into the branch (git fetch origin $base && git merge origin/$base), resolve the conflict and push."
     echo
   } >> "$out"
 fi
-# The test of a group ran in merge-group.yml, not in this pull request's ci run.
-left_out=$("$(dirname "$0")/merge-queue.sh" removed "$pr" "$head") \
-  || die "Could not read whether a merge left pull request #$pr out, so what there is to fix on it is not known."
 if [ -n "$left_out" ]; then
   {
     echo "===== left out of a merge ====="

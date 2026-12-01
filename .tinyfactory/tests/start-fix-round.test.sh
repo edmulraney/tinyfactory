@@ -73,7 +73,7 @@ expect_no_call "retro.yml"
 
 scenario "three rounds used, and a merge found it does not fit main, which GitHub does not report: starts fix.yml, and does not stop it"
 used 3; nothing_failed
-left_out "Not merged: it does not fit \`main\` with the pull requests merged before it."
+left_out conflict "Not merged: it does not fit \`main\` with the pull requests merged before it."
 start
 expect_status 0
 expect_calls 1 "gh workflow run fix.yml -f pr=7"
@@ -82,7 +82,7 @@ expect_no_call "retro.yml"
 
 scenario "three rounds used, and a merge left it out because its checks failed with main: stops it"
 used 3; nothing_failed
-left_out "Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
+left_out failed "Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
 start
 expect_status 0
 expect_no_call "fix.yml"

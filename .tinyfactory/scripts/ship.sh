@@ -209,7 +209,7 @@ Not merged: $why. It gets no fix round, because $person."
   body+=$'\n\n```\n'"$detail"$'\n```'
   echo "pull request #$pr: not merged: $why"
   # The comment is posted before the fix round starts, because the round reads it (collect-failures.sh).
-  if ! retry "$script_dir/merge-queue.sh" remove "$pr" "$head" "$body"; then
+  if ! retry "$script_dir/merge-queue.sh" remove "$pr" "$head" "$3" "$body"; then
     test_again "$((try + 1))" "pull request #$pr was left out, because $why, and could not be told so" "$pr:$head"
   elif [ -n "$person" ]; then
     retry gh pr edit "$pr" --add-label needs-human >/dev/null || { echo "needs-human could not be added to pull request #$pr" >&2; status=1; }

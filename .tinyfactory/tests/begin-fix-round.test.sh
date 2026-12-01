@@ -110,7 +110,7 @@ expect_no_call "gh issue edit"
 scenario "a round begun for a pull request a merge left out, with no failed job, is not counted, with a conflict reported or without"
 checks_failed
 echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"}]}' > "$T/jobs"
-left_out "Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
+left_out failed "Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
 begin
 expect_status 0
 expect_written "go=true"
@@ -124,7 +124,7 @@ scenario "a pull request a merge left out because its checks failed with main, w
 checks_failed
 echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"}]}' > "$T/jobs"
 echo "[$round,$round,$round]" > "$T/comments.json"
-left_out "Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
+left_out failed "Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
 begin
 expect_status 0
 expect_stopped
@@ -133,7 +133,7 @@ scenario "a pull request a merge found does not fit main, which GitHub does not 
 checks_failed
 echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"}]}' > "$T/jobs"
 echo "[$round,$round,$round]" > "$T/comments.json"
-left_out "Not merged: it does not fit \`main\` with the pull requests merged before it."
+left_out conflict "Not merged: it does not fit \`main\` with the pull requests merged before it."
 begin
 expect_status 0
 expect_written "go=true"
@@ -143,7 +143,7 @@ expect_no_call "gh pr edit 7 --add-label needs-human"
 scenario "a pull request a merge left out at an earlier commit, with nothing failed on the one that is there, gets no round"
 checks_failed
 echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"}]}' > "$T/jobs"
-head=0000000000000000000000000000000000000001 left_out "Not merged: its checks failed."
+head=0000000000000000000000000000000000000001 left_out failed "Not merged: its checks failed."
 begin
 expect_status 0
 expect_written "go=false"
@@ -152,7 +152,7 @@ scenario "a round begun with a failed review is counted, whatever else failed or
 checks_failed; in_conflict
 echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"},{"id":33,"name":"review","conclusion":"failure"}]}' > "$T/jobs"
 echo "the review failed" > "$T/log-33"
-left_out "Not merged: it does not fit \`main\`."
+left_out conflict "Not merged: it does not fit \`main\`."
 begin
 expect_status 0
 expect_written "counted=true"

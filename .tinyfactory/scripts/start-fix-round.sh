@@ -46,9 +46,8 @@ else
     trap 'rm -f "$failures"' EXIT
     "$script_dir/collect-failures.sh" "$failures" "$pr" >&2 \
       || die "Pull request #$pr has used its three fix rounds, and what failed on it could not be read, so it was neither stopped nor checked again."
-    # A conflict with no failed job beside it gets a round outside the three, which begin-fix-round.sh begins. A merge
-    # that found one says it "does not fit" (ship.sh's send_back), when GitHub may not report it yet.
-    if grep -qE '^(===== conflict with |Not merged: it does not fit )' "$failures" && ! grep -q '^===== failed job: ' "$failures"; then
+    # A conflict with no failed job beside it gets a round outside the three, which begin-fix-round.sh begins.
+    if grep -q '^===== conflict with ' "$failures" && ! grep -q '^===== failed job: ' "$failures"; then
       gh workflow run fix.yml -f pr="$pr" >/dev/null \
         || die "The fix round for a conflict of pull request #$pr could not be started: GitHub did not start fix.yml."
       echo "pull request #$pr has used its three fix rounds, and no job failed: fix.yml was started for the round for a conflict, which is not one of the three"

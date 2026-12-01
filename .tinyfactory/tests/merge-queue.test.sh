@@ -86,20 +86,38 @@ scenario "a pull request that was removed waits no longer, and the comment that 
 github
 open 7 "$seven"
 add 7 "$seven"
-run "$scripts/merge-queue.sh" remove 7 "$seven" "Not merged: it does not fit main."
+run "$scripts/merge-queue.sh" remove 7 "$seven" conflict "Not merged: it does not fit main."
 expect_status 0
-expect_call "gh pr comment 7 --body <!-- factory:merge-queue removed $seven -->Not merged: it does not fit main."
+expect_call "gh pr comment 7 --body <!-- factory:merge-queue removed $seven conflict -->Not merged: it does not fit main."
 list
 [ -z "$out" ] || fail "expected nothing to wait, got: $out"
 run "$scripts/merge-queue.sh" removed 7 "$seven"
 expect_status 0
-[ "$out" = "Not merged: it does not fit main." ] || fail "expected the comment without its marker, got: $out"
+[ "$out" = "conflict"$'\n'"Not merged: it does not fit main." ] || fail "expected why, then the comment without its marker, got: $out"
+
+scenario "a pull request removed before the reason was recorded reads as removed for failed checks, and waits no longer"
+github
+open 7 "$seven"
+add 7 "$seven"
+jq --arg body "<!-- factory:merge-queue removed $seven -->Not merged." '. + [{id: 99, user: {login: "github-actions[bot]"}, body: $body}]' "$T/comments-7" > "$T/comments-7.new"
+mv "$T/comments-7.new" "$T/comments-7"
+list
+[ -z "$out" ] || fail "expected nothing to wait, got: $out"
+run "$scripts/merge-queue.sh" removed 7 "$seven"
+expect_status 0
+[ "$out" = "failed"$'\n'"Not merged." ] || fail "expected a removal for failed checks, got: $out"
+
+scenario "refuses a removal with no reason it knows, which would go into a comment"
+github
+run "$scripts/merge-queue.sh" remove 7 "$seven" "Not merged."
+expect_status 2
+expect_no_call "gh"
 
 scenario "a pull request added again after it was removed waits again, and nothing says it was removed"
 github
 open 7 "$seven"
 add 7 "$seven"
-run "$scripts/merge-queue.sh" remove 7 "$seven" "Not merged."
+run "$scripts/merge-queue.sh" remove 7 "$seven" failed "Not merged."
 add 7 "$seven"
 list
 [ "$out" = "7 $seven" ] || fail "expected #7 to wait again, got: $out"
@@ -109,7 +127,7 @@ run "$scripts/merge-queue.sh" removed 7 "$seven"
 scenario "a removal at an earlier commit says nothing of the commit that is there now"
 github
 open 7 "$seven"
-run "$scripts/merge-queue.sh" remove 7 "$seven" "Not merged."
+run "$scripts/merge-queue.sh" remove 7 "$seven" failed "Not merged."
 run "$scripts/merge-queue.sh" removed 7 "$eight"
 expect_status 0
 [ -z "$out" ] || fail "expected no removal to be reported for another commit, got: $out"
@@ -214,7 +232,7 @@ github
 open 7 "$seven"
 add 7 "$seven"
 echo "pr comment" > "$T/fail"
-run "$scripts/merge-queue.sh" remove 7 "$seven" "Not merged."
+run "$scripts/merge-queue.sh" remove 7 "$seven" failed "Not merged."
 expect_failure
 expect_output "so it still waits"
 
