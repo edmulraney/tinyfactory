@@ -8,11 +8,11 @@
 #        <cases> is how many cases to review, the first by pull request number, so that two runs review the same ones;
 #        or all. A case whose diff does not fit in the prompt is left out of no-tools, as its session could not read it.
 #        A case is .tinyfactory/benchmark/<pull request>.json: {commit, ticket: {title, body}, problems: [{problem, files, pattern}]}.
-#        Prints a Markdown table, a row for each known problem saying whether each reviewer run found it, then one with
-#        what each reviewer found and missed, and one with what each session cost, how long it took and how many turns.
+#        Prints a Markdown table, a row for each known problem saying whether each reviewer found it, then one with what
+#        each reviewer found and missed, and one with what each session cost, how long it took and how many turns.
 #        With a line-file, also writes the run's line there as JSON: the date, the workflow run's id ($GITHUB_RUN_ID,
 #        or null), the commit, the Claude Code version, the model, effort, variant, cases reviewed and left out, each
-#        reviewer run's found and missed, and each session's cost in all and turns in all.
+#        reviewer's found and missed, and each session's cost in all and turns in all.
 #        benchmark.sh record < line-file   adds that line to benchmark.jsonl on the `sessions` branch.
 #                                          Needs GH_TOKEN (contents: write) and GITHUB_REPOSITORY.
 set -euo pipefail
