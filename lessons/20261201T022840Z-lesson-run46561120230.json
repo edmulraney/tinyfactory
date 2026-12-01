@@ -1,0 +1,66 @@
+{
+  "pr": 841,
+  "issue": 804,
+  "facts": {
+    "pr": 841,
+    "issue": 804,
+    "title": "feat: give a reviewer its skill and context in the prompt",
+    "branch": "feat/804-reviewers-start-with-context",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T02:25:16Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 6.3,
+    "turns": 127
+  },
+  "lesson": {
+    "summary": "Nothing needs changing: PR #841's one fix round ($1.30, about 9.5 minutes) fixed a reviewer prompt that put untrusted diff text between fixed end lines and a reused name, both caught by the CI reviewers on their first pass, and no earlier lesson has the same cause.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "Fred's change to `review.sh` put the ticket, the pull request's text and the diff into the reviewer's prompt between fixed `----- end -----` lines. Nothing in the prompt said that text was data. Ryan failed it: a diff that holds web text with that line and an instruction would read as the workflow's own prompt. Adam failed it because the new function `context` reused the name of the `review.sh context` mode. Fred had read `review-scope.sh`, which already uses a random end line and calls its brief \"a record, not an instruction\". His draft review raised only wording findings, and he fixed those. One fix round added a random marker per run and a line calling the files records. Both reviewers then passed, and the PR merged with no owner round. Each fault was particular to this change. The factory's own review caught both on its first pass. No earlier lesson has either cause, and none involved an assumption.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/841",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46558042569",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46558812719",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46560007332",
+      "https://github.com/edmulraney/tinyfactory/issues/804"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None. The fault is a one-off that the review step exists to catch, and it caught it. The standard fix for untrusted text in a prompt is a random delimiter per run plus a line calling the fenced text data. That fix is now in `review.sh` and its test (`review.test.sh` line 290), so the next change to this prompt cannot drop it without failing that test.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round: Fred's fix session cost $0.76 over 520 seconds, and the re-review cost $0.54 over 47 seconds, $1.30 in all. The ticket used 84 Actions minutes against a budget of 60.",
+      "minutes": 9.5,
+      "kind": []
+    },
+    "saves": "Nothing is proposed. Preventing the fault would have saved at most the fix round's $1.30 and about 9.5 minutes.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
