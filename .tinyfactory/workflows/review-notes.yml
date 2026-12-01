@@ -16,7 +16,7 @@ jobs:
       pull-requests: read   # to see which tickets a build already holds
       actions: write        # to start implement.yml
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Start the build of the oldest ticket that holds review notes
         env:
           GH_TOKEN: ${{ github.token }}
@@ -70,7 +70,7 @@ jobs:
           fi
           printf '%s' "$rows" > "$RUNNER_TEMP/usage.tsv"
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Write the page of the factory's delivery numbers and the product's usage by week
         env:
           GH_TOKEN: ${{ github.token }}
