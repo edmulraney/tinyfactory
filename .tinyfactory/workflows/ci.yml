@@ -391,8 +391,8 @@ jobs:
           .tinyfactory/scripts/e2e-comment.sh "$PASSED" "$HEAD_SHA" "$PREVIEW" "$PROOF" apps/web/test-results/results.json > "$RUNNER_TEMP/e2e-comment.md"
           gh pr comment "$PR" --body-file "$RUNNER_TEMP/e2e-comment.md"
       # A job stopped at its time limit is cancelled as one a newer push stops is; only it ran its whole limit (decisions
-      # A463). Told from the runner's clock and not from GitHub's API, as the review job tells it, so that this job's
-      # token, which the pull request's code can read from the checkout, needs no `actions: read`.
+      # A463). Told from the runner's clock, where the review job asks GitHub's API, so that this job's token, which the
+      # pull request's code can read from the checkout, needs no `actions: read`.
       - name: Tell whether this job stopped at its time limit
         id: time-limit
         if: cancelled()
@@ -408,7 +408,9 @@ jobs:
           minutes=$(( ($(date +%s) - STARTED) / 60 + 1 ))
           echo "this job ran into minute $minutes of $LIMIT_MINUTES"
           [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"
-      # A cancelled job skips the reviews, starts no fix round and posts no comment linking its tests.
+      # A cancelled job skips the reviews, starts no fix round and posts no comment linking its tests. flag-idle.sh adds
+      # needs-human to the ticket an hour later, so this job's token, which the pull request's code can read, needs no
+      # `issues: write` to add it.
       - name: Say that the end-to-end tests were stopped at the time limit
         if: cancelled() && steps.time-limit.outputs.reached == 'true'
         env:

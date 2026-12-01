@@ -50,12 +50,12 @@ grep -qF '!cancelled() && ' <<<"$proof" || fail "expected the visual proof's com
 ! grep -q 'always()' <<<"$proof" || fail "expected the visual proof's comment not to run on always(), which holds in a cancelled run"
 
 # A job stopped at its time limit is cancelled, and nothing else in the run said so (#898).
-told="Tell whether this job stopped at its time limit"
-said="Say that the end-to-end tests were stopped at the time limit"
+limit_step="Tell whether this job stopped at its time limit"
+report_step="Say that the end-to-end tests were stopped at the time limit"
 # stopped <seconds>: runs e2e's time-limit step as the job would, cancelled so many seconds after its first step.
 stopped() {
   : > "$T/output"
-  STARTED=$(( $(date +%s) - $1 )) GITHUB_OUTPUT="$T/output" LIMIT_MINUTES="$limit" run_step "$(step e2e "$told")"
+  STARTED=$(( $(date +%s) - $1 )) GITHUB_OUTPUT="$T/output" LIMIT_MINUTES="$limit" run_step "$(step e2e "$limit_step")"
 }
 # reported: e2e's step that reports the stop, run for pull request #7 at commit abc1234…, whose head is $T/pr-head.
 # $T/fail lists the gh calls, by their first words, that fail; $T/posted keeps what was posted.
@@ -71,11 +71,11 @@ reported() {
     esac'
   : > "$T/posted"
   PR=7 HEAD_SHA=abc1234567890 GITHUB_SERVER_URL=https://github.com GITHUB_REPOSITORY=owner/repo GITHUB_RUN_ID=900 \
-    run_step "$(step e2e "$said")"
+    run_step "$(step e2e "$report_step")"
 }
 
 scenario "ci.yml tells e2e stopped at its time limit apart from e2e cancelled before it"
-found=$(step e2e "$told")
+found=$(step e2e "$limit_step")
 grep -qx '        if: cancelled()' <<<"$found" || fail "expected the step to run only when the job was cancelled"
 grep -qx '        id: time-limit' <<<"$found" || fail "expected the step to be the one the report reads"
 # shellcheck disable=SC2016
@@ -93,16 +93,16 @@ expect_status 0
 
 scenario "ci.yml tells nothing of e2e cancelled before it noted when it started"
 : > "$T/output"
-STARTED="" GITHUB_OUTPUT="$T/output" LIMIT_MINUTES=25 run_step "$(step e2e "$told")"
+STARTED="" GITHUB_OUTPUT="$T/output" LIMIT_MINUTES=25 run_step "$(step e2e "$limit_step")"
 expect_failure
 expect_output "This job was cancelled before it noted when it started"
 [ ! -s "$T/output" ] || fail "expected nothing to be told about the limit"
 
 scenario "ci.yml comments on a pull request whose e2e was stopped at its time limit"
-found=$(step e2e "$said")
+found=$(step e2e "$report_step")
 grep -qxF "        if: cancelled() && steps.time-limit.outputs.reached == 'true'" <<<"$found" \
   || fail "expected the report only for a job that ran its whole limit"
-[ "$(job e2e | grep -n -xF "      - name: $told" | cut -d: -f1)" -lt "$(job e2e | grep -n -xF "      - name: $said" | cut -d: -f1)" ] \
+[ "$(job e2e | grep -n -xF "      - name: $limit_step" | cut -d: -f1)" -lt "$(job e2e | grep -n -xF "      - name: $report_step" | cut -d: -f1)" ] \
   || fail "expected the job to tell whether it stopped at its limit before it reports the stop"
 : > "$T/fail"; echo abc1234567890 > "$T/pr-head"
 reported
