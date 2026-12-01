@@ -71,6 +71,23 @@ expect_no_call "gh pr comment"
 expect_no_call "retro.yml"
 [ -z "$(find "$T/tmp" -mindepth 1)" ] || fail "expected no file left in the temporary directory"
 
+scenario "three rounds used, and a merge found it does not fit main, which GitHub does not report: starts fix.yml, and does not stop it"
+used 3; nothing_failed
+left_out "Not merged: it does not fit \`main\` with the pull requests merged before it."
+start
+expect_status 0
+expect_calls 1 "gh workflow run fix.yml -f pr=7"
+expect_no_call "--add-label needs-human"
+expect_no_call "retro.yml"
+
+scenario "three rounds used, and a merge left it out because its checks failed with main: stops it"
+used 3; nothing_failed
+left_out "Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
+start
+expect_status 0
+expect_no_call "fix.yml"
+expect_call "gh pr edit 7 --add-label needs-human"
+
 scenario "three rounds used, and a failed job beside a conflict: stops it"
 used 3; in_conflict
 start

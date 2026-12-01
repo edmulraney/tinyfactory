@@ -1266,6 +1266,8 @@ apps/web/src/app/page.tsx"
 run "$scripts/ship.sh" "$T/result.json" "7:$head" "8:$head_8"
 expect_status 0
 expect_call "Its engineer merges \`main\` into the branch and fixes what is shown below in a fix round"
+# start-fix-round.sh and begin-fix-round.sh read this line as a conflict GitHub may not report yet.
+expect_call "gh pr comment 8 --body <!-- factory:merge-queue removed $head_8 -->Not merged: it does not fit \`main\` "
 expect_call "gh workflow run fix.yml -f pr=8"
 expect_no_call "gh pr edit 8"
 

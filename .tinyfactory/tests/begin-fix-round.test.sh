@@ -129,6 +129,17 @@ begin
 expect_status 0
 expect_stopped
 
+scenario "a pull request a merge found does not fit main, which GitHub does not report as a conflict, gets its round after three"
+checks_failed
+echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"}]}' > "$T/jobs"
+echo "[$round,$round,$round]" > "$T/comments.json"
+left_out "Not merged: it does not fit \`main\` with the pull requests merged before it."
+begin
+expect_status 0
+expect_written "go=true"
+expect_written "counted=conflict"
+expect_no_call "gh pr edit 7 --add-label needs-human"
+
 scenario "a pull request a merge left out at an earlier commit, with nothing failed on the one that is there, gets no round"
 checks_failed
 echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"}]}' > "$T/jobs"
