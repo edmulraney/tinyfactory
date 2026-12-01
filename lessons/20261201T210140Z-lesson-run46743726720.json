@@ -1,0 +1,67 @@
+{
+  "pr": 911,
+  "issue": 908,
+  "facts": {
+    "pr": 911,
+    "issue": 908,
+    "title": "feat: Review a pull request in one session",
+    "branch": "feat/908-review-in-one-session",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T20:56:37Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 9.19,
+    "turns": 125
+  },
+  "lesson": {
+    "summary": "Nothing to file yet. #911's one fix round ($1.47, 17 minutes, plus $0.99 of re-review) came from two misses in Fred's build. He doubled the review's turn limit inside review.sh, where owner-decides.sh does not look. He also copied benchmark.sh's one-session code. Neither cause appears in an earlier lesson, so the owner-decides.sh change is recorded here and not proposed.",
+    "title": "Hold a script's change to an agent's turns, model or tools",
+    "cause": "check-missing",
+    "detail": "Both CI reviewers failed 67dccc0 in the same round. Ryan's finding was the serious one. To give the one combined session room for both reviews, review.sh multiplied ci.yml's --max-turns by 2 and gave that session Adam's tools. owner-decides.sh reads model, effort, max-turns and tools only in workflow files, so a later change to that number in review.sh would merge without the owner's approval. CLAUDE.md lists a turn limit as the owner's call. This pull request waited for the owner anyway: ci.yml changed, and the word \"no-tools\" in benchmark.yml's descriptions matched the hold's `tools` pattern by chance. Adam found that review.sh repeated benchmark.sh's one-session join word for word, with only a comment keeping the two in step. Fred's two draft reviewers missed both findings. They did catch five others, which he fixed before the push. The fix round added join-reviews.sh and moved the limit into ci.yml's own --max-turns expression, where the hold read it, and both reviewers then passed. Earlier lessons record draft reviewers missing what CI caught (#870, #895, #899, #906), but their faults were different code. None of them is a limit hidden from owner-decides.sh.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/911",
+      "https://github.com/edmulraney/tinyfactory/issues/908",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46732881072",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46737376358",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46738381346",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46741660342"
+    ],
+    "change": {
+      "kind": "check",
+      "target": ".tinyfactory/scripts/owner-decides.sh",
+      "proposal": "In changed(), also hold \"spend or limits\" for a changed line under .tinyfactory/scripts/ that matches `--max-turns|--model|--effort`. Also hold \"secrets or permissions\" for one that matches `--tools|--allowedTools|--disallowedTools`. Add a case for each to owner-decides.test.sh. The standard fix is to keep a protected setting in one place and gate that place. The gate is already there, but it watches workflow files only. A script that changes a session's limit or tools reaches the owner's hold through this same rule.",
+      "removes": "Nothing."
+    },
+    "cost": {
+      "amount": "One fix round: fred-fix took $1.47 and 1020 s. The second review took $0.99 and 73 s (adam $0.50, ryan $0.49). That is $2.46 and about 18 minutes of the ticket's $9.19.",
+      "minutes": 18.2,
+      "kind": []
+    },
+    "saves": "Nothing on this run. Adam's copied-code finding would still have started the $1.47, 17-minute fix round. The check would only remove Ryan's half of that round's work, and stop a later edit to review.sh from changing a session's turns or tools without the owner's approval.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
