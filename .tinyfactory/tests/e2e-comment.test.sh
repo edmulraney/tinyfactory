@@ -79,6 +79,15 @@ expect_status 0
 grep -qxF -- '- **AC1: \`code\` \*bold\* \[link\](x) \<b\> next line claude** (acceptance/12\_a\*b.spec.ts:8, at mobile width): Error: claude \_look\_ at \<this\>' <<<"$out" \
   || fail "expected each Markdown character escaped, the title on one line and no mention"
 
+scenario "names at most 50 failed tests, and counts the rest"
+for n in $(seq 1 52); do spec smoke.spec.ts "$n" "test $n" "$(test_at mobile unexpected 'Error: down')"; done
+report
+comment false
+expect_status 0
+[ "$(grep -c '^- \*\*test ' <<<"$out")" -eq 50 ] || fail "expected 50 failed tests named, found $(grep -c '^- \*\*test ' <<<"$out")"
+grep -qxF -- "- **test 50** (smoke.spec.ts:50, at mobile width): Error: down" <<<"$out" || fail "expected the 50th failed test named"
+[ "$(tail -n 1 <<<"$out")" = "- and 2 more, which the test results name" ] || fail "expected the comment to end by counting the 2 tests it does not name"
+
 scenario "a test that failed with no error message says so"
 spec smoke.spec.ts 3 "no message" "$(test_at mobile unexpected)"
 report

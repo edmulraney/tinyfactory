@@ -23,12 +23,13 @@ if ! failed=$(jq -r '
     [ .. | objects | select(has("specs")) | .specs[]
       | (.tests // [] | map(select(.status == "unexpected"))) as $failed
       | select($failed | length > 0)
-      # The error of the last try: its first line that holds text, without colour codes, and cut to 300 characters so
-      # that a long one cannot make the comment too long to post.
+      # The error of the last try: its first line that holds text, without colour codes, and cut to 300 characters.
       | ($failed[0].results // [] | last | .error.message // .errors[0].message // ""
          | gsub("\u001b\\[[0-9;]*[A-Za-z]"; "") | [splits("\n") | select(test("\\S"))] | first // "no error message"
          | gsub("^\\s+|\\s+$"; "") | .[0:300]) as $error
       | "- **\(.title | text)** (\("\(.file):\(.line)" | text), at \([$failed[].projectName] | join(" and ") | text) width): \($error | text)" ]
+    # At most 50, so that a preview that fails every test of a large suite cannot make the comment too long to post.
+    | .[0:50] + (if length > 50 then ["- and \(length - 50) more, which the test results name"] else [] end)
     | join("\n")' "$report" 2>/dev/null); then
   echo "Playwright's report, $report, could not be read, so the failed tests are not named here. The job's log names them."
 elif [ -z "$failed" ]; then
