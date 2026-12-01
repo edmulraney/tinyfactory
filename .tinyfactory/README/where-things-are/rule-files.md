@@ -1,1 +1,1 @@
-| The rule files, and how many words each may hold | `.tinyfactory/rule-files.txt`; a ticket cuts a file that a merge leaves more than a tenth over its budget |
+| The rule files, and how many words each may hold | `.tinyfactory/rule-files.txt`; lint fails a change that lengthens a file over its budget, and a ticket cuts a file that a merge leaves more than a tenth over |

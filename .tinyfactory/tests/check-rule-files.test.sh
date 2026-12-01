@@ -12,6 +12,12 @@ repo() {
   git add --all
 }
 append_line() { printf '%s\n' "$2" >> "$1"; }
+# Commits what the scenario has written, as the main the branch leaves.
+branch_off() {
+  git add --all
+  git commit --quiet -m main
+  git update-ref refs/remotes/origin/main HEAD
+}
 check() { run "$scripts/check-rule-files.sh" "$@"; }
 refuses() {
   expect_status 1
@@ -122,14 +128,88 @@ check
 expect_status 0
 expect_output "rule files ok: 2 files and the comments of 1 scripts"
 
-scenario "passes a file one word over its budget, and prints the file, its words and its budget"
+scenario "fails a change that leaves a file one word over its budget, with the file, its words and its budget"
+repo
+printf '7 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
+branch_off
+append_line CLAUDE.md "More."
+check
+refuses "CLAUDE.md: it holds 8 words and its budget is 7, and this change lengthened it from 7 words. Cut it to its budget"
+expect_no_output "SKILL.md: it holds"
+
+scenario "fails a new rule file over its budget, as lengthened from nothing"
+repo
+branch_off
+mkdir .claude/skills/review
+printf '# Review\n\nRead the diff of it.\n' > .claude/skills/review/SKILL.md
+append_line .tinyfactory/rule-files.txt "6 .claude/skills/review/SKILL.md"
+check
+refuses ".claude/skills/review/SKILL.md: it holds 7 words and its budget is 6, and this change lengthened it from 0 words."
+
+scenario "passes a file over its budget that the change leaves as it was, or shortens, and prints the file, its words and its budget"
+repo
+append_line CLAUDE.md "Five more words are here."
+printf '10 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
+branch_off
+check
+expect_status 0
+expect_output "CLAUDE.md: it holds 12 words and its budget is 10. This fails nothing, as this change does not lengthen it: once the pull request merges, the factory files a ticket that cuts a file more than a tenth over its budget"
+expect_output "rule files ok: 2 files"
+sed -i.bak 's/Five more/More/' CLAUDE.md && rm CLAUDE.md.bak
+check
+expect_status 0
+expect_output "CLAUDE.md: it holds 11 words and its budget is 10. This fails nothing"
+
+scenario "compares a file with where the branch left main, not with main as it is now"
+repo
+append_line CLAUDE.md "More."
+printf '7 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
+git add --all
+git commit --quiet -m main
+git checkout --quiet -b cut
+printf '# Rules\n' > CLAUDE.md
+git commit --quiet -am cut
+git update-ref refs/remotes/origin/main HEAD
+git checkout --quiet -
+check
+expect_status 0
+expect_output "CLAUDE.md: it holds 8 words and its budget is 7. This fails nothing, as this change does not lengthen it"
+
+scenario "fetches main when the checkout holds none, and fails a file the change lengthened"
+repo
+printf '7 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
+git add --all
+git commit --quiet -m main
+git clone --quiet --bare . "$T/origin.git"
+git remote add origin "$T/origin.git"
+append_line CLAUDE.md "More."
+check
+refuses "CLAUDE.md: it holds 8 words and its budget is 7, and this change lengthened it from 7 words."
+
+scenario "passes a file over its budget when main cannot be read, and says so"
 repo
 printf '6 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
 check
 expect_status 0
-expect_output "CLAUDE.md: it holds 7 words and its budget is 6. This fails nothing: once the pull request merges, the factory files a ticket that cuts a file more than a tenth over its budget"
+expect_output "CLAUDE.md: it holds 7 words and its budget is 6. Where this change left origin/main could not be found, so whether it lengthened the file is not known, and this fails nothing"
 expect_output "rule files ok: 2 files"
-expect_no_output "SKILL.md: it holds"
+
+scenario "passes a merge commit checked out two commits deep once main has moved past it, and says so"
+mkdir "$T/source" && cd "$T/source" || exit 1
+repo
+append_line CLAUDE.md "More."
+printf '7 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
+git add --all && git commit --quiet -m main
+git checkout --quiet -b change && echo other > other.txt && git add other.txt && git commit --quiet -m change
+git checkout --quiet main && git merge --quiet --no-ff -m merge change && git update-ref refs/pull/1/merge HEAD
+git reset --quiet --hard HEAD^1 && printf '# Rules\n' > CLAUDE.md && git commit --quiet -am cut
+cd "$T/work" || exit 1
+git init --quiet --initial-branch=main .
+git remote add origin "file://$T/source"
+git fetch --quiet --depth=2 origin refs/pull/1/merge && git checkout --quiet FETCH_HEAD
+GITHUB_BASE_REF=main check
+expect_status 0
+expect_output "CLAUDE.md: it holds 8 words and its budget is 7. Where this change left origin/main could not be found"
 
 scenario "says nothing of a file at its budget exactly"
 repo
@@ -148,7 +228,7 @@ expect_no_output "This fails nothing"
 printf '10 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
 check
 expect_status 0
-expect_output "CLAUDE.md: it holds 12 words and its budget is 10. This fails nothing"
+expect_output "CLAUDE.md: it holds 12 words and its budget is 10."
 
 scenario "--over prints each file over its budget with its words and budget, and nothing else, outside a git repository"
 repo
