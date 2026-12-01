@@ -113,18 +113,18 @@ first_runs
 expect_call "gh workflow run retro.yml -f pr=40 -f run=901"
 expect_no_call "gh pr diff"
 
-scenario "fails, having started nothing, and keeps the label when the changed steps of a run that succeeded cannot be read"
+scenario "starts a retro, as for a failed run, when the changed steps of a run that succeeded cannot be read: a diff too large never is"
 github; waits 40 "$(installed ci.yml)"
 runs_of ci.yml "$(a_run 901 10:05 success)"
 changes_steps
 echo "pr diff 40" > "$T/fail"
 first_runs
-expect_failure
+expect_status 0
 expect_output "Could not read the diff of pull request #40"
-expect_output "Which steps pull request #40 changed in ci.yml, and what run 901 did with them, could not be read"
-expect_no_call "gh workflow run"
-expect_no_call "gh pr comment"
-expect_no_call "gh pr edit"
+expect_output "Which steps pull request #40 changed in ci.yml, and what run 901 did with them, could not be read, so a retro looks at it."
+expect_call "gh workflow run retro.yml -f pr=40 -f run=901"
+expect_no_call "succeeded, so no retro was started"
+expect_call "gh pr edit 40 --remove-label proof"
 
 scenario "fails and keeps the label when the comment on a first run that needs no retro cannot be posted"
 github; waits 40 "$(installed ci.yml)"

@@ -236,7 +236,7 @@ jobs:
             printf '```\n'
             if [ -n "$changed" ]; then
               if [ "$labelled" = yes ]; then
-                printf '\nThe first run of each will be reported here, with a retro when it failed or a step this pull request changed failed or did not run.\n'
+                printf '\nThe first run of each will be reported here, with a retro when it failed, or when a step this pull request changed failed or was skipped.\n'
               else
                 printf '\nThis pull request could not be labelled `proof`, so the first run of each will not be looked at. Add the label by hand to have it looked at.\n'
               fi

@@ -86,13 +86,11 @@ for pr in $waiting; do
 
     # A first run that passed is reported with no agent (decisions W803).
     if [ "$conclusion" = success ]; then
+      # A diff over GitHub's size limit is never readable, so a run left waiting on it would fail every merge.
       if ! steps=$("$script_dir/run-facts.sh" --changed-steps "$pr" "$id"); then
-        failed "Which steps pull request #$pr changed in $file, and what run $id did with them, could not be read, so whether it needs a retro is not known."
-        pending=1
-        continue
-      fi
+        echo "Which steps pull request #$pr changed in $file, and what run $id did with them, could not be read, so a retro looks at it." >&2
       # A step no job of the run holds was never reached: a retro could only say so.
-      if ! jq -e 'any(.[]; .job != null and .conclusion != "success")' <<<"$steps" >/dev/null; then
+      elif ! jq -e 'any(.[]; .job != null and .conclusion != "success")' <<<"$steps" >/dev/null; then
         results=$(jq -r 'map("- `\(.step)`: \(if .job then "\(.conclusion) in `\(.job)`" else "not reached" end)") | join("\n")
                          | if . == "" then "It changed no named step." else "The steps it changed:\n\n" + . end' <<<"$steps")
         if ! retry gh pr comment "$pr" --body "${marker}The first run of \`$file\` since this pull request changed it succeeded, so no retro was started: $url"$'\n\n'"$results" >/dev/null; then
