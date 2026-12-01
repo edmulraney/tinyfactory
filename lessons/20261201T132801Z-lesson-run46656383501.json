@@ -1,0 +1,67 @@
+{
+  "pr": 880,
+  "issue": 879,
+  "facts": {
+    "run": 46654672225,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46654672225",
+    "conclusion": "success",
+    "pr": 880,
+    "issue": 879,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 1.16,
+    "turns": 29,
+    "changed_by": {
+      "pr": 870,
+      "issue": 811,
+      "title": "fix: Cancel a pull request's run when a newer commit arrives",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "e2e",
+        "step": "Link the visual proof on the pull request",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "review",
+        "step": "Ask for a person when the reviews were stopped at the time limit",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Run 46654672225 never reached #870's change: the pull request got no newer push mid-run, so nothing was cancelled, both changed steps were skipped as their conditions say, and the cancel path is still untested in a real run.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #870 added `cancel-in-progress` to ci.yml's concurrency group. It changed start-fix and the visual-proof comment from `always()` to `!cancelled()`, and it made the time-limit step check the pull request's head before asking for a person. The first run after it, on PR #880, had one commit and nothing cancelled it. Checks, e2e and review passed and merge ran. start-fix was skipped because nothing failed. \"Link the visual proof\" was skipped because there was no artifact URL. \"Ask for a person\" was skipped because the run was not cancelled. All of this matches the new conditions, but none of it tests the cancel path. That needs a push that arrives while a run of the same pull request is in progress.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46654672225",
+      "https://github.com/edmulraney/tinyfactory/pull/870",
+      "https://github.com/edmulraney/tinyfactory/pull/880"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing: the run passed and its two reviews ($0.58 for 39 s and $0.58 for 51 s) were the normal ones for PR #880.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the run had no fault.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
