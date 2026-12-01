@@ -232,10 +232,9 @@ jobs:
       runner: ${{ steps.runner.outputs.label }}   # the runner `review` runs on, or nothing for GitHub's
     steps:
       # The review's heartbeat is aged as this job starts, not after its tests, and before the pull request's code
-      # runs (decisions A755d).
+      # runs (decisions A755d). A cancelled job also tells from it whether it ran its whole time limit.
       - name: Note when the job started
         id: started
-        if: github.event.repository.private && vars.AGENT_RUNNER
         run: echo "time=$(date +%s)" >> "$GITHUB_OUTPUT"
       # Before any checkout and in no script, as the steps of `checks` that hold the key (decisions M15). Adam judges
       # scale by the number. Here and not in `review`, which may run on the owner's machine.
@@ -391,6 +390,40 @@ jobs:
         run: |
           .tinyfactory/scripts/e2e-comment.sh "$PASSED" "$HEAD_SHA" "$PREVIEW" "$PROOF" apps/web/test-results/results.json > "$RUNNER_TEMP/e2e-comment.md"
           gh pr comment "$PR" --body-file "$RUNNER_TEMP/e2e-comment.md"
+      # A job stopped at its time limit is cancelled as one a newer push stops is; only it ran its whole limit (decisions
+      # A463). Told from the runner's clock and not from GitHub's API, as the review job tells it, so that this job's
+      # token, which the pull request's code can read from the checkout, needs no `actions: read`.
+      - name: Tell whether this job stopped at its time limit
+        id: time-limit
+        if: cancelled()
+        env:
+          STARTED: ${{ steps.started.outputs.time }}
+          LIMIT_MINUTES: 25   # the job's limit above
+        run: |
+          [ -n "$STARTED" ] || {
+            echo "This job was cancelled before it noted when it started, so whether it stopped at its time limit is not known." >&2
+            exit 1
+          }
+          # The last minute counts as the limit: the job starts seconds before its first step notes the time.
+          minutes=$(( ($(date +%s) - STARTED) / 60 + 1 ))
+          echo "this job ran into minute $minutes of $LIMIT_MINUTES"
+          [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"
+      # A cancelled job skips the reviews, starts no fix round and posts no comment linking its tests.
+      - name: Say that the end-to-end tests were stopped at the time limit
+        if: cancelled() && steps.time-limit.outputs.reached == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # A newer push cancels a run in its last minute too, and that push's run tests it. A head that cannot be read
+          # is reported as a stop.
+          if head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha) && [ "$head" != "$HEAD_SHA" ]; then
+            echo "${head:0:7} was pushed after ${HEAD_SHA:0:7} and cancelled this run, whose tests its own run does"
+            exit 0
+          fi
+          gh pr comment "$PR" --body "**End-to-end tests not finished.** Run the cancelled job again in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID.
+
+          The e2e job was stopped at its time limit for $HEAD_SHA, so the reviews did not start, no fix round starts, and this pull request does not merge until its end-to-end tests have passed."
       # It runs only when every step before it passed, as `review` does. The pull request's code has run, so `review`
       # trusts the label only when it is the variable's.
       - name: Choose the owner's runner while its heartbeat is fresh, or GitHub's
