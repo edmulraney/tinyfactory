@@ -1,0 +1,71 @@
+{
+  "pr": 920,
+  "issue": 902,
+  "facts": {
+    "pr": 920,
+    "issue": 902,
+    "title": "feat: Give a review each changed file whole in its prompt",
+    "branch": "feat/902-whole-files-in-review",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T22:21:04Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 4.3,
+    "turns": 75
+  },
+  "lesson": {
+    "summary": "Make Ryan list as a `bug` any defect he can name an input for, however small. On #920 Fred's draft Ryan saw the character-versus-byte undercount and called it \"negligible\", the CI Ryan failed it, and the fix round cost $0.75 and 6 minutes. #916 and #895 failed the same way.",
+    "title": "Count a defect a reviewer can name an input for as a bug",
+    "cause": "agent-ignored",
+    "detail": "Fred's draft review ran twice. On the second pass, the draft Ryan wrote \"New findings: none\". Under that line he noted in prose that `${#open}` counts characters while `wc -c` counts bytes, so a non-ASCII path is undercounted, and he called this \"negligible against the margin\". Step 7 of `factory-engineer` already tells Fred to fix \"each defect in this change the subagent describes but waives\". Fred fixed only Adam's wording finding and handed over. The CI Ryan failed the same undercount as a `bug`. He also failed a newline in a path, which put text outside the marked record. That is the same kind of fault as #841, and neither draft pass caught it. One fix round ($0.46) and a re-review ($0.29) fixed both, and the ticket ended at 81 Actions minutes, over its 75-minute budget. This is the third time a draft reviewer described a defect and waived it, after #895 and #916. Adding a step-7 instruction after #916 did not stop it, because the waiver stays in prose and never reaches the verdict. `review-code` defines a `bug` as \"an input or state for which the code does the wrong thing\" but sets no bar on size or likelihood, so the draft Ryan and the CI Ryan judged the same defect differently.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/920",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46753009907",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46756693429",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46757245545",
+      "https://github.com/edmulraney/tinyfactory/issues/902"
+    ],
+    "change": {
+      "kind": "skill",
+      "target": ".claude/skills/review-code/SKILL.md",
+      "proposal": "Under Verdict, after the `bug` line, add: \"A defect you can name an input for is a `bug`, however small or unlikely; never describe one and pass.\" This puts the bar in the reviewer's verdict, which the script and Fred act on, not in prose that Fred has to notice. Both the draft and CI review then use one bar. The CI Ryan already applies it, so CI raises no more than it does now. No standard engineering solution covers how a reviewer grades a defect. Making the definition explicit in the reviewer's own skill is the smallest step.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round: Fred's fix session $0.46 (323 s) and the re-review $0.29 (43 s), $0.75 and about 6 minutes. The extra runs took the ticket to 81 Actions minutes, over its 75-minute budget.",
+      "minutes": 6.1,
+      "kind": []
+    },
+    "saves": "About $0.75 and 6 minutes of sessions, plus the fix round's Actions runs that took #902 6 minutes over its 75-minute budget. Fred would have fixed the undercount in his own session for a few turns.",
+    "repeats": [
+      "20261201T212802Z-lesson-run46748642196.json",
+      "20261201T180329Z-lesson-run46709796481.json",
+      "20261201T180315Z-lesson-run46709688763.json",
+      "20261201T022840Z-lesson-run46561120230.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
