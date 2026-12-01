@@ -1,0 +1,16 @@
+{
+  "commit": "ceaabf78be2c9abb7d45530872ec37a93b1839e4",
+  "ticket": {
+    "title": "Bring in shorter documents and fewer style checks",
+    "body": "## Change\n\nThe project the factory is developed in has merged these changes since this repository's copy was last brought up to date:\n\n- a check is added only for a failure that happened, nine with no recorded failure are removed, and a ticket's title is no longer refused for its capital or punctuation;\n- the writing rules ask for the shortest text a reader can act on, `ARCHITECTURE.md` has a word budget and its seed uses standard terms, and a research file has a set shape;\n- setup makes Neon Auth trust the app's production URL, and the product record starts with the sign-in decision;\n- fixes to the owner's fix round, the factory's tests and lint.\n\nBring them here.\n\n## How we will know it works\n\n`pnpm lint` passes, and `pnpm test` passes on GitHub's runner. The `scaffold` job sets up a project from the package in an empty directory and proves it lints, typechecks, passes its tests and builds.\n"
+  },
+  "problems": [
+    {
+      "problem": "CLAUDE.md lists title rules that check-ticket.sh no longer checks",
+      "files": [
+        "CLAUDE.md"
+      ],
+      "pattern": "check-ticket|colon|full stop|lower-case|lowercase"
+    }
+  ]
+}

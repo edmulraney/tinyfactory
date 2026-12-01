@@ -1,0 +1,37 @@
+{
+  "commit": "0ca6e82f8bb926110fd5b1d951c3be7b92581b6f",
+  "ticket": {
+    "title": "Read the gh login's scopes from GitHub in preflight",
+    "body": "## Change\n`preflight.sh` reads the scopes of the `gh` login from the words `gh auth status --active` prints, which differ between versions of `gh`: an older one has no `--active` flag, and prints the scopes without quotes. On a machine with Ubuntu's packaged `gh`, preflight reported `repo`, `workflow` and `project` missing after each was granted, so setup could not start.\n\nPreflight reads the scopes from the `X-OAuth-Scopes` header of GitHub's answer to `gh api -i user`, which every version returns. It also fails, naming the fix, when `gh` lacks a command that setup calls, such as `gh variable get` or `gh project link`.\n\n## How we will know it works\nA factory test runs preflight with a `gh` that prints the old wording and finds the scopes granted, and with one that lacks `gh variable` and finds the upgrade asked for.\n"
+  },
+  "problems": [
+    {
+      "problem": "The stand-ins' new 'variable get' case exits 1 as their catch-all already does",
+      "files": [
+        "factory/tests/deploy.test.sh"
+      ],
+      "pattern": "variable get|catch-all|earn|no test"
+    },
+    {
+      "problem": "grep stops at its first match under pipefail, so gh can die of SIGPIPE and preflight calls a current gh too old",
+      "files": [
+        ".claude/skills/bootstrap/scripts/preflight.sh"
+      ],
+      "pattern": "sigpipe|pipefail|first match|grep -q"
+    },
+    {
+      "problem": "With CLICOLOR_FORCE set, gh colours the header and preflight cannot read the scopes",
+      "files": [
+        ".claude/skills/bootstrap/scripts/preflight.sh"
+      ],
+      "pattern": "colou?r|clicolor|escape|ansi"
+    },
+    {
+      "problem": "The operate skill still runs gh variable get, which the older gh that preflight now accepts lacks",
+      "files": [
+        ".claude/skills/operate/SKILL.md"
+      ],
+      "pattern": "variable get|gh api|PRODUCTION_URL"
+    }
+  ]
+}

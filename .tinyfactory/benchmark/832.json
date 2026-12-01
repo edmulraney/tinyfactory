@@ -1,0 +1,16 @@
+{
+  "commit": "4bbc173b44603dcab0554c168d6d685ba752bcf3",
+  "ticket": {
+    "title": "Move the factory into `.tinyfactory`",
+    "body": "## Change\nThe factory installs into `factory/`, which reads as the product's code beside `apps/`. It installs into `.tinyfactory/` instead, in this repository and in a new project. 671 files move, and every path that names the folder follows: 1,453 lines in 273 files, the workflows, `owner-decides.sh`, `checks-needed.sh`, `test-factory.sh`, `manifest.txt` and `pnpm-workspace.yaml` among them.\n\n`pnpm lint` fails on a `factory/` path left behind, because a path guard that no longer matches lets a held change merge. The installed workflows call `factory/scripts/`, so their new copies are installed by hand in the same push. A project already built keeps `factory/` until it is moved.\n\n## How we will know it works\nEvery factory test passes, a new project is scaffolded with `.tinyfactory/` and no `factory/`, and the first workflow runs after the merge pass.\n"
+  },
+  "problems": [
+    {
+      "problem": "A pull request branched before the move lists factory/ paths, which the protected-path scripts no longer match, so it merges unheld",
+      "files": [
+        ".tinyfactory/scripts/merge-gate.sh"
+      ],
+      "pattern": "before the move|branched before|old path|merge-base|unheld|pre-move"
+    }
+  ]
+}

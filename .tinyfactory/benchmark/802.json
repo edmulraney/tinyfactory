@@ -1,0 +1,16 @@
+{
+  "commit": "d0bfca5edfcb9e63ecf4b7264ee1957ae61e18d8",
+  "ticket": {
+    "title": "Give the runner a README of its own",
+    "body": "## Change\nAfter #799\n\nHow to run agent jobs on the owner's machine is one section of `factory/manual-steps.md`, among steps a person takes once at setup, so a reader looking for the runner does not find it. The section moves to `factory/runner/README.md`, beside the `Dockerfile` and `firewall.sh` it describes: what the runner needs, what `pnpm runner` does, what a job can and cannot reach, how it falls back to GitHub's runner, and how to stop it. `manual-steps.md`, `owner-guide.md`, the root `README.md` and the free-tier entries link to it and repeat none of it. `check-inventory.sh` and the manifest know the new file.\n\n## How we will know it works\n`factory/runner/README.md` holds the section, no other document repeats it, a new project is scaffolded with the file, and `pnpm lint` passes.\n"
+  },
+  "problems": [
+    {
+      "problem": "The Set line packs six ideas into one sentence and says a refused job sends the agent job",
+      "files": [
+        "factory/free-tier/755.md"
+      ],
+      "pattern": "sentence|pattern 7|refuse|clause"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "commit": "914c863ebf71874ba7e8a3636e478d9e5807b477",
+  "ticket": {
+    "title": "Apply the writing rules to the factory's own documents",
+    "body": "## Change\nOne slice of #760 and #761, which apply the writing rules of the `write` skill and `TASTE.md` to text written before them. Scope: `factory/README.md`, `factory/owner-guide.md`, `factory/manual-steps.md`, `factory/free-tier.md` and the lists under `factory/README/`. Each line stays only when an agent or the owner needs it to act, in the fewest words that stay clear, with the word an engineer would say out loud. Nothing an agent or a script depends on changes: a step, a command, a path, a limit, a printed message and a line of code stay as they are, and a reason is shortened and never dropped.\n\n## How we will know it works\nEach file in scope is at or under its word budget, `pnpm lint` passes, and every factory test passes unchanged.\n"
+  },
+  "problems": [
+    {
+      "problem": "manual-steps.md, copied into every project, calls the factory's own repo private, where the decisions call it public",
+      "files": [
+        "factory/manual-steps.md"
+      ],
+      "pattern": "private|public|own repo"
+    },
+    {
+      "problem": "'then in Deployed, deployed or not' reads as a contradiction",
+      "files": [
+        "factory/owner-guide.md"
+      ],
+      "pattern": "deployed or not|contradict|typo|pattern 4"
+    },
+    {
+      "problem": "manual-steps.md says the ci.yml step leaves email and password on, though it leaves passwords as they are",
+      "files": [
+        "factory/manual-steps.md"
+      ],
+      "pattern": "password"
+    }
+  ]
+}

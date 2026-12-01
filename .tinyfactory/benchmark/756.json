@@ -1,0 +1,66 @@
+{
+  "commit": "45ffc2fc45f241c82eaca5f6c5695e63d1c4774b",
+  "ticket": {
+    "title": "Let a decision record in only when it earns its place",
+    "body": "## Change\nA decision record is filled because the format asks for it: `check-decisions.sh` fails an empty cell, `CLAUDE.md` says nothing is decided in passing, and no reviewer fails a worthless row. Of 66 rows read on #750, 47 restated a document, the code or a past change.\n\nA row is written only when the code cannot show it and the next engineer would otherwise undo it: a path that was tried and failed, a provider's limit, a security reason, or the owner's choice. Its cells are Decision, Why, Tradeoffs (technical, and for users or the business) and an optional Rejected. `CLAUDE.md`, `TASTE.md`, their seeds, the engineers' and Adam's skills and `check-decisions.sh` follow. Existing rows keep their shape until rewritten.\n\n## How we will know it works\n`pnpm lint` passes a new row with an empty Rejected cell and fails one with an empty Tradeoffs cell, and Adam's skill fails a row that restates the code.\n"
+  },
+  "problems": [
+    {
+      "problem": "The rule to cut a sentence that could stand unchanged in another project reads as cutting every copied factory file",
+      "files": [
+        "TASTE.md"
+      ],
+      "pattern": "another project|unchanged|manifest"
+    },
+    {
+      "problem": "The change rewrites writing and naming rules its ticket did not ask for",
+      "files": [
+        "TASTE.md"
+      ],
+      "pattern": "beyond|outside the ticket|not in the ticket|unrelated|scope"
+    },
+    {
+      "problem": "A departure from the standard route that serves the product fits none of CLAUDE.md's kinds of decision row",
+      "files": [
+        "TASTE.md"
+      ],
+      "pattern": "departure|standard route"
+    },
+    {
+      "problem": "H598 says CLAUDE.md gives the reason decisions are written down, and the change deletes that reason",
+      "files": [
+        "factory/decisions/598.md"
+      ],
+      "pattern": "H598|598"
+    },
+    {
+      "problem": "check-decisions.sh keeps a second, five-column format that nothing ends",
+      "files": [
+        "factory/scripts/check-decisions.sh"
+      ],
+      "pattern": "five.column|second format|two formats|old format"
+    },
+    {
+      "problem": "README.md says the decision record holds every decision and what was rejected",
+      "files": [
+        "README.md"
+      ],
+      "pattern": "every decision|rejected"
+    },
+    {
+      "problem": "A256c and H14 say no reviewer fails a decision row, which Adam's skill now does",
+      "files": [
+        "factory/decisions/256.md",
+        "factory/decisions/63.md"
+      ],
+      "pattern": "A256|H14|reviewer|fails? (a|the) (row|pull request)"
+    },
+    {
+      "problem": "check-rule-files.sh's message sends what happened to a decision row, where TASTE.md now sends it to the ticket",
+      "files": [
+        "factory/scripts/check-rule-files.sh"
+      ],
+      "pattern": "decision row|message|what happened|pull request"
+    }
+  ]
+}

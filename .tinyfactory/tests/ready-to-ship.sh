@@ -71,7 +71,7 @@ ready_to_ship() {
       "pr view 7 --json body "*) json "$(jq -Rs "{body: .}" "$T/body")" "$@" ;;
       # Who merged it: $T/merged-by holds the login, a person unless a scenario names the token of the workflows.
       "pr view 7 --json state,mergedBy"*) echo "{\"state\":\"$(cat "$T/state")\",\"mergedBy\":{\"login\":\"$(cat "$T/merged-by" 2>/dev/null || echo repo-owner)\"},\"mergeCommit\":{\"oid\":\"$merged\"}}" ;;
-      "pr view 7 --json state,author,mergedBy") jq -n --arg state "$(cat "$T/state")" --arg author "$(cat "$T/author" 2>/dev/null || echo app/claude)" --arg by "$(cat "$T/merged-by" 2>/dev/null || echo repo-owner)" "{state: \$state, author: {login: \$author}, mergedBy: {login: \$by}}" ;;
+      "pr view 7 --json state,author,mergedBy,headRefOid") jq -n --arg state "$(cat "$T/state")" --arg author "$(cat "$T/author" 2>/dev/null || echo app/claude)" --arg by "$(cat "$T/merged-by" 2>/dev/null || echo repo-owner)" --arg head "$head" "{state: \$state, author: {login: \$author}, mergedBy: {login: \$by}, headRefOid: \$head}" ;;
       # What revert.sh reads and files to take #7 back: $T/tickets.json holds the tickets filed since the merge, and the next is #30.
       "api graphql -F owner={owner} -F name={repo} -F number=7 "*) json "{\"data\":{\"repository\":{\"issueOrPullRequest\":{\"__typename\":\"PullRequest\",\"number\":7}}}}" "$@" ;;
       "pr view 7 --json state,mergeCommit,mergedAt,title") echo "{\"state\":\"$(cat "$T/state")\",\"mergeCommit\":{\"oid\":\"$merged\"},\"mergedAt\":\"2026-11-16T09:00:00Z\",\"title\":\"feat: export forecast as CSV\"}" ;;

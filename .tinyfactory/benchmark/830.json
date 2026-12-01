@@ -1,0 +1,23 @@
+{
+  "commit": "521580aecd1b1c92e344ce451765c92a4f680700",
+  "ticket": {
+    "title": "Apply the writing rules to the comments of scripts m to z",
+    "body": "## Change\nOne slice of #760 and #761, which apply the writing rules of the `write` skill and `TASTE.md` to text written before them. Scope: the comment lines of `factory/scripts/` from `m` to `z` and of the bootstrap skill's scripts. Each line stays only when an agent or the owner needs it to act, in the fewest words that stay clear, with the word an engineer would say out loud. Nothing an agent or a script depends on changes: a step, a command, a path, a limit, a printed message and a line of code stay as they are, and a reason is shortened and never dropped.\n\n## How we will know it works\nEach file in scope is at or under its word budget, `pnpm lint` passes, and every factory test passes unchanged.\n"
+  },
+  "problems": [
+    {
+      "problem": "A comment puts Vercel's 30-day retention into a script",
+      "files": [
+        ".claude/skills/bootstrap/scripts/database.sh"
+      ],
+      "pattern": "30.day|30 days|retention|provider's number"
+    },
+    {
+      "problem": "The comment says the page background is shadcn's only changed default, though the fonts change too",
+      "files": [
+        ".claude/skills/bootstrap/scripts/scaffold.sh"
+      ],
+      "pattern": "font|background|only change"
+    }
+  ]
+}

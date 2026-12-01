@@ -1,0 +1,16 @@
+{
+  "commit": "33b8beaf55792280af6e4323137437b49f5e73ad",
+  "ticket": {
+    "title": "Delete a preview database whose tests were skipped",
+    "body": "## Change\nThe `delete-preview` job deletes a pull request's preview database only when its end-to-end tests ran, so a pull request whose tests were skipped leaves its branch behind. In a project built with the factory the branches left this way reached Neon's branch limit and stalled builds. The job deletes the branch whenever Vercel built one for the commit, whether or not the tests ran.\n\n## How we will know it works\nA test of `ci.yml` shows `delete-preview` runs for a commit whose end-to-end tests were skipped, and the test of the deletion step passes unchanged.\n"
+  },
+  "problems": [
+    {
+      "problem": "The ARCHITECTURE.md seed says the preview branch is deleted once tests pass, which is no longer the only case",
+      "files": [
+        ".claude/skills/bootstrap/templates/ARCHITECTURE.md"
+      ],
+      "pattern": "delet|skipp|once they pass"
+    }
+  ]
+}

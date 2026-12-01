@@ -43,7 +43,7 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
       retry gh pr comment "$pr" --body "$body" >/dev/null || echo "and the pull request could not be told so" >&2
       exit 1
     }
-    view=$(retry gh pr view "$pr" --json state,author,mergedBy) \
+    view=$(retry gh pr view "$pr" --json state,author,mergedBy,headRefOid) \
       || stop "GitHub did not return this pull request, so whether the factory opened it is not known"
     # Only the factory's own are tested and taken back, as the owner asked. `app/claude` is how gh writes the app that
     # opens them, and `app/github-actions` the workflows' own token, whose merge ship.sh finished.
@@ -55,20 +55,24 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
     case "$main $before" in
       "success "*)
         status=0
-        # Each reviewer's latest verdict counts. The button is the owner's approval and overrides them, saying so once.
-        said="Merged with GitHub's merge button before both reviews had passed"
-        # A verdict, and that line, is the factory's own comment, and the REST list names its account in full (decisions U563l).
-        comments=$(retry gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
-            --jq '.[] | select(.user.login == "github-actions[bot]") | {body: (.body // "")}') \
-          || stop "GitHub did not return this pull request's comments, so whether both reviews had passed is not known"
-        unpassed=$(jq -rs --arg said "$said" '
-          if any(.[].body; startswith($said)) then "said"
-          else reduce (.[].body | capture("^\\*\\*(?<who>[^*\n]+): (?<verdict>PASS|FAIL)\\*\\*")) as $last ({}; .[$last.who] = $last.verdict)
-            | if ([.[] | select(. == "PASS")] | length) < 2 then "yes" else "no" end
-          end' <<<"$comments") || stop "the reviewers' verdicts could not be read from this pull request's comments"
-        if [ "$unpassed" = yes ]; then
+        # The reviews passed when the head's `review` job did, which the `merge` job waits for: only that job decides
+        # which reviewers the pull request needs (decisions A824). The button is the owner's approval and overrides them, saying so once.
+        said="Merged with GitHub's merge button before its reviews had passed"
+        head=$(jq -r '.headRefOid // ""' <<<"$view")
+        run=$(retry "$script_dir/ci-run.sh" "$head" databaseId) \
+          || stop "GitHub did not return the ci run for ${head:0:7}, so whether its reviews had passed is not known"
+        reviewed=""
+        if [ -n "$run" ]; then
+          reviewed=$(retry gh api "repos/{owner}/{repo}/actions/runs/$run/jobs" --paginate --jq '.jobs[] | select(.name == "review") | .conclusion // ""') \
+            || stop "GitHub did not return the jobs of ci run $run, so whether its reviews had passed is not known"
+        fi
+        # That line is the factory's own comment, and the REST list names its account in full (decisions U563l).
+        notified=$(retry gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | .body // "" | select(startswith("'"$said"'"))') \
+          || stop "GitHub did not return this pull request's comments, so whether it was told that its reviews had not passed is not known"
+        if [ "$reviewed" != success ] && [ -z "$notified" ]; then
           retry gh pr comment "$pr" --body "$said. The button counts as the owner's approval, so it ships like any other." >/dev/null \
-            || { echo "Pull request #$pr could not be told that it merged before both reviews had passed." >&2; status=1; }
+            || { echo "Pull request #$pr could not be told that it merged before its reviews had passed." >&2; status=1; }
         fi
         "$script_dir/ship.sh" --merged "$pr" || status=$?
         exit "$status" ;;

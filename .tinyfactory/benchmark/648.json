@@ -1,0 +1,16 @@
+{
+  "commit": "a14f5614b0f1e63bfdbe9a1bf2fe8927703f03a1",
+  "ticket": {
+    "title": "Bring in the setup and review changes of 22 November",
+    "body": "## Change\n\nThe project the factory is developed in has merged these changes since this repository's copy was last brought up to date:\n\n- a new project records what its users do, stores no email address with it, and counts its visitors with Vercel's Web Analytics;\n- its database client fails the build if browser code reaches it, and it installs the lint package its configuration imports;\n- the package manager's checksum is pinned, and lint fails a restyled component or an inline style;\n- the factory's tests pass on a Mac, and the owner's approval survives a fix round;\n- Peta orders slices by what each one needs, and Adam and Ryan ask two new questions.\n\nBring them here.\n\n## How we will know it works\n\n`pnpm lint` passes, and `pnpm test` passes on GitHub's runner. The `scaffold` job sets up a project from the package in an empty directory and proves it lints, typechecks, passes its tests and builds.\n"
+  },
+  "problems": [
+    {
+      "problem": "scaffold.sh pins @shadcn/lint at 0.2.5 with no recorded reason",
+      "files": [
+        ".claude/skills/bootstrap/scripts/scaffold.sh"
+      ],
+      "pattern": "shadcn/lint|0\\.2\\.5|pin"
+    }
+  ]
+}

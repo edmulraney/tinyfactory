@@ -1,0 +1,44 @@
+{
+  "commit": "4d700f696b7dcfd2276075b713890dce71bde546",
+  "ticket": {
+    "title": "Put back the reasons the pruning dropped",
+    "body": "## Change\nThe pruning pass (#759) deleted 975 decision rows on the ground that each fact lives elsewhere. An audit of the 416 deleted rows about security, a provider's behaviour or a path that failed found 5 whose fact is now written nowhere and 90 that kept the decision and lost its reason, among them a draft pull request's preview keeping production's people until it is marked ready. Each missing reason goes back where a reader meets it: a comment on the line it explains, a sentence in a skill or `manual-steps.md`, a known gap, or the row itself where nothing else can hold it. The workflows and the two pinned scripts are left to #734.\n\n## How we will know it works\nEach row the audit lists as lost or partly kept has its reason at the place this ticket's pull request names, `pnpm lint` passes, and every factory test passes.\n"
+  },
+  "problems": [
+    {
+      "problem": "Wording changes outside ticket #833",
+      "files": [
+        ".claude/skills/operate/SKILL.md"
+      ],
+      "pattern": "outside|beyond|cleanup|833|scope|unrelated"
+    },
+    {
+      "problem": "A new clause inside a list of three things never done can read as part of the which clause",
+      "files": [
+        ".claude/skills/operate/SKILL.md"
+      ],
+      "pattern": "pattern 7|which.{0,3} clause|push to .main"
+    },
+    {
+      "problem": "'were four lanes' is a metaphor, and the eight hours are unclear",
+      "files": [
+        ".claude/skills/refine/file.md"
+      ],
+      "pattern": "lanes|metaphor|eight hours|pattern (8|13)"
+    },
+    {
+      "problem": "'as the next review judges against the new text' can read as the owner's review",
+      "files": [
+        ".claude/skills/ticket/SKILL.md"
+      ],
+      "pattern": "next review|pattern 17|owner's review|ambigu"
+    },
+    {
+      "problem": "proxy.ts's comment says a check guards the empty matcher, which no project has",
+      "files": [
+        ".claude/skills/bootstrap/templates/accounts/apps/web/src/proxy.ts"
+      ],
+      "pattern": "scaffold\\.yml|check|guard|matcher"
+    }
+  ]
+}

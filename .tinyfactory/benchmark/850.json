@@ -1,0 +1,16 @@
+{
+  "commit": "9e765ffde34baee323f03442e3cba79e0b3c329e",
+  "ticket": {
+    "title": "Pin the Claude Code version the review job installs",
+    "body": "## Change\nThe `review` job installs Claude Code with the installer's latest version, while the action the builds use is pinned. A new release can change a reviewer's behaviour, flags or cost with no pull request, and nothing on record says which version reviewed what. The job installs a named version, written once beside the action's pin, and `check-action-pins.sh` or lint fails a workflow that installs Claude Code without one.\n\n## How we will know it works\nA test fails a workflow that runs the installer with no version, and the review job's log prints the pinned version.\n"
+  },
+  "problems": [
+    {
+      "problem": "The ci.yml comment repeats check-factory.sh's reason and claims a match no check keeps",
+      "files": [
+        ".tinyfactory/workflows/ci.yml"
+      ],
+      "pattern": "repeat|one place|check-factory|claude-code-action|no check"
+    }
+  ]
+}

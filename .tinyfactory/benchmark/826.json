@@ -1,0 +1,23 @@
+{
+  "commit": "4508175bfa682762a739ef670730d55a8563e7aa",
+  "ticket": {
+    "title": "Apply the writing rules to the reviewing and setup skills",
+    "body": "## Change\nOne slice of #760 and #761, which apply the writing rules of the `write` skill and `TASTE.md` to text written before them. Scope: the skills `review-architecture`, `review-code`, `refine`, `design`, `bootstrap`, `ticket`, `purpose`, `promote`, `intake` and `publicize-repo`, with the files beside each `SKILL.md`. Each line stays only when an agent or the owner needs it to act, in the fewest words that stay clear, with the word an engineer would say out loud. Nothing an agent or a script depends on changes: a step, a command, a path, a limit, a printed message and a line of code stay as they are, and a reason is shortened and never dropped.\n\n## How we will know it works\nEach file in scope is at or under its word budget, `pnpm lint` passes, and every factory test passes unchanged.\n"
+  },
+  "problems": [
+    {
+      "problem": "'queue slot' renames what the factory calls a place",
+      "files": [
+        ".claude/skills/promote/SKILL.md"
+      ],
+      "pattern": "queue|slot|pattern 4"
+    },
+    {
+      "problem": "'after it' can point at the filed list or at the last proposal",
+      "files": [
+        ".claude/skills/refine/SKILL.md"
+      ],
+      "pattern": "after it|pattern 17|points at|ambigu|two ways|already filed"
+    }
+  ]
+}
