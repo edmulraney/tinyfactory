@@ -140,7 +140,7 @@ Heavy use can still reach a limit. A public repository has no limit on Actions m
 
 ## Known gaps
 
-- **A preview holds a copy of production's data.** Each pull request's preview database is a branch of production's, so once real people sign up, their data is copied where agents run tests.
+- **A draft's preview holds a copy of production's data.** Each pull request's preview database is a branch of production's. The end-to-end tests empty it before they run, but a draft runs no job, so its preview keeps production's people until the pull request is marked ready.
 - **Visual design is basic.** A project starts with `DESIGN.md`, a fixed grey-scale theme and an accessibility scan, and Dara shows a new screen before it is built. Nothing yet keeps taste in how a product feels and moves.
 - **A personal GitHub account only.** In an organisation your approvals would not count as the owner's, and Vercel's free plan does not deploy a private repository that an organisation owns.
 - **The factory is built in a private project and published from here.** Each change is made there, where a product exercises it, and brought here with its decision records.

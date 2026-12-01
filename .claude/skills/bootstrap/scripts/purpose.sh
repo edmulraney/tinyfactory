@@ -18,7 +18,8 @@ if [ ! -t 0 ] || [ ! -t 1 ]; then
 fi
 
 echo "Opening the purpose interview for $name. Setup carries on by itself once PURPOSE.md is written."
-# `exec` turns the shell whose PID is $$ into Claude Code, the process the Stop hook stops to end the session.
+# `exec` turns the shell whose PID is $$ into Claude Code, the process the Stop hook stops to end the session: Claude Code
+# gives a hook no way to end one, `continue: false` ends only a turn, and an owner new to it does not know `/exit`.
 settings='{"hooks":{"Stop":[{"hooks":[{"type":"command","command":"[ ! -f \"$CLAUDE_PROJECT_DIR/PURPOSE.md\" ] || kill \"$PURPOSE_SESSION\""}]}]}}'
 sh -c 'export PURPOSE_SESSION=$$; exec claude "$@"' purpose --settings "$settings" \
   "Run the purpose skill for the project '$name' in this directory." || true
