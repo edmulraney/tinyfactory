@@ -1,0 +1,61 @@
+{
+  "pr": 914,
+  "issue": 905,
+  "facts": {
+    "pr": 914,
+    "issue": 905,
+    "title": "fix: Drop the word count that refuses a review's verdict",
+    "branch": "fix/905-keep-long-review-fields",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T21:29:55Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 4,
+    "turns": 80
+  },
+  "lesson": {
+    "summary": "Change nothing. #914's only friction was a conflict round ($0.95, 19 minutes) after #911 merged first while it touched the same long-fields.sh that #905 deletes. The merge queue found the conflict and Fred resolved it in one session, so the factory handled the race well.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "Fred built #905 in one session ($2.32, 32 turns), and both reviewers passed b005432 at 20:52. Then #911 (\"Review a pull request in one session\") merged into main. #911 had changed long-fields.sh and its test so they read one verdict for both reviewers, and #905 deletes both files. At 20:59 the merge queue refused b005432 with a modify/delete conflict in long-fields.sh and long-fields.test.sh, and a content conflict in review.test.sh. It started a conflict round that does not count against the three. Fred merged main, checked that main had added no new callers of long-fields.sh, kept the deletions, and rewrote the review.test.sh scenario on #911's combined session. All four checks passed (3653 tests), and the new commit 32695fa passed the one combined review and merged. Nothing in the first build could have seen #911, which merged after it was handed over. The conflict round also pushed the ticket to 104 Actions minutes, over its 75-minute budget, while its Claude cost of $4.00 stayed well under its $12.00 budget. The earlier lesson on #876 also had a conflict round, but its cause was two retros filing the same change, which #878 holds. This run had two different tickets that both touched one file, so it is not the same cause.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/914",
+      "https://github.com/edmulraney/tinyfactory/issues/905",
+      "https://github.com/edmulraney/tinyfactory/pull/911",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46743847684",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46747431507"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. When two pull requests in flight touch the same file, the standard engineering solution is a merge queue that tests each one against main and sends a conflict back to its author. The factory already does that, and here it cost one $0.95 round with no stop and no lost work. Refusing to start a ticket because its files overlap one in flight would need each ticket's files known ahead of time, and #911's change to long-fields.sh was not named in #905. That would slow every parallel build to save an occasional round like this one.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One conflict round: $0.95 over 1139 s. Fred's fix session cost $0.63 (1110 s) and the combined review $0.32 (29 s). The round also helped push the ticket to 104 Actions minutes, over its 75-minute budget.",
+      "minutes": 19,
+      "kind": []
+    },
+    "saves": "Nothing is proposed. The most a change could save is this round's $0.95 and 19 minutes.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
