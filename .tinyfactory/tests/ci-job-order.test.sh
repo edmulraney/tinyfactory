@@ -32,12 +32,18 @@ grep -q '^      !cancelled() && ' <<<"$fix" || fail "expected start-fix to begin
 ! grep -q 'always()' <<<"$fix" || fail "expected start-fix not to run on always(), which holds in a cancelled run"
 
 # The pull request's number alone names the group, so the runs of two commits of one pull request share it (#746).
-# A draft's run skips every job, and a push also marked ready can start it after the real one (#205).
-scenario "ci.yml cancels a pull request's run in progress when a newer commit's run starts, unless that run is a draft's"
+# A draft's run skips every job, and a push also marked ready can start it after the real one (#205). A rerun may be an
+# older commit's.
+scenario "ci.yml cancels a pull request's run in progress when a newer commit's run starts, unless that run is a draft's or a rerun"
 group=$(sed -n '/^concurrency:$/,/^[a-z]/p' "$root/.tinyfactory/workflows/ci.yml")
 grep -qxF '  group: ci-${{ github.event.pull_request.number }}' <<<"$group" || fail "expected one group for each pull request, got: $group"
-grep -qxF '  cancel-in-progress: ${{ github.event.pull_request.draft == false }}' <<<"$group" \
-  || fail "expected a run that is no draft's to cancel the run in progress, and a draft's to cancel none, got: $group"
+grep -qxF "  cancel-in-progress: \${{ github.event.pull_request.draft == false && github.run_attempt == '1' }}" <<<"$group" \
+  || fail "expected a first attempt that is no draft's to cancel the run in progress, and a draft's or a rerun to cancel none, got: $group"
+
+scenario "ci.yml posts no end-to-end comment in a run a newer push cancelled"
+proof=$(job e2e | sed -n '/^      - name: Link the visual proof on the pull request$/,/^      - /s/^        if: //p')
+grep -qF '!cancelled() && ' <<<"$proof" || fail "expected the visual proof's comment to wait on !cancelled(), got: $proof"
+! grep -q 'always()' <<<"$proof" || fail "expected the visual proof's comment not to run on always(), which holds in a cancelled run"
 
 scenario "ci.yml runs nothing on a draft: each job that needs no other carries the condition"
 for first in checks e2e; do

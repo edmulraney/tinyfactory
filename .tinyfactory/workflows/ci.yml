@@ -10,7 +10,8 @@ concurrency:
   group: ci-${{ github.event.pull_request.number }}
   # A newer push cancels the run of the commit it replaces, so no tests or paid reviews are spent on that commit (#746). A draft's
   # run, which skips every job, cancels none: a push also marked ready starts two runs, and the draft's can start second (#205).
-  cancel-in-progress: ${{ github.event.pull_request.draft == false }}
+  # A rerun cancels none either: usage-limit.sh and rerun-refused.sh may rerun an older commit's run beside the head's.
+  cancel-in-progress: ${{ github.event.pull_request.draft == false && github.run_attempt == '1' }}
 
 env:
   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's
@@ -377,8 +378,9 @@ jobs:
           path: apps/web/test-results*
           retention-days: 30
           if-no-files-found: ignore
+      # Not in a cancelled run: a newer push stops Playwright, and the comment would read as a failed run.
       - name: Link the visual proof on the pull request
-        if: always() && steps.proof.outputs.artifact-url != ''
+        if: ${{ !cancelled() && steps.proof.outputs.artifact-url != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PREVIEW: ${{ steps.preview.outputs.url }}
