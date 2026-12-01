@@ -1,0 +1,56 @@
+{
+  "pr": 839,
+  "issue": 769,
+  "facts": {
+    "run": 46557462003,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46557462003",
+    "conclusion": "success",
+    "pr": 839,
+    "issue": 769,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 1.57,
+    "turns": 49,
+    "changed_by": {
+      "pr": 836,
+      "issue": 834,
+      "title": "chore: remove the fallbacks to the old factory folder",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": []
+  },
+  "lesson": {
+    "summary": "The change worked: without the removed `.tinyfactory` symlink step, the review job of run 46557462003 ran every `.tinyfactory/scripts` step to success and both reviews finished, so nothing needs changing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "Pull request #836 removed the review job's `run: '[ -e .tinyfactory ] || ln -s factory .tinyfactory'` step from `ci.yml`. It also removed the fallback reads of the old `factory/` folder from `check-decisions.sh` and `check-free-tier.sh`. Its claim is that `main` now has `.tinyfactory/`, so the base checkout needs no symlink. `changed_steps` is empty because the removed step was unnamed and no longer exists. The review job still checked out the base and ran without it. Every later step that calls `.tinyfactory/scripts`, such as carrying passes forward, finding verdicts, running the reviews and posting verdicts, succeeded. Adam ($0.46, 48 s) and Ryan ($1.11, 153 s) both completed, and the merge job succeeded.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46557462003",
+      "https://github.com/edmulraney/tinyfactory/pull/836",
+      "https://github.com/edmulraney/tinyfactory/pull/839"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing: the run succeeded, and its $1.57 review cost was the normal cost of reviewing PR #839.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: there was no fault.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
