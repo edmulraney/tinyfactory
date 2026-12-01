@@ -9,7 +9,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 dir=".claude/skills/bootstrap/scripts"
 
 repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
-# On its own line, so a failed listing stops the script. The files endpoint, because GitHub refuses `gh pr diff` for a very large diff (decisions H7).
+# On its own line, so a failed listing stops the script (decisions H7). The files endpoint, because GitHub refuses `gh pr diff` for a very large diff.
 files=$(gh api "repos/$repo/pulls/$pr/files" --paginate --jq '.[].filename')
 changed=$(grep -E "^$dir/[^/]+\.sh$" <<<"$files" || true)
 [ -n "$changed" ] || { echo "pull request #$pr changed no setup script; nothing to apply"; exit 0; }

@@ -24,7 +24,7 @@ die() { echo "$1" >&2; exit 1; }
 if ! grep -qE "^($types): .+" <<<"$title"; then
   problem "PR title \"$title\" must look like \"<type>: <summary>\" with type one of: ${types//|/, }."
 fi
-# 72 characters is where git's summary line ends.
+# A squash merge makes the title the commit on main, and 72 characters is where git's summary line ends.
 if [ "${#title}" -gt 72 ]; then
   problem "PR title \"$title\" is ${#title} characters long, and the limit is 72. Name the change in one clause; the reason belongs in the description."
 fi
