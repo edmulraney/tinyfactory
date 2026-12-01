@@ -12,8 +12,8 @@
 #          skill, as the checkout has it. Its prompt holds the files of `review.sh context`, that list and the diff, each
 #          one whole while 100000 bytes in all allow, or else named for the reviewer to read. Each file in the prompt
 #          sits between lines that hold a number made new each run, and the prompt calls that text a record. When every
-#          file is whole in the prompt and ADAM_PROMPT names no `git diff` to run, adam's session is given no tools;
-#          ryan's always keeps them.
+#          file is whole in the prompt and ADAM_WHOLE_REVIEW is true, adam's session is given no tools; ryan's always
+#          keeps them.
 #          Needs `claude` with CLAUDE_CODE_OAUTH_TOKEN, and no GitHub token: with GH_TOKEN or GITHUB_TOKEN set, or
 #          a token in the checkout's git config, it starts no session and exits 1, with
 #          workflow-behind.sh's sentence in a run whose ci.yml main no longer holds or is about to replace, which
@@ -179,9 +179,9 @@ review() {
   where="This directory is a checkout of the branch the pull request merges into. The pull request's files, as its commit $head has them, are in $files: read them there. \`git diff\` and \`git log\` know that commit from this directory.
 
 You have no \`gh\`. What it would print is in $github, without what an account with no write access to the repository wrote."
-  # Adam finds as many problems with no tools, at half the cost (decisions A891). A later review's brief from
-  # review-scope.sh names the diff since his last verdict for him to run.
-  if [ "$role" = adam ] && [ -z "$named" ] && [[ "$(given adam PROMPT)" != *'`git diff '* ]]; then
+  # Adam finds as many problems with no tools, at half the cost (decisions A891). A later review's brief names the
+  # diff since his last verdict for him to run, so ci.yml sets ADAM_WHOLE_REVIEW only when his brief is empty.
+  if [ "$role" = adam ] && [ -z "$named" ] && [ "${ADAM_WHOLE_REVIEW:-}" = true ]; then
     tools=(--tools "")
     where="You have no tools: this prompt holds all you review."
   fi

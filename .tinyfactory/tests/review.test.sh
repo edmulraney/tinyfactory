@@ -12,7 +12,7 @@ reviews() {
   : > "$T/posted"
   export GITHUB_OUTPUT="$T/outputs" RUNNER_TEMP="$T/runner" GH_TOKEN=token HEAD_SHA
   export GITHUB_SERVER_URL=https://github.com GITHUB_REPOSITORY=owner/repo GITHUB_RUN_ID=900
-  export ADAM_PROMPT="You are Adam. Review pull request #7." ADAM_SCHEMA='{"for":"adam"}'
+  export ADAM_PROMPT="You are Adam. Review pull request #7." ADAM_SCHEMA='{"for":"adam"}' ADAM_WHOLE_REVIEW=true
   export RYAN_PROMPT="You are Ryan. Review pull request #7." RYAN_SCHEMA='{"for":"ryan"}'
   mkdir -p "$T/runner/github"
   echo "# Pull request #7: feat: a change" > "$T/runner/github/pull-request.md"
@@ -362,16 +362,16 @@ expect_saved adam 1
 [ "$(jq -r '.[-1].terminal_reason' "$T/runner/reviews/cut-short-sessions/"*-ryan.json)" = api_error ] || fail "expected a copy of the transcript cut short kept under reviews/cut-short-sessions"
 [ "$(jq -r '.[-1].terminal_reason' "$T/runner/reviews/ryan.json")" = completed ] || fail "expected the last transcript to be the one that gave the verdict"
 
-scenario "a later review, whose brief names the diff since for Adam to run: he keeps his tools"
-reviews; says adam 1 pass
-export ADAM_PROMPT="You are Adam. Review pull request #7.
-
-This is not your first review of this pull request. What was pushed since: \`git diff $head $head\`."
-review adam
-expect_status 0
-expect_call "--allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"adam\"}"
-expect_no_call "--tools "
-prompt_holds adam 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there."
+for whole in false ""; do
+  scenario "a later review, whose brief names the diff since for Adam to run (ADAM_WHOLE_REVIEW='$whole'): he keeps his tools"
+  reviews; says adam 1 pass
+  export ADAM_WHOLE_REVIEW="$whole"
+  review adam
+  expect_status 0
+  expect_call "--allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"adam\"}"
+  expect_no_call "--tools "
+  prompt_holds adam 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there."
+done
 
 scenario "Adam's session with no tools, cut short and continued, still has no tools"
 reviews; says adam 1 api-error; says adam 2 pass
@@ -636,6 +636,8 @@ for name in ADAM RYAN; do
   grep -q "^          ${name}_SCHEMA: '{.*}'$" <<<"$step" || fail "expected the step to give ${name}_SCHEMA"
   grep -qxF "          ${name}_PROMPT: |" <<<"$step" || fail "expected the step to give ${name}_PROMPT"
 done
+grep -qxF "          ADAM_WHOLE_REVIEW: \${{ steps.scope-adam.outputs.brief == '' }}" <<<"$step" \
+  || fail "expected the step to tell review.sh that Adam reviews the whole only when his brief names no diff since"
 grep -qxF '          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}' <<<"$step" || fail "expected the step to sign claude in"
 grep -qF -- '--settings "$AGENT_SETTINGS"' <<<"$step" || fail "expected each session to run with the settings every agent has"
 [ "$(job review | grep -A3 -F 'uses: actions/checkout@' | grep -F 'ref:')" = '          ref: ${{ github.base_ref }}' ] \
