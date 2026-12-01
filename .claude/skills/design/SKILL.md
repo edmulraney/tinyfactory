@@ -25,7 +25,7 @@ Your one command is `.tinyfactory/scripts/post-designs.sh <idea>`, and you write
 One file for each slice in `.refine/screens.md`: `.design/<slice number>-<two to five words>.html`, as `.design/2-race-card.html`.
 
 - **Self-contained.** Its styles are plain CSS in one `<style>` element: the app's Tailwind classes need a build, so write the CSS they produce. No script. An icon is inline SVG with no `xmlns`, a link goes to `#`, and the file holds no address of another site: `post-designs.sh` rejects one.
-- **The whole screen, with the slice's content.** The words, names and numbers a user of this product would meet, written as `DESIGN.md` asks of copy. Never placeholder text.
+- **The whole screen, with the slice's content.** The words, names and numbers a user of this product would meet, written as `DESIGN.md` asks of copy. Never placeholder text. No sentence explains how the screen works, where its data comes from or what a control will do, except that an action cannot be undone.
 - **Content that strains the layout.** Mix in what a real user brings: a long name, a count of one, a missing optional value, a number in the thousands. A name wraps. Nothing is squashed.
 - **One file for both widths.** It reads well at 375px and at 1280px wide, with nothing scrolling sideways.
 
