@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Says what in a review's verdict is over a limit: a field's words, or its assumptions.
+# Says which fields of a review's verdict are over 40 words: its schema in ci.yml limits characters, not words.
 # Usage: OUTPUT='<json>' long-fields.sh
 set -uo pipefail
 
@@ -11,6 +11,5 @@ jq -r --argjson max_words 40 '
     | ([scan("\\S+")] | length) as $words
     | select($words > $max_words) | "\(name) \($n)'"'"'s `\($field)` is \($words) words";
   objects | [(.findings | long("finding"; "file", "problem", "fix")),
-    (.assumptions | long("assumption"; "assumes", "if_wrong")),
-    (.assumptions | arrays | length | select(. > 3) | "it gives \(.) assumptions, and 3 is the most")] | join("; ")' \
+    (.assumptions | long("assumption"; "assumes", "if_wrong"))] | join("; ")' \
   <<<"${OUTPUT:-}" 2>/dev/null || true

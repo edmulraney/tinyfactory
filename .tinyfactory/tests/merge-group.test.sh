@@ -359,6 +359,6 @@ job test | grep -qxF '      contents: read' || fail "expected the test job to re
 ! job test | grep -qE 'secrets\.|github\.token|GH_TOKEN' || fail "expected the test job to be given no token and no secret"
 job test | grep -qF 'cp -R .tinyfactory/scripts "$RUNNER_TEMP/scripts"' || fail "expected the test to run main's copy of the scripts, set aside before a pull request is applied"
 # The job that merges runs nothing of a pull request's: its checkout is main's.
-job merge | grep -A3 -xF '      - uses: actions/checkout@v4' | grep -qxF '          ref: ${{ github.event.repository.default_branch }}' \
+job merge | grep -A3 '^      - uses: actions/checkout@' | grep -qxF '          ref: ${{ github.event.repository.default_branch }}' \
   || fail "expected the merge job to check out main"
 ! job merge | grep -q 'pnpm' || fail "expected the merge job to run no check"

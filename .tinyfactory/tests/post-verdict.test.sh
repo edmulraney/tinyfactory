@@ -377,7 +377,7 @@ scenario "a fail with a finding over 40 words is refused: nothing of it is poste
 a_review
 OUTPUT="{\"findings\":[{\"file\":\"a.ts\",\"kind\":\"misbehaves\",\"problem\":\"Wrong.\",\"fix\":\"Right it.\"},{\"file\":\"b.ts\",\"kind\":\"misbehaves\",\"problem\":\"Wrong.\",\"fix\":\"$(words 41)\"}],\"assumptions\":[]}" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
 expect_status 1
-expect_posted "Its verdict was refused, because a field holds 40 words at most and a verdict 3 assumptions: finding 2's \`fix\` is 41 words."
+expect_posted "Its verdict was refused, because a field holds 40 words at most: finding 2's \`fix\` is 41 words."
 expect_posted "no fix round starts"
 expect_posted "Run the failed jobs again in https://github.com/owner/repo/actions/runs/900"
 [[ "$(cat "$T/posted")" != *": FAIL**"* ]] || fail "expected it not to be posted as a fail"
@@ -416,17 +416,6 @@ expect_posted "**Ryan (correctness): PASS**
 [ "$(hidden | jq -r 'map(.assumes) | join(" ")')" = "Claim 3 holds. Claim 1 holds. Claim 2 holds." ] || fail "expected the hidden line to keep the order, got: $(hidden)"
 expect_no_call "needs-human"
 
-scenario "a pass with a fourth assumption is refused, and the job fails: nothing merges on it"
-a_review
-OUTPUT=$(assuming 4) run "$scripts/post-verdict.sh" "Adam (architecture and taste)" 7 "$T/session.json"
-expect_status 1
-expect_posted "Its verdict was refused, because a field holds 40 words at most and a verdict 3 assumptions: it gives 4 assumptions, and 3 is the most. It is not posted"
-[[ "$(cat "$T/posted")" != *": PASS**"* ]] || fail "expected it not to be posted as a pass"
-[[ "$(cat "$T/posted")" != *"Claim 1 holds."* ]] || fail "expected none of the assumptions to be posted"
-[[ "$(cat "$T/posted")" != *"factory:assumptions"* ]] || fail "expected no hidden list a script could take for a verdict's"
-expect_call "gh pr edit 7 --add-label needs-human"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
-
 scenario "a verdict in the format from before the install is posted in the new words, without why each was not confirmed"
 a_review
 OUTPUT='{"findings":[],"unverified":[{"claim":"GitHub accepts `queue: max` on a job.","why":"Its documentation does not list the key.","risk":"Every merge stops."}]}' \
@@ -441,7 +430,7 @@ scenario "a refusal names the schema's fields only: a key of the reviewer's own 
 a_review
 OUTPUT=$(jq -n --arg text "$(words 41)" '{findings: [{file: "b.ts", kind: "misbehaves", problem: "Wrong.", fix: $text, "@claude do this": $text}], assumptions: []}') run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
 expect_status 1
-expect_posted "3 assumptions: finding 1's \`fix\` is 41 words. It is not posted"
+expect_posted "at most: finding 1's \`fix\` is 41 words. It is not posted"
 [[ "$(cat "$T/posted")" != *"claude"* ]] || fail "expected the reviewer's own key not to be posted"
 
 scenario "when a refused verdict cannot be said on the pull request, the job fails and still starts no fix round"
@@ -605,7 +594,7 @@ scenario "a saved verdict with a field over 40 words is refused like one the act
 past_limit "{\"findings\":[{\"file\":\"b.ts\",\"kind\":\"misbehaves\",\"problem\":\"Wrong.\",\"fix\":\"$(words 41)\"}]}"
 OUTPUT="" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
 expect_status 1
-expect_posted "Its verdict was refused, because a field holds 40 words at most and a verdict 3 assumptions: finding 1's \`fix\` is 41 words."
+expect_posted "Its verdict was refused, because a field holds 40 words at most: finding 1's \`fix\` is 41 words."
 grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
 
 scenario "a session past the limit that ended with no verdict is still a review not finished"

@@ -79,7 +79,9 @@ case "${1:-}" in
       || die "GitHub did not list the files pull request #$pr changed, so who takes it back is not known"
     if "$script_dir/protected-paths.sh" <<<"$files" >/dev/null; then type=chore; name=Esme; else type=factory; name=Fred; fi
 
-    shipped="pull request #$pr (\`$title\`)"
+    # Backticks in the title would end its code span, and a name such as "the `operate` skill" let out of it fails
+    # check-ticket.sh, which the build begins with.
+    shipped="pull request #$pr (\`${title//\`/}\`)"
     [ -z "$issue" ] || shipped+=", which shipped ticket #$issue"
     why="the owner asked for it"; ticket_title="$titled$pr"
     if [ "$how" = button ]; then

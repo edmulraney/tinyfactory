@@ -97,8 +97,9 @@ job claude claude | sed -n '/^    permissions:$/,/^    steps:$/p' | grep -qE '^ 
 
 scenario "the transcript is kept on the run, under the name run-facts.sh asks for, before the retro is started"
 found=$(step claude claude "Keep the transcript on this run")
+grep -qE '^        uses: actions/upload-artifact@' <<<"$found" || fail "expected the step to upload an artifact"
 # shellcheck disable=SC2016
-for field in "        if: always() && steps.session.outputs.execution_file != '' && steps.scrub.outcome == 'success'" '        uses: actions/upload-artifact@v4' \
+for field in "        if: always() && steps.session.outputs.execution_file != '' && steps.scrub.outcome == 'success'" \
   '          name: session-claude-${{ github.run_id }}-${{ github.run_attempt }}' '          path: ${{ steps.session.outputs.execution_file }}'; do
   grep -qxF -- "$field" <<<"$found" || fail "expected the step to hold: $field"
 done

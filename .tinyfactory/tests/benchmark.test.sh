@@ -254,7 +254,17 @@ expect_failure
 expect_output "Pull request #7 does not hold the commit 0123456789012345678901234567890123456789 that .tinyfactory/benchmark/7.json names."
 expect_no_call "claude"
 
-scenario "the commit shares no history with main, as in a clone cut short: stops before any review"
+scenario "from a checkout of a branch's last commit alone, as benchmark.yml run from it makes: fetches main and the history the diff's base needs"
+repo
+echo later > later.txt && git add later.txt && git commit -q -m "later on main" && git push -q origin main HEAD:refs/heads/try
+git clone -q --depth 1 --branch try "file://$T/origin" "$T/shallow"
+cp -R .tinyfactory/benchmark "$T/shallow/.tinyfactory/"
+cd "$T/shallow" || exit 1
+benchmark
+expect_status 0
+expect_call "run \`git diff $base HEAD\`"
+
+scenario "the commit shares no history with main: stops before any review"
 repo
 git checkout -q --orphan apart
 git commit -q --allow-empty -m "apart"
@@ -265,7 +275,6 @@ a_case 12 '{"problem": "A problem", "files": ["a.sh"], "pattern": "a"}'
 benchmark
 expect_failure
 expect_output "shares no history with origin/main here"
-expect_output "Run benchmark.sh in a full clone."
 expect_no_call "claude"
 
 scenario "a case that is not one: no pattern, a pattern jq cannot match, no problem, a short commit, no ticket"

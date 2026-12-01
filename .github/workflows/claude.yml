@@ -30,7 +30,7 @@ jobs:
       pull-requests: write
       actions: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # Main's skills and scripts, never those of the pull request the comment is on (decisions A372f).
           ref: ${{ github.event.repository.default_branch }}
@@ -113,7 +113,7 @@ jobs:
       # This job may not write the sessions branch (decisions A372b), so the retro reads the transcript from this run.
       - name: Keep the transcript on this run
         if: always() && steps.session.outputs.execution_file != '' && steps.scrub.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: session-claude-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ steps.session.outputs.execution_file }}

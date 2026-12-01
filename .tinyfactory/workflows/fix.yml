@@ -36,7 +36,7 @@ jobs:
     outputs:
       runner: ${{ steps.runner.outputs.label }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Choose the owner's runner while its heartbeat is fresh, or GitHub's
         id: runner
         env:
@@ -67,7 +67,7 @@ jobs:
       - name: Give the job a home folder of its own on the owner's runner
         if: runner.environment == 'self-hosted'
         run: mkdir -p "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # Main's copy of the scripts, not the pull request's, and main as it is now: a pull request's base commit lacks
           # a script added since, as #86's and #87's did.
@@ -93,11 +93,16 @@ jobs:
         run: |
           "$RUNNER_TEMP/factory-scripts/fix-round-status.sh" "$HEAD" "$LABEL" working "$NAME"
       # The branch by name: the engineer pushes to it, and keep-work.sh needs to be on it.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: steps.round.outputs.go == 'true'
         with:
           ref: ${{ steps.round.outputs.branch }}
-          fetch-depth: 0
+      # A merge with main needs the commit both began from.
+      - name: Fetch the history of the branch and of main
+        if: steps.round.outputs.go == 'true'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: git fetch --quiet --unshallow origin "$DEFAULT_BRANCH"
       - uses: ./.github/actions/setup
         if: steps.round.outputs.go == 'true'
         with:
@@ -196,7 +201,7 @@ jobs:
           "$RUNNER_TEMP/factory-scripts/scrub-tokens.sh" "${{ steps.agent.outputs.execution_file }}" "$RUNNER_TEMP/cut-short-sessions"
       - name: Keep a second copy of the transcript on this run
         if: always() && steps.agent.outputs.execution_file != '' && steps.scrub.outcome == 'success'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: session-${{ steps.round.outputs.role }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |

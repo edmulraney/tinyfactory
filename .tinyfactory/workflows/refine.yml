@@ -40,7 +40,7 @@ jobs:
       issues: write     # to tell the idea that a run failed
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       # The event's word is no proof that an account may write, so GitHub is asked before anything is done.
       - name: Stop unless the account that started this run may write to the repository

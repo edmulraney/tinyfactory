@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests a group of pull requests with main, as the test job of merge-group.yml, and writes which may merge.
-# Usage: test-group.sh <result-file> <pr>:<head>...   (from a checkout of main with its history; needs no token)
+# Usage: test-group.sh <result-file> <pr>:<head>...   (from a checkout of main; needs no token)
 #        Writes JSON: `main`, the commit tested with; `tree`, the git tree that passed; and `pulls`, each with its
 #        `number`, `head` and `result`: `passed`, or `conflict` or `failed` with a `detail` for its engineer.
 #        A pull request that fails is a result and exits 0; exit 1 says that the test itself could not be made.
@@ -24,7 +24,10 @@ trap 'rm -f "$log"' EXIT
 group=""
 for pull in "$@"; do
   pr="${pull%%:*}"; head="${pull#*:}"
-  git fetch --quiet origin "refs/pull/$pr/head" \
+  # A squashed merge needs the commit both began from, and the checkout holds main's last commit alone.
+  whole=()
+  [ "$(git rev-parse --is-shallow-repository)" = false ] || whole=(--unshallow)
+  git fetch --quiet ${whole[@]+"${whole[@]}"} origin "refs/pull/$pr/head" \
     || die "The commits of pull request #$pr could not be fetched, so the group was not tested."
   # A push since it was added: the new commit is checked, and added when it passes.
   if [ "$(git rev-parse FETCH_HEAD)" != "$head" ]; then
