@@ -1,0 +1,65 @@
+{
+  "pr": 882,
+  "issue": 881,
+  "facts": {
+    "pr": 882,
+    "issue": 881,
+    "title": "feat: Benchmark one reviewer alone",
+    "branch": "feat/881-benchmark-one-reviewer",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T13:52:32Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 2.85,
+    "turns": 46
+  },
+  "lesson": {
+    "summary": "Raise the `factory` line of `.tinyfactory/budget.txt` from 60 to 75 Actions minutes. #882 is the fourth clean factory pull request in a day to start a retro that found nothing. Its build took only 19 minutes, and CI, the reviews and the merge used the other 50 of its 69 minutes.",
+    "title": "Raise the factory ticket's Actions budget to 75 minutes",
+    "cause": "process",
+    "detail": "The only friction was the budget. #882 merged with 0 fix rounds and 0 owner rounds, and both reviewers passed it on their first run. It used $2.85 of Claude usage against a $12.00 budget, and 69 Actions minutes in 7 runs against 60. Fred's build was efficient: 33 turns and 1081 s, with his draft review and his proof that each test fails without the change included. That is the shortest build of the four clean pull requests that went over. The other runs took about 50 billed minutes: CI, the two reviewers (309 s), the merge of main and the merge queue. The non-build share was 36 to 40 minutes on #858, #875 and #871. A normal factory pull request therefore goes over 60 whenever its build passes about 20 minutes, and clean builds take 10 to 33. The retro of #871 kept the line at 60 to keep the retros of #832 (74 minutes) and #876 (71 minutes). Both faults now have their own change: CLAUDE.md sends a hand build through factory-engineer from step 2, and #878 is open for duplicate retro proposals. At 75, all four no-finding retros would not have started.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/882",
+      "https://github.com/edmulraney/tinyfactory/issues/881",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46656383521",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46659706765",
+      "https://github.com/edmulraney/tinyfactory/issues/878"
+    ],
+    "change": {
+      "kind": "check",
+      "target": ".tinyfactory/budget.txt",
+      "proposal": "Change the line `factory 60 12` to `factory 75 12`. The standard fix for an alert that fires on normal work is to set its threshold above the normal range. Four clean factory pull requests in a row went over at 67 to 70 minutes, because CI, the reviews and the merge take 36 to 50 of them. The two pull requests the 60-minute line caught with real faults, #832 and #876, already have their changes in CLAUDE.md and #878. This is a limit, so the owner approves it (owner-decides.sh). The trigger still starts a retro for any factory pull request over 75 minutes.",
+      "removes": "The 60-minute Actions budget for a `factory` ticket, which starts a retro for a clean pull request whose build takes more than about 20 minutes."
+    },
+    "cost": {
+      "amount": "9 Actions minutes over the 60-minute factory budget (69 in 7 runs). There was no fix round, no owner round and no lost session. The over-budget trigger started this retro, which finds nothing to fix in the build. It is the fourth such retro in a day, after #858 (70 minutes), #875 (67) and #871 (69).",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "At 75 minutes, no retro would have started for #882 (69 minutes) or for #858 (70), #875 (67) and #871 (69). That is four retro sessions in a day that found nothing to change.",
+    "repeats": [
+      "20261201T040444Z-lesson-run46572822994.json",
+      "20261201T115428Z-lesson-run46640593778.json",
+      "20261201T121440Z-lesson-run46643629813.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
