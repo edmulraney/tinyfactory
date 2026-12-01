@@ -27,18 +27,18 @@ install_factory_files() {
     from="$factory_root"
     case "$path" in apps/*) [ -e "$factory_root/$path" ] || from="$templates" ;; esac
     if [ ! -e "$from/$path" ]; then
-      # A listed folder under factory/ may hold nothing yet, and git keeps no empty folder:
-      # factory/free-tier before the first ticket adds an entry. A mistyped path there is still
+      # A listed folder under .tinyfactory/ may hold nothing yet, and git keeps no empty folder:
+      # .tinyfactory/free-tier before the first ticket adds an entry. A mistyped path there is still
       # caught, because the file it meant is then one check-inventory.sh finds no owner for.
-      # That check reads nothing outside factory/, so any other path that names nothing stops
+      # That check reads nothing outside .tinyfactory/, so any other path that names nothing stops
       # the scaffold here: skipped, the new project would be built without the file.
-      case "$path" in factory/*) continue ;; esac
+      case "$path" in .tinyfactory/*) continue ;; esac
       echo "scaffold: manifest.txt lists '$path', which is not in $from. Correct or remove the line." >&2
       exit 1
     fi
     (cd "$from" && find "$path" -type f 2>/dev/null) | while IFS= read -r file; do
       # It proves the package tinyfactory publishes, which no project does.
-      [ "$file" != factory/workflows/scaffold.yml ] || continue
+      [ "$file" != .tinyfactory/workflows/scaffold.yml ] || continue
       if [ "$mode" = overwrite ] || [ ! -e "$file" ]; then
         mkdir -p "$(dirname "$file")"
         cp "$from/$file" "$file"
@@ -50,7 +50,7 @@ install_factory_files() {
   # project starts with the two folders matching, which its lint checks (check-inventory.sh).
   # Afterwards only install-workflows.yml changes them, once a change to a source merges.
   mkdir -p .github/workflows
-  for file in factory/workflows/*; do
+  for file in .tinyfactory/workflows/*; do
     if [ "$mode" = overwrite ] || [ ! -e ".github/workflows/$(basename "$file")" ]; then
       cp "$file" ".github/workflows/$(basename "$file")"
     fi
@@ -75,7 +75,7 @@ if [ ! -d apps/web ]; then
   # The three folders after apps/* hold nothing to build or install: each is a package, by the
   # package.json the manifest gives it, so that Vercel builds nothing for a change inside one.
   {
-    printf 'packages:\n  - apps/*\n  - factory\n  - .claude\n  - .github\n'
+    printf 'packages:\n  - apps/*\n  - .tinyfactory\n  - .claude\n  - .github\n'
     if [ -f apps/web/pnpm-workspace.yaml ]; then echo; cat apps/web/pnpm-workspace.yaml; fi
   } > pnpm-workspace.yaml
   # The starter page is replaced by the factory's seed page, which uses the design tokens.
@@ -131,11 +131,11 @@ if [ ! -f package.json ]; then
   "scripts": {
     "dev": "pnpm --filter web dev",
     "build": "pnpm -r build",
-    "lint": "factory/scripts/check-inventory.sh && factory/scripts/check-decisions.sh && factory/scripts/check-free-tier.sh && factory/scripts/check-citations.sh && factory/scripts/check-rule-files.sh && factory/scripts/check-reference-feature.sh && factory/scripts/readme.sh > /dev/null && factory/scripts/check-factory.sh && factory/scripts/check-action-pins.sh && pnpm -r lint",
+    "lint": ".tinyfactory/scripts/lint.sh && pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "test": "factory/scripts/test-factory.sh && pnpm -r test",
+    "test": ".tinyfactory/scripts/test-factory.sh && pnpm -r test",
     "test:e2e": "pnpm --filter web test:e2e",
-    "runner": "factory/scripts/runner.sh"
+    "runner": ".tinyfactory/scripts/runner.sh"
   }
 }
 JSON

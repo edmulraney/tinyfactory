@@ -32,4 +32,4 @@ jobs:
           EFFORT: ${{ inputs.effort }}
         run: |
           set -euo pipefail
-          factory/scripts/benchmark.sh "$MODEL" "$EFFORT" | tee -a "$GITHUB_STEP_SUMMARY"
+          .tinyfactory/scripts/benchmark.sh "$MODEL" "$EFFORT" | tee -a "$GITHUB_STEP_SUMMARY"

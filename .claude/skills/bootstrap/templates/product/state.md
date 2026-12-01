@@ -8,8 +8,8 @@ The number of accounts in production's database. It is never written here: a wor
 
 ## What is scarce
 
-- **GitHub Actions minutes.** The factory runs on GitHub's free plan (`factory/free-tier.md`).
-- **The owner's attention.** A person is asked only for what is theirs (`factory/README.md`, principle 11).
+- **GitHub Actions minutes.** The factory runs on GitHub's free plan (`.tinyfactory/free-tier.md`).
+- **The owner's attention.** A person is asked only for what is theirs (`.tinyfactory/README.md`, principle 11).
 
 ## What it needs next
 

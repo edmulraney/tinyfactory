@@ -3,7 +3,7 @@
 name: probe-time-limit
 
 on:
-  # The installer's push starts it, so a new or changed probe is measured with nobody asked to (decisions A460b).
+  # The installer's push starts it, so a new or changed probe is measured with nobody asked to.
   push:
     branches: [main]
     paths: ['.github/workflows/probe-time-limit.yml']
@@ -20,7 +20,7 @@ jobs:
         run: sleep 300
       - name: Run when no step before it failed or was stopped
         run: echo "a step with no condition ran after the time limit"
-      # The step the factory's jobs hold, to the letter but for its limit (decisions A434b); start-retro.test.sh compares them.
+      # The step the factory's jobs hold, to the letter but for its limit; start-retro.test.sh compares them.
       - name: Tell whether this job stopped at its time limit
         id: limit
         if: cancelled()
@@ -35,7 +35,7 @@ jobs:
             exit 1
           }
           # The last minute counts as the limit: GitHub's clock and the runner's can differ by seconds.
-          # jq reads the time (decisions H632b).
+          # jq reads the time.
           minutes=$(jq -rn --arg started "$started" '(now - ($started | fromdate)) / 60 | floor + 1')
           echo "this job ran into minute $minutes of $LIMIT_MINUTES"
           [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"

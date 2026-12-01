@@ -2,7 +2,7 @@
 name: fix
 
 on:
-  # A workflow of its own: a run started this way always uses this file as main has it (decisions A89a).
+  # A workflow of its own: a run started this way always uses this file as main has it.
   workflow_dispatch:
     inputs:
       pr:
@@ -14,17 +14,17 @@ concurrency:
 
 env:
   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's
-  # first step writes MODEL, the one its agents run on (decisions A504a, A663a).
+  # first step writes MODEL, the one its agents run on.
   AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}
   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
   PR: ${{ inputs.pr }}
   OWNER: ${{ github.repository_owner }}
-  # No background commands in a session with nobody in it (decisions A69f). The hook answers a write to a skill file (decisions A475b, A695a).
+  # No background commands in a session with nobody in it. The hook answers a write to a skill file (decisions A475b).
   AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"},"hooks":{"PermissionRequest":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\" --owner-review \"$RUNNER_TEMP/owner-review.txt\""}]}]}}'
 
 jobs:
   # Runs as `fix` does, and only in a private repository with AGENT_RUNNER set, so a project with no runner pays no
-  # minute for it (decisions A755b).
+  # minute for it.
   choose-runner:
     if: github.event.repository.private && vars.AGENT_RUNNER
     runs-on: ubuntu-latest
@@ -41,23 +41,23 @@ jobs:
           AGENT_RUNNER: ${{ vars.AGENT_RUNNER }}
           AGENT_RUNNER_SEEN: ${{ vars.AGENT_RUNNER_SEEN }}
         # Inside echo, so that a failure leaves the label empty, which is GitHub's runner.
-        run: echo "label=$(factory/scripts/agent-runner.sh)" >> "$GITHUB_OUTPUT"
+        run: echo "label=$(.tinyfactory/scripts/agent-runner.sh)" >> "$GITHUB_OUTPUT"
 
   fix:
     needs: choose-runner
     # With no status function a skipped or failed choose-runner would skip this job.
     if: ${{ !cancelled() }}
-    # The owner's runner while it runs, or when GitHub refused choose-runner, and never in a public repository
-    # (decisions A426a, A744c, A755a, A789a).
+    # The owner's runner while it runs, or when GitHub refused choose-runner, and never in a public repository, where a
+    # stranger's pull request could run on it (decisions A755a, A789a).
     runs-on: ${{ needs.choose-runner.outputs.runner || (needs.choose-runner.result == 'failure' && github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 60
     permissions:
       contents: write
       pull-requests: write
       issues: write
-      # To read the failed jobs' logs, and to start the retro when no round is left or this job failed (decisions A89h, A20).
+      # To read the failed jobs' logs, and to start the retro when no round is left or this job failed.
       actions: write
-      # To show the round in the pull request's checks (decisions A124d).
+      # To show the round in the pull request's checks.
       statuses: write
       id-token: write
     steps:
@@ -67,18 +67,18 @@ jobs:
         run: mkdir -p "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
-          # Main's copy of the scripts, not the pull request's, and main as it is now (decisions A29).
+          # Main's copy of the scripts, not the pull request's, and main as it is now.
           ref: ${{ github.event.repository.default_branch }}
       # The scripts run as main has them, not as the pull request or the engineer left them.
       - name: Set the scripts aside as they are on main
-        run: cp -R factory/scripts "$RUNNER_TEMP/factory-scripts"
+        run: cp -R .tinyfactory/scripts "$RUNNER_TEMP/factory-scripts"
       - name: Is there a round to run, and who built the pull request?
         id: round
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           "$RUNNER_TEMP/factory-scripts/begin-fix-round.sh" "$PR" "$RUNNER_TEMP/failed-checks.txt" "$OWNER" "$RUNNER_TEMP/owner-review.txt"
-      # A status that could not be set does not stop the round (decisions A124e).
+      # A status that could not be set does not stop the round.
       - name: Show in the pull request's checks that the round is running
         if: steps.round.outputs.go == 'true'
         continue-on-error: true
@@ -111,12 +111,12 @@ jobs:
         uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # The session's token reads the runs' jobs, timings and logs, which it otherwise may not (decisions A259).
+          # The session's token reads the runs' jobs, timings and logs, which it otherwise may not.
           additional_permissions: |
             actions: read
           # start-fix-round.sh starts this with the workflow's own token, so the actor is a bot.
           allowed_bots: "*"
-          # begin-fix-round.sh lets this run only on a pull request the factory opened (decisions M4, M13, A89f).
+          # begin-fix-round.sh lets this run only on a pull request the factory opened (decisions M4).
           restrict_untrusted_prs: "false"
           settings: ${{ env.AGENT_SETTINGS }}
           prompt: |
@@ -125,7 +125,7 @@ jobs:
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200
             --allowedTools "${{ steps.round.outputs.tools }}"
-      # Nothing pushed: continued twice at most, with a wait first when the model's API failed (decisions A69a, A69b).
+      # Nothing pushed: continued twice at most, with a wait first when the model's API failed.
       - name: Was the session cut short? First look
         id: cut1
         if: steps.round.outputs.go == 'true'
@@ -151,7 +151,7 @@ jobs:
             --resume ${{ steps.cut1.outputs.session }}
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200
             --allowedTools "${{ steps.round.outputs.tools }}"
-      # `again`: an engineer told once that nothing was pushed is not asked a second time (decisions A69g).
+      # `again`: an engineer told once that nothing was pushed is not asked a second time.
       - name: Was the session cut short again? Second and last look
         id: cut2
         if: steps.cut1.outputs.continue == 'true'
@@ -178,7 +178,7 @@ jobs:
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200
             --allowedTools "${{ steps.round.outputs.tools }}"
       # Every run of the action writes the same file, so only the last session that began names it: one the time
-      # limit killed names none, and its session file is saved, not the earlier result again (decisions A418b).
+      # limit killed names none, and its session file is saved, not the earlier result again.
       - name: Save the session transcript
         if: always() && steps.round.outputs.go == 'true'
         env:
@@ -200,7 +200,7 @@ jobs:
             ${{ steps.agent.outputs.execution_file }}
             ${{ runner.temp }}/cut-short-sessions
           retention-days: 90
-      # Counted after the engineer, and only when a session ran (decisions A89c, A89d, A48a, A48d, A124g).
+      # Counted after the engineer, and only when a session ran.
       - name: Count the round, or fail if the engineer's session never began
         id: record
         if: always() && steps.round.outputs.go == 'true'
@@ -209,17 +209,17 @@ jobs:
           FILE: ${{ steps.resume2.outputs.execution_file || steps.resume1.outputs.execution_file || steps.agent.outputs.execution_file }}
         run: |
           "$RUNNER_TEMP/factory-scripts/record-fix-round.sh" "$PR" "$FILE" "${{ steps.round.outputs.counted }}" "${{ steps.round.outputs.head }}" "${{ steps.round.outputs.review }}"
-      # A round that pushed nothing starts no checks, so nobody would be told (decisions A69d, A20, A48c).
+      # A round that pushed nothing starts no checks, so nobody would be told.
       - name: Keep the work and ask for a person if the round pushed nothing
         if: always() && steps.record.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
-          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}   # lets start-waiting.sh read the order of the board (decisions T335a)
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}   # lets start-waiting.sh read the order of the board
           BEFORE: ${{ steps.round.outputs.head }}
           FILE: ${{ steps.resume2.outputs.execution_file || steps.resume1.outputs.execution_file || steps.agent.outputs.execution_file }}
         run: |
           "$RUNNER_TEMP/factory-scripts/flag-unfinished.sh" fix "$PR" "$FILE" "$BEFORE" "${{ steps.round.outputs.counted }}"
-      # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit (decisions A434b).
+      # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
       - name: Tell whether this job stopped at its time limit
         id: limit
         if: cancelled()
@@ -234,11 +234,11 @@ jobs:
             exit 1
           }
           # The last minute counts as the limit: GitHub's clock and the runner's can differ by seconds.
-          # jq reads the time (decisions H632b).
+          # jq reads the time.
           minutes=$(jq -rn --arg started "$started" '(now - ($started | fromdate)) / 60 | floor + 1')
           echo "this job ran into minute $minutes of $LIMIT_MINUTES"
           [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"
-      # A failed job starts the retro of its own run (decisions A20, A434a, A434b). Asked three times: GitHub may be what failed.
+      # A failed job starts the retro of its own run. Asked three times: GitHub may be what failed.
       - name: Start a retro when this job failed
         if: failure() || (cancelled() && steps.limit.outputs.reached == 'true')
         env:
@@ -250,7 +250,7 @@ jobs:
             sleep 20
           done
           exit 1
-      # Last, to tell how the job stands, on the commit the round began with; it cannot fail the job (decisions A124e).
+      # Last, to tell how the job stands, on the commit the round began with; it cannot fail the job.
       - name: Show in the pull request's checks how the round ended
         if: always() && steps.round.outputs.go == 'true'
         continue-on-error: true

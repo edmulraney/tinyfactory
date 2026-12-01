@@ -9,7 +9,7 @@ export const test = base.extend<{ screenChecks: void }>({
       await use();
       if (!page.url().startsWith("http")) return; // the test never opened a page
       // Playwright screenshots every test, a blank page included. This marks the ones
-      // factory/scripts/post-screenshots.sh shows on the pull request.
+      // .tinyfactory/scripts/post-screenshots.sh shows on the pull request.
       testInfo.annotations.push({ type: "opened-a-page" });
       if (testInfo.status !== testInfo.expectedStatus) return; // already failing for another reason
       const { scrollWidth, clientWidth } = await page.evaluate(() => ({

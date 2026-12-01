@@ -1,4 +1,4 @@
-# Proves on Linux that the package `npx tinyfactory` runs can still set up a project (decisions W501).
+# Proves on Linux that the package `npx tinyfactory` runs can still set up a project.
 name: scaffold
 
 on:
@@ -55,8 +55,8 @@ jobs:
       - name: Run the factory's own tests in the new project
         run: |
           cd demo
-          factory/scripts/test-factory.sh
-      # The scaffold proves an app with no accounts: sign-in.sh adds the account module later (decisions S719b).
+          .tinyfactory/scripts/test-factory.sh
+      # The scaffold proves an app with no accounts: sign-in.sh adds the account module later.
       - name: Prove the account module in the new project
         run: |
           cd demo
@@ -68,6 +68,6 @@ jobs:
           fi
           [ -f apps/web/src/domain/account/index.test.ts ]
           pnpm lint && pnpm typecheck && pnpm -r test && pnpm build
-          # With no Neon Auth the proxy redirects each request it runs on, and its empty matcher must run it on none (decisions S719f).
+          # With no Neon Auth the proxy redirects each request it runs on, and its empty matcher must run it on none.
           pnpm --filter web exec next start &
           [ "$(curl -sS --retry 10 --retry-connrefused -o /dev/null -w '%{http_code}' http://localhost:3000/)" = 200 ]

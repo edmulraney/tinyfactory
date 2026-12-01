@@ -1,0 +1,1 @@
+| The factory's delivery, week by week | `metrics.md` on the `sessions` branch, written each Friday by `.tinyfactory/scripts/metrics.sh`: nine measures, each a chart and a table, then the product's usage beside the tickets deployed |

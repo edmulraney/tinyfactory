@@ -10,13 +10,13 @@ concurrency:
 
 env:
   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's
-  # first step writes MODEL, the one its agents run on (decisions A504a, A663a).
+  # first step writes MODEL, the one its agents run on.
   AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}
   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
   PR: ${{ github.event.pull_request.number }}
-  # No background commands in a session with nobody in it (decisions A69f).
+  # No background commands in a session with nobody in it.
   AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'
-  # Deletes the people a preview's database branch copied from production's (decisions M660a, M660b).
+  # Deletes the people a preview's database branch copied from production's.
   DELETE_PEOPLE: |
     do $$
     declare
@@ -37,7 +37,7 @@ env:
 
 jobs:
   checks:
-    # A draft skips each job that needs no other, and the rest with them (decisions A50c).
+    # A draft skips each job that needs no other, and the rest with them.
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -47,7 +47,7 @@ jobs:
       issues: read
     steps:
       # Before any checkout, and in no script, which an agent can change (decisions M15). Before the next step, which then sets
-      # the sign-in link on the branch it resets as on a new one (decisions M665a).
+      # the sign-in link on the branch it resets as on a new one.
       - name: Reset this preview's database branch from production's when it has had a migration this commit lacks
         if: vars.NEON_PROJECT_ID != ''
         # Housekeeping must not fail a pull request's checks.
@@ -114,15 +114,15 @@ jobs:
             echo "preview/$BRANCH has had no migration this commit lacks"
             exit 0
           fi
-          # A reset keeps the branch's address, so a build that has not migrated yet migrates the reset branch (decisions M665a).
-          # One that already has is not built again (decisions M665b).
+          # A reset keeps the branch's address, so a build that has not migrated yet migrates the reset branch.
+          # One that already has is not built again.
           curl -fsS -X POST -H "Authorization: Bearer $NEON_API_KEY" -H "Content-Type: application/json" \
             -d "{\"source_branch_id\": \"$production\"}" "$api/branches/$preview/restore" >/dev/null
-          # The reset copied production's people back (decisions M660a).
+          # The reset copied production's people back.
           address=$(uri "$preview")
           psql "$address" -X -q -v ON_ERROR_STOP=1 -c "$DELETE_PEOPLE"
           echo "reset preview/$BRANCH from production's branch, without its people: it had${stale%;}. A preview of ${HEAD_SHA:0:7} built before the reset fails or lacks the migration; the next build of the app applies it."
-      # Before any checkout and in no script, as the step above (decisions M15, M342). People sign in by an emailed
+      # Before any checkout and in no script, as the step above (decisions M15). People sign in by an emailed
       # link (S342a), and a preview's branch keeps the settings production had when it was made.
       - name: Switch the emailed sign-in link on for production's database branch and this preview's
         if: vars.NEON_PROJECT_ID != ''
@@ -139,7 +139,7 @@ jobs:
           jq -r --arg name "preview/$BRANCH" '.branches[] | select(.default or .name == $name) | [.id, .name] | @tsv' <<<"$branches" \
             | while IFS=$'\t' read -r id name; do
                 settings=$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" "$api/$id/auth/plugins")
-                # Passwords stay as they are: an app that still signs people in by one would lock them out (M342).
+                # Passwords stay as they are: an app that still signs people in by one would lock them out.
                 if [ "$(jq -r '.magic_link.enabled' <<<"$settings")" = true ]; then
                   echo "$name already sends a sign-in link"
                 else
@@ -147,7 +147,7 @@ jobs:
                   echo "$name now sends a sign-in link"
                 fi
               done
-      # Two deep: the parents of GitHub's merge commit, which checks-needed.sh compares (decisions H268d).
+      # Two deep: the parents of GitHub's merge commit, which checks-needed.sh compares.
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
@@ -157,12 +157,12 @@ jobs:
           TITLE: ${{ github.event.pull_request.title }}
           BRANCH: ${{ github.head_ref }}
           GH_TOKEN: ${{ github.token }}
-        run: factory/scripts/check-pr-conventions.sh "$TITLE" "$BRANCH" "$PR"
-      # It never fails: checks-needed.sh answers `true` when unsure, and only a plain `false` skips a check (decisions H268a, H268c).
+        run: .tinyfactory/scripts/check-pr-conventions.sh "$TITLE" "$BRANCH" "$PR"
+      # It never fails: checks-needed.sh answers `true` when unsure, and only a plain `false` skips a check.
       - name: Which checks can this change affect?
         id: needed
-        run: factory/scripts/checks-needed.sh HEAD^1 >> "$GITHUB_OUTPUT"
-      # check-action-pins.sh runs zizmor, which asks GitHub where each pinned commit comes from (decisions S676a, S676b).
+        run: .tinyfactory/scripts/checks-needed.sh HEAD^1 >> "$GITHUB_OUTPUT"
+      # check-action-pins.sh runs zizmor, which asks GitHub where each pinned commit comes from.
       - name: Install zizmor
         run: pipx install zizmor==1.33.1
       - run: pnpm lint
@@ -171,7 +171,7 @@ jobs:
       - if: steps.needed.outputs.app != 'false'
         run: pnpm typecheck
       - if: steps.needed.outputs.factory != 'false'
-        run: factory/scripts/test-factory.sh HEAD^1
+        run: .tinyfactory/scripts/test-factory.sh HEAD^1
       - if: steps.needed.outputs.app != 'false'
         run: pnpm -r test
       - if: steps.needed.outputs.app != 'false'
@@ -180,11 +180,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          issue=$(factory/scripts/linked-issue.sh "$PR")
+          issue=$(.tinyfactory/scripts/linked-issue.sh "$PR")
           if [ -n "$issue" ]; then
-            factory/scripts/check-acceptance.sh "$issue"
-            # Any ticket that is not research passes (decisions T33c to T33e).
-            factory/scripts/check-research.sh "$issue" "$PR"
+            .tinyfactory/scripts/check-acceptance.sh "$issue"
+            # Any ticket that is not research passes.
+            .tinyfactory/scripts/check-research.sh "$issue" "$PR"
           else
             echo "This pull request closes no issue; nothing to check."
           fi
@@ -196,7 +196,7 @@ jobs:
           [ -n "$main" ]
           echo "$main" > "$RUNNER_TEMP/tested-with-main"
           echo "sha=$main" >> "$GITHUB_OUTPUT"
-      # Last, so that the record exists only when everything above passed (decisions M19).
+      # Last, so that the record exists only when everything above passed.
       - name: Upload the record of which main this passed with
         uses: actions/upload-artifact@v4
         with:
@@ -206,7 +206,7 @@ jobs:
           overwrite: true   # a job run again with the same main records the same name
 
   e2e:
-    # It needs no job, so that the reviews need not wait for `checks` (decisions A2, M75a); a draft skips it (A50c).
+    # It needs no job, so that the reviews need not wait for `checks`; a draft skips it.
     if: github.event.pull_request.draft == false
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -215,11 +215,11 @@ jobs:
       pull-requests: write
       statuses: read
     outputs:
-      run: ${{ steps.needed.outputs.run }}   # `false` when no app code changed (decisions M75a)
-      review: ${{ steps.reviewable.outputs.review }}   # `false` for a build's empty first commit alone (decisions A266a)
+      run: ${{ steps.needed.outputs.run }}   # `false` when no app code changed
+      review: ${{ steps.reviewable.outputs.review }}   # `false` for a build's empty first commit alone
       users: ${{ steps.users.outputs.count }}   # the accounts in production's database, or nothing when they could not be counted
-      attempt: ${{ github.run_attempt }}   # the attempt whose tests these are, which names their artifact (decisions P703)
-      runner: ${{ steps.runner.outputs.label }}   # the runner `review` runs on, or nothing for GitHub's (decisions A755b)
+      attempt: ${{ github.run_attempt }}   # the attempt whose tests these are, which names their artifact
+      runner: ${{ steps.runner.outputs.label }}   # the runner `review` runs on, or nothing for GitHub's
     steps:
       # The review's heartbeat is aged as this job starts, not after its tests, and before the pull request's code
       # runs (decisions A755d).
@@ -228,7 +228,7 @@ jobs:
         if: github.event.repository.private && vars.AGENT_RUNNER
         run: echo "time=$(date +%s)" >> "$GITHUB_OUTPUT"
       # Before any checkout and in no script, as the steps of `checks` that hold the key (decisions M15). Adam judges
-      # scale by the number. Here and not in `review`, which may run on the owner's machine (decisions M605a).
+      # scale by the number. Here and not in `review`, which may run on the owner's machine.
       - name: Count the people with an account in production's database
         id: users
         if: vars.NEON_PROJECT_ID != ''
@@ -252,7 +252,7 @@ jobs:
           [[ "$count" =~ ^[0-9]+$ ]]
           echo "count=$count" >> "$GITHUB_OUTPUT"
       # Before any checkout and in no script, as the step above (decisions M15). After Vercel's build, and a failure
-      # fails the job (decisions M660a, M660c).
+      # fails the job.
       - name: Delete the people production holds from this preview's database branch
         if: vars.NEON_PROJECT_ID != ''
         env:
@@ -265,8 +265,8 @@ jobs:
           # A failure inside $(…) or a pipe stops the step too, so an unread answer never reads as "no branch".
           shopt -s inherit_errexit
           set -o pipefail
-          # Vercel's newest status on the commit, as wait-for-preview.sh reads it. A commit it skips is `success` too
-          # (decisions M33), and a build that failed may still have made the branch.
+          # Vercel's newest status on the commit, as wait-for-preview.sh reads it. A commit it skips is `success` too,
+          # and a build that failed may still have made the branch.
           state=none
           for _ in $(seq 1 60); do   # up to 10 minutes, as wait-for-preview.sh waits
             state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses" \
@@ -301,32 +301,32 @@ jobs:
           fi
       - uses: actions/checkout@v4
         with:
-          # The commit Vercel built the preview from, not GitHub's merge with main (decisions M442).
+          # The commit Vercel built the preview from, not GitHub's merge with main.
           ref: ${{ github.event.pull_request.head.sha }}
-      # It never fails: needs-e2e.sh answers `true` when unsure, and only a plain `false` ends the job here (decisions M75b).
+      # It never fails: needs-e2e.sh answers `true` when unsure, and only a plain `false` ends the job here.
       - name: Do the end-to-end tests need to run?
         id: needed
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: factory/scripts/needs-e2e.sh "$PR" >> "$GITHUB_OUTPUT"
-      # It never fails: needs-review.sh answers `true` when unsure (decisions A266b).
+        run: .tinyfactory/scripts/needs-e2e.sh "$PR" >> "$GITHUB_OUTPUT"
+      # It never fails: needs-review.sh answers `true` when unsure.
       - name: Is this commit worth a review?
         id: reviewable
         env:
           GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.base_ref }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: factory/scripts/needs-review.sh "$BASE" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
-      # Saying so must not fail the job, which the reviews wait for (decisions M75d).
+        run: .tinyfactory/scripts/needs-review.sh "$BASE" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+      # Saying so must not fail the job, which the reviews wait for.
       - name: Say that the end-to-end tests were skipped
         if: steps.needed.outputs.run == 'false'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          REASON: ${{ steps.needed.outputs.reason }}   # the sentence needs-e2e.sh printed (decisions M608)
-        run: gh pr comment "$PR" --body "End-to-end tests were skipped for $HEAD_SHA. $REASON factory/scripts/needs-e2e.sh decides this."
+          REASON: ${{ steps.needed.outputs.reason }}   # the sentence needs-e2e.sh printed
+        run: gh pr comment "$PR" --body "End-to-end tests were skipped for $HEAD_SHA. $REASON .tinyfactory/scripts/needs-e2e.sh decides this."
       - uses: ./.github/actions/setup
         if: steps.needed.outputs.run != 'false'
         with:
@@ -339,7 +339,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         # Assigned on a line of its own: inside `echo "url=$(…)"` a failed wait was lost and the step passed (#92).
         run: |
-          url=$(factory/scripts/wait-for-preview.sh "$PR" "$HEAD_SHA")
+          url=$(.tinyfactory/scripts/wait-for-preview.sh "$PR" "$HEAD_SHA")
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Playwright against the preview
         id: playwright
@@ -347,7 +347,7 @@ jobs:
         env:
           BASE_URL: ${{ steps.preview.outputs.url }}
           VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        # Every test, four files at a time (decisions M640a, M640b).
+        # Every test, four files at a time.
         run: pnpm test:e2e --workers=4
       # The artifact holds no copy of the bypass secret (decisions S668b).
       - name: Take the bypass secret out of the test results
@@ -355,7 +355,7 @@ jobs:
         if: always()
         env:
           SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
-        run: factory/scripts/redact-secret.sh apps/web/test-results
+        run: .tinyfactory/scripts/redact-secret.sh apps/web/test-results
       - name: Upload screenshots and the test results
         id: proof
         if: always() && steps.redacted.outcome == 'success'
@@ -374,12 +374,12 @@ jobs:
           PROOF: ${{ steps.proof.outputs.artifact-url }}
           PASSED: ${{ steps.playwright.outcome == 'success' }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        # needs-e2e.sh reads the commit a "passed" comment names (decisions M672c).
+        # needs-e2e.sh reads the commit a "passed" comment names.
         run: |
           if [ "$PASSED" = true ]; then said="passed for $HEAD_SHA"; else said="ran"; fi
           gh pr comment "$PR" --body "End-to-end tests $said against $PREVIEW. Screenshots and test results - $PROOF"
       # It runs only when every step before it passed, as `review` does. The pull request's code has run, so `review`
-      # trusts the label only when it is the variable's (decisions M672a).
+      # trusts the label only when it is the variable's.
       - name: Choose the owner's runner while its heartbeat is fresh, or GitHub's
         id: runner
         if: github.event.repository.private && vars.AGENT_RUNNER
@@ -388,10 +388,10 @@ jobs:
           AGENT_RUNNER_SEEN: ${{ vars.AGENT_RUNNER_SEEN }}
           STARTED: ${{ steps.started.outputs.time }}
         # Inside echo, so that a failure leaves the label empty, which is GitHub's runner.
-        run: echo "label=$(factory/scripts/agent-runner.sh "$STARTED")" >> "$GITHUB_OUTPUT"
+        run: echo "label=$(.tinyfactory/scripts/agent-runner.sh "$STARTED")" >> "$GITHUB_OUTPUT"
 
   delete-preview:
-    # In a job of its own and with no checkout: `e2e` has run the pull request's code by then (decisions M15, M672a).
+    # In a job of its own and with no checkout: `e2e` has run the pull request's code by then (decisions M15).
     needs: e2e
     # No status function, so only once the tests ran and passed.
     if: needs.e2e.outputs.run == 'true' && vars.NEON_PROJECT_ID != ''
@@ -401,7 +401,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Delete this preview's database branch once its end-to-end tests have run
-        # Housekeeping must not fail a pull request's checks; flag-idle.yml deletes what this leaves (decisions M672b).
+        # Housekeeping must not fail a pull request's checks; flag-idle.yml deletes what this leaves.
         continue-on-error: true
         env:
           NEON_API_KEY: ${{ secrets.NEON_API_KEY }}
@@ -413,7 +413,7 @@ jobs:
           # A failure inside $(…) or a pipe stops the step too, so an unread answer never reads as "no branch".
           shopt -s inherit_errexit
           set -o pipefail
-          # A newer push's build uses the branch, and that push's own run deletes it (decisions M672a).
+          # A newer push's build uses the branch, and that push's own run deletes it.
           head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)
           if [ "$head" != "$HEAD_SHA" ]; then
             echo "kept preview/$BRANCH: ${head:0:7} was pushed after ${HEAD_SHA:0:7}, and its run deletes the branch"
@@ -430,21 +430,22 @@ jobs:
           echo "deleted preview/$BRANCH: its end-to-end tests have run, and the next build of the app makes it again"
 
   review:
-    # Not `checks`: the reviews start beside it (decisions A2). A failed `e2e` skips it, and a draft's skipped one (A50c).
+    # Not `checks`: the reviews start beside it. A failed `e2e` skips it, and a draft's skipped one.
     needs: e2e
-    # No status function, so a failed or skipped `e2e` still skips it; so does a plain `false` (decisions A266a).
+    # No status function, so a failed or skipped `e2e` still skips it; so does a plain `false`.
     if: needs.e2e.outputs.review != 'false'
-    # The owner's runner while it runs, and never in a public repository (decisions A426a, A744c, A755a).
+    # The owner's runner while it runs, and never in a public repository, where a stranger's pull request could run on it
+    # (decisions A755a).
     runs-on: ${{ (needs.e2e.outputs.runner == vars.AGENT_RUNNER && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 20
-    # The job posts each verdict itself, so its token writes, and no session can read it (decisions A427f, A541d).
+    # The job posts each verdict itself, so its token writes, and no session can read it.
     permissions:
       contents: write
       pull-requests: write
-      issues: write   # post-verdict.sh keeps the review's notes in a ticket (decisions A241e)
+      issues: write   # post-verdict.sh keeps the review's notes in a ticket
       actions: read   # to read when the job started, once it is cancelled
     outputs:
-      cut-short: ${{ steps.limit.outputs.held || steps.verdicts.outputs.cut-short }}   # held, or a review ended with no verdict and none failed (decisions A69e)
+      cut-short: ${{ steps.limit.outputs.held || steps.verdicts.outputs.cut-short }}   # held, or a review ended with no verdict and none failed
     steps:
       # No session reads what an earlier one left in the home folder (decisions A426c).
       - name: Give the job a home folder of its own on the owner's runner
@@ -455,15 +456,17 @@ jobs:
         with:
           ref: ${{ github.base_ref }}
           fetch-depth: 0
-          persist-credentials: false   # a session reads the checkout's files, so no token is left in them (decisions A541d)
-      # In this job and not in `e2e`, and neither step may fail it (decisions P22, P24).
+          persist-credentials: false   # a session reads the checkout's files, so no token is left in them
+      - run: '[ -e .tinyfactory ] || ln -s factory .tinyfactory'   # until main has .tinyfactory/ (#734)
+      # In this job and not in `e2e`, which runs the pull request's code beside no token that writes the repository.
+      # Neither step may fail the job.
       - name: Fetch the screenshots the end-to-end tests took
         id: screenshots
         if: needs.e2e.outputs.run != 'false'   # tests that did not run took none
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
-          # The attempt `e2e` last ran in, which is an earlier one when this job alone is run again (decisions P703).
+          # The attempt `e2e` last ran in, which is an earlier one when this job alone is run again.
           name: playwright-${{ github.event.pull_request.head.sha }}-${{ needs.e2e.outputs.attempt }}
           path: ${{ runner.temp }}/playwright
       - name: Show the acceptance tests' screenshots on the pull request
@@ -472,16 +475,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: factory/scripts/post-screenshots.sh "$PR" "$HEAD_SHA" "$RUNNER_TEMP/playwright"
+        run: .tinyfactory/scripts/post-screenshots.sh "$PR" "$HEAD_SHA" "$RUNNER_TEMP/playwright"
       # If it fails, no pass is carried and review.sh says that each review was not finished.
       - name: Fetch the pull request's commit, which a checkout of the base lacks
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        # git is given the token for this command alone, and writes it nowhere (decisions A541d).
+        # git is given the token for this command alone, and writes it nowhere.
         run: git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' fetch --quiet origin "$HEAD_SHA"
-      # No agent runs for such a push (decisions A160a); if a step fails, nothing was carried and that review runs.
+      # No agent runs for such a push; if a step fails, nothing was carried and that review runs.
       - name: Carry Adam's earlier pass forward when the push only merged main
         id: carry-adam
         continue-on-error: true
@@ -489,7 +492,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE: ${{ github.base_ref }}
-        run: factory/scripts/carry-review.sh "Adam (architecture and taste)" "$PR" "$HEAD_SHA" "origin/$BASE"
+        run: .tinyfactory/scripts/carry-review.sh "Adam (architecture and taste)" "$PR" "$HEAD_SHA" "origin/$BASE"
       - name: Carry Ryan's earlier pass forward when the push only merged main
         id: carry-ryan
         continue-on-error: true
@@ -497,18 +500,18 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE: ${{ github.base_ref }}
-        run: factory/scripts/carry-review.sh "Ryan (correctness)" "$PR" "$HEAD_SHA" "origin/$BASE"
-      # No review starts while the Claude usage limit holds every agent; held, the job fails and is run again (decisions A231b, A395b).
+        run: .tinyfactory/scripts/carry-review.sh "Ryan (correctness)" "$PR" "$HEAD_SHA" "origin/$BASE"
+      # No review starts while the Claude usage limit holds every agent; held, the job fails and is run again.
       - name: Wait while the Claude usage limit holds every agent
         id: limit
         if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        # A review whose model cannot be read starts on the first (decisions A663a).
+        # A review whose model cannot be read starts on the first.
         run: |
-          factory/scripts/usage-limit.sh wait "$PR" "the review" failed
-          factory/scripts/usage-limit.sh start "$PR" "the review" || echo "#$PR: the review runs on the first model."
-      # Marked held, the failed job starts no fix round, and with no place kept nothing runs it again (decisions A69e, A395b).
+          .tinyfactory/scripts/usage-limit.sh wait "$PR" "the review" failed
+          .tinyfactory/scripts/usage-limit.sh start "$PR" "the review" || echo "#$PR: the review runs on the first model."
+      # Marked held, the failed job starts no fix round, and with no place kept nothing runs it again.
       - name: Ask for a person when the reviews did not start and nothing starts them again
         if: failure() && steps.limit.outcome == 'failure' && steps.limit.outputs.kept != 'true'
         env:
@@ -518,7 +521,7 @@ jobs:
 
           Whether the Claude usage limit holds every agent could not be read, or this run's place could not be kept until the limit resets, so no review started, no fix round starts, and this pull request does not merge until it has been reviewed."
           gh pr edit "$PR" --add-label needs-human >/dev/null
-      # Each checks its earlier findings and the lines changed since; given nothing, the whole (decisions A97a, A97c).
+      # Each checks its earlier findings and the lines changed since; given nothing, the whole.
       - name: Find Adam's last verdict and what was pushed since
         id: scope-adam
         if: steps.carry-adam.outputs.carried != 'true'
@@ -526,7 +529,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: factory/scripts/review-scope.sh "Adam (architecture and taste)" "$PR" "$HEAD_SHA"
+        run: .tinyfactory/scripts/review-scope.sh "Adam (architecture and taste)" "$PR" "$HEAD_SHA"
       - name: Find Ryan's last verdict and what was pushed since
         id: scope-ryan
         if: steps.carry-ryan.outputs.carried != 'true'
@@ -534,9 +537,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: factory/scripts/review-scope.sh "Ryan (correctness)" "$PR" "$HEAD_SHA"
-      # Two steps cannot run at once, so the sessions are started with the CLI (decisions A427a, A427b).
-      # If the install fails, each review ends with no verdict and asks for a person (decisions A69e).
+        run: .tinyfactory/scripts/review-scope.sh "Ryan (correctness)" "$PR" "$HEAD_SHA"
+      # Two steps cannot run at once, so the sessions are started with the CLI.
+      # If the install fails, each review ends with no verdict and asks for a person.
       - name: Install Claude Code
         if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'
         continue-on-error: true
@@ -544,22 +547,23 @@ jobs:
           curl -fsSL https://claude.ai/install.sh -o "$RUNNER_TEMP/install-claude.sh"
           bash "$RUNNER_TEMP/install-claude.sh"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      # A session has no token to ask GitHub with (decisions A541d). If it fails, review.sh says that each review was not finished.
+      # A session has no token to ask GitHub with, as text it reads could have it send one out.
+      # If it fails, review.sh says that each review was not finished.
       - name: Write what a reviewer reads from GitHub beside the checkout
         if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
-        run: factory/scripts/review.sh context "$PR"
-      # Given no GitHub token, which review.sh checks before it starts a session (decisions A541d).
-      # Each session is continued twice at most when cut short (decisions A69a).
+        run: .tinyfactory/scripts/review.sh context "$PR"
+      # Given no GitHub token, which review.sh checks before it starts a session.
+      # Each session is continued twice at most when cut short.
       - name: Adam reviews architecture and taste, and Ryan correctness, at the same time
         id: reviews
         if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-          # A review's format: findings of that reviewer's kinds, and no prose (decisions A169a, A182a, A256a, A55a, A55b, A55d, A224a).
+          # A review's format: findings of that reviewer's kinds, and no prose (decisions A55d).
           ADAM_SCHEMA: '{"type":"object","properties":{"findings":{"type":"array","description":"Each field is 40 words at most.","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"kind":{"type":"string","enum":["design","out-of-scope"]},"problem":{"type":"string"},"fix":{"type":"string"}},"required":["file","kind","problem","fix"]}},"assumptions":{"type":"array","description":"Three at most, the costliest failure first. Each field is 40 words at most.","items":{"type":"object","properties":{"assumes":{"type":"string"},"if_wrong":{"type":"string"}},"required":["assumes","if_wrong"]}}},"required":["findings","assumptions"]}'
           RYAN_SCHEMA: '{"type":"object","properties":{"findings":{"type":"array","description":"Each field is 40 words at most.","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"kind":{"type":"string","enum":["bug","out-of-scope"]},"problem":{"type":"string"},"fix":{"type":"string"}},"required":["file","kind","problem","fix"]}},"assumptions":{"type":"array","description":"Three at most, the costliest failure first. Each field is 40 words at most.","items":{"type":"object","properties":{"assumes":{"type":"string"},"if_wrong":{"type":"string"}},"required":["assumes","if_wrong"]}}},"required":["findings","assumptions"]}'
           # `format`, so that a count of 0 is never taken for no count.
@@ -574,25 +578,25 @@ jobs:
 
             ${{ steps.scope-ryan.outputs.brief }}
         run: |
-          factory/scripts/review.sh sessions "$PR" "$HEAD_SHA" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.carry-ryan.outputs.carried != 'true' && 'ryan' || '' }} -- \
+          .tinyfactory/scripts/review.sh sessions "$PR" "$HEAD_SHA" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.carry-ryan.outputs.carried != 'true' && 'ryan' || '' }} -- \
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 40 \
             --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Bash(git diff:*),Bash(git log:*)" \
             --settings "$AGENT_SETTINGS"
       # Also after a sessions' step that failed: each review is then said to be unfinished. No verdict is not a
-      # fail (decisions A69e): the job fails for either, and running it again reviews again (A395b).
+      # fail: the job fails for either, and running it again reviews again.
       - name: Post each verdict and save each transcript
         id: verdicts
         if: ${{ !cancelled() && steps.reviews.outcome != 'skipped' }}
         env:
           GH_TOKEN: ${{ github.token }}
-          # Each verdict names its commit, so a later push can carry it (decisions A160c).
+          # Each verdict names its commit, so a later push can carry it.
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: factory/scripts/review.sh verdicts "$PR" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.carry-ryan.outputs.carried != 'true' && 'ryan' || '' }}
+        run: .tinyfactory/scripts/review.sh verdicts "$PR" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.carry-ryan.outputs.carried != 'true' && 'ryan' || '' }}
       # An artifact is public on a public repository, and GitHub masks secrets only in logs (decisions A667a).
       - name: Scrub the tokens from the transcripts
         id: scrub
         if: always()
-        run: factory/scripts/scrub-tokens.sh "$RUNNER_TEMP/reviews"
+        run: .tinyfactory/scripts/scrub-tokens.sh "$RUNNER_TEMP/reviews"
       - name: Keep a second copy of the transcripts on this run
         if: always() && steps.scrub.outcome == 'success'
         uses: actions/upload-artifact@v4
@@ -601,7 +605,7 @@ jobs:
           path: ${{ runner.temp }}/reviews
           retention-days: 90
           if-no-files-found: ignore   # both passes still stand, or the usage limit held the reviews
-      # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit (decisions A434b).
+      # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
       - name: Tell whether this job stopped at its time limit
         id: time-limit
         if: cancelled()
@@ -616,11 +620,11 @@ jobs:
             exit 1
           }
           # The last minute counts as the limit: GitHub's clock and the runner's can differ by seconds.
-          # jq reads the time (decisions H632b).
+          # jq reads the time.
           minutes=$(jq -rn --arg started "$started" '(now - ($started | fromdate)) / 60 | floor + 1')
           echo "this job ran into minute $minutes of $LIMIT_MINUTES"
           [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"
-      # A cancelled job starts no fix round and lets nothing merge, and review.sh was stopped before it said why (decisions A541c).
+      # A cancelled job starts no fix round and lets nothing merge, and review.sh was stopped before it said why.
       - name: Ask for a person when the reviews were stopped at the time limit
         if: cancelled() && steps.time-limit.outputs.reached == 'true'
         env:
@@ -647,15 +651,15 @@ jobs:
         with:
           # The gate's rules come from main as it is now, never from the pull request being judged.
           ref: ${{ github.event.repository.default_branch }}
-          fetch-depth: 0   # the pull request's diff is measured from where it left main (decisions M373)
+          fetch-depth: 0   # the pull request's diff is measured from where it left main
       - name: Let it wait to merge, unless the change needs a person
         env:
           GH_TOKEN: ${{ github.token }}
           BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}   # lets start-waiting.sh read the order of the board
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           OWNER: ${{ github.repository_owner }}
-        run: factory/scripts/merge-gate.sh "$PR" "$HEAD_SHA" "$OWNER"
-      # This job's failure is the factory's own (decisions A20). Asked three times: GitHub may be what failed.
+        run: .tinyfactory/scripts/merge-gate.sh "$PR" "$HEAD_SHA" "$OWNER"
+      # This job's failure is the factory's own. Asked three times: GitHub may be what failed.
       - name: Start a retro when this job failed
         if: failure()
         env:
@@ -669,7 +673,7 @@ jobs:
           exit 1
 
   start-fix:
-    # It only starts fix.yml (decisions A89a), and not for a review that ended with no verdict (decisions A69e).
+    # It only starts fix.yml, and not for a review that ended with no verdict.
     needs: [checks, e2e, review]
     if: >-
       always() && github.event.pull_request.user.login == 'claude[bot]' &&
@@ -685,13 +689,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Main's copy of the scripts, not the pull request's, and main as it is now (decisions A29).
+          # Main's copy of the scripts, not the pull request's, and main as it is now.
           ref: ${{ github.event.repository.default_branch }}
-      # Every caller starts a fix round through this script (decisions A89b).
+      # Every caller starts a fix round through this script.
       - name: Start a fix round, unless three have been used
         env:
           GH_TOKEN: ${{ github.token }}
-        run: factory/scripts/start-fix-round.sh "$PR"
+        run: .tinyfactory/scripts/start-fix-round.sh "$PR"
       - name: Start a retro when this job failed
         if: failure()
         env:

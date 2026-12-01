@@ -24,7 +24,7 @@ for step in "${steps[@]}"; do
   # holds the app and the factory's scripts was scaffolded and proven by the run that made the
   # commit. A commit that holds neither, such as a clone with only a README, is no scaffold.
   if [ "$step" = scaffold ] && [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$(pwd -P)" ] \
-    && git cat-file -e HEAD:apps/web/package.json 2>/dev/null && git cat-file -e HEAD:factory/scripts 2>/dev/null; then
+    && git cat-file -e HEAD:apps/web/package.json 2>/dev/null && git cat-file -e HEAD:.tinyfactory/scripts 2>/dev/null; then
     mark done "scaffold ok: $name has its first commit already"
     continue
   fi
@@ -40,5 +40,5 @@ if [ -s "$SETUP_NEEDS_OWNER" ]; then
   { echo "Do what these steps ask above, then run the same command again: it confirms each."; cat "$SETUP_NEEDS_OWNER"; } | owner_block
 else
   mark done "bootstrap complete: $name"
-  echo "File a ticket, then add the \`ready\` label to it, which starts its build: factory/owner-guide.md says how."
+  echo "File a ticket, then add the \`ready\` label to it, which starts its build: .tinyfactory/owner-guide.md says how."
 fi

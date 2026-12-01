@@ -56,11 +56,11 @@ Every agent reads the purpose and its ticket first, so the engineer knows why a 
 
 **Events drive it.** You run the factory from the GitHub project board. Adding the `ready` label to a ticket starts a workflow in which an engineer builds it. Every later step starts from an event too: a pull request opens, a check fails, a review passes, a merge lands.
 
-**Skills, then workflows, then the factory.** A skill is the instructions for one job (`.claude/skills/`). A workflow runs an agent with one skill when its event arrives (`factory/workflows/`). The factory is those workflows together.
+**Skills, then workflows, then the factory.** A skill is the instructions for one job (`.claude/skills/`). A workflow runs an agent with one skill when its event arrives (`.tinyfactory/workflows/`). The factory is those workflows together.
 
 **Every agent runs in a sandbox.** Each one is a Claude Code session on one of GitHub's runners or in a container on your machine, with only the permissions and tools its workflow grants. A reviewer can read and search; it cannot change a file or run the code it reviews.
 
-**Builds and reviews can run on your machine.** With Docker running, `pnpm runner` runs the builds, fix rounds, reviews and retros on your machine until you stop it. GitHub bills them nothing there. Each one runs in a container that holds none of your machine's files and, where Docker can set the container's firewall, reaches neither the machine nor its network. A public repository sends no job to your machine. [`factory/runner/README.md`](factory/runner/README.md) says what `pnpm runner` needs and does.
+**Builds and reviews can run on your machine.** With Docker running, `pnpm runner` runs the builds, fix rounds, reviews and retros on your machine until you stop it. GitHub bills them nothing there. Each one runs in a container that holds none of your machine's files and, where Docker can set the container's firewall, reaches neither the machine nor its network. A public repository sends no job to your machine. [`.tinyfactory/runner/README.md`](.tinyfactory/runner/README.md) says what `pnpm runner` needs and does.
 
 ## How quality is kept
 
@@ -90,7 +90,7 @@ Anything else that needs you is labelled `needs-human`, with a comment that says
 
 ## How it improves
 
-The factory improves itself while it builds your product. After a run that went wrong or cost too much, the retro finds the cause and files a ticket for a change to the factory, such as a new check or a clearer instruction. The factory builds that ticket like any other, so the same mistake should not happen twice. Add the `bug` label to a ticket for a defect you met in the product, and a retro finds the step that let it through. `factory/decisions.md` records each decision the code cannot show, with its reason and its tradeoffs.
+The factory improves itself while it builds your product. After a run that went wrong or cost too much, the retro finds the cause and files a ticket for a change to the factory, such as a new check or a clearer instruction. The factory builds that ticket like any other, so the same mistake should not happen twice. Add the `bug` label to a ticket for a defect you met in the product, and a retro finds the step that let it through. `.tinyfactory/decisions.md` records each decision the code cannot show, with its reason and its tradeoffs.
 
 ## What a project gets
 
@@ -126,7 +126,7 @@ To run the newest commit of this repository instead of the published package: `n
 5. **Revert a change** by adding the `revert` label to its ticket, and an engineer opens the pull request that reverts it.
 6. **Ask Claude for anything else** in a comment that holds `@claude`: something the factory did not handle by itself, or got wrong.
 
-`factory/README.md` is the full guide.
+`.tinyfactory/README.md` is the full guide.
 
 ## Built around the free tiers
 
@@ -136,7 +136,7 @@ The factory is designed to stay within the free tiers:
 - **Vercel deployments:** it builds no preview for a change to the factory's own folders alone.
 - **Neon database branches:** it deletes a preview's database branch once its pull request is gone, keeps previews for a day, and builds five tickets at a time at most.
 
-Heavy use can still reach a limit. A public repository has no limit on Actions minutes, but setup creates a private one. `factory/free-tier.md` records each limit and every setting made to stay under it.
+Heavy use can still reach a limit. A public repository has no limit on Actions minutes, but setup creates a private one. `.tinyfactory/free-tier.md` records each limit and every setting made to stay under it.
 
 ## Known gaps
 
@@ -150,11 +150,11 @@ Heavy use can still reach a limit. A public repository has no limit on Actions m
 | What | Where |
 |---|---|
 | The agents' instructions, and setup | `.claude/skills/` |
-| Workflows | `factory/workflows/`. Setup copies them into a project's `.github/workflows/`, and this repository's own copies are installed there too. |
-| Scripts and their tests | `factory/scripts/`, `factory/tests/` |
-| Why it is built this way | `factory/decisions.md` and `factory/decisions/` |
-| Free plans, and what stretches them | `factory/free-tier.md` and `factory/free-tier/` |
-| What still needs a person | `factory/manual-steps.md` |
+| Workflows | `.tinyfactory/workflows/`. Setup copies them into a project's `.github/workflows/`, and this repository's own copies are installed there too. |
+| Scripts and their tests | `.tinyfactory/scripts/`, `.tinyfactory/tests/` |
+| Why it is built this way | `.tinyfactory/decisions.md` and `.tinyfactory/decisions/` |
+| Free plans, and what stretches them | `.tinyfactory/free-tier.md` and `.tinyfactory/free-tier/` |
+| What still needs a person | `.tinyfactory/manual-steps.md` |
 | Who the factory acts for, and how to report a vulnerability | `SECURITY.md` |
 | Ticket and pull request templates | `.github/` |
 | What a new project starts with: its seed documents, its first code, and its app's lint and test setup | `.claude/skills/bootstrap/templates/` |

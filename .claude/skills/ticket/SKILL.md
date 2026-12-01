@@ -14,7 +14,7 @@ An agent builds exactly what the ticket says. Never edit one that is `in-progres
 5. **Title** as `CLAUDE.md` says. A Bug's says what is fixed. A change that needs two clauses is usually two tickets.
 6. **Body:** the change and its reason, "Change" in 120 words at most. It says what must be true afterwards, and names the way to get there only where the owner chose it. Evidence is a link to the run or pull request, never the story. It does not talk to the reader. It reuses an existing label before adding one. A ticket that adds a rule to a rule file never asks for the rule to be short or for other lines to be cut to fit the file's word budget.
 7. **Create:** `gh issue create --title "<title>" --label <type> --body-file <temporary file>`.
-8. **Validate:** `factory/scripts/check-ticket.sh <number>`, and fix what it reports.
+8. **Validate:** `.tinyfactory/scripts/check-ticket.sh <number>`, and fix what it reports.
 9. Tell the user the number. It is built when it gets `ready`.
 
 A request the factory cannot build waits in the backlog, linked to the `factory` ticket you file to make it possible.

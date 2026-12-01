@@ -95,11 +95,11 @@ The version under the waitlist is the example of data a client component reads.
 | `pnpm dev` | nothing | the developer's own branch, a copy of production's | the branch's own |
 | `pnpm test:e2e`, run locally | nothing | none | none |
 
-- **A merge that changes only the factory's folders** (`factory/`, `.claude/`, `.github/`) is not built.
+- **A merge that changes only the factory's folders** (`.tinyfactory/`, `.claude/`, `.github/`) is not built.
 - **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run. The branch is deleted once they pass, and the next build makes it again.
 - **A preview never shares production's database.** Rejected, because a migration would run on live data before review, tests would write into real data, and two pull requests' schema changes would collide.
 - **Neon Auth** is inside the same database, switched on at setup by `sign-in.sh`. The app reads its URL from `NEON_AUTH_BASE_URL` and signs cookies with `NEON_AUTH_COOKIE_SECRET`.
-- **`pnpm dev` keeps the Neon branch `dev/<username>`,** through `src/db/dev-branch.mts`, and migrates it on each run ([S717a](factory/decisions/717.md)). The first run signs in to Vercel and Neon and writes `.env.development.local`, which `next dev` alone reads; delete the file to have it written again.
+- **`pnpm dev` keeps the Neon branch `dev/<username>`,** through `src/db/dev-branch.mts`, and migrates it on each run ([S717a](.tinyfactory/decisions/717.md)). The first run signs in to Vercel and Neon and writes `.env.development.local`, which `next dev` alone reads; delete the file to have it written again.
 - **A variable the app needs on a local run is set for Development on the Vercel project.** The first run copies it, unless the developer's `.env.local` holds one of that name.
 - **`GET /api/health`** answers `{ "status": "ok", "commit": … }` in every environment, never cached. The factory reads `commit`, the SHA the deployment was built from, to learn that a merge is live. It is `"unknown"` where the platform provides none, as on a local run.
 
@@ -128,7 +128,7 @@ Every request to an external service goes through `outboundFetch` or `outboundCa
 
 ## Accounts
 
-A product with accounts gets `src/domain/account` and `src/proxy.ts` at setup. People sign in by an emailed link (`factory/decisions.md` [S342a](factory/decisions/342.md)). The sign-in page, at `/sign-in`, is the project's first accounts ticket.
+A product with accounts gets `src/domain/account` and `src/proxy.ts` at setup. People sign in by an emailed link (`.tinyfactory/decisions.md` [S342a](.tinyfactory/decisions/342.md)). The sign-in page, at `/sign-in`, is the project's first accounts ticket.
 
 - **Only `src/domain/account` reads the session.** It is the one module that imports Next.js and React, because the session is read from the request.
 - **`getAccount()`** returns the `Account` or `null`, for code that accepts a signed-out visitor. A route handler answers 401 from it.
