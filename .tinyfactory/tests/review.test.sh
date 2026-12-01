@@ -362,6 +362,17 @@ expect_saved adam 1
 [ "$(jq -r '.[-1].terminal_reason' "$T/runner/reviews/cut-short-sessions/"*-ryan.json)" = api_error ] || fail "expected a copy of the transcript cut short kept under reviews/cut-short-sessions"
 [ "$(jq -r '.[-1].terminal_reason' "$T/runner/reviews/ryan.json")" = completed ] || fail "expected the last transcript to be the one that gave the verdict"
 
+scenario "a later review, whose brief names the diff since for Adam to run: he keeps his tools"
+reviews; says adam 1 pass
+export ADAM_PROMPT="You are Adam. Review pull request #7.
+
+This is not your first review of this pull request. What was pushed since: \`git diff $head $head\`."
+review adam
+expect_status 0
+expect_call "--allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"adam\"}"
+expect_no_call "--tools "
+prompt_holds adam 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there."
+
 scenario "Adam's session with no tools, cut short and continued, still has no tools"
 reviews; says adam 1 api-error; says adam 2 pass
 review adam

@@ -12,7 +12,8 @@
 #          skill, as the checkout has it. Its prompt holds the files of `review.sh context`, that list and the diff, each
 #          one whole while 100000 bytes in all allow, or else named for the reviewer to read. Each file in the prompt
 #          sits between lines that hold a number made new each run, and the prompt calls that text a record. When every
-#          file is whole in the prompt, adam's session is given no tools; ryan's always keeps them.
+#          file is whole in the prompt and ADAM_PROMPT names no `git diff` to run, adam's session is given no tools;
+#          ryan's always keeps them.
 #          Needs `claude` with CLAUDE_CODE_OAUTH_TOKEN, and no GitHub token: with GH_TOKEN or GITHUB_TOKEN set, or
 #          a token in the checkout's git config, it starts no session and exits 1, with
 #          workflow-behind.sh's sentence in a run whose ci.yml main no longer holds or is about to replace, which
@@ -129,7 +130,7 @@ part() {
     printf '%s\n----- begin %s -----\n%s\n----- end %s -----\n\n' "$1:" "$marker" "$(cat "$2")" "$marker"
   else
     printf '%s\n\n' "$3"
-    : > "$work/named"
+    named=yes
   fi
 }
 
@@ -153,7 +154,7 @@ given_files() {
       "The pull request's diff is too long for this prompt: run \`git diff HEAD...$head\`."
   else
     echo "The pull request's diff could not be printed here: run \`git diff HEAD...$head\`."
-    : > "$work/named"
+    named=yes
   fi
 }
 
@@ -178,8 +179,9 @@ review() {
   where="This directory is a checkout of the branch the pull request merges into. The pull request's files, as its commit $head has them, are in $files: read them there. \`git diff\` and \`git log\` know that commit from this directory.
 
 You have no \`gh\`. What it would print is in $github, without what an account with no write access to the repository wrote."
-  # Adam finds as many problems with no tools, at half the cost (decisions A891).
-  if [ "$role" = adam ] && [ ! -e "$work/named" ]; then
+  # Adam finds as many problems with no tools, at half the cost (decisions A891). A later review's brief from
+  # review-scope.sh names the diff since his last verdict for him to run.
+  if [ "$role" = adam ] && [ -z "$named" ] && [[ "$(given adam PROMPT)" != *'`git diff '* ]]; then
     tools=(--tools "")
     where="You have no tools: this prompt holds all you review."
   fi
@@ -246,6 +248,7 @@ sessions() {
     echo "review.sh: could not make a number with od to mark where each file in the prompt ends, so no review ran." >&2
     return
   }
+  named=""
   given_files > "$work/given-files"
   for role in "${roles[@]}"; do
     # Each line says whose it is: the two write to one log as they go.
