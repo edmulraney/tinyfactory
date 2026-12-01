@@ -1,0 +1,70 @@
+{
+  "pr": 864,
+  "issue": 824,
+  "facts": {
+    "pr": 864,
+    "issue": 824,
+    "title": "feat: Review a documents-only pull request with Adam alone",
+    "branch": "feat/824-adam-alone-reviews-documents",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T11:16:32Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 9.58,
+    "turns": 162
+  },
+  "lesson": {
+    "summary": "Have Fred send his two draft reviewers the new diff once when a fix adds a file or moves code into another file. On #864 his unreviewed rework, the new needs-ryan.sh, cost a $1.48 fix round, the third such round after #793 and #854.",
+    "title": "Re-review a draft once when a fix adds or moves a file",
+    "cause": "skill-wrong",
+    "detail": "Fred's draft review (factory-engineer step 7) failed his first version. Ryan found that the head's own copy of needs-review.sh decided whether Ryan reviewed, and that this script was not held. Adam found two things: button-merge.sh still wanted two PASS verdicts, and GitHub's 300-file limit was copied into the script. Fred then changed the approach. He put needs-review.sh back as it is on main and added a new needs-ryan.sh that runs in the review job. He also reverted his edit to owner-decides.sh to avoid updating its git-id pin. Step 7 says \"review no second time\", so nobody reviewed this rework before ci. In ci, Ryan failed the pull request because owner-decides.sh did not hold needs-ryan.sh, although the ticket makes who reviews the owner's call. Adam failed three things: a test helper name and two comments that the change had made wrong (the reverted comment on owner-decides.sh line 55 was out of scope). One fix round passed both reviewers. #793 and #854 had the same cause, gaps opened by rework after the one draft review. Their retros proposed nothing because a second full review in every build would cost more than an occasional round. A second review that runs only when a fix changes the approach, and that continues the same subagents, costs less. The ticket also used 110 Actions minutes against a budget of 60, mostly in Fred's 2,108 s build session.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/864",
+      "https://github.com/edmulraney/tinyfactory/issues/824",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46620045469",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46626019432",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46627164412",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46628831098"
+    ],
+    "change": {
+      "kind": "skill",
+      "target": ".claude/skills/factory-engineer/SKILL.md",
+      "proposal": "In step 7, replace \"and review no second time\" with: \"If a fix adds a file or moves what a finding named into another file, send each reviewer subagent the new diff once with SendMessage and fix what holds. Otherwise review no second time.\" The standard engineering solution is to review a changed approach again before merge. Today ci does that, one round later. A continued subagent keeps its context, so a second pass costs about what ci's second reviews cost here: $0.40 to $0.45 each. The second pass runs at most once in a build, so it cannot loop.",
+      "removes": "The unconditional \"review no second time\" in step 7, for a fix that adds a file or moves code into another file."
+    },
+    "cost": {
+      "amount": "One fix round: Fred's fix session cost $0.61 over 563 s. The second reviews cost Adam $0.43 over 20 s and Ryan $0.45 over 24 s. In all, $1.48 and 607 s, plus two more Actions runs in a ticket that used 110 minutes against a budget of 60.",
+      "minutes": 10.1,
+      "kind": []
+    },
+    "saves": "The $1.48 and 10.1 minutes of the fix round, plus one ci review run. A continued draft review costs about $0.88, so the net saving is about $0.60 and the extra round. Builds whose fixes add or move no file pay nothing.",
+    "repeats": [
+      "20261130T220212Z-lesson-run46522341514.json",
+      "20261201T041308Z-lesson-run46573893609.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
