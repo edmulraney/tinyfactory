@@ -126,7 +126,7 @@ ok .tinyfactory/tests/a.test.sh" ] || fail "expected one line for each file on s
 [ "$(grep -c '.tinyfactory/tests/' "$T/report")" = 3 ] || fail "expected the report to name only the three failed files, once each, got: $(cat "$T/report")"
 
 scenario "leaves nothing behind, passing or failing"
-repo_with one.test.sh 'echo "ok - 1 scenarios passed"' two.test.sh 'echo "not ok - 1 scenarios passed"'
+repo_with one.test.sh 'echo "ok - 1 scenarios passed"' two.test.sh 'echo "not ok - second"'
 run "$scripts/test-factory.sh"
 expect_status 1
 [ -z "$(ls -A "$TMPDIR")" ] || fail "expected an empty temporary folder, found: $(ls -A "$TMPDIR")"
