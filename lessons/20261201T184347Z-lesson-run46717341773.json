@@ -1,0 +1,72 @@
+{
+  "pr": 900,
+  "issue": 898,
+  "facts": {
+    "pr": 900,
+    "issue": 898,
+    "title": "fix: Report an end-to-end job stopped at its time limit",
+    "branch": "fix/898-report-e2e-time-limit",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T18:38:25Z",
+    "fix_rounds": 2,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 2
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": [
+          {
+            "assumes": "After a job reaches its `timeout-minutes`, GitHub evaluates `cancelled()` as true and still runs those steps, and a later step can read the outputs they write.",
+            "if_wrong": "Neither step runs when the job times out, so the pull request still says nothing. The tests read the YAML and run it in bash, so they would still pass."
+          }
+        ]
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 5.81,
+    "turns": 108
+  },
+  "lesson": {
+    "summary": "The second of #900's two fix rounds ($0.78) was a `gh pr comment` without `GH_REPO` in a step that can run before checkout. Setting `GH_REPO` once in ci.yml's workflow-level `env:` would prevent that class of bug, but nothing repeats and nothing was lost, so this lesson only records it.",
+    "title": "Name the repository to gh once for all of ci.yml",
+    "cause": "agent-ignored",
+    "detail": "Fred built #898 by copying the existing \"Tell whether this job stopped at its time limit\" clock step into `e2e`, with the report gated on its output. Adam failed it as bigger than needed: in `e2e`, a cancel by hand leaves the pull request waiting just as a time limit does, so the clock distinguishes nothing. He also failed a code comment that defended not adding needs-human, which TASTE.md already forbids. Fred followed Adam's fix and widened the report to `if: cancelled()`. He did not give it `GH_REPO`, though the copied sibling step set it. A job cancelled before checkout, during the Vercel wait, has no .git, so `gh pr comment` would fail. Ryan caught that in round 2. He had passed the same latent gap in round 1, when a time-limit stop during the Vercel wait would also have hit it. ci.yml sets `GH_REPO` per step, four times, so every new `gh` step must remember it. Adam's one assumption, that `cancelled()` steps run after `timeout-minutes`, was already measured in decisions A463, which the pull request's own comment cited. That gap is unlike the earlier unmeasured `vars` assumptions, so no lesson repeats.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/900",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46710378113",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46711812768",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46713045078",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46714603243",
+      "https://github.com/edmulraney/tinyfactory/issues/898"
+    ],
+    "change": {
+      "kind": "script",
+      "target": ".tinyfactory/workflows/ci.yml",
+      "proposal": "Add `GH_REPO: ${{ github.repository }}` to ci.yml's existing workflow-level `env:`, beside `PR`, and delete the four per-step `GH_REPO` lines. This is the standard engineering solution: the GitHub Actions workflow `env:` reaches every step, and gh reads `GH_REPO` in place of a checkout's git remote. Every `gh` call in ci.yml then works in a step that runs before checkout or on `cancelled()`, so no new step can omit it. That is the bug Ryan failed in #900's second round.",
+      "removes": "The four per-step `GH_REPO: ${{ github.repository }}` lines in ci.yml, and with them the need for each new gh step to remember one."
+    },
+    "cost": {
+      "amount": "Two fix rounds: $1.21 for round 1 (fred-fix $0.54, adam $0.27, ryan $0.38 + $0.02) and $0.78 for round 2 (fred-fix $0.36, adam $0.19, ryan $0.23), $1.99 in all. Sessions took 821 s, and the rounds held the pull request from 18:05 to 18:34, about 29 minutes. Actions minutes reached 127, where the budget is 75.",
+      "minutes": 13.7,
+      "kind": []
+    },
+    "saves": "Round 2: $0.78 and 413 s of sessions (fred-fix 387 s, adam 9 s, ryan 17 s), about 15 minutes of wall clock.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
