@@ -782,7 +782,7 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@0123abc # v4
         with:
           ref: main
       - id: wait
@@ -922,16 +922,16 @@ for line in 17 21; do
   expect_fact '.changed_steps | map("\(.step) in \(.job)") | join(", ")' "Wait for the preview in e2e"
 done
 
-scenario "the first run of a changed workflow: a step with no name is listed by the name GitHub gives it, after its command or action"
+scenario "the first run of a changed workflow: a step with no name is listed by the name GitHub gives it, after its command or pinned action without the comment"
 github; a_first_run
 jobs_are "$(a_job 52 e2e success \
-  "$(step "Run actions/checkout@v4" success 09:00:00 09:00:05)" \
+  "$(step "Run actions/checkout@0123abc" skipped 09:00:00 09:00:00)" \
   "$(step "Run pnpm e2e" skipped 09:03:00 09:03:00)" \
   "$(step "Run pnpm exec playwright show-report" success 09:03:00 09:03:01)")"
 adds 16 22 25
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --changed-steps 72 900
 expect_status 0
-expect_fact 'map("\(.step): \(.job) \(.conclusion)") | sort | join(", ")' "Run actions/checkout@v4: e2e success, Run pnpm e2e: e2e skipped, Run pnpm exec playwright show-report: e2e success"
+expect_fact 'map("\(.step): \(.job) \(.conclusion)") | sort | join(", ")' "Run actions/checkout@0123abc: e2e skipped, Run pnpm e2e: e2e skipped, Run pnpm exec playwright show-report: e2e success"
 
 scenario "the first run of a changed workflow: a line of a job outside its steps or above the jobs is no step's"
 github; a_first_run

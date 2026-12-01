@@ -131,6 +131,8 @@ changed_steps() {
         if (key ~ /^(- |  )(name|run|uses):/) {
           field = key; sub(/^(- |  )/, "", field); sub(/:.*/, "", field)
           sub(/^(- |  )[a-z]+:[ \t]*/, "", key); sub(/[ \t]+$/, "", key)
+          # GitHub names an unnamed step without the comment that follows a pinned action, `uses: owner/action@<sha> # v4`.
+          if (key !~ /^["\047]/) sub(/[ \t]+#.*$/, "", key)
           if (key ~ /^".*"$/ || key ~ /^\047.*\047$/) key = substr(key, 2, length(key) - 2)
           if (field == "run" && key ~ /^[|>][-+0-9]*$/) block = step
           else value[step, field] = key
