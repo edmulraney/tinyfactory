@@ -1,0 +1,59 @@
+{
+  "pr": 921,
+  "issue": 903,
+  "facts": {
+    "pr": 921,
+    "issue": 903,
+    "title": "feat: Give a retro its run's facts in its prompt",
+    "branch": "feat/903-retro-prompt-run-facts",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T22:28:36Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 4.81,
+    "turns": 76
+  },
+  "lesson": {
+    "summary": "Nothing to change: the 22-turn, $1.17 review of #921 was spent on checks worth doing. It confirmed that the retro prompt's 100,000-byte cap fits under Linux's 131,072-byte limit on an environment variable, and it found an out-of-scope security finding about the job token left in .sessions/.git/config.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #921 merged with no fix rounds, no owner rounds and no failed jobs. Both reviewers passed it on the first review. The only flag was the review session: 22 turns against a median of 9. The transcript shows where the turns went. The change puts run-facts.sh output, including failed-step logs, into the retro's prompt, capped at 100,000 bytes. The reviewer read run-facts.sh, measures.sh, ticket-cost.sh and helpers.sh. It then grepped for how the repository already records the 128 KiB MAX_ARG_STRLEN limit, finding review.sh:145, ticket-files.sh:29 and benchmark.yml:74. It also made one WebFetch of the pinned claude-code-action's action.yml, which confirmed that inputs.prompt reaches the action as the PROMPT environment variable, so the cap is the right guard. Ryan used the remaining turns to trace the clone in retro.yml and found that the job token is written to .sessions/.git/config, where the retro session can read it. That finding was out of scope but real. Each turn checked a claim the diff depends on. Nothing was repeated or lost, and no context the prompt lacked would have saved these turns. A workflow that feeds untrusted logs to an agent under an operating-system size limit justifies a longer review.",
+    "evidence": [
+      ".sessions/pr-921/20261201T222519Z-review-run46758902080.json: WebFetch of claude-code-action action.yml at commit acfe799 showing 'PROMPT: ${{ inputs.prompt }}'",
+      ".sessions/pr-921/20261201T222519Z-review-run46758902080.json: StructuredOutput with Ryan's out-of-scope finding on retro.yml line 104 (token in .sessions/.git/config)",
+      "https://github.com/actions/runs/46758902080"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None. The extra turns verified the prompt's size cap against the pinned action's own definition and the existing MAX_ARG_STRLEN comments, and they found a security issue. Cutting those turns would lower the review's quality without lowering what the fault costs, because there was no fault.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "No fault cost anything. The review spent 22 turns, $1.17 and 165 seconds, about 13 turns over the median of 9, all on checks of the diff's claims.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: no change is proposed, and the $1.17 review bought a verified cap and a security finding.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
