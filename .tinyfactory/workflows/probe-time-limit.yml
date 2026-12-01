@@ -1,5 +1,7 @@
 # Shows what GitHub does to a job at its time limit: how the job and the run end, and which later steps run.
 # Usage: starts when its installed copy changes, or by hand; `gh run view <run> --json conclusion,jobs` and the job's log hold the answer.
+#   GitHub documents neither. Run 44589292021, on 19 November 2026, answered: the job and the run ended `cancelled`;
+#   step 1 was cancelled, step 2 skipped, and the steps on `cancelled()` or `always()` ran.
 name: probe-time-limit
 
 on:

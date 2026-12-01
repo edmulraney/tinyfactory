@@ -18,7 +18,8 @@ jobs:
   refine:
     # Peta reads the idea's text, so only an idea a trusted account opened, on its label, on `ready` and on a comment.
     # Only the owner's comment or `ready` takes a place in the queue below, so nobody else's replaces an answer that waits; start-refine.sh checks it again (decisions A353f).
-    # A comment that holds @claude is the mention agent's to answer.
+    # A comment that holds @claude is the mention agent's to answer: both agents once ran for one, and Peta took the
+    # mention agent's reply for her own comment.
     if: >-
       (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association) ||
       contains(fromJSON('["claude[bot]","github-actions[bot]"]'), github.event.issue.user.login)) &&

@@ -5,6 +5,7 @@ on:
   pull_request_review:
     types: [submitted]
   # GitHub's merge button. `_target` runs main's copy of this file; a merge by ship.sh starts no workflow.
+  # Without it #398, #400 and #415, merged with the button, got nothing that follows a merge.
   pull_request_target:
     types: [closed]
   workflow_dispatch:
@@ -15,7 +16,8 @@ on:
 
 jobs:
   test-main:
-    # The button skips the test with main as it is now, and only the factory's own are taken back.
+    # The button skips the test with main as it is now, and only the factory's own are taken back. #415, merged with
+    # it four minutes after #398 changed the same workflow, left `pnpm lint` failing on main.
     if: >-
       github.event_name == 'pull_request_target' && github.event.pull_request.merged == true &&
       github.event.pull_request.user.login == 'claude[bot]'
@@ -84,7 +86,8 @@ jobs:
 
   ship:
     needs: test-main
-    # A status function, or the skipped test-main would skip this job too.
+    # `!cancelled()`: test-main is skipped for a pull request a person opened, and with no status function that skip
+    # would skip this job too.
     # Nobody's review but the owner's; only an account that may write merges, or starts this by number (decisions W563d).
     if: >-
       !cancelled() && (github.event_name == 'workflow_dispatch' ||
@@ -165,7 +168,8 @@ jobs:
           exit 1
 
   send-back:
-    # Only starts fix.yml, as ci.yml's start-fix job does; the round is not counted.
+    # Only starts fix.yml, as ci.yml's start-fix job does; the round is not counted. By number, so fix.yml runs as main
+    # has it: the Claude app gives a token only in a run whose file matches main's.
     if: >-
       github.event_name == 'pull_request_review' &&
       github.event.review.state == 'changes_requested' && github.event.review.user.login == github.repository_owner

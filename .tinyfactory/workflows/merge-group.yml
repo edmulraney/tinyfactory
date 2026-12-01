@@ -10,7 +10,8 @@ on:
         default: '1'
 
 # One group at a time, so nothing else moves main while one is tested. A run that waits takes every pull request
-# added since, so the one GitHub keeps waiting is enough.
+# added since, so the one GitHub keeps waiting is enough. `queue: max` would start a run for each pull request, which
+# would wait and find nothing left.
 concurrency:
   group: merge-group
 

@@ -3,6 +3,7 @@ name: ci
 
 on:
   pull_request:
+    # Not `edited`: a description fixed after a failed check is checked again only by a push.
     types: [opened, synchronize, reopened, ready_for_review]
 
 concurrency:
@@ -10,13 +11,14 @@ concurrency:
 
 env:
   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's
-  # first step writes MODEL, the one its agents run on.
+  # first step writes MODEL, the one its agents run on. The defaults are here, as a new project sets neither variable.
   AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}
   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
   PR: ${{ github.event.pull_request.number }}
   # No background commands in a session with nobody in it.
   AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'
-  # Deletes the people a preview's database branch copied from production's.
+  # Deletes the people a preview's database branch copied from production's: every table of the app, as waitlist rows
+  # carry no account, and of Neon Auth only the tables of people, so sign-in still works.
   DELETE_PEOPLE: |
     do $$
     declare
@@ -115,7 +117,9 @@ jobs:
             exit 0
           fi
           # A reset keeps the branch's address, so a build that has not migrated yet migrates the reset branch.
-          # One that already has is not built again.
+          # Drizzle runs no migration dated before the newest it has had, so a regenerated one failed every build (#753).
+          # One that already has is not built again: Vercel builds no commit that leaves the app alone, and no Vercel
+          # token is stored to redeploy.
           curl -fsS -X POST -H "Authorization: Bearer $NEON_API_KEY" -H "Content-Type: application/json" \
             -d "{\"source_branch_id\": \"$production\"}" "$api/branches/$preview/restore" >/dev/null
           # The reset copied production's people back.
@@ -152,6 +156,7 @@ jobs:
         with:
           fetch-depth: 2
       - uses: ./.github/actions/setup
+      # The description is read from GitHub: the event holds it as it was, and a re-run would judge the old text.
       - name: PR title, branch name and description follow the conventions
         env:
           TITLE: ${{ github.event.pull_request.title }}
@@ -196,7 +201,8 @@ jobs:
           [ -n "$main" ]
           echo "$main" > "$RUNNER_TEMP/tested-with-main"
           echo "sha=$main" >> "$GITHUB_OUTPUT"
-      # Last, so that the record exists only when everything above passed.
+      # Last, so that the record exists only when everything above passed. An artifact, as a comment or a status would
+      # need a write token beside the pull request's code.
       - name: Upload the record of which main this passed with
         uses: actions/upload-artifact@v4
         with:
@@ -301,7 +307,8 @@ jobs:
           fi
       - uses: actions/checkout@v4
         with:
-          # The commit Vercel built the preview from, not GitHub's merge with main.
+          # The commit Vercel built the preview from, not GitHub's merge with main, whose newer acceptance tests fail
+          # against that preview: #407 lost a fix round that way.
           ref: ${{ github.event.pull_request.head.sha }}
       # It never fails: needs-e2e.sh answers `true` when unsure, and only a plain `false` ends the job here.
       - name: Do the end-to-end tests need to run?
@@ -361,6 +368,7 @@ jobs:
         if: always() && steps.redacted.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
+          # A run's attempts share its artifacts, so the name holds the attempt.
           name: playwright-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}
           # The wildcard keeps test-results/ as the artifact's top folder, which post-screenshots.sh reads.
           path: apps/web/test-results*
@@ -459,7 +467,7 @@ jobs:
           persist-credentials: false   # a session reads the checkout's files, so no token is left in them
       - run: '[ -e .tinyfactory ] || ln -s factory .tinyfactory'   # until main has .tinyfactory/ (#734)
       # In this job and not in `e2e`, which runs the pull request's code beside no token that writes the repository.
-      # Neither step may fail the job.
+      # Not a job of its own, which would bill a minute on every push. Neither step may fail the job.
       - name: Fetch the screenshots the end-to-end tests took
         id: screenshots
         if: needs.e2e.outputs.run != 'false'   # tests that did not run took none
@@ -637,12 +645,13 @@ jobs:
 
   merge:
     # The merge gate. A human's pull request is theirs to merge; a job before it that failed or was skipped skips it.
+    # No status function: `!cancelled()` once passed a skipped job, and `always()` would merge in a cancelled run.
     needs: [checks, e2e, review]
     if: github.event.pull_request.user.login == 'claude[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: read
+      contents: read   # the gate merges nothing: it adds the pull request to those that wait
       pull-requests: write
       issues: write
       actions: write   # to start merge-group.yml, the builds that wait, and the retro
@@ -689,7 +698,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # Main's copy of the scripts, not the pull request's, and main as it is now.
+          # Main's copy of the scripts, not the pull request's, and main as it is now: a pull request's base commit lacks
+          # a script added since, as #86's and #87's did.
           ref: ${{ github.event.repository.default_branch }}
       # Every caller starts a fix round through this script.
       - name: Start a fix round, unless three have been used

@@ -71,6 +71,7 @@ jobs:
           git fetch --quiet "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/pull/$PR/head"
           [ "$(git rev-parse FETCH_HEAD)" = "$head" ]
           # It is judged against main as its merge left it: a later merge to the same source is the next run's.
+          # Judged against main as it is, a later merge made it refuse both: #437 cost #438 a fix round.
           merged=$(jq -r '.mergeCommit.oid // ""' <<<"$view")
           git merge-base --is-ancestor "$merged" HEAD || {
             echo "the merge commit of pull request #$PR, \"$merged\", is not on $DEFAULT_BRANCH, so what its merge left there is not known"

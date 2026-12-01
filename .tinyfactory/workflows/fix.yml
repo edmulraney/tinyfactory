@@ -67,7 +67,8 @@ jobs:
         run: mkdir -p "$RUNNER_TEMP/home" && echo "HOME=$RUNNER_TEMP/home" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
         with:
-          # Main's copy of the scripts, not the pull request's, and main as it is now.
+          # Main's copy of the scripts, not the pull request's, and main as it is now: a pull request's base commit lacks
+          # a script added since, as #86's and #87's did.
           ref: ${{ github.event.repository.default_branch }}
       # The scripts run as main has them, not as the pull request or the engineer left them.
       - name: Set the scripts aside as they are on main

@@ -155,6 +155,7 @@ jobs:
           jq . .sessions/facts.json
 
       # The session may not list issues, and one read here costs nothing; without it the retro files as before.
+      # Before it, three retros in one night filed the same proposal (#196, #208, #214).
       - name: List the open tickets
         if: steps.facts.outputs.go == 'true'
         env:
