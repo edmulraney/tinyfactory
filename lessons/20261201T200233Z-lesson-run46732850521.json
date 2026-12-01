@@ -1,0 +1,77 @@
+{
+  "pr": 909,
+  "issue": 907,
+  "facts": {
+    "run": 46730799659,
+    "workflow": "fix",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46730799659",
+    "conclusion": "success",
+    "pr": 909,
+    "issue": 907,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.43,
+    "turns": 15,
+    "changed_by": {
+      "pr": 906,
+      "issue": 901,
+      "title": "feat: Measure the fixed block every agent turn reads",
+      "assumptions": {
+        "adam": [
+          {
+            "assumes": "Under `--tools \"...,Agent,SendMessage,ToolSearch\"`, Claude Code keeps SendMessage as a deferred tool that ToolSearch can load, as decision A901b and implement.yml say.",
+            "if_wrong": "Fred's and Esme's builds can't message their reviewer subagents. A build could then spend up to 200 turns of model cost waiting or retrying, with nothing reporting why."
+          }
+        ],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "fix",
+        "step": "Continue the session",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "fix",
+        "step": "Continue the session a second time",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "fix",
+        "step": "The engineer fixes the pull request",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The fix workflow's first run after PR #906 did what that pull request said: Fred's fix session held only the six tools it named, with auto memory off, and it finished and pushed, so nothing needs doing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #906 changed fix.yml in two ways. It added CLAUDE_CODE_DISABLE_AUTO_MEMORY to AGENT_SETTINGS, and it passes `--tools \"${{ steps.round.outputs.available }}\"`, which begin-fix-round.sh sets to Read,Write,Edit,Glob,Grep,Bash for Fred. In run 46730799659, the step's env shows the new AGENT_SETTINGS. The fred-fix transcript's init lists exactly Bash, Edit, Glob, Grep, Read and Write. The session took 15 turns at $0.43, ended `completed`, read its skill as a file and pushed 5fa9a3e to PR #909. Both continue steps were skipped because the push happened. One compound Bash command (cd; sed; cat of a file in $RUNNER_TEMP) was denied by permissions. That denial is unrelated to `--tools` and cost one turn. Adam's assumption about SendMessage being reachable through ToolSearch concerns builds in implement.yml. The fix workflow never names Agent or SendMessage, so this run did not test that assumption.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46730799659",
+      "https://github.com/edmulraney/tinyfactory/pull/906",
+      "https://github.com/edmulraney/tinyfactory/pull/909"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "None: the session cost $0.43 over 15 turns and 252 seconds, and it bought a pushed fix.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the change worked, so there was no fault to prevent.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
