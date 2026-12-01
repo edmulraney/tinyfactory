@@ -1,0 +1,1498 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "tools": [
+      "Bash",
+      "Glob",
+      "Grep",
+      "Read",
+      "StructuredOutput",
+      "WebFetch",
+      "WebSearch"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "51d53494-d275-461e-a87e-380e012d8795",
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/2954.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbh8WZYJZ82i4o27drE1",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSoQUKEAgUGAI4AUIIdGhpbmtpbmcSDEAmMukBROyKFj8OOxoM1VEFQawbWfBiObuaIjBwMvmiWL/tWN2Sb5IVIth+dB3zYyiE12baOZnxrqZmwIl9TnJCQnOT7NLXpVmvx7MqvgSNPHm6qUAYLBfcvx9Q9WwjNNoxpe+1BrsISYVs3R/ePYxCndXDHRM18JptEHzywflSqP5ncY5dwYQN2mKD9700ZDH85XyWW69QToh5e09C+9N/nxlgPOiRZN16n7m/XVBEv8Wi8yTqNXXUgZyOZG2cMmcFz0vBCydQMIjIT+3qJ8MbzTWRgFA9QYzdyalfjp5XFT2l6P8x2Tao6t0mWDcN4Cebr6e2gGF9uUOpJXpBphsCl69+rntXfOcOR9Nwa8upBPyn06t6ndtspAX5aMZGm2G4BFeyw206PCuHHT4SWSNJ8/nDQv1DdH3XTDy+qPNHNholHZEbhBAr54ehr5834RakYqQdkt3W6LNdk4Wvlx696bladyGMngNMDb1UIeZLcidXbhJ/WWsONiDWE8+1ZpBzPzt1wgMLRzFa0Llx6PPV7VcOA9Jbiy6xRfIyVlTzAQ37ufGbWKDt1npQcTPrZIM+hu50VpY3MIAP6x9YwtO1LKp5OlhDQzU1/eWXma95BApzHsEuU6B3zrkc8aulBURyJbNLJwt8wz/NiZnBvOOFTE5+Gw5XTbYzq+Bj+5/OJjfM7YP2BLCqAh/HCP5Ya4fK+dMwnipxKbgfhGJ63TBNaIvPFtnlgzZ7sBopQF1+ROMaYajgxGQLqfXvviPrVP/ow9QLoh9bFRTFQG7ATnGwCBbd91YTYDPzfu8OgtatdfjmaUBnN8qZvtzcVaCzYjWeV9COreywD5WMRkxvXR3zd3m/9LBY2FfeZvD/GAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 24009,
+        "cache_read_input_tokens": 10370,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 24009
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "19340812-08d2-4374-a30a-b8b6516f3df7",
+    "timestamp": "2026-12-01T21:10:50.078Z",
+    "request_id": "req_011Chbh8WTM2BVbGnAJRAHs3",
+    "thinking_duration_ms": 453,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbh8WZYJZ82i4o27drE1",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01M6curD9NcRLt4HbZKA4VwL",
+          "name": "Bash",
+          "input": {
+            "command": "git diff b9534194cbc2a739d57660808b9bfffc11348ec0 0007b81ce940cdadf3146641a6d35bdb9842968c --stat && git diff b9534194cbc2a739d57660808b9bfffc11348ec0 0007b81ce940cdadf3146641a6d35bdb9842968c -- .tinyfactory/workflows .claude"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 24009,
+        "cache_read_input_tokens": 10370,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 24009
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "fc13a9d3-c0f7-4691-ab30-f7a4a150b462",
+    "timestamp": "2026-12-01T21:10:51.596Z",
+    "request_id": "req_011Chbh8WTM2BVbGnAJRAHs3",
+    "wire_tool_inputs": {
+      "toolu_01M6curD9NcRLt4HbZKA4VwL": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && git diff b9534194cbc2a739d57660808b9bfffc11348ec0 0007b81ce940cdadf3146641a6d35bdb9842968c --stat && git diff b9534194cbc2a739d57660808b9bfffc11348ec0 0007b81ce940cdadf3146641a6d35bdb9842968c -- .tinyfactory/workflows .claude"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01M6curD9NcRLt4HbZKA4VwL": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed_warning",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.57,
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.57,
+          "resetsAt": 1796641200,
+          "status": "allowed"
+        }
+      }
+    },
+    "uuid": "56fddf9f-30e3-4bfb-b41f-0a7b661d461a",
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01M6curD9NcRLt4HbZKA4VwL",
+          "type": "tool_result",
+          "content": " .claude/skills/bootstrap/templates/ARCHITECTURE.md |  2 +-\n .tinyfactory/free-tier/481.md                      |  2 +-\n .tinyfactory/free-tier/877.md                      |  4 +-\n .tinyfactory/tests/delete-preview.test.sh          | 74 ++++++++++++++++------\n .tinyfactory/workflows/ci.yml                      | 18 ++++--\n 5 files changed, 73 insertions(+), 27 deletions(-)\ndiff --git a/.claude/skills/bootstrap/templates/ARCHITECTURE.md b/.claude/skills/bootstrap/templates/ARCHITECTURE.md\nindex 230af0c..a6fae96 100644\n--- a/.claude/skills/bootstrap/templates/ARCHITECTURE.md\n+++ b/.claude/skills/bootstrap/templates/ARCHITECTURE.md\n@@ -96,7 +96,7 @@ The version under the waitlist is the example of data a client component reads.\n | `pnpm test:e2e`, run locally | nothing | none | none |\n \n - **A merge that changes only the factory's folders** (`.tinyfactory/`, `.claude/`, `.github/`) is not built.\n-- **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run. A draft's preview keeps production's people until the pull request is marked ready ([manual-steps.md](.tinyfactory/manual-steps.md)). The branch is deleted once `e2e` passes, whether the tests ran or were skipped, and the next build makes it again. A pull request that changes a page, a file under `apps/web/src/app/` or `apps/web/src/components/` other than an API route or a test, keeps its branch until `flag-idle.yml` finds it merged or closed, so its preview shows the tests' data.\n+- **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run. A draft's preview keeps production's people until the pull request is marked ready ([manual-steps.md](.tinyfactory/manual-steps.md)). The branch is deleted once `e2e` passes, whether the tests ran or were skipped, and the next build makes it again. A pull request that changes a page keeps its branch until `flag-idle.yml` finds it merged or closed, so its preview shows the tests' data ([free-tier entry #877](.tinyfactory/free-tier/877.md)).\n - **A preview never shares production's database.** Rejected, because a migration would run on live data before review, tests would write into real data, and two pull requests' schema changes would collide.\n - **Neon Auth** is inside the same database, switched on at setup by `sign-in.sh`. The app reads its URL from `NEON_AUTH_BASE_URL` and signs cookies with `NEON_AUTH_COOKIE_SECRET`.\n - **`pnpm dev` keeps the Neon branch `dev/<username>`,** through `src/db/dev-branch.mts`, and migrates it on each run ([S717a](.tinyfactory/decisions/717.md)). It keeps the people it copied from production: whoever can make the branch can already read production's database. The first run signs in to Vercel and Neon and writes `.env.development.local`, which `next dev` alone reads; delete the file to have it written again.\ndiff --git a/.tinyfactory/workflows/ci.yml b/.tinyfactory/workflows/ci.yml\nindex acfe2f9..5c4e000 100644\n--- a/.tinyfactory/workflows/ci.yml\n+++ b/.tinyfactory/workflows/ci.yml\n@@ -464,20 +464,28 @@ jobs:\n           if [ -n \"$page\" ]; then\n             # A build that finds every branch taken fails its preview, so a kept branch leaves one free. Vercel asks Neon\n             # at the push, before any job runs, so the slot is freed here. A closed pull request's branch goes first, then\n-            # that of the open one updated longest ago: a push updates a pull request, so one in tests goes last.\n+            # the oldest kept one. Only one whose head commit e2e has passed or skipped is kept: one in tests is never deleted.\n             project=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api\")\n             limit=$(jq -er .project.owner.branches_limit <<<\"$project\")\n             count=$(jq '.branches | length' <<<\"$branches\")\n             if [ \"$count\" -ge \"$limit\" ]; then\n-              open=$(gh api \"repos/$GITHUB_REPOSITORY/pulls?state=open&sort=updated&direction=asc&per_page=100\" --paginate --jq '.[].head.ref')\n-              freed=$(jq -r --arg name \"preview/$BRANCH\" --arg open \"$open\" '($open | split(\"\\n\") | map(select(. != \"\"))) as $open\n+              open=$(gh api \"repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100\" --paginate --jq '.[] | \"\\(.number)\\t\\(.head.sha)\\t\\(.head.ref)\"')\n+              kept=\"\"\n+              while IFS=$'\\t' read -r number sha ref; do\n+                [ -n \"$number\" ] || continue\n+                # e2e comments on each commit whose tests passed or were skipped; the comment's time is when the branch was kept.\n+                passed=$(gh api \"repos/$GITHUB_REPOSITORY/issues/$number/comments\" --paginate --jq \".[] | select(.user.login == \\\"github-actions[bot]\\\" and (.body | test(\\\"^End-to-end tests (passed|were skipped) for $sha[ .]\\\"))) | .created_at\")\n+                [ -z \"$passed\" ] || kept+=\"$(tail -n 1 <<<\"$passed\")\"$'\\t'\"$ref\"$'\\n'\n+              done <<<\"$open\"\n+              kept=$(sort <<<\"$kept\" | cut -f 2)\n+              freed=$(jq -r --arg name \"preview/$BRANCH\" --arg open \"$(cut -f 3 <<<\"$open\")\" --arg kept \"$kept\" '($open | split(\"\\n\")) as $open\n                 | [.branches[] | select((.name | startswith(\"preview/\")) and .name != $name)] as $previews\n                 | [($previews[] | select(.name | ltrimstr(\"preview/\") as $git | $open | any(.[]; . == $git) | not)),\n-                   ($open[] as $git | $previews[] | select(.name == \"preview/\" + $git))]\n+                   ($kept | split(\"\\n\")[] as $git | $previews[] | select(.name == \"preview/\" + $git))]\n                 | first // empty | \"\\(.id)\\t\\(.name)\"' <<<\"$branches\")\n               if [ -n \"$freed\" ]; then\n                 curl -fsS -X DELETE -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/branches/${freed%%$'\\t'*}\" >/dev/null\n-                echo \"deleted ${freed#*$'\\t'}: Neon held $count of the $limit branches it allows, and its pull request is closed or the open one updated longest ago, so the next build finds one free\"\n+                echo \"deleted ${freed#*$'\\t'}: Neon held $count of the $limit branches it allows, and its pull request is closed or its branch was kept longest ago, so the next build finds one free\"\n               fi\n             fi\n             echo \"kept preview/$BRANCH: the pull request changes a page ($page), so its preview keeps its data until flag-idle.yml finds the pull request merged or closed\"",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "6227a242-ea6e-4a14-af02-74546e26d1dd",
+    "timestamp": "2026-12-01T21:10:51.873Z",
+    "tool_use_result": {
+      "stdout": " .claude/skills/bootstrap/templates/ARCHITECTURE.md |  2 +-\n .tinyfactory/free-tier/481.md                      |  2 +-\n .tinyfactory/free-tier/877.md                      |  4 +-\n .tinyfactory/tests/delete-preview.test.sh          | 74 ++++++++++++++++------\n .tinyfactory/workflows/ci.yml                      | 18 ++++--\n 5 files changed, 73 insertions(+), 27 deletions(-)\ndiff --git a/.claude/skills/bootstrap/templates/ARCHITECTURE.md b/.claude/skills/bootstrap/templates/ARCHITECTURE.md\nindex 230af0c..a6fae96 100644\n--- a/.claude/skills/bootstrap/templates/ARCHITECTURE.md\n+++ b/.claude/skills/bootstrap/templates/ARCHITECTURE.md\n@@ -96,7 +96,7 @@ The version under the waitlist is the example of data a client component reads.\n | `pnpm test:e2e`, run locally | nothing | none | none |\n \n - **A merge that changes only the factory's folders** (`.tinyfactory/`, `.claude/`, `.github/`) is not built.\n-- **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run. A draft's preview keeps production's people until the pull request is marked ready ([manual-steps.md](.tinyfactory/manual-steps.md)). The branch is deleted once `e2e` passes, whether the tests ran or were skipped, and the next build makes it again. A pull request that changes a page, a file under `apps/web/src/app/` or `apps/web/src/components/` other than an API route or a test, keeps its branch until `flag-idle.yml` finds it merged or closed, so its preview shows the tests' data.\n+- **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run. A draft's preview keeps production's people until the pull request is marked ready ([manual-steps.md](.tinyfactory/manual-steps.md)). The branch is deleted once `e2e` passes, whether the tests ran or were skipped, and the next build makes it again. A pull request that changes a page keeps its branch until `flag-idle.yml` finds it merged or closed, so its preview shows the tests' data ([free-tier entry #877](.tinyfactory/free-tier/877.md)).\n - **A preview never shares production's database.** Rejected, because a migration would run on live data before review, tests would write into real data, and two pull requests' schema changes would collide.\n - **Neon Auth** is inside the same database, switched on at setup by `sign-in.sh`. The app reads its URL from `NEON_AUTH_BASE_URL` and signs cookies with `NEON_AUTH_COOKIE_SECRET`.\n - **`pnpm dev` keeps the Neon branch `dev/<username>`,** through `src/db/dev-branch.mts`, and migrates it on each run ([S717a](.tinyfactory/decisions/717.md)). It keeps the people it copied from production: whoever can make the branch can already read production's database. The first run signs in to Vercel and Neon and writes `.env.development.local`, which `next dev` alone reads; delete the file to have it written again.\ndiff --git a/.tinyfactory/workflows/ci.yml b/.tinyfactory/workflows/ci.yml\nindex acfe2f9..5c4e000 100644\n--- a/.tinyfactory/workflows/ci.yml\n+++ b/.tinyfactory/workflows/ci.yml\n@@ -464,20 +464,28 @@ jobs:\n           if [ -n \"$page\" ]; then\n             # A build that finds every branch taken fails its preview, so a kept branch leaves one free. Vercel asks Neon\n             # at the push, before any job runs, so the slot is freed here. A closed pull request's branch goes first, then\n-            # that of the open one updated longest ago: a push updates a pull request, so one in tests goes last.\n+            # the oldest kept one. Only one whose head commit e2e has passed or skipped is kept: one in tests is never deleted.\n             project=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api\")\n             limit=$(jq -er .project.owner.branches_limit <<<\"$project\")\n             count=$(jq '.branches | length' <<<\"$branches\")\n             if [ \"$count\" -ge \"$limit\" ]; then\n-              open=$(gh api \"repos/$GITHUB_REPOSITORY/pulls?state=open&sort=updated&direction=asc&per_page=100\" --paginate --jq '.[].head.ref')\n-              freed=$(jq -r --arg name \"preview/$BRANCH\" --arg open \"$open\" '($open | split(\"\\n\") | map(select(. != \"\"))) as $open\n+              open=$(gh api \"repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100\" --paginate --jq '.[] | \"\\(.number)\\t\\(.head.sha)\\t\\(.head.ref)\"')\n+              kept=\"\"\n+              while IFS=$'\\t' read -r number sha ref; do\n+                [ -n \"$number\" ] || continue\n+                # e2e comments on each commit whose tests passed or were skipped; the comment's time is when the branch was kept.\n+                passed=$(gh api \"repos/$GITHUB_REPOSITORY/issues/$number/comments\" --paginate --jq \".[] | select(.user.login == \\\"github-actions[bot]\\\" and (.body | test(\\\"^End-to-end tests (passed|were skipped) for $sha[ .]\\\"))) | .created_at\")\n+                [ -z \"$passed\" ] || kept+=\"$(tail -n 1 <<<\"$passed\")\"$'\\t'\"$ref\"$'\\n'\n+              done <<<\"$open\"\n+              kept=$(sort <<<\"$kept\" | cut -f 2)\n+              freed=$(jq -r --arg name \"preview/$BRANCH\" --arg open \"$(cut -f 3 <<<\"$open\")\" --arg kept \"$kept\" '($open | split(\"\\n\")) as $open\n                 | [.branches[] | select((.name | startswith(\"preview/\")) and .name != $name)] as $previews\n                 | [($previews[] | select(.name | ltrimstr(\"preview/\") as $git | $open | any(.[]; . == $git) | not)),\n-                   ($open[] as $git | $previews[] | select(.name == \"preview/\" + $git))]\n+                   ($kept | split(\"\\n\")[] as $git | $previews[] | select(.name == \"preview/\" + $git))]\n                 | first // empty | \"\\(.id)\\t\\(.name)\"' <<<\"$branches\")\n               if [ -n \"$freed\" ]; then\n                 curl -fsS -X DELETE -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/branches/${freed%%$'\\t'*}\" >/dev/null\n-                echo \"deleted ${freed#*$'\\t'}: Neon held $count of the $limit branches it allows, and its pull request is closed or the open one updated longest ago, so the next build finds one free\"\n+                echo \"deleted ${freed#*$'\\t'}: Neon held $count of the $limit branches it allows, and its pull request is closed or its branch was kept longest ago, so the next build finds one free\"\n               fi\n             fi\n             echo \"kept preview/$BRANCH: the pull request changes a page ($page), so its preview keeps its data until flag-idle.yml finds the pull request merged or closed\"",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01M6curD9NcRLt4HbZKA4VwL",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "80d68386-674b-4f20-8d86-14df0ca61c1b"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "4a4f1d4f-134c-4b0d-925d-5c147c995768"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 250,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "e09142bb-398e-4f05-a44e-e78b80d71330"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 350,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "80df4fca-6dd3-457e-a08e-4dd66985c597"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 450,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "95a796ed-0690-400d-b335-4fa35b876e88"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 600,
+    "estimated_tokens_delta": 150,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "e2b4a77f-1693-4daa-a40b-ecae8bddfdf3"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 750,
+    "estimated_tokens_delta": 150,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "659b4746-383d-47e1-bbf6-9f08c1a22892"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 800,
+    "estimated_tokens_delta": 50,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "355007c0-d1e9-49b6-ab8d-1a7542914063"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 900,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "aded7beb-9fe3-42fe-9285-d572f236a1b7"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 1000,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "f36360ec-22df-48a1-a8e4-77117ad20214"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 1150,
+    "estimated_tokens_delta": 150,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "de77ccf4-5a12-49e5-b5ba-881ce480f3ee"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbh8qfFoUcxDcXP6fdp8",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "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"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2846,
+        "cache_read_input_tokens": 34379,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2846
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "5a171790-76e3-4943-9bf8-2bdeb10204d0",
+    "timestamp": "2026-12-01T21:11:05.162Z",
+    "request_id": "req_011Chbh8qYJNVDA7JrcT8Mnu",
+    "thinking_duration_ms": 12367,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbh8qfFoUcxDcXP6fdp8",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_019jpZwVd9tAgoFRTsG5HPQH",
+          "name": "Bash",
+          "input": {
+            "command": "git diff b9534194cbc2a739d57660808b9bfffc11348ec0 0007b81ce940cdadf3146641a6d35bdb9842968c -- .tinyfactory/free-tier .tinyfactory/tests | head -200; grep -n \"End-to-end tests\" .tinyfactory/workflows/*.yml .tinyfactory/scripts/*.sh | head -20"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2846,
+        "cache_read_input_tokens": 34379,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2846
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "94429883-c4a9-4e5b-a4d4-5ef26cacd5b2",
+    "timestamp": "2026-12-01T21:11:07.223Z",
+    "request_id": "req_011Chbh8qYJNVDA7JrcT8Mnu",
+    "wire_tool_inputs": {
+      "toolu_019jpZwVd9tAgoFRTsG5HPQH": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && git diff b9534194cbc2a739d57660808b9bfffc11348ec0 0007b81ce940cdadf3146641a6d35bdb9842968c -- .tinyfactory/free-tier .tinyfactory/tests | head -200; grep -n \"End-to-end tests\" .tinyfactory/workflows/*.yml .tinyfactory/scripts/*.sh | head -20"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_019jpZwVd9tAgoFRTsG5HPQH": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_019jpZwVd9tAgoFRTsG5HPQH",
+          "type": "tool_result",
+          "content": "diff --git a/.tinyfactory/free-tier/481.md b/.tinyfactory/free-tier/481.md\nindex 428c1f8..c6dbc1e 100644\n--- a/.tinyfactory/free-tier/481.md\n+++ b/.tinyfactory/free-tier/481.md\n@@ -4,7 +4,7 @@\n - **Protects:** the factory's speed, at the price of Neon's preview slots, Claude usage and fix rounds for a conflict.\n - **Why:** since [entry #455](455.md) the pull requests that wait to merge are tested together, so one more in flight no longer costs a test each. What it costs now is conflicts, which the measures table counts so that a week shows it.\n - **Numbers, conflicts:** at a limit of three, on 18 and 19 November 2026, the owner counted 24 fix rounds for a conflict over 57 merged pull requests, 0.42 each (ticket #481). `measures.sh --week 2026-W47`, run on 20 November 2026 with two days of the week still to come, printed 0.29: 30 recorded rounds over 103 merged pull requests whose measures are recorded. A later week is compared with that figure. Three tickets in flight make 3 pairs that can conflict, and five make 10. A fix round is about 20 minutes of Actions ([entry #388](388.md)).\n-- **Numbers, database branches:** each open pull request that Vercel builds held one of Neon's 9 preview slots until its git branch was deleted ([entry 8](entry-8.md)), and since ticket #672 until its end-to-end tests pass ([entry #672](672.md)); one that changes only the factory's folders is not built and holds none ([entry #165](165.md)). Before, three being checked and five waiting held 8 of the 9 at most. Now five being checked and five waiting can ask for 10, one more than Neon has. When all ten change the app, the tenth finds no slot: its preview fails with \"Branch limit reached\", and a push after a slot frees builds it ([entry 8](entry-8.md)). At nine, no slot is left for a pull request merged since checks last ran, a person's own pull request, or a branch a cut-short build left ([entry 13](entry-13.md)). On 16 November 2026 Vercel built 13 of the 37 merged pull requests ([entry #165](165.md)); at that share ten open pull requests hold about 4 slots.\n+- **Numbers, database branches:** each open pull request that Vercel builds held one of Neon's 9 preview slots until its git branch was deleted ([entry 8](entry-8.md)), and since ticket #672 until its end-to-end tests pass ([entry #672](672.md)), or, since ticket #877, until it closes when it changes a page ([entry #877](877.md)); one that changes only the factory's folders is not built and holds none ([entry #165](165.md)). Before, three being checked and five waiting held 8 of the 9 at most. Now five being checked and five waiting can ask for 10, one more than Neon has, and pull requests that changed a page and closed in the last six hours ask for more; a page's job frees one slot when it keeps its branch ([entry #877](877.md)). When all ten change the app, the tenth finds no slot: its preview fails with \"Branch limit reached\", and a push after a slot frees builds it ([entry 8](entry-8.md)). At nine, no slot is left for a pull request merged since checks last ran, a person's own pull request, or a branch a cut-short build left ([entry 13](entry-13.md)). On 16 November 2026 Vercel built 13 of the 37 merged pull requests ([entry #165](165.md)); at that share ten open pull requests hold about 4 slots.\n   - Rejected, four pull requests waiting for the owner at most, so that nine is never asked for: ticket #481 keeps five.\n - **Claude usage:** not a figure the factory can read. Five builds at once draw on one subscription's limits up to five times as fast as one; a session the limit cuts short keeps its work, and no agent starts until the limit resets ([entry #395](395.md)).\n - **Automated:** yes.\ndiff --git a/.tinyfactory/free-tier/877.md b/.tinyfactory/free-tier/877.md\nindex 0edcf3b..bd5b971 100644\n--- a/.tinyfactory/free-tier/877.md\n+++ b/.tinyfactory/free-tier/877.md\n@@ -1,9 +1,9 @@\n ### #877. A pull request that changes a page keeps its preview's database branch until it closes\n \n-- **Set:** `ci.yml`'s `delete-preview` job reads the pull request's changed files from GitHub. When one is a page, a file under `apps/web/src/app/` or `apps/web/src/components/` other than an API route or a test, it keeps the `preview/…` Neon branch, which `flag-idle.yml` deletes within six hours of the pull request closing ([entry #672](672.md)). When Neon holds as many branches as its `branches_limit` allows, it first deletes another `preview/…` branch, so the next build finds one free: a closed pull request's, or else that of the open pull request updated longest ago. Vercel asks Neon for a branch at the push, before any job runs ([entry 8](entry-8.md)), so the slot is freed when a branch is kept, not when a build finds none. Every other pull request loses its branch once `e2e` passes, as before.\n+- **Set:** when a pull request changes a page, as `ci.yml`'s `delete-preview` job defines one, the job keeps its `preview/…` Neon branch, which `flag-idle.yml` deletes within six hours of the pull request closing ([entry #672](672.md)). When Neon holds as many branches as its `branches_limit` allows, it first deletes another `preview/…` branch, so the next build finds one free: a closed pull request's, or else that of the open pull request whose head commit `e2e` passed or skipped longest ago. A pull request still in tests never loses its branch. Vercel asks Neon for a branch at the push, before any job runs ([entry 8](entry-8.md)), so the slot is freed when a branch is kept, not when a build finds none. Every other pull request loses its branch once `e2e` passes, as before.\n - **Protects:** nothing: it spends Neon's preview slots and storage so that the owner, opening the preview of a pull request that waits for them, sees the pages with the data the tests wrote.\n - **What happened:** the owner opened previews whose database branch the job had already deleted, and found pages with no data.\n-- **Numbers, branches:** before, a pull request held a slot until its `e2e` job passed. After, one that changes a page holds it until up to six hours after it closes, or one day after its last build, when Vercel deletes that deployment ([entry 1](entry-1.md)), or until a later kept page's job needs the slot. Not measured yet.\n+- **Numbers, branches:** before, a pull request held a slot until its `e2e` job passed. After, one that changes a page holds it until up to six hours after it closes, or one day after its last build, when Vercel deletes that deployment ([entry 1](entry-1.md)), or until a later page's job needs the slot. Not measured yet.\n - **Numbers, storage:** each push of a pull request that changes a page runs the tests again on the same branch, which grows until it is deleted, as every branch did before [entry #672](672.md).\n - **Numbers, Actions minutes:** none: the job already runs.\n - **Automated:** yes, with the `NEON_API_KEY` secret and the `NEON_PROJECT_ID` variable that setup stores ([entry 8](entry-8.md)).\ndiff --git a/.tinyfactory/tests/delete-preview.test.sh b/.tinyfactory/tests/delete-preview.test.sh\nindex 09da6d7..ae57cc7 100644\n--- a/.tinyfactory/tests/delete-preview.test.sh\n+++ b/.tinyfactory/tests/delete-preview.test.sh\n@@ -31,18 +31,31 @@ neon() {\n limit() { echo \"$1\" > \"$T/limit\"; }\n # changes <file>...: the files the pull request changes; by default none that a page is made of.\n changes() { printf '%s\\n' \"$@\" | jq -R '{filename: .}' | jq -s . > \"$T/files\"; }\n-# github <head sha>: the pull request's head is that commit, and the open pull requests, updated longest ago first, are\n-# those of feat/598 and feat/2, or those $T/open lists.\n+# pull <number> <head sha> <git branch>: an open pull request.\n+pull() { jq -n --argjson number \"$1\" --arg sha \"$2\" --arg ref \"$3\" '{number: $number, head: {sha: $sha, ref: $ref}}' >> \"$T/pulls\"; }\n+# comment <number> <time> <body> [<author>]: a comment on that pull request, by github-actions[bot] unless named.\n+comment() {\n+  jq -n --arg time \"$2\" --arg body \"$3\" --arg login \"${4:-github-actions[bot]}\" \\\n+    '{created_at: $time, body: $body, user: {login: $login}}' >> \"$T/comments-$1\"\n+}\n+# github <head sha>: the pull request's head is that commit. Unless pull has listed others, the open pull requests are\n+# this one, #7 on feat/598, and #2 on feat/2, whose head sha2's tests passed.\n github() {\n   [ -f \"$T/files\" ] || changes apps/web/src/domain/waitlist/join.ts\n-  [ -f \"$T/open\" ] || printf '%s\\n' feat/598-race-label feat/2-other > \"$T/open\"\n-  stub gh \"$fails\n-  case \\\"\\$*\\\" in\n-    *pulls/7/files*) json \\\"\\$(cat \\\"\\$T/files\\\")\\\" \\\"\\$@\\\" ;;\n-    *pulls/7*) echo $1 ;;\n-    *pulls?state=open*) cat \\\"\\$T/open\\\" ;;\n+  if [ ! -f \"$T/pulls\" ]; then\n+    pull 7 \"$1\" feat/598-race-label\n+    pull 2 sha2 feat/2-other\n+    comment 2 2026-11-26T00:00:00Z \"End-to-end tests passed for sha2 against https://preview.\"\n+  fi\n+  echo \"$1\" > \"$T/head\"\n+  stub gh \"$fails\"'\n+  case \"$*\" in\n+    *pulls/7/files*) json \"$(cat \"$T/files\")\" \"$@\" ;;\n+    *pulls/7*) cat \"$T/head\" ;;\n+    *pulls?state=open*) json \"$(jq -s . \"$T/pulls\")\" \"$@\" ;;\n+    *issues/*/comments*) n=\"$*\"; n=${n#*issues/}; n=${n%%/*}; json \"$(jq -s . \"$T/comments-$n\" 2>/dev/null || echo \"[]\")\" \"$@\" ;;\n     *) exit 1 ;;\n-  esac\"\n+  esac'\n }\n # As GitHub runs a step that names no shell: bash -e, without pipefail.\n step_runs() {\n@@ -107,27 +120,52 @@ expect_calls 1 \"$(deleted br-closed)\"\n expect_output \"deleted preview/feat/1-closed: Neon held 4 of the 4 branches it allows\"\n expect_output \"kept preview/feat/598-race-label: the pull request changes a page\"\n \n-scenario \"with no closed pull request's branch at the limit, the branch of the open pull request updated longest ago goes, and not one in tests\"\n-neon; limit 4\n-# feat/3-early's branch is listed first and made first, and its pull request was pushed last.\n-echo '{\"branches\":[{\"id\":\"br-production\",\"name\":\"main\",\"default\":true,\"created_at\":\"2026-11-01T00:00:00Z\"},{\"id\":\"br-early\",\"name\":\"preview/feat/3-early\",\"default\":false,\"created_at\":\"2026-11-02T00:00:00Z\"},{\"id\":\"br-preview\",\"name\":\"preview/feat/598-race-label\",\"default\":false,\"created_at\":\"2026-11-20T00:00:00Z\"},{\"id\":\"br-idle\",\"name\":\"preview/feat/4-idle\",\"default\":false,\"created_at\":\"2026-11-10T00:00:00Z\"}]}' > \"$T/branches\"\n+scenario \"with no closed pull request's branch at the limit, the branch kept longest ago goes, and never one in tests\"\n+neon; limit 5\n+# Each branch is listed and made in the order opposite to the one in which it was kept.\n+echo '{\"branches\":[{\"id\":\"br-production\",\"name\":\"main\",\"default\":true,\"created_at\":\"2026-11-01T00:00:00Z\"},{\"id\":\"br-testing\",\"name\":\"preview/feat/3-testing\",\"default\":false,\"created_at\":\"2026-11-02T00:00:00Z\"},{\"id\":\"br-later\",\"name\":\"preview/feat/4-later\",\"default\":false,\"created_at\":\"2026-11-03T00:00:00Z\"},{\"id\":\"br-early\",\"name\":\"preview/feat/5-early\",\"default\":false,\"created_at\":\"2026-11-04T00:00:00Z\"},{\"id\":\"br-preview\",\"name\":\"preview/feat/598-race-label\",\"default\":false,\"created_at\":\"2026-11-20T00:00:00Z\"}]}' > \"$T/branches\"\n changes apps/web/src/app/page.tsx\n-printf '%s\\n' feat/4-idle feat/598-race-label feat/3-early > \"$T/open\"\n+pull 3 new3 feat/3-testing\n+pull 4 sha4 feat/4-later\n+pull 5 sha5 feat/5-early\n+pull 7 head123 feat/598-race-label\n+# #3's tests passed on an earlier commit, and a person, not e2e, wrote the line for its head: it is in tests.\n+comment 3 2026-11-21T00:00:00Z \"End-to-end tests passed for old3 against https://preview.\"\n+comment 3 2026-11-21T01:00:00Z \"End-to-end tests passed for new3 against https://preview.\" someone\n+comment 4 2026-11-28T00:00:00Z \"End-to-end tests passed for sha4 against https://preview.\"\n+comment 5 2026-11-22T00:00:00Z \"Fix round 1 of 3\"\n+comment 5 2026-11-23T00:00:00Z \"End-to-end tests were skipped for sha5. This repository holds no apps folder.\"\n github head123\n step_runs \"$tested\"\n expect_status 0\n expect_calls 1 \"-X DELETE\"\n-expect_calls 1 \"$(deleted br-idle)\"\n+expect_calls 1 \"$(deleted br-early)\"\n+expect_output \"deleted preview/feat/5-early: Neon held 5 of the 5 branches it allows\"\n expect_output \"kept preview/feat/598-race-label\"\n \n-scenario \"a failed list of open pull requests at the limit fails the step and deletes nothing\"\n+scenario \"at the limit, with every other preview's pull request in tests, nothing is deleted and the page's branch is kept\"\n neon; limit 4\n+echo '{\"branches\":[{\"id\":\"br-production\",\"name\":\"main\",\"default\":true,\"created_at\":\"2026-11-01T00:00:00Z\"},{\"id\":\"br-testing\",\"name\":\"preview/feat/3-testing\",\"default\":false,\"created_at\":\"2026-11-02T00:00:00Z\"},{\"id\":\"br-other\",\"name\":\"preview/feat/2-other\",\"default\":false,\"created_at\":\"2026-11-03T00:00:00Z\"},{\"id\":\"br-preview\",\"name\":\"preview/feat/598-race-label\",\"default\":false,\"created_at\":\"2026-11-20T00:00:00Z\"}]}' > \"$T/branches\"\n changes apps/web/src/app/page.tsx\n+pull 2 sha2 feat/2-other\n+pull 3 sha3 feat/3-testing\n+pull 7 head123 feat/598-race-label\n github head123\n-broken \"pulls?state=open\"\n step_runs \"$tested\"\n-[ \"$status\" -ne 0 ] || fail \"expected the step to fail, got status 0\"\n+expect_status 0\n expect_no_call \"-X DELETE\"\n+expect_output \"kept preview/feat/598-race-label\"\n+\n+for broken in \"pulls?state=open\" \"issues/2/comments\"; do\n+  scenario \"a failed read at the limit ($broken) fails the step and deletes nothing\"\n+  neon; limit 4\n+  changes apps/web/src/app/page.tsx\n+  github head123\n+  broken \"$broken\"\n+  step_runs \"$tested\"\n+  [ \"$status\" -ne 0 ] || fail \"expected the step to fail, got status 0\"\n+  expect_no_call \"-X DELETE\"\n+done\n \n scenario \"a page's branch kept with Neon at its limit and no other preview's branch deletes nothing\"\n neon; limit 2\n.tinyfactory/workflows/ci.yml:340:        run: gh pr comment \"$PR\" --body \"End-to-end tests were skipped for $HEAD_SHA. $REASON .tinyfactory/scripts/needs-e2e.sh decides this.\"\n.tinyfactory/workflows/ci.yml:408:          gh pr comment \"$PR\" --body \"**End-to-end tests not finished.** Run the cancelled job again in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID.\n.tinyfactory/scripts/e2e-comment.sh:13:  echo \"End-to-end tests passed for $head against $preview. Screenshots and test results - $artifact\"\n.tinyfactory/scripts/e2e-comment.sh:16:echo \"End-to-end tests ran against $preview. Screenshots and test results - $artifact\"\n.tinyfactory/scripts/needs-e2e.sh:24:    | capture(\"^End-to-end tests passed for (?<sha>[0-9a-f]{40}) \").sha') || return 0",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "318660ab-350f-41da-86d7-3340a5588ed9",
+    "timestamp": "2026-12-01T21:11:07.273Z",
+    "tool_use_result": {
+      "stdout": "diff --git a/.tinyfactory/free-tier/481.md b/.tinyfactory/free-tier/481.md\nindex 428c1f8..c6dbc1e 100644\n--- a/.tinyfactory/free-tier/481.md\n+++ b/.tinyfactory/free-tier/481.md\n@@ -4,7 +4,7 @@\n - **Protects:** the factory's speed, at the price of Neon's preview slots, Claude usage and fix rounds for a conflict.\n - **Why:** since [entry #455](455.md) the pull requests that wait to merge are tested together, so one more in flight no longer costs a test each. What it costs now is conflicts, which the measures table counts so that a week shows it.\n - **Numbers, conflicts:** at a limit of three, on 18 and 19 November 2026, the owner counted 24 fix rounds for a conflict over 57 merged pull requests, 0.42 each (ticket #481). `measures.sh --week 2026-W47`, run on 20 November 2026 with two days of the week still to come, printed 0.29: 30 recorded rounds over 103 merged pull requests whose measures are recorded. A later week is compared with that figure. Three tickets in flight make 3 pairs that can conflict, and five make 10. A fix round is about 20 minutes of Actions ([entry #388](388.md)).\n-- **Numbers, database branches:** each open pull request that Vercel builds held one of Neon's 9 preview slots until its git branch was deleted ([entry 8](entry-8.md)), and since ticket #672 until its end-to-end tests pass ([entry #672](672.md)); one that changes only the factory's folders is not built and holds none ([entry #165](165.md)). Before, three being checked and five waiting held 8 of the 9 at most. Now five being checked and five waiting can ask for 10, one more than Neon has. When all ten change the app, the tenth finds no slot: its preview fails with \"Branch limit reached\", and a push after a slot frees builds it ([entry 8](entry-8.md)). At nine, no slot is left for a pull request merged since checks last ran, a person's own pull request, or a branch a cut-short build left ([entry 13](entry-13.md)). On 16 November 2026 Vercel built 13 of the 37 merged pull requests ([entry #165](165.md)); at that share ten open pull requests hold about 4 slots.\n+- **Numbers, database branches:** each open pull request that Vercel builds held one of Neon's 9 preview slots until its git branch was deleted ([entry 8](entry-8.md)), and since ticket #672 until its end-to-end tests pass ([entry #672](672.md)), or, since ticket #877, until it closes when it changes a page ([entry #877](877.md)); one that changes only the factory's folders is not built and holds none ([entry #165](165.md)). Before, three being checked and five waiting held 8 of the 9 at most. Now five being checked and five waiting can ask for 10, one more than Neon has, and pull requests that changed a page and closed in the last six hours ask for more; a page's job frees one slot when it keeps its branch ([entry #877](877.md)). When all ten change the app, the tenth finds no slot: its preview fails with \"Branch limit reached\", and a push after a slot frees builds it ([entry 8](entry-8.md)). At nine, no slot is left for a pull request merged since checks last ran, a person's own pull request, or a branch a cut-short build left ([entry 13](entry-13.md)). On 16 November 2026 Vercel built 13 of the 37 merged pull requests ([entry #165](165.md)); at that share ten open pull requests hold about 4 slots.\n   - Rejected, four pull requests waiting for the owner at most, so that nine is never asked for: ticket #481 keeps five.\n - **Claude usage:** not a figure the factory can read. Five builds at once draw on one subscription's limits up to five times as fast as one; a session the limit cuts short keeps its work, and no agent starts until the limit resets ([entry #395](395.md)).\n - **Automated:** yes.\ndiff --git a/.tinyfactory/free-tier/877.md b/.tinyfactory/free-tier/877.md\nindex 0edcf3b..bd5b971 100644\n--- a/.tinyfactory/free-tier/877.md\n+++ b/.tinyfactory/free-tier/877.md\n@@ -1,9 +1,9 @@\n ### #877. A pull request that changes a page keeps its preview's database branch until it closes\n \n-- **Set:** `ci.yml`'s `delete-preview` job reads the pull request's changed files from GitHub. When one is a page, a file under `apps/web/src/app/` or `apps/web/src/components/` other than an API route or a test, it keeps the `preview/…` Neon branch, which `flag-idle.yml` deletes within six hours of the pull request closing ([entry #672](672.md)). When Neon holds as many branches as its `branches_limit` allows, it first deletes another `preview/…` branch, so the next build finds one free: a closed pull request's, or else that of the open pull request updated longest ago. Vercel asks Neon for a branch at the push, before any job runs ([entry 8](entry-8.md)), so the slot is freed when a branch is kept, not when a build finds none. Every other pull request loses its branch once `e2e` passes, as before.\n+- **Set:** when a pull request changes a page, as `ci.yml`'s `delete-preview` job defines one, the job keeps its `preview/…` Neon branch, which `flag-idle.yml` deletes within six hours of the pull request closing ([entry #672](672.md)). When Neon holds as many branches as its `branches_limit` allows, it first deletes another `preview/…` branch, so the next build finds one free: a closed pull request's, or else that of the open pull request whose head commit `e2e` passed or skipped longest ago. A pull request still in tests never loses its branch. Vercel asks Neon for a branch at the push, before any job runs ([entry 8](entry-8.md)), so the slot is freed when a branch is kept, not when a build finds none. Every other pull request loses its branch once `e2e` passes, as before.\n - **Protects:** nothing: it spends Neon's preview slots and storage so that the owner, opening the preview of a pull request that waits for them, sees the pages with the data the tests wrote.\n - **What happened:** the owner opened previews whose database branch the job had already deleted, and found pages with no data.\n-- **Numbers, branches:** before, a pull request held a slot until its `e2e` job passed. After, one that changes a page holds it until up to six hours after it closes, or one day after its last build, when Vercel deletes that deployment ([entry 1](entry-1.md)), or until a later kept page's job needs the slot. Not measured yet.\n+- **Numbers, branches:** before, a pull request held a slot until its `e2e` job passed. After, one that changes a page holds it until up to six hours after it closes, or one day after its last build, when Vercel deletes that deployment ([entry 1](entry-1.md)), or until a later page's job needs the slot. Not measured yet.\n - **Numbers, storage:** each push of a pull request that changes a page runs the tests again on the same branch, which grows until it is deleted, as every branch did before [entry #672](672.md).\n - **Numbers, Actions minutes:** none: the job already runs.\n - **Automated:** yes, with the `NEON_API_KEY` secret and the `NEON_PROJECT_ID` variable that setup stores ([entry 8](entry-8.md)).\ndiff --git a/.tinyfactory/tests/delete-preview.test.sh b/.tinyfactory/tests/delete-preview.test.sh\nindex 09da6d7..ae57cc7 100644\n--- a/.tinyfactory/tests/delete-preview.test.sh\n+++ b/.tinyfactory/tests/delete-preview.test.sh\n@@ -31,18 +31,31 @@ neon() {\n limit() { echo \"$1\" > \"$T/limit\"; }\n # changes <file>...: the files the pull request changes; by default none that a page is made of.\n changes() { printf '%s\\n' \"$@\" | jq -R '{filename: .}' | jq -s . > \"$T/files\"; }\n-# github <head sha>: the pull request's head is that commit, and the open pull requests, updated longest ago first, are\n-# those of feat/598 and feat/2, or those $T/open lists.\n+# pull <number> <head sha> <git branch>: an open pull request.\n+pull() { jq -n --argjson number \"$1\" --arg sha \"$2\" --arg ref \"$3\" '{number: $number, head: {sha: $sha, ref: $ref}}' >> \"$T/pulls\"; }\n+# comment <number> <time> <body> [<author>]: a comment on that pull request, by github-actions[bot] unless named.\n+comment() {\n+  jq -n --arg time \"$2\" --arg body \"$3\" --arg login \"${4:-github-actions[bot]}\" \\\n+    '{created_at: $time, body: $body, user: {login: $login}}' >> \"$T/comments-$1\"\n+}\n+# github <head sha>: the pull request's head is that commit. Unless pull has listed others, the open pull requests are\n+# this one, #7 on feat/598, and #2 on feat/2, whose head sha2's tests passed.\n github() {\n   [ -f \"$T/files\" ] || changes apps/web/src/domain/waitlist/join.ts\n-  [ -f \"$T/open\" ] || printf '%s\\n' feat/598-race-label feat/2-other > \"$T/open\"\n-  stub gh \"$fails\n-  case \\\"\\$*\\\" in\n-    *pulls/7/files*) json \\\"\\$(cat \\\"\\$T/files\\\")\\\" \\\"\\$@\\\" ;;\n-    *pulls/7*) echo $1 ;;\n-    *pulls?state=open*) cat \\\"\\$T/open\\\" ;;\n+  if [ ! -f \"$T/pulls\" ]; then\n+    pull 7 \"$1\" feat/598-race-label\n+    pull 2 sha2 feat/2-other\n+    comment 2 2026-11-26T00:00:00Z \"End-to-end tests passed for sha2 against https://preview.\"\n+  fi\n+  echo \"$1\" > \"$T/head\"\n+  stub gh \"$fails\"'\n+  case \"$*\" in\n+    *pulls/7/files*) json \"$(cat \"$T/files\")\" \"$@\" ;;\n+    *pulls/7*) cat \"$T/head\" ;;\n+    *pulls?state=open*) json \"$(jq -s . \"$T/pulls\")\" \"$@\" ;;\n+    *issues/*/comments*) n=\"$*\"; n=${n#*issues/}; n=${n%%/*}; json \"$(jq -s . \"$T/comments-$n\" 2>/dev/null || echo \"[]\")\" \"$@\" ;;\n     *) exit 1 ;;\n-  esac\"\n+  esac'\n }\n # As GitHub runs a step that names no shell: bash -e, without pipefail.\n step_runs() {\n@@ -107,27 +120,52 @@ expect_calls 1 \"$(deleted br-closed)\"\n expect_output \"deleted preview/feat/1-closed: Neon held 4 of the 4 branches it allows\"\n expect_output \"kept preview/feat/598-race-label: the pull request changes a page\"\n \n-scenario \"with no closed pull request's branch at the limit, the branch of the open pull request updated longest ago goes, and not one in tests\"\n-neon; limit 4\n-# feat/3-early's branch is listed first and made first, and its pull request was pushed last.\n-echo '{\"branches\":[{\"id\":\"br-production\",\"name\":\"main\",\"default\":true,\"created_at\":\"2026-11-01T00:00:00Z\"},{\"id\":\"br-early\",\"name\":\"preview/feat/3-early\",\"default\":false,\"created_at\":\"2026-11-02T00:00:00Z\"},{\"id\":\"br-preview\",\"name\":\"preview/feat/598-race-label\",\"default\":false,\"created_at\":\"2026-11-20T00:00:00Z\"},{\"id\":\"br-idle\",\"name\":\"preview/feat/4-idle\",\"default\":false,\"created_at\":\"2026-11-10T00:00:00Z\"}]}' > \"$T/branches\"\n+scenario \"with no closed pull request's branch at the limit, the branch kept longest ago goes, and never one in tests\"\n+neon; limit 5\n+# Each branch is listed and made in the order opposite to the one in which it was kept.\n+echo '{\"branches\":[{\"id\":\"br-production\",\"name\":\"main\",\"default\":true,\"created_at\":\"2026-11-01T00:00:00Z\"},{\"id\":\"br-testing\",\"name\":\"preview/feat/3-testing\",\"default\":false,\"created_at\":\"2026-11-02T00:00:00Z\"},{\"id\":\"br-later\",\"name\":\"preview/feat/4-later\",\"default\":false,\"created_at\":\"2026-11-03T00:00:00Z\"},{\"id\":\"br-early\",\"name\":\"preview/feat/5-early\",\"default\":false,\"created_at\":\"2026-11-04T00:00:00Z\"},{\"id\":\"br-preview\",\"name\":\"preview/feat/598-race-label\",\"default\":false,\"created_at\":\"2026-11-20T00:00:00Z\"}]}' > \"$T/branches\"\n changes apps/web/src/app/page.tsx\n-printf '%s\\n' feat/4-idle feat/598-race-label feat/3-early > \"$T/open\"\n+pull 3 new3 feat/3-testing\n+pull 4 sha4 feat/4-later\n+pull 5 sha5 feat/5-early\n+pull 7 head123 feat/598-race-label\n+# #3's tests passed on an earlier commit, and a person, not e2e, wrote the line for its head: it is in tests.\n+comment 3 2026-11-21T00:00:00Z \"End-to-end tests passed for old3 against https://preview.\"\n+comment 3 2026-11-21T01:00:00Z \"End-to-end tests passed for new3 against https://preview.\" someone\n+comment 4 2026-11-28T00:00:00Z \"End-to-end tests passed for sha4 against https://preview.\"\n+comment 5 2026-11-22T00:00:00Z \"Fix round 1 of 3\"\n+comment 5 2026-11-23T00:00:00Z \"End-to-end tests were skipped for sha5. This repository holds no apps folder.\"\n github head123\n step_runs \"$tested\"\n expect_status 0\n expect_calls 1 \"-X DELETE\"\n-expect_calls 1 \"$(deleted br-idle)\"\n+expect_calls 1 \"$(deleted br-early)\"\n+expect_output \"deleted preview/feat/5-early: Neon held 5 of the 5 branches it allows\"\n expect_output \"kept preview/feat/598-race-label\"\n \n-scenario \"a failed list of open pull requests at the limit fails the step and deletes nothing\"\n+scenario \"at the limit, with every other preview's pull request in tests, nothing is deleted and the page's branch is kept\"\n neon; limit 4\n+echo '{\"branches\":[{\"id\":\"br-production\",\"name\":\"main\",\"default\":true,\"created_at\":\"2026-11-01T00:00:00Z\"},{\"id\":\"br-testing\",\"name\":\"preview/feat/3-testing\",\"default\":false,\"created_at\":\"2026-11-02T00:00:00Z\"},{\"id\":\"br-other\",\"name\":\"preview/feat/2-other\",\"default\":false,\"created_at\":\"2026-11-03T00:00:00Z\"},{\"id\":\"br-preview\",\"name\":\"preview/feat/598-race-label\",\"default\":false,\"created_at\":\"2026-11-20T00:00:00Z\"}]}' > \"$T/branches\"\n changes apps/web/src/app/page.tsx\n+pull 2 sha2 feat/2-other\n+pull 3 sha3 feat/3-testing\n+pull 7 head123 feat/598-race-label\n github head123\n-broken \"pulls?state=open\"\n step_runs \"$tested\"\n-[ \"$status\" -ne 0 ] || fail \"expected the step to fail, got status 0\"\n+expect_status 0\n expect_no_call \"-X DELETE\"\n+expect_output \"kept preview/feat/598-race-label\"\n+\n+for broken in \"pulls?state=open\" \"issues/2/comments\"; do\n+  scenario \"a failed read at the limit ($broken) fails the step and deletes nothing\"\n+  neon; limit 4\n+  changes apps/web/src/app/page.tsx\n+  github head123\n+  broken \"$broken\"\n+  step_runs \"$tested\"\n+  [ \"$status\" -ne 0 ] || fail \"expected the step to fail, got status 0\"\n+  expect_no_call \"-X DELETE\"\n+done\n \n scenario \"a page's branch kept with Neon at its limit and no other preview's branch deletes nothing\"\n neon; limit 2\n.tinyfactory/workflows/ci.yml:340:        run: gh pr comment \"$PR\" --body \"End-to-end tests were skipped for $HEAD_SHA. $REASON .tinyfactory/scripts/needs-e2e.sh decides this.\"\n.tinyfactory/workflows/ci.yml:408:          gh pr comment \"$PR\" --body \"**End-to-end tests not finished.** Run the cancelled job again in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID.\n.tinyfactory/scripts/e2e-comment.sh:13:  echo \"End-to-end tests passed for $head against $preview. Screenshots and test results - $artifact\"\n.tinyfactory/scripts/e2e-comment.sh:16:echo \"End-to-end tests ran against $preview. Screenshots and test results - $artifact\"\n.tinyfactory/scripts/needs-e2e.sh:24:    | capture(\"^End-to-end tests passed for (?<sha>[0-9a-f]{40}) \").sha') || return 0",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_019jpZwVd9tAgoFRTsG5HPQH",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "746c61ef-9966-4ac5-a690-bbe83803c605"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "8aa644dc-198f-4f66-97b1-6382bf194a43"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 276,
+    "estimated_tokens_delta": 126,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "05247b3b-f657-42d3-81d2-3e4449d48768"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbh9yUpjduN1rWz81Mjf",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSyQgKEAgUGAI4AUIIdGhpbmtpbmcSDOOZ77C4p5fVBocQgxoMCkvkl3hsM8eV11OZIjCh1oUSEhp5NDFp3QcVZmQzmfP24D7aJeoStruM/xm3oXFw633aDb0Y0CuyahArLtIq5gdAMI1F10Qm3jFkvtZwUpUnbEoSnWC6MT2e9y5ETe95wGABeBM4iSX0iMbx/zrNYEVlSjf+oSYu9KlVuDQjFbJeQgcf+mojOKCv03AIGbf2kU1xkrU8UmZriR2kfjj1b0iNd6dJ42Ltn0j5I1cnscDOnB8h2zA6ud0361ehROngPtFaGC5MUwk9QLnM9/FWWYR4R3ot8HFG7P3RNn95pUPspSC0m7MlMDqnHAjL91XnyfIKtLsG6JaS0T++0/0/MekjvJ728CamQAVIKpJkK1CZjW7gK6v1F1KxTcPy4rHeKdw3jBTvujYm55KoLBcwjBD3cSrXGvTejUcKj/jHAG7gc3ebBzSay3LnxMomC7VEw/7XJliu5IFNryhVoYfy24wfXWHvgrA/sVa+nCa80JC40WVBKQ/hcqAgk1enAfEyL1pL2Fg9qKhBGPouhhnzK6j5rhQcyfFJxzlTY3TBIF2Al/4OY8mIBhh29JtxMq3Lz/YA3YES7f1dviwseyjPjOYIpT/VjIjDuaL5qPnbqEDwNAMY4R6jdYJTp4cr1+qFAwcbEE1wUcm1QmBVgnHgnQOsxHnPBeDNzj3jIAy6CIuP8cnRTVu9SDOl6nODD261V47O9vA4hSdNjheNtsn4Gx8b7HYp/O0v5+W0QZScZWZayUyy3l5UVg4rcFg2WEHonZj8OevGpjZLwUTMDVtOCF0SOKxJ2rW0Tbaywb45Lg5v0hx0YWy5z82xhPX34moA+Cu4hhufASLiWK9V9JJfBX7PwgB0XAq5qRr5vbJpqNN2bGOCkB+Hcx9EwE60V6HlnPjL/CLSLzVJxNqgppfoUtPakxTp/pOG/0oOJ7J4DXRBaOuTL2Jgt2fN3MJVxX868iJeHClWq0hpSlvAEKaywTGq/+T8oPwHJA7gShEQzQFxXYTLZmoqws01yxhjvnw/p/TAnUKFMWKJq9ZmlAMxYqsrhjElo4AQ5Nhv2BTWh2navk7FU6XV+YkQ4t1rLoVt6v15q/ZXNiqJafJnwCit5PYc8Dxv036Nc50OIAQaV0pw2k6eJhFZXWDFyl71q2NaMg7FuNiK3Oj6xFEKy8PaXqzJggtISbygd8OzaVhAB6nK2buGjlA+JioNgi5Ymq+673s2vbZMpy4/eYzOl99j7xQqledk8uidXqzhodOBqAyHWf4FMyD6Vyns6GUblto5vA1GZ4BcYfK1RL8NlH8uDHBJFwkkXB7bkIqzVfcjN/MMzpM1r19im1Nk4gDjSE4mKk5crlKBqY0kg6PBdN3SZZbwelnW4OhqDi65QYr8u8b9JhBCGOldPklyU3s6n0/ag8Jwj95UWxgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 7483,
+        "cache_read_input_tokens": 37225,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 7483
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "b7022e10-093d-444e-be91-26ff3b912a96",
+    "timestamp": "2026-12-01T21:11:10.748Z",
+    "request_id": "req_011Chbh9yMdPwQN4jDjAjVwU",
+    "thinking_duration_ms": 2168,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbh9yUpjduN1rWz81Mjf",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Ti9kTrehthaXaPrP1iiYW8",
+          "name": "Bash",
+          "input": {
+            "command": "cat .tinyfactory/scripts/needs-e2e.sh; sed -n 300,345p .tinyfactory/workflows/ci.yml; grep -n \"e2e-comment\\|needs-e2e\" .tinyfactory/workflows/ci.yml"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 7483,
+        "cache_read_input_tokens": 37225,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 7483
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "d05e834e-efb2-4518-ac0b-260365faa905",
+    "timestamp": "2026-12-01T21:11:11.701Z",
+    "request_id": "req_011Chbh9yMdPwQN4jDjAjVwU",
+    "wire_tool_inputs": {
+      "toolu_01Ti9kTrehthaXaPrP1iiYW8": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && cat .tinyfactory/scripts/needs-e2e.sh; sed -n 300,345p .tinyfactory/workflows/ci.yml; grep -n \"e2e-comment\\|needs-e2e\" .tinyfactory/workflows/ci.yml"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01Ti9kTrehthaXaPrP1iiYW8": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01Ti9kTrehthaXaPrP1iiYW8",
+          "type": "tool_result",
+          "content": "#!/usr/bin/env bash\n# Says whether a pull request's end-to-end tests need to run, and why, as two lines on stdout.\n# Usage: needs-e2e.sh <pr-number>   (needs GH_TOKEN and GITHUB_REPOSITORY; HEAD_SHA, the commit to test, lets it skip\n#        a commit whose app an earlier commit's tests passed on)\n#        Prints `run=true` or `run=false`, then `reason=<one sentence>`, and the sentence on stderr too.\nset -euo pipefail\n\npr=\"${1:?Usage: needs-e2e.sh <pr-number>}\"\n# What the app is built from; nothing is built from the workspace's other packages.\napp='^(apps/|packages/|package\\.json$|pnpm-lock\\.yaml$|pnpm-workspace\\.yaml$)'\n# GitHub lists at most this many of a pull request's files, so a list this long may be cut short.\nmax_files=3000\n\n# The comment in ci.yml about skipped tests carries the reason.\nemit() { echo \"$2\" >&2; echo \"run=$1\"; echo \"reason=$2\"; exit 0; }\n\n# Skips when the newest commit ci.yml said passed differs from HEAD_SHA in no app file, and returns otherwise. Only a\n# workflow comments as github-actions[bot], and passed tests deleted the preview's database.\npassed_on_same_app() {\n  local passed since\n  [ -n \"${HEAD_SHA:-}\" ] || return 0\n  passed=$(gh api \"repos/${GITHUB_REPOSITORY:-}/issues/$pr/comments\" --paginate --jq '.[]\n    | select(.user.login == \"github-actions[bot]\") | .body\n    | capture(\"^End-to-end tests passed for (?<sha>[0-9a-f]{40}) \").sha') || return 0\n  passed=$(tail -n 1 <<<\"$passed\")\n  [ -n \"$passed\" ] || return 0\n  # `ahead` or `identical` only: from a commit that is not an ancestor, the files listed are not all that differ.\n  since=$(gh api \"repos/${GITHUB_REPOSITORY:-}/compare/$passed...$HEAD_SHA\" \\\n    --jq '.status, (.files[] | .filename, (.previous_filename // empty))') || return 0\n  case \"$(head -n 1 <<<\"$since\")\" in ahead | identical) ;; *) return 0 ;; esac\n  since=$(sed 1d <<<\"$since\")\n  # GitHub lists at most 300 of a comparison's files.\n  [ \"$(grep -c . <<<\"$since\" || true)\" -lt 300 ] || return 0\n  ! grep -qE \"$app\" <<<\"$since\" || return 0\n  emit false \"Pull request #$pr's end-to-end tests passed for ${passed:0:7}, and no app file has changed since, so they passed on the app this commit holds.\"\n}\n\n# The folder is looked for beside the script, so the caller's folder changes nothing.\n[ -d \"$(dirname \"$0\")/../../apps\" ] \\\n  || emit false \"This repository holds no apps folder, so it has no end-to-end tests to run for pull request #$pr.\"\n\n# A read that fails runs the tests, and the exit is still 0: a failed e2e job would start a fix round no engineer can fix.\n# A renamed file is listed under both its names: one moved out of the app changes the app too.\nfiles=$(gh api \"repos/${GITHUB_REPOSITORY:-}/pulls/$pr/files\" --paginate \\\n  --jq '.[] | .filename, (.previous_filename // empty)') \\\n  || emit true \"Could not read the files pull request #$pr changes from GitHub, so its end-to-end tests run.\"\n\nif [ \"$(grep -c . <<<\"$files\" || true)\" -ge \"$max_files\" ]; then\n  emit true \"Pull request #$pr changes $max_files files or more, and GitHub lists no more than that, so its end-to-end tests run.\"\nfi\nif changed=$(grep -E -m 1 \"$app\" <<<\"$files\"); then\n  passed_on_same_app\n  emit true \"Pull request #$pr changes app code ($changed), so its end-to-end tests run.\"\nfi\nemit false \"Pull request #$pr changes no app code, so the app in its preview is the app on main.\"\n          database=$(jq -er '.databases[0] | \"database_name=\\(.name | @uri)&role_name=\\(.owner_name | @uri)\"' <<<\"$databases\")\n          connection=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/connection_uri?branch_id=$preview&$database\")\n          uri=$(jq -er .uri <<<\"$connection\")\n          echo \"::add-mask::$uri\"\n          psql \"$uri\" -X -q -v ON_ERROR_STOP=1 -c \"$DELETE_PEOPLE\"\n          auth=$(psql \"$uri\" -X -At -v ON_ERROR_STOP=1 -c \"select to_regclass('neon_auth.\\\"user\\\"') is not null\")\n          if [ \"$auth\" = t ]; then\n            accounts=$(psql \"$uri\" -X -At -v ON_ERROR_STOP=1 -c 'select count(*) from neon_auth.\"user\"')\n            echo \"emptied the app's tables of preview/$BRANCH, which now holds $accounts accounts\"\n          else\n            echo \"emptied the app's tables of preview/$BRANCH, which has no Neon Auth\"\n          fi\n      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0\n        with:\n          # The commit Vercel built the preview from, not GitHub's merge with main, whose newer acceptance tests fail\n          # against that preview: #407 lost a fix round that way.\n          ref: ${{ github.event.pull_request.head.sha }}\n      # It never fails: needs-e2e.sh answers `true` when unsure, and only a plain `false` ends the job here.\n      - name: Do the end-to-end tests need to run?\n        id: needed\n        env:\n          GH_TOKEN: ${{ github.token }}\n          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n        run: .tinyfactory/scripts/needs-e2e.sh \"$PR\" >> \"$GITHUB_OUTPUT\"\n      # It never fails: needs-review.sh answers `true` when unsure.\n      - name: Is this commit worth a review?\n        id: reviewable\n        env:\n          GH_TOKEN: ${{ github.token }}\n          BASE: ${{ github.base_ref }}\n          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n        run: .tinyfactory/scripts/needs-review.sh \"$BASE\" \"$HEAD_SHA\" >> \"$GITHUB_OUTPUT\"\n      # Saying so must not fail the job, which the reviews wait for.\n      - name: Say that the end-to-end tests were skipped\n        if: steps.needed.outputs.run == 'false'\n        continue-on-error: true\n        env:\n          GH_TOKEN: ${{ github.token }}\n          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n          REASON: ${{ steps.needed.outputs.reason }}   # the sentence needs-e2e.sh printed\n        run: gh pr comment \"$PR\" --body \"End-to-end tests were skipped for $HEAD_SHA. $REASON .tinyfactory/scripts/needs-e2e.sh decides this.\"\n      - uses: ./.github/actions/setup\n        if: steps.needed.outputs.run != 'false'\n        with:\n          playwright: \"true\"\n      - name: Wait for the Vercel preview\n317:      # It never fails: needs-e2e.sh answers `true` when unsure, and only a plain `false` ends the job here.\n323:        run: .tinyfactory/scripts/needs-e2e.sh \"$PR\" >> \"$GITHUB_OUTPUT\"\n339:          REASON: ${{ steps.needed.outputs.reason }}   # the sentence needs-e2e.sh printed\n340:        run: gh pr comment \"$PR\" --body \"End-to-end tests were skipped for $HEAD_SHA. $REASON .tinyfactory/scripts/needs-e2e.sh decides this.\"\n392:          .tinyfactory/scripts/e2e-comment.sh \"$PASSED\" \"$HEAD_SHA\" \"$PREVIEW\" \"$PROOF\" apps/web/test-results/results.json > \"$RUNNER_TEMP/e2e-comment.md\"\n393:          gh pr comment \"$PR\" --body-file \"$RUNNER_TEMP/e2e-comment.md\"",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "90b86db1-98ee-47bd-8098-d526eeb20ef9",
+    "timestamp": "2026-12-01T21:11:11.744Z",
+    "tool_use_result": {
+      "stdout": "#!/usr/bin/env bash\n# Says whether a pull request's end-to-end tests need to run, and why, as two lines on stdout.\n# Usage: needs-e2e.sh <pr-number>   (needs GH_TOKEN and GITHUB_REPOSITORY; HEAD_SHA, the commit to test, lets it skip\n#        a commit whose app an earlier commit's tests passed on)\n#        Prints `run=true` or `run=false`, then `reason=<one sentence>`, and the sentence on stderr too.\nset -euo pipefail\n\npr=\"${1:?Usage: needs-e2e.sh <pr-number>}\"\n# What the app is built from; nothing is built from the workspace's other packages.\napp='^(apps/|packages/|package\\.json$|pnpm-lock\\.yaml$|pnpm-workspace\\.yaml$)'\n# GitHub lists at most this many of a pull request's files, so a list this long may be cut short.\nmax_files=3000\n\n# The comment in ci.yml about skipped tests carries the reason.\nemit() { echo \"$2\" >&2; echo \"run=$1\"; echo \"reason=$2\"; exit 0; }\n\n# Skips when the newest commit ci.yml said passed differs from HEAD_SHA in no app file, and returns otherwise. Only a\n# workflow comments as github-actions[bot], and passed tests deleted the preview's database.\npassed_on_same_app() {\n  local passed since\n  [ -n \"${HEAD_SHA:-}\" ] || return 0\n  passed=$(gh api \"repos/${GITHUB_REPOSITORY:-}/issues/$pr/comments\" --paginate --jq '.[]\n    | select(.user.login == \"github-actions[bot]\") | .body\n    | capture(\"^End-to-end tests passed for (?<sha>[0-9a-f]{40}) \").sha') || return 0\n  passed=$(tail -n 1 <<<\"$passed\")\n  [ -n \"$passed\" ] || return 0\n  # `ahead` or `identical` only: from a commit that is not an ancestor, the files listed are not all that differ.\n  since=$(gh api \"repos/${GITHUB_REPOSITORY:-}/compare/$passed...$HEAD_SHA\" \\\n    --jq '.status, (.files[] | .filename, (.previous_filename // empty))') || return 0\n  case \"$(head -n 1 <<<\"$since\")\" in ahead | identical) ;; *) return 0 ;; esac\n  since=$(sed 1d <<<\"$since\")\n  # GitHub lists at most 300 of a comparison's files.\n  [ \"$(grep -c . <<<\"$since\" || true)\" -lt 300 ] || return 0\n  ! grep -qE \"$app\" <<<\"$since\" || return 0\n  emit false \"Pull request #$pr's end-to-end tests passed for ${passed:0:7}, and no app file has changed since, so they passed on the app this commit holds.\"\n}\n\n# The folder is looked for beside the script, so the caller's folder changes nothing.\n[ -d \"$(dirname \"$0\")/../../apps\" ] \\\n  || emit false \"This repository holds no apps folder, so it has no end-to-end tests to run for pull request #$pr.\"\n\n# A read that fails runs the tests, and the exit is still 0: a failed e2e job would start a fix round no engineer can fix.\n# A renamed file is listed under both its names: one moved out of the app changes the app too.\nfiles=$(gh api \"repos/${GITHUB_REPOSITORY:-}/pulls/$pr/files\" --paginate \\\n  --jq '.[] | .filename, (.previous_filename // empty)') \\\n  || emit true \"Could not read the files pull request #$pr changes from GitHub, so its end-to-end tests run.\"\n\nif [ \"$(grep -c . <<<\"$files\" || true)\" -ge \"$max_files\" ]; then\n  emit true \"Pull request #$pr changes $max_files files or more, and GitHub lists no more than that, so its end-to-end tests run.\"\nfi\nif changed=$(grep -E -m 1 \"$app\" <<<\"$files\"); then\n  passed_on_same_app\n  emit true \"Pull request #$pr changes app code ($changed), so its end-to-end tests run.\"\nfi\nemit false \"Pull request #$pr changes no app code, so the app in its preview is the app on main.\"\n          database=$(jq -er '.databases[0] | \"database_name=\\(.name | @uri)&role_name=\\(.owner_name | @uri)\"' <<<\"$databases\")\n          connection=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/connection_uri?branch_id=$preview&$database\")\n          uri=$(jq -er .uri <<<\"$connection\")\n          echo \"::add-mask::$uri\"\n          psql \"$uri\" -X -q -v ON_ERROR_STOP=1 -c \"$DELETE_PEOPLE\"\n          auth=$(psql \"$uri\" -X -At -v ON_ERROR_STOP=1 -c \"select to_regclass('neon_auth.\\\"user\\\"') is not null\")\n          if [ \"$auth\" = t ]; then\n            accounts=$(psql \"$uri\" -X -At -v ON_ERROR_STOP=1 -c 'select count(*) from neon_auth.\"user\"')\n            echo \"emptied the app's tables of preview/$BRANCH, which now holds $accounts accounts\"\n          else\n            echo \"emptied the app's tables of preview/$BRANCH, which has no Neon Auth\"\n          fi\n      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0\n        with:\n          # The commit Vercel built the preview from, not GitHub's merge with main, whose newer acceptance tests fail\n          # against that preview: #407 lost a fix round that way.\n          ref: ${{ github.event.pull_request.head.sha }}\n      # It never fails: needs-e2e.sh answers `true` when unsure, and only a plain `false` ends the job here.\n      - name: Do the end-to-end tests need to run?\n        id: needed\n        env:\n          GH_TOKEN: ${{ github.token }}\n          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n        run: .tinyfactory/scripts/needs-e2e.sh \"$PR\" >> \"$GITHUB_OUTPUT\"\n      # It never fails: needs-review.sh answers `true` when unsure.\n      - name: Is this commit worth a review?\n        id: reviewable\n        env:\n          GH_TOKEN: ${{ github.token }}\n          BASE: ${{ github.base_ref }}\n          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n        run: .tinyfactory/scripts/needs-review.sh \"$BASE\" \"$HEAD_SHA\" >> \"$GITHUB_OUTPUT\"\n      # Saying so must not fail the job, which the reviews wait for.\n      - name: Say that the end-to-end tests were skipped\n        if: steps.needed.outputs.run == 'false'\n        continue-on-error: true\n        env:\n          GH_TOKEN: ${{ github.token }}\n          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n          REASON: ${{ steps.needed.outputs.reason }}   # the sentence needs-e2e.sh printed\n        run: gh pr comment \"$PR\" --body \"End-to-end tests were skipped for $HEAD_SHA. $REASON .tinyfactory/scripts/needs-e2e.sh decides this.\"\n      - uses: ./.github/actions/setup\n        if: steps.needed.outputs.run != 'false'\n        with:\n          playwright: \"true\"\n      - name: Wait for the Vercel preview\n317:      # It never fails: needs-e2e.sh answers `true` when unsure, and only a plain `false` ends the job here.\n323:        run: .tinyfactory/scripts/needs-e2e.sh \"$PR\" >> \"$GITHUB_OUTPUT\"\n339:          REASON: ${{ steps.needed.outputs.reason }}   # the sentence needs-e2e.sh printed\n340:        run: gh pr comment \"$PR\" --body \"End-to-end tests were skipped for $HEAD_SHA. $REASON .tinyfactory/scripts/needs-e2e.sh decides this.\"\n392:          .tinyfactory/scripts/e2e-comment.sh \"$PASSED\" \"$HEAD_SHA\" \"$PREVIEW\" \"$PROOF\" apps/web/test-results/results.json > \"$RUNNER_TEMP/e2e-comment.md\"\n393:          gh pr comment \"$PR\" --body-file \"$RUNNER_TEMP/e2e-comment.md\"",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01Ti9kTrehthaXaPrP1iiYW8",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "337f09e8-b15e-45fd-8fc2-1404478b26d8"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "0c299f7d-fc3a-4af6-baaf-0789a8921c84"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 250,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "0857f09f-9f97-4cdf-ba5e-43448e37c432"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 400,
+    "estimated_tokens_delta": 150,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "39271145-3f2e-4c14-9e05-7d7f1f968d19"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 500,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "7c609f78-6f4d-40b7-85ae-f73356c067d7"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 650,
+    "estimated_tokens_delta": 150,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "a11d9036-48eb-42a2-83a9-c70a9995fa31"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 750,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "88d14d6a-0066-4f50-b6ef-1b4852f1c99d"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 900,
+    "estimated_tokens_delta": 150,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "e2234ad9-4ca7-43b9-ad6a-013c116daae8"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 1050,
+    "estimated_tokens_delta": 150,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "d756b2ab-232a-4da6-8610-29ba643adcd6"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 1200,
+    "estimated_tokens_delta": 150,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "5bb04632-46cc-4246-a8e3-0d334424b34d"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhAJaXejAPHZfEZ5fB3",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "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"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3336,
+        "cache_read_input_tokens": 44708,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3336
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "2c15e341-e7cd-4fe5-a08b-4cc00c9e9023",
+    "timestamp": "2026-12-01T21:11:26.389Z",
+    "request_id": "req_011ChbhAJV5DNwatYwRqBJvn",
+    "thinking_duration_ms": 13170,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhAJaXejAPHZfEZ5fB3",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01XkvzFqPTimw6brsW241Y2q",
+          "name": "Bash",
+          "input": {
+            "command": "cat .claude/skills/bootstrap/manifest.txt | head -50; grep -n \"free-tier\\|decisions\" .claude/skills/bootstrap/scripts/scaffold.sh | head -20; grep -n \"free-tier/\" .claude/skills/bootstrap/templates/ARCHITECTURE.md | head"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3336,
+        "cache_read_input_tokens": 44708,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3336
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "ee8cba73-674c-4aba-9231-d151b2097411",
+    "timestamp": "2026-12-01T21:11:27.443Z",
+    "request_id": "req_011ChbhAJV5DNwatYwRqBJvn",
+    "wire_tool_inputs": {
+      "toolu_01XkvzFqPTimw6brsW241Y2q": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && cat .claude/skills/bootstrap/manifest.txt | head -50; grep -n \"free-tier\\|decisions\" .claude/skills/bootstrap/scripts/scaffold.sh | head -20; grep -n \"free-tier/\" .claude/skills/bootstrap/templates/ARCHITECTURE.md | head"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01XkvzFqPTimw6brsW241Y2q": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01XkvzFqPTimw6brsW241Y2q",
+          "type": "tool_result",
+          "content": "# Files the factory owns. scaffold.sh copies them from the factory's repo into a new project.\n# They are the same in every project and are replaced by factory upgrades, unlike the seeds in\n# templates/ (CLAUDE.md, ARCHITECTURE.md, GLOSSARY.md, DESIGN.md, TASTE.md), which each project edits after creation.\n# One path per line, as it is in a project; a directory means everything under it.\n# A path under apps/ is copied from this repo where it holds the app, and from templates/ where it\n# holds none, over whatever a generator wrote there.\n# A file listed under apps/ imports nothing but a package, a listed file or a seed: a copied file that imports\n# the project's own code breaks the scaffold.\n# It names no project and cites no product or architecture decision; check-inventory.sh fails one that does.\n# .github/workflows is not listed: scaffold.sh makes it from .tinyfactory/workflows.\n.gitattributes\n.claude/skills\n.claude/package.json\n.github/package.json\n.tinyfactory/package.json\n.github/actions\n.github/ISSUE_TEMPLATE\n.github/PULL_REQUEST_TEMPLATE.md\n.tinyfactory/scripts\n.tinyfactory/tests\n.tinyfactory/workflows\n.tinyfactory/runner\n.tinyfactory/README.md\n.tinyfactory/README\n.tinyfactory/owner-guide.md\n.tinyfactory/free-tier.md\n.tinyfactory/free-tier\n.tinyfactory/decisions.md\n.tinyfactory/decisions\n.tinyfactory/manual-steps.md\n.tinyfactory/rule-files.txt\n.tinyfactory/budget.txt\napps/web/eslint.config.mjs\napps/web/vitest.config.ts\napps/web/playwright.config.ts\napps/web/e2e/smoke.spec.ts\napps/web/e2e/test.ts\napps/web/e2e/acceptance/README.md\napps/web/src/app/api/health/route.ts\napps/web/src/lib/outbound\napps/web/src/lib/query\n27:      # A listed folder under .tinyfactory/ may be empty, and git keeps no empty folder (.tinyfactory/free-tier before its first entry).",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "be8f7af2-366a-4dbb-9a85-074947436980",
+    "timestamp": "2026-12-01T21:11:27.490Z",
+    "tool_use_result": {
+      "stdout": "# Files the factory owns. scaffold.sh copies them from the factory's repo into a new project.\n# They are the same in every project and are replaced by factory upgrades, unlike the seeds in\n# templates/ (CLAUDE.md, ARCHITECTURE.md, GLOSSARY.md, DESIGN.md, TASTE.md), which each project edits after creation.\n# One path per line, as it is in a project; a directory means everything under it.\n# A path under apps/ is copied from this repo where it holds the app, and from templates/ where it\n# holds none, over whatever a generator wrote there.\n# A file listed under apps/ imports nothing but a package, a listed file or a seed: a copied file that imports\n# the project's own code breaks the scaffold.\n# It names no project and cites no product or architecture decision; check-inventory.sh fails one that does.\n# .github/workflows is not listed: scaffold.sh makes it from .tinyfactory/workflows.\n.gitattributes\n.claude/skills\n.claude/package.json\n.github/package.json\n.tinyfactory/package.json\n.github/actions\n.github/ISSUE_TEMPLATE\n.github/PULL_REQUEST_TEMPLATE.md\n.tinyfactory/scripts\n.tinyfactory/tests\n.tinyfactory/workflows\n.tinyfactory/runner\n.tinyfactory/README.md\n.tinyfactory/README\n.tinyfactory/owner-guide.md\n.tinyfactory/free-tier.md\n.tinyfactory/free-tier\n.tinyfactory/decisions.md\n.tinyfactory/decisions\n.tinyfactory/manual-steps.md\n.tinyfactory/rule-files.txt\n.tinyfactory/budget.txt\napps/web/eslint.config.mjs\napps/web/vitest.config.ts\napps/web/playwright.config.ts\napps/web/e2e/smoke.spec.ts\napps/web/e2e/test.ts\napps/web/e2e/acceptance/README.md\napps/web/src/app/api/health/route.ts\napps/web/src/lib/outbound\napps/web/src/lib/query\n27:      # A listed folder under .tinyfactory/ may be empty, and git keeps no empty folder (.tinyfactory/free-tier before its first entry).",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01XkvzFqPTimw6brsW241Y2q",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "00ab4760-8736-4ff1-ae04-1e633d5fe6cc"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 200,
+    "estimated_tokens_delta": 150,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "038fc027-5193-4b93-ba9f-8f63c137fa47"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 300,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "61df048c-b1f7-4cf0-9c72-f9989e2d5435"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 400,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "a8f4362f-6778-4eb2-a360-7ab4b073d05c"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 500,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "52334dbf-f1dd-4544-ad7b-daa397d3b4b9"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 600,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "1a4e3de4-6c7f-4bf6-8559-cff1d03be57b"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 700,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "b6f4fdf1-a4d7-46b5-8cb5-b12d6aee5ba8"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 800,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "5990194d-c133-4a1c-8f0b-5d150606d96c"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 900,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "73e296de-4d79-4aea-9f77-09da31d92431"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 1050,
+    "estimated_tokens_delta": 150,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "df8d6c06-2fe5-4adc-905b-687fa5ea81b2"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhBTuPeAPzZJCcRoSgK",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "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"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2289,
+        "cache_read_input_tokens": 48044,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2289
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "10f108d4-3d2a-47f3-b4a1-0ec395f724e7",
+    "timestamp": "2026-12-01T21:11:40.869Z",
+    "request_id": "req_011ChbhBTpfpCwtoEh6zrp9s",
+    "thinking_duration_ms": 12063,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhBTuPeAPzZJCcRoSgK",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01PQCCKHNJ58cPByftBU4yQq",
+          "name": "Bash",
+          "input": {
+            "command": "sed -n 240,300p .tinyfactory/workflows/ci.yml; sed -n 420,440p .tinyfactory/workflows/ci.yml"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2289,
+        "cache_read_input_tokens": 48044,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2289
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "58d117cd-edf4-48bc-b335-46086b81249d",
+    "timestamp": "2026-12-01T21:11:41.524Z",
+    "request_id": "req_011ChbhBTpfpCwtoEh6zrp9s",
+    "wire_tool_inputs": {
+      "toolu_01PQCCKHNJ58cPByftBU4yQq": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && sed -n 240,300p .tinyfactory/workflows/ci.yml; sed -n 420,440p .tinyfactory/workflows/ci.yml"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01PQCCKHNJ58cPByftBU4yQq": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01PQCCKHNJ58cPByftBU4yQq",
+          "type": "tool_result",
+          "content": "      # Before any checkout and in no script, as the steps of `checks` that hold the key (decisions M15). Adam judges\n      # scale by the number. Here and not in `review`, which may run on the owner's machine.\n      - name: Count the people with an account in production's database\n        id: users\n        if: vars.NEON_PROJECT_ID != ''\n        # A count that could not be read is said to be unknown, and must not fail the job.\n        continue-on-error: true\n        env:\n          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}\n          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}\n        run: |\n          api=\"https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID\"\n          # One fetch a line so a failed request stops the step. Production's branch is Neon's default one.\n          branches=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/branches\")\n          branch=$(jq -er '.branches[] | select(.default) | .id' <<<\"$branches\")\n          databases=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/branches/$branch/databases\")\n          database=$(jq -er '.databases[0] | \"database_name=\\(.name | @uri)&role_name=\\(.owner_name | @uri)\"' <<<\"$databases\")\n          connection=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/connection_uri?branch_id=$branch&$database\")\n          uri=$(jq -er .uri <<<\"$connection\")\n          echo \"::add-mask::$uri\"\n          # Neon Auth keeps each account as a row of `neon_auth.user`.\n          count=$(psql \"$uri\" -X -At -v ON_ERROR_STOP=1 -c 'select count(*) from neon_auth.\"user\"')\n          [[ \"$count\" =~ ^[0-9]+$ ]]\n          echo \"count=$count\" >> \"$GITHUB_OUTPUT\"\n      # Before any checkout and in no script, as the step above (decisions M15). After Vercel's build, and a failure\n      # fails the job.\n      - name: Delete the people production holds from this preview's database branch\n        if: vars.NEON_PROJECT_ID != ''\n        env:\n          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}\n          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}\n          GH_TOKEN: ${{ github.token }}\n          BRANCH: ${{ github.head_ref }}\n          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n        run: |\n          # A failure inside $(…) or a pipe stops the step too, so an unread answer never reads as \"no branch\".\n          shopt -s inherit_errexit\n          set -o pipefail\n          # Vercel's newest status on the commit, as wait-for-preview.sh reads it. A commit it skips is `success` too,\n          # and a build that failed may still have made the branch.\n          state=none\n          for _ in $(seq 1 60); do   # up to 10 minutes, as wait-for-preview.sh waits\n            state=$(gh api \"repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses\" \\\n              --jq '[.[] | select(.context == \"Vercel\")][0].state // \"none\"')\n            [ \"$state\" = none ] || [ \"$state\" = pending ] || break\n            sleep 10\n          done\n          if [ \"$state\" = none ] || [ \"$state\" = pending ]; then\n            echo \"Vercel has not finished with ${HEAD_SHA:0:7} after 10 minutes (state: $state), so its database branch may still be made with production's people\"\n            exit 1\n          fi\n          api=\"https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID\"\n          # One fetch a line, as above.\n          branches=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/branches\")\n          preview=$(jq -r --arg name \"preview/$BRANCH\" '.branches[] | select(.name == $name) | .id' <<<\"$branches\")\n          if [ -z \"$preview\" ]; then\n            echo \"preview/$BRANCH does not exist, so it holds nobody\"\n            exit 0\n          fi\n          databases=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/branches/$preview/databases\")\n          database=$(jq -er '.databases[0] | \"database_name=\\(.name | @uri)&role_name=\\(.owner_name | @uri)\"' <<<\"$databases\")\n        # Inside echo, so that a failure leaves the label empty, which is GitHub's runner.\n        run: echo \"label=$(.tinyfactory/scripts/agent-runner.sh \"$STARTED\")\" >> \"$GITHUB_OUTPUT\"\n\n  delete-preview:\n    # In a job of its own and with no checkout: `e2e` has run the pull request's code by then (decisions M15).\n    needs: e2e\n    # No status function, so only after a passed `e2e`, whose step deleting the people waited for Vercel to finish with\n    # the commit. Skipped tests delete the branch too: a branch kept for them reached Neon's branch limit (#816).\n    if: vars.NEON_PROJECT_ID != ''\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    permissions:\n      pull-requests: read\n    steps:\n      - name: Delete this preview's database branch once e2e has passed\n        # Housekeeping must not fail a pull request's checks; flag-idle.yml deletes what this leaves.\n        continue-on-error: true\n        env:\n          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}\n          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}\n          GH_TOKEN: ${{ github.token }}",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "a4574cd5-78a2-4ab3-8f16-33d9c879814e",
+    "timestamp": "2026-12-01T21:11:41.563Z",
+    "tool_use_result": {
+      "stdout": "      # Before any checkout and in no script, as the steps of `checks` that hold the key (decisions M15). Adam judges\n      # scale by the number. Here and not in `review`, which may run on the owner's machine.\n      - name: Count the people with an account in production's database\n        id: users\n        if: vars.NEON_PROJECT_ID != ''\n        # A count that could not be read is said to be unknown, and must not fail the job.\n        continue-on-error: true\n        env:\n          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}\n          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}\n        run: |\n          api=\"https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID\"\n          # One fetch a line so a failed request stops the step. Production's branch is Neon's default one.\n          branches=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/branches\")\n          branch=$(jq -er '.branches[] | select(.default) | .id' <<<\"$branches\")\n          databases=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/branches/$branch/databases\")\n          database=$(jq -er '.databases[0] | \"database_name=\\(.name | @uri)&role_name=\\(.owner_name | @uri)\"' <<<\"$databases\")\n          connection=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/connection_uri?branch_id=$branch&$database\")\n          uri=$(jq -er .uri <<<\"$connection\")\n          echo \"::add-mask::$uri\"\n          # Neon Auth keeps each account as a row of `neon_auth.user`.\n          count=$(psql \"$uri\" -X -At -v ON_ERROR_STOP=1 -c 'select count(*) from neon_auth.\"user\"')\n          [[ \"$count\" =~ ^[0-9]+$ ]]\n          echo \"count=$count\" >> \"$GITHUB_OUTPUT\"\n      # Before any checkout and in no script, as the step above (decisions M15). After Vercel's build, and a failure\n      # fails the job.\n      - name: Delete the people production holds from this preview's database branch\n        if: vars.NEON_PROJECT_ID != ''\n        env:\n          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}\n          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}\n          GH_TOKEN: ${{ github.token }}\n          BRANCH: ${{ github.head_ref }}\n          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n        run: |\n          # A failure inside $(…) or a pipe stops the step too, so an unread answer never reads as \"no branch\".\n          shopt -s inherit_errexit\n          set -o pipefail\n          # Vercel's newest status on the commit, as wait-for-preview.sh reads it. A commit it skips is `success` too,\n          # and a build that failed may still have made the branch.\n          state=none\n          for _ in $(seq 1 60); do   # up to 10 minutes, as wait-for-preview.sh waits\n            state=$(gh api \"repos/$GITHUB_REPOSITORY/commits/$HEAD_SHA/statuses\" \\\n              --jq '[.[] | select(.context == \"Vercel\")][0].state // \"none\"')\n            [ \"$state\" = none ] || [ \"$state\" = pending ] || break\n            sleep 10\n          done\n          if [ \"$state\" = none ] || [ \"$state\" = pending ]; then\n            echo \"Vercel has not finished with ${HEAD_SHA:0:7} after 10 minutes (state: $state), so its database branch may still be made with production's people\"\n            exit 1\n          fi\n          api=\"https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID\"\n          # One fetch a line, as above.\n          branches=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/branches\")\n          preview=$(jq -r --arg name \"preview/$BRANCH\" '.branches[] | select(.name == $name) | .id' <<<\"$branches\")\n          if [ -z \"$preview\" ]; then\n            echo \"preview/$BRANCH does not exist, so it holds nobody\"\n            exit 0\n          fi\n          databases=$(curl -fsS -H \"Authorization: Bearer $NEON_API_KEY\" \"$api/branches/$preview/databases\")\n          database=$(jq -er '.databases[0] | \"database_name=\\(.name | @uri)&role_name=\\(.owner_name | @uri)\"' <<<\"$databases\")\n        # Inside echo, so that a failure leaves the label empty, which is GitHub's runner.\n        run: echo \"label=$(.tinyfactory/scripts/agent-runner.sh \"$STARTED\")\" >> \"$GITHUB_OUTPUT\"\n\n  delete-preview:\n    # In a job of its own and with no checkout: `e2e` has run the pull request's code by then (decisions M15).\n    needs: e2e\n    # No status function, so only after a passed `e2e`, whose step deleting the people waited for Vercel to finish with\n    # the commit. Skipped tests delete the branch too: a branch kept for them reached Neon's branch limit (#816).\n    if: vars.NEON_PROJECT_ID != ''\n    runs-on: ubuntu-latest\n    timeout-minutes: 5\n    permissions:\n      pull-requests: read\n    steps:\n      - name: Delete this preview's database branch once e2e has passed\n        # Housekeeping must not fail a pull request's checks; flag-idle.yml deletes what this leaves.\n        continue-on-error: true\n        env:\n          NEON_API_KEY: ${{ secrets.NEON_API_KEY }}\n          NEON_PROJECT_ID: ${{ vars.NEON_PROJECT_ID }}\n          GH_TOKEN: ${{ github.token }}",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01PQCCKHNJ58cPByftBU4yQq",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "bde78683-f63a-4f6e-990b-474c47c4647c"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "e3edcbf2-a588-473b-b8fd-3bdb78204f80"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 303,
+    "estimated_tokens_delta": 153,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "ec79b7c0-f324-462e-b8af-88807b604cba"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhCW49TJSqH4KFXLGGP",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSsgkKEAgUGAI4AUIIdGhpbmtpbmcSDDAbpd5fXzxYsxGaeBoMHZm/ZVxvgR2I+Th2IjB6fdBVPvxtONtQ6y1ZrxST/rRDt0upeKi6QnfJriVenJrxIyt93t/BG7RrvUti9MoqzwjPLyaIVZx5txHeAZRKr7ZgT6VNcWpZCVLmzOUMP+A26/VEM1n8GrMO6ICYdE78IPQxpoYDR4u1dxa2jDdK7a1GptKDKkshR1gVvieO4MYnZsXiIJT9yaxqGkpRydlxdhUVRbiOMTE3lBwQSqz2mR7Zew1fmX0fnvFTuI7brtQ1Oj8wLA1GtGm9OH34Ku3TlsK8x5zYqAaEDiyQZUWTHQp+McKdtfGn26ZojvTa5dIDzAKFpDhVHp+k3TOImKCaHKnH08w0IarFMeql1Ks3IL0u+q2CfOankKsiHZk3cRq9gD/WqtJYiBQDakZzCny1DzBsTSo+qDUzvGt1P7GTPNRXvR8MsVZe1e6qRENXvT94Di79zNhNVazE83TJvCBKVBPHyzpHED88jFAfcNQi66FRoT1ECqaw9GXonUW5e4GLbhEC6uvuvNmHp0nWFJKgYWdmKJulSzxjnvMn7qa5TpTp5WzxplOVbUF1VEwjpugJYd1oa9lfOsQy+pzn30Vz132/avIpZjCpZswAtACTGhWdgVMnfaOV7zrzEpngfSJqOzEs1j7rnjqtTPvQMLKMoen1XCTG+LhtukkedOwbSrwkYw2JdmvHYgCK//MwWRgD1horKQMLiggNlHLqgysy/iYsZ7/bMJNYqOCRe8KG/qofCIVAnRsrwjKC33ZnXBOSUXTzqxrDimF/XqIBkAfHccM71HfHHzqjVbHRtffguwRrOXZf1SO0MzbQl+hAMFa/cAIltRvd4nYhg3yDo2kClGu+mcpppBiHnDlMRbPDym33cyDY6waN1SQy7R4/6lbWFTuLnn7Oy3TRvQV6Ea8dvd6/dag0dwj9xprvZ0E3vKBqCdRQBiWV3Hvik/9uF5atLl9RFraX8+9wG+PjjU1NtKyXnZ6XRoXD91Up5mRG7qu7+g6CwNjlc/BE9ekqLLSpsngpXf0g3jbVt34ICFxC9/CVMVDn/kiYHSRQ1SXpepZLanxixc9SbgNy+kbd/QmXxApx1x8nD+yhYBJuDXCQOsnn0mQ5wywcPVU8QrrxM9VFSoWJL2ovV9XJWOknZicWePvrvlMtF4YTKe2N0hX4HYRteHr6GzIl6gAX/lArC7SdA9Hp8Ja+uiC7kKTIec2ejw0OLRadeYEenrmtDOu7IlkzKES+RrtSLYOKFmXdvvRGnMh4BBBaCYwZANfu94L6hPqrzlDsvthL4P8qwWgA0+PnN8t9MyLP+iXfFshWLcoDJvGn1LxWb+aMowTlTjnNLsyRoHxMrc/r2sdxV45A4rgowiIbiPDE8QuQmzrU7GB22/rIMq0BCO/V3Ar51PbwqAXT702Qs1105CPJWj9rSzDDV6Fn/SXb0Gj0k2vPoCQtwkAeXx/LU2kBe+VRXY/IyAsclrHW28kDL9wans+aYS9E/Hi7PZGAHC3j/400nPFlo9964oMD4KZa2BFjCtrTGGARP4L+X5yMP25DjBFSdBgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3357,
+        "cache_read_input_tokens": 50333,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3357
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "804183ce-b175-4ce9-ac05-74ab8bfda2b8",
+    "timestamp": "2026-12-01T21:11:45.243Z",
+    "request_id": "req_011ChbhCVyS8u7WFUeQqJwTw",
+    "thinking_duration_ms": 2583,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhCW49TJSqH4KFXLGGP",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Both earlier findings from each reviewer are now fixed. I'm writing up the two verdicts."
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3357,
+        "cache_read_input_tokens": 50333,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3357
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "6e9c0b13-e104-4b16-806f-3da0f2d7b527",
+    "timestamp": "2026-12-01T21:11:45.245Z",
+    "request_id": "req_011ChbhCVyS8u7WFUeQqJwTw"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbhCW49TJSqH4KFXLGGP",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01GXJn4mHP8sYAqFrqPciHnM",
+          "name": "StructuredOutput",
+          "input": {
+            "adam": {
+              "findings": [],
+              "assumptions": []
+            },
+            "ryan": {
+              "findings": [],
+              "assumptions": []
+            }
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3357,
+        "cache_read_input_tokens": 50333,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3357
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "e3849f97-33cb-4954-a85b-d9c078c35742",
+    "timestamp": "2026-12-01T21:11:45.751Z",
+    "request_id": "req_011ChbhCVyS8u7WFUeQqJwTw",
+    "wire_tool_inputs": {
+      "toolu_01GXJn4mHP8sYAqFrqPciHnM": {
+        "adam": {
+          "findings": [],
+          "assumptions": []
+        },
+        "ryan": {
+          "findings": [],
+          "assumptions": []
+        }
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01GXJn4mHP8sYAqFrqPciHnM",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "uuid": "3aadff68-80e3-4c8b-b3d8-e5bde7ba4ded",
+    "timestamp": "2026-12-01T21:11:45.756Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01GXJn4mHP8sYAqFrqPciHnM",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 57923,
+    "stop_reason": "tool_use",
+    "session_id": "3f63a23c-1cf0-44d0-ab8c-2c718945bfd5",
+    "total_cost_usd": 0.4923797999999999,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 43320,
+      "cache_read_input_tokens": 225059,
+      "output_tokens": 5038,
+      "output_tokens_details": {
+        "thinking_tokens": 4036
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 43320,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 340,
+          "cache_read_input_tokens": 50333,
+          "cache_creation_input_tokens": 3357,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 3357
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-opus-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 5038,
+        "cacheReadInputTokens": 225059,
+        "cacheCreationInputTokens": 43320,
+        "webSearchRequests": 0,
+        "costUSD": 0.4923797999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 4036,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 43320,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 7,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"adam\":{\"findings\":[],\"assumptions\":[]},\"ryan\":{\"findings\":[],\"assumptions\":[]}}",
+    "structured_output": {
+      "adam": {
+        "findings": [],
+        "assumptions": []
+      },
+      "ryan": {
+        "findings": [],
+        "assumptions": []
+      }
+    },
+    "ttft_ms": 2818,
+    "type": "result",
+    "duration_ms": 58504,
+    "uuid": "0ab22a49-b47e-418e-84d9-d897b1c04eb6",
+    "ttft_stream_ms": 2364,
+    "time_to_request_ms": 160,
+    "first_content_frame_ms": 2365,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-opus-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 5038,
+        "cacheReadInputTokens": 225059,
+        "cacheCreationInputTokens": 43320,
+        "webSearchRequests": 0,
+        "costUSD": 0.4923797999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 4036,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 43320,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
