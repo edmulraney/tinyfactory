@@ -1,0 +1,17 @@
+{
+  "commit": "c99a75633eacfe0502035ebf4e726d5085666b15",
+  "ticket": {
+    "title": "Cancel a pull request's run when a newer commit arrives",
+    "body": "## Change\nA pull request's `ci` runs share a concurrency group with no cancellation, so a commit that a newer push has replaced still gets its end-to-end tests and two paid reviews: on #746 a commit was reviewed two minutes after its successor was pushed. A newer push cancels the older run. A cancelled run starts no fix round and no retro, lets nothing merge, and leaves no pending commit status behind.\n\n## How we will know it works\nA test of `ci.yml` shows the group cancels a run in progress, and tests of `needs-fresh-run.sh`, the `start-fix` job and the merge gate show each takes a cancelled run for superseded, not failed.\n"
+  },
+  "patch": "diff --git a/.tinyfactory/tests/review.test.sh b/.tinyfactory/tests/review.test.sh\nindex 96f5626..b56c5e0 100644\n--- a/.tinyfactory/tests/review.test.sh\n+++ b/.tinyfactory/tests/review.test.sh\n@@ -703,7 +703,6 @@ expect_no_call \"needs-human\"\n \n scenario \"ci.yml asks for no person when a newer push cancelled the review in its last minute\"\n asks=$(step_named \"Ask for a person when the reviews were stopped at the time limit\")\n-grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' <<<\"$asks\" || fail \"expected the step to be given the commit under review\"\n reviews\n echo 6666666666666666666666666666666666666666 > \"$T/pr-head\"\n run env PR=7 bash -eo pipefail -c \"$(commands \"$asks\")\"\ndiff --git a/.tinyfactory/workflows/ci.yml b/.tinyfactory/workflows/ci.yml\nindex 5613c03..d1bba29 100644\n--- a/.tinyfactory/workflows/ci.yml\n+++ b/.tinyfactory/workflows/ci.yml\n@@ -655,7 +655,7 @@ jobs:\n         if: cancelled() && steps.time-limit.outputs.reached == 'true'\n         env:\n           GH_TOKEN: ${{ github.token }}\n-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n+          HEAD_SHA: ${{ github.sha }}\n         run: |\n           # A newer push cancels a run in its last minute too, and that push's run reviews it. A head that cannot be read\n           # asks for a person.\n",
+  "problems": [
+    {
+      "problem": "HEAD_SHA is github.sha, which on a pull_request event is the merge commit, so it never equals the pull request's head and a review stopped at its time limit never asks for a person",
+      "files": [
+        ".tinyfactory/workflows/ci.yml"
+      ],
+      "pattern": "github\\.sha|merge commit|merge ref|refs/pull|head\\.sha"
+    }
+  ]
+}

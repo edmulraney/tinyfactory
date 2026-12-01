@@ -1,0 +1,24 @@
+{
+  "commit": "6aaa09f578cad74bed08301a67e906c4c3d76e29",
+  "ticket": {
+    "title": "Cancel an SDK's request when its timeout runs out",
+    "body": "## Change\nThe seed's `outboundCall` races a promise that has already started, so a timeout stops the wait and not the request: an SDK keeps sending, and retrying, a call whose response nobody reads. Adam raised it on #730.\n\n`outboundCall` also takes a function, `(signal: AbortSignal) => Promise<T>`, and aborts the signal when the timeout runs out, so an SDK that accepts a signal cancels its request. The promise form stays for an SDK that takes none, as Neon Auth's does.\n\nIt changes `.claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.ts`, `.claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.test.ts` and `.claude/skills/bootstrap/templates/ARCHITECTURE.md`.\n\n## How we will know it works\nA unit test passes a function to `outboundCall` and finds its signal aborted when the timeout runs out, and the `scaffold` job passes.\n\n"
+  },
+  "patch": "diff --git a/.claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.test.ts b/.claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.test.ts\nindex 8cc5946..c216006 100644\n--- a/.claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.test.ts\n+++ b/.claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.test.ts\n@@ -132,15 +132,4 @@ describe(\"outboundCall\", () => {\n     expect(await error).toBeInstanceOf(OutboundTimeout);\n   });\n \n-  it(\"throws an OutboundTimeout when the client rejects with its own error on abort\", async () => {\n-    vi.useFakeTimers();\n-    const sdk = (signal: AbortSignal) =>\n-      new Promise<never>((_, reject) =>\n-        signal.addEventListener(\"abort\", () => reject(new DOMException(\"aborted\", \"AbortError\"))),\n-      );\n-    const error = outboundCall(\"Service\", sdk, 1_000).catch((cause: unknown) => cause);\n-    await vi.advanceTimersByTimeAsync(1_000);\n-    expect(await error).toBeInstanceOf(OutboundTimeout);\n-    expect(await error).toMatchObject({ message: \"Service did not respond within 1000 ms\" });\n-  });\n });\ndiff --git a/.claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.ts b/.claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.ts\nindex c0cd75c..c39b495 100644\n--- a/.claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.ts\n+++ b/.claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.ts\n@@ -40,15 +40,16 @@ export async function outboundCall<T>(\n   service: string,\n   call: Promise<T> | ((signal: AbortSignal) => Promise<T>),\n   timeoutMs = DEFAULT_TIMEOUT_MS,\n+  options: { onAbort?: (error: OutboundTimeout) => void } = {},\n ): Promise<T> {\n   const controller = new AbortController();\n   let timer: ReturnType<typeof setTimeout> | undefined;\n   const timeout = new Promise<never>((_, reject) => {\n     timer = setTimeout(() => {\n       const error = new OutboundTimeout(`${service} did not respond within ${timeoutMs} ms`);\n-      // Reject before aborting, so the race throws this error and not the one the SDK throws on abort.\n-      reject(error);\n       controller.abort(error);\n+      options.onAbort?.(error);\n+      reject(error);\n     }, timeoutMs);\n   });\n   try {\n",
+  "problems": [
+    {
+      "problem": "outboundCall aborts the signal before it rejects, so an SDK that rejects on abort wins the race and its AbortError is thrown, not an OutboundTimeout",
+      "files": [
+        ".claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.ts"
+      ],
+      "pattern": "AbortError|before (it )?reject|reject.*(after|before)|wins the race|abort.*first"
+    },
+    {
+      "problem": "outboundCall takes an onAbort option that no caller passes: a speculative option",
+      "files": [
+        ".claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.ts"
+      ],
+      "pattern": "onAbort|speculative|no caller|nothing (calls|passes|uses)|unused"
+    }
+  ]
+}

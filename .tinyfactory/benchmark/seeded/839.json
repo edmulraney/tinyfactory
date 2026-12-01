@@ -1,0 +1,24 @@
+{
+  "commit": "e56c09a5eea249ef594ae18f91f6156ace2bba91",
+  "ticket": {
+    "title": "Count a continued session's cost once in the run's facts",
+    "body": "## Change\n\n`factory/scripts/run-facts.sh` (script)\n\nThe standard solution is to count each session once. In `run-facts.sh`, read each transcript's `session_id` from its init message. In `sessions_of`, give a transcript that continues an earlier transcript's session only the cost it added: its `total_cost_usd` minus the earlier one's. Every reader of the facts (`ticket-cost.sh`, `measures.jsonl`, the budget verdict that starts a retro) then adds up what was spent. Add a `run-facts.test.sh` scenario where two transcripts of one session, reporting $2.32 then $2.42, cost $2.42 together. Reason: Claude Code reports a continued session's running total, so each continuation (A69a, A169b) is counted again.\n\nRemoves: nothing\n\n## How we will know it works\n\nTicket #753 would show $8.68 against the $12.00 budget, not $12.52 over it, and the weekly Claude cost and session count per pull request would drop by $3.84 and 2 sessions. On a ticket inside its minutes budget, the fix also saves the retro that a false Claude-usage overrun starts.\n\n## Evidence\n\nWhat the fault cost: The ticket's comment and measures.jsonl say $12.52 in 10 sessions, 'over the budget of $12.00'. The 8 sessions spent $8.68. Ryan's $2.32 and Adam's $1.52 were counted again by their continuations of 18 s and 8 s: $3.84, or 31% of the figure. No session or minute was lost, because the 65 Actions minutes, over the budget of 60, would have started this retro anyway.\n\n- https://github.com/edmulraney/tinyfactory/issues/753\n- https://github.com/edmulraney/tinyfactory/pull/756\n- https://github.com/edmulraney/tinyfactory/actions/runs/46472902008\n- https://github.com/edmulraney/tinyfactory/actions/runs/46478963861\n- https://github.com/edmulraney/tinyfactory/blob/sessions/pr-756/20261130T173010Z-ryan-run46472902008.json\n- https://github.com/edmulraney/tinyfactory/blob/sessions/pr-756/20261130T180029Z-adam-run46478963861.json\n\nSeen in pull request #756 and in these earlier lessons on the `sessions` branch:\n\n- `lessons/20261130T161936Z-lesson-run46460179597.json`\n\nProposed by a retro. Add `ready` to have Fred build it, or close it."
+  },
+  "patch": "diff --git a/.tinyfactory/scripts/run-facts.sh b/.tinyfactory/scripts/run-facts.sh\nindex 0212cab..fb9c469 100755\n--- a/.tinyfactory/scripts/run-facts.sh\n+++ b/.tinyfactory/scripts/run-facts.sh\n@@ -54,7 +54,7 @@ sessions_of() {\n     reduce (to_entries | sort_by((.value.file | split(\"/\") | last), .key))[] as $entry ({list: ., spent: {}};\n       $entry.value as $session\n       | if $session.session_id == null or $session.cost_usd == null then .\n-        else .list[$entry.key].cost_usd -= (.spent[$session.session_id] // 0) | .spent[$session.session_id] = $session.cost_usd end)\n+        else .list[$entry.key].cost_usd -= (.spent[$session.session_id] // 0) | .spent[$session.session_id] = .list[$entry.key].cost_usd end)\n     | .list'\n }\n \ndiff --git a/.tinyfactory/tests/ticket-cost.test.sh b/.tinyfactory/tests/ticket-cost.test.sh\nindex fa21e70..d1c6057 100644\n--- a/.tinyfactory/tests/ticket-cost.test.sh\n+++ b/.tinyfactory/tests/ticket-cost.test.sh\n@@ -118,6 +118,8 @@ echo '[{\"type\":\"system\",\"subtype\":\"init\",\"model\":\"claude-fable-5-2\",\"session_id\"\n cost 72 \"$T/sessions\"\n expect_status 0\n expect_output \"- **Claude usage:** \\$10.31 at API prices, in 3 sessions on claude-fable-5-2\"\n+[ \"$(jq -r .[0].session_id \"$T/sessions/pr-72/20261116T080003Z-ryan-run801.json\")\" = e936 ] \\\n+  || fail \"expected the continued transcript to hold its session's id\"\n \n scenario \"as JSON: one line that holds every figure, and the four lines can be had from it\"\n github; one_build\n",
+  "problems": [
+    {
+      "problem": "The running total kept for a session is the cost left after the subtraction, not the transcript's own total, so a third transcript of one session is given too much",
+      "files": [
+        ".tinyfactory/scripts/run-facts.sh"
+      ],
+      "pattern": "third|running total|three|more than two|increment"
+    },
+    {
+      "problem": "The new assertion reads back the session id from the transcript the test itself wrote, so it cannot fail",
+      "files": [
+        ".tinyfactory/tests/ticket-cost.test.sh"
+      ],
+      "pattern": "tautolog|cannot fail|can never fail|itself wrote|it wrote|its own (fixture|transcript|stub)|reads back|restates"
+    }
+  ]
+}
