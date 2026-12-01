@@ -32,14 +32,27 @@ export async function outboundFetch(
   }
 }
 
-/** The same timeout for an SDK that makes its own requests. */
-export async function outboundCall<T>(service: string, call: Promise<T>, timeoutMs = DEFAULT_TIMEOUT_MS): Promise<T> {
+/**
+ * The same timeout for an SDK that makes its own requests. A function is given a signal that aborts when the timeout runs out, so an SDK that takes one cancels its request.
+ * A promise has already started: the timeout stops the wait, and its request runs on.
+ */
+export async function outboundCall<T>(
+  service: string,
+  call: Promise<T> | ((signal: AbortSignal) => Promise<T>),
+  timeoutMs = DEFAULT_TIMEOUT_MS,
+): Promise<T> {
+  const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new OutboundTimeout(`${service} did not respond within ${timeoutMs} ms`)), timeoutMs);
+    timer = setTimeout(() => {
+      const error = new OutboundTimeout(`${service} did not respond within ${timeoutMs} ms`);
+      // Reject before aborting, so the race throws this error and not the one the SDK throws on abort.
+      reject(error);
+      controller.abort(error);
+    }, timeoutMs);
   });
   try {
-    return await Promise.race([call, timeout]);
+    return await Promise.race([typeof call === "function" ? call(controller.signal) : call, timeout]);
   } finally {
     clearTimeout(timer);
   }
