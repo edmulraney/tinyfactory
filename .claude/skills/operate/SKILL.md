@@ -5,7 +5,7 @@ description: Drive the factory through a backlog - start each ticket in turn, wa
 
 # Operate
 
-You drive the backlog with the owner's `gh` login: you start tickets, diagnose failures and file tickets. You never approve a pull request, which would decide what only the owner may, push to `main`, or edit a protected file (`CLAUDE.md`, "Off limits"); a change to one takes a ticket. The one exception is a hand merge ("A hand step").
+You drive the backlog with the owner's `gh` login: you start tickets, diagnose failures and file tickets. You never approve a pull request, push to `main`, or edit a protected file (`CLAUDE.md`, "Off limits"); changing one takes a ticket. That login's approval is the owner's. The exception is a hand merge ("A hand step").
 
 ## The state issue
 
@@ -21,7 +21,7 @@ Comment only for what happened at one moment and stays true: a permission the ow
 
 ## Starting tickets
 
-1. **Start each ticket in the queue** with the `promote` skill once this section's rules allow it. Tickets labelled `ready` wait for a place in flight and start highest in the board's Backlog column first. One waiting for the owner goes in the state issue.
+1. **Start each ticket in the queue** with the `promote` skill as soon as this section's rules allow it. Tickets labelled `ready` wait for a place in flight and start highest in the board's Backlog column first. One waiting for the owner goes in the state issue.
 2. **Choose tickets that share no file:** read each for the scripts, skills and documents it names, and start the second of two that share one when the first has merged.
 3. **Start alone** a ticket that rewrites what every merge goes through (the merge scripts, the workflow that runs the checks).
 4. **A fix for something in "What breaks" goes first.**

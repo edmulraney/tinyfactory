@@ -5,7 +5,7 @@ description: Turn a conversation, bug report or research note into a GitHub issu
 
 # Ticket
 
-An agent builds exactly what the ticket says. Never edit one that is `in-progress` or has an open pull request: a change of mind is the owner's "Request changes" review, as the next review judges the pull request against the new text (#153).
+An agent builds exactly what the ticket says. Never edit one that is `in-progress` or has an open pull request: the next review would judge it against text its engineer never read (#153). A change of mind is the owner's "Request changes" review.
 
 1. **Pick the type.** Initiative: a feature or experiment, with a hypothesis and success metric. Bug: behaviour differs from what was intended. Tweak: a small, low-risk change to behaviour. Chore: no change in behaviour. Research: a question answered from public sources, as files in `product/`. Factory: a change to the factory itself.
 2. **Fill every section** of `.github/ISSUE_TEMPLATE/<type>.md`, with `PURPOSE.md` and `product/` for context.
