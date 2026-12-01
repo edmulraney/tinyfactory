@@ -31,14 +31,16 @@ neon() {
 limit() { echo "$1" > "$T/limit"; }
 # changes <file>...: the files the pull request changes; by default none that a page is made of.
 changes() { printf '%s\n' "$@" | jq -R '{filename: .}' | jq -s . > "$T/files"; }
-# github <head sha>: the pull request's head is that commit, and the open pull requests are those of feat/598 and feat/2.
+# github <head sha>: the pull request's head is that commit, and the open pull requests, updated longest ago first, are
+# those of feat/598 and feat/2, or those $T/open lists.
 github() {
   [ -f "$T/files" ] || changes apps/web/src/domain/waitlist/join.ts
+  [ -f "$T/open" ] || printf '%s\n' feat/598-race-label feat/2-other > "$T/open"
   stub gh "$fails
   case \"\$*\" in
     *pulls/7/files*) json \"\$(cat \"\$T/files\")\" \"\$@\" ;;
     *pulls/7*) echo $1 ;;
-    *pulls?state=open*) printf '%s\n' feat/598-race-label feat/2-other ;;
+    *pulls?state=open*) cat \"\$T/open\" ;;
     *) exit 1 ;;
   esac"
 }
@@ -94,16 +96,38 @@ for page in apps/web/src/app/page.tsx apps/web/src/app/_components/waitlist-form
   expect_output "kept preview/feat/598-race-label: the pull request changes a page ($page)"
 done
 
-scenario "a page's branch kept with Neon at its limit deletes the oldest other preview's branch, so the next build finds one free"
+scenario "a page's branch kept with Neon at its limit deletes a closed pull request's branch first, so the next build finds one free"
 neon; limit 4
 changes apps/web/src/app/page.tsx
 github head123
 step_runs "$tested"
 expect_status 0
 expect_calls 1 "-X DELETE"
-expect_calls 1 "$(deleted br-other)"
-expect_output "deleted preview/feat/2-other: Neon held 4 of the 4 branches it allows"
+expect_calls 1 "$(deleted br-closed)"
+expect_output "deleted preview/feat/1-closed: Neon held 4 of the 4 branches it allows"
 expect_output "kept preview/feat/598-race-label: the pull request changes a page"
+
+scenario "with no closed pull request's branch at the limit, the branch of the open pull request updated longest ago goes, and not one in tests"
+neon; limit 4
+# feat/3-early's branch is listed first and made first, and its pull request was pushed last.
+echo '{"branches":[{"id":"br-production","name":"main","default":true,"created_at":"2026-11-01T00:00:00Z"},{"id":"br-early","name":"preview/feat/3-early","default":false,"created_at":"2026-11-02T00:00:00Z"},{"id":"br-preview","name":"preview/feat/598-race-label","default":false,"created_at":"2026-11-20T00:00:00Z"},{"id":"br-idle","name":"preview/feat/4-idle","default":false,"created_at":"2026-11-10T00:00:00Z"}]}' > "$T/branches"
+changes apps/web/src/app/page.tsx
+printf '%s\n' feat/4-idle feat/598-race-label feat/3-early > "$T/open"
+github head123
+step_runs "$tested"
+expect_status 0
+expect_calls 1 "-X DELETE"
+expect_calls 1 "$(deleted br-idle)"
+expect_output "kept preview/feat/598-race-label"
+
+scenario "a failed list of open pull requests at the limit fails the step and deletes nothing"
+neon; limit 4
+changes apps/web/src/app/page.tsx
+github head123
+broken "pulls?state=open"
+step_runs "$tested"
+[ "$status" -ne 0 ] || fail "expected the step to fail, got status 0"
+expect_no_call "-X DELETE"
 
 scenario "a page's branch kept with Neon at its limit and no other preview's branch deletes nothing"
 neon; limit 2

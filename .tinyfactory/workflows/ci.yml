@@ -462,16 +462,23 @@ jobs:
           files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
           page=$(grep -E '^apps/web/src/(app|components)/' <<<"$files" | grep -vE '^apps/web/src/app/api/|\.test\.' | head -n 1 || true)
           if [ -n "$page" ]; then
-            # A build that finds every branch taken fails its preview, so a kept branch leaves one free. The oldest other
-            # preview's is most likely kept too: a pull request in tests made its own at its push.
+            # A build that finds every branch taken fails its preview, so a kept branch leaves one free. Vercel asks Neon
+            # at the push, before any job runs, so the slot is freed here. A closed pull request's branch goes first, then
+            # that of the open one updated longest ago: a push updates a pull request, so one in tests is never picked.
             project=$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" "$api")
             limit=$(jq -er .project.owner.branches_limit <<<"$project")
             count=$(jq '.branches | length' <<<"$branches")
-            oldest=$(jq -r --arg name "preview/$BRANCH" '[.branches[] | select((.name | startswith("preview/")) and .name != $name)]
-              | sort_by(.created_at) | first // empty | "\(.id)\t\(.name)"' <<<"$branches")
-            if [ "$count" -ge "$limit" ] && [ -n "$oldest" ]; then
-              curl -fsS -X DELETE -H "Authorization: Bearer $NEON_API_KEY" "$api/branches/${oldest%%$'\t'*}" >/dev/null
-              echo "deleted ${oldest#*$'\t'}: Neon held $count of the $limit branches it allows, and it was the oldest other preview's, so the next build finds one free"
+            if [ "$count" -ge "$limit" ]; then
+              open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&sort=updated&direction=asc&per_page=100" --paginate --jq '.[].head.ref')
+              freed=$(jq -r --arg name "preview/$BRANCH" --arg open "$open" '($open | split("\n") | map(select(. != ""))) as $open
+                | [.branches[] | select((.name | startswith("preview/")) and .name != $name)] as $previews
+                | [($previews[] | select(.name | ltrimstr("preview/") as $git | $open | any(.[]; . == $git) | not)),
+                   ($open[] as $git | $previews[] | select(.name == "preview/" + $git))]
+                | first // empty | "\(.id)\t\(.name)"' <<<"$branches")
+              if [ -n "$freed" ]; then
+                curl -fsS -X DELETE -H "Authorization: Bearer $NEON_API_KEY" "$api/branches/${freed%%$'\t'*}" >/dev/null
+                echo "deleted ${freed#*$'\t'}: Neon held $count of the $limit branches it allows, and its pull request is closed or the open one updated longest ago, so the next build finds one free"
+              fi
             fi
             echo "kept preview/$BRANCH: the pull request changes a page ($page), so its preview keeps its data until flag-idle.yml finds the pull request merged or closed"
             exit 0
