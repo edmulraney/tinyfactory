@@ -421,7 +421,7 @@ a_tweak 3 1
 echo "workflow run retro.yml" > "$T/fail"
 ship
 expect_failure
-expect_call "- the retro of a pull request over its budget could not be started"
+expect_call "- the retro of a pull request over its budget or with an unusual session could not be started"
 
 scenario "a budget that cannot be read: the cost is not posted, no retro starts, and the merge stands"
 ready_to_ship
@@ -433,6 +433,79 @@ expect_output '.tinyfactory/budget.txt:1: a line is "<type> <minutes> <dollars>"
 expect_output "what ticket #12 cost could not be worked out"
 expect_no_call "gh issue comment"
 expect_no_call "gh workflow run retro.yml"
+
+# recorded_before <turns>...: tickets merged before #12, each with a review by adam of that many turns, in the record.
+recorded_before() {
+  local turns pr=40
+  git init --quiet --initial-branch sessions "$T/earlier"
+  for turns in "$@"; do
+    pr=$((pr + 1))
+    jq -cn --argjson pr "$pr" --argjson turns "$turns" \
+      '{pr: $pr, issue: ($pr - 10), merged_at: "2026-11-15T09:00:00Z", agents: [{role: "adam", turns: $turns, cost_usd: 1, terminal_reason: "completed"}]}'
+  done > "$T/earlier/measures.jsonl"
+  git -C "$T/earlier" add -A
+  git -C "$T/earlier" -c user.name=test -c user.email=test@example.com commit --quiet -m measures
+  git -C "$T/earlier" push --quiet "$T/github/owner/myapp.git" sessions
+}
+# adams_review <turns> [ending]: pull request #7's review by adam took that many turns, and ended so.
+adams_review() {
+  jq -cn --argjson turns "$1" --arg ending "${2:-completed}" \
+    '[{type: "system", subtype: "init", model: "claude-fable-5-2"}, {type: "result", total_cost_usd: 1.5, num_turns: $turns, terminal_reason: $ending}]' \
+    > "$T/sessions/pr-7/20261116T080000Z-adam-run900.json"
+}
+
+scenario "a session over twice the median turns of its agent's recorded sessions starts one retro, after the cost comment names it"
+ready_to_ship
+recorded_before 9 10 11
+adams_review 40
+ship
+expect_status 0
+expect_call 'gh issue comment 12 --body - **Claude usage:** $1.50'
+expect_call '- **Unusual session:** `adam` took 40 turns and $1.50, more than twice the median of 10.5 turns over its 4 recorded sessions'
+expect_calls 1 "gh workflow run retro.yml -f pr=7"
+[ "$(grep -n '^gh workflow run retro.yml' "$T/calls" | cut -d: -f1)" -gt "$(grep -n '^gh issue comment 12 ' "$T/calls" | cut -d: -f1)" ] \
+  || fail "expected the retro to start after the cost comment"
+
+scenario "a session cut short at its turn limit starts one retro, after the cost comment names it"
+ready_to_ship
+recorded_before 9 10 11
+adams_review 10 max_turns
+ship
+expect_status 0
+expect_call '- **Unusual session:** `adam` was cut short at its turn limit, after 10 turns and $1.50'
+expect_calls 1 "gh workflow run retro.yml -f pr=7"
+
+scenario "a usual session starts no retro, and the cost comment names no session"
+ready_to_ship
+recorded_before 9 10 11
+adams_review 21
+ship
+expect_status 0
+expect_call "gh issue comment 12 --body - **Claude usage:**"
+expect_no_call "Unusual session"
+expect_no_call "gh workflow run retro.yml"
+
+scenario "an unusual session after two fix rounds starts one retro, not two"
+ready_to_ship
+recorded_before 9 10 11
+adams_review 40
+echo "[$round,$round]" > "$T/rounds"
+ship
+expect_status 0
+expect_calls 1 "gh workflow run retro.yml -f pr=7"
+
+scenario "a record that cannot be read: the log says so, no retro starts, and the merge and the cost comment stand"
+ready_to_ship
+recorded_before 9 10 11
+adams_review 40
+echo "api repos/{owner}/{repo}/contents/measures.jsonl" > "$T/fail"
+ship
+expect_status 0
+expect_output "Could not download measures.jsonl from the sessions branch, so whether the sessions of pull request #7 were unusual is not known."
+expect_call "gh issue comment 12 --body - **Claude usage:**"
+expect_no_call "Unusual session"
+expect_no_call "gh workflow run retro.yml"
+expect_no_call "but not everything that follows a merge finished"
 
 a_changed_workflow_waits() {
   echo '[{"number":40}]' > "$T/waiting.json"
