@@ -375,7 +375,7 @@ done
 "$script_dir/start-waiting.sh" $closed || unfinished "$last" "the tickets that wait with \`ready\` were not all started (\`start-waiting.sh\` failed); each is started when a place next frees"
 
 # Started here because this already runs after every merge.
-"$script_dir/first-runs.sh" || unfinished "$last" "a retro was not started for every first run of a changed workflow (\`first-runs.sh\` failed)"
+"$script_dir/first-runs.sh" || unfinished "$last" "not every first run of a changed workflow was reported or given its retro (\`first-runs.sh\` failed)"
 
 changed_workflows=""
 for pr in $shipped; do

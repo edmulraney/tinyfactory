@@ -23,4 +23,4 @@ An agent nobody asked files a ticket only for a defect it saw happen, with a lin
 
 ## A proof ticket
 
-For what only a later run can show. The owner or the session driving the backlog files it after the merge, never an engineer. A changed workflow's first run needs none: a retro looks at it. Title: "Confirm" and what the run will show, in the title format. Body: the pull request that left it, what to look for and in which run. Label `proof` alone, and skip step 8, which rejects it. The owner closes it once the run has been seen.
+For what only a later run can show. The owner or the session driving the backlog files it after the merge, never an engineer. A changed workflow's first run needs none: `first-runs.sh` reports it on the pull request. Title: "Confirm" and what the run will show, in the title format. Body: the pull request that left it, what to look for and in which run. Label `proof` alone, and skip step 8, which rejects it. The owner closes it once the run has been seen.

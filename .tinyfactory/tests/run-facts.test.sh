@@ -911,6 +911,35 @@ expect_failure
 expect_output "Could not read the jobs of workflow run 900 from GitHub, so what its changed steps did is not known."
 expect_no_output '"changed_by"'
 
+scenario "the changed steps alone: each with its job and conclusion, read with no log and no facts of the pull request"
+github; a_first_run
+run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --changed-steps 72 900
+expect_status 0
+expect_fact 'map("\(.step): \(.job) \(.conclusion)") | join(", ")' "Trust the preview's address: checks success, Delete the preview's branch: e2e skipped"
+expect_fact 'map(has("log")) | any' false
+expect_no_call "/logs"
+expect_no_call "gh pr view"
+
+scenario "the changed steps alone: a step the run never reached has no job and no conclusion"
+github; a_first_run
+jobs_are "$(a_job 51 checks success "$(step "Run pnpm lint" success 09:00:00 09:01:00)")"
+run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --changed-steps 72 900
+expect_status 0
+expect_fact 'map("\(.job) \(.conclusion)") | unique | join(", ")' "null null"
+
+scenario "the changed steps alone: stops with a message, and prints no steps, when the run, the diff, the jobs or the workflow cannot be read"
+for read in "api repos/{owner}/{repo}/actions/runs/900|Could not read workflow run 900 from GitHub, so which steps it changed is not known." \
+    "pr diff 72|Could not read the diff of pull request #72, so which steps it changed is not known." \
+    "api repos/{owner}/{repo}/actions/runs/900/jobs|Could not read the jobs of workflow run 900 from GitHub, so what its changed steps did is not known." \
+    "api repos/{owner}/{repo}/contents/|as pull request #72 left it, so which steps it changed is not known."; do
+  github; a_first_run
+  echo "${read%%|*}" > "$T/fail"
+  run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --changed-steps 72 900
+  expect_failure
+  expect_output "${read#*|}"
+  expect_no_output '"step"'
+done
+
 # A `claude` run that answered the owner's comment on ticket #12, and left its transcript on the run.
 a_request_answered() {
   a_run claude issue_comment success
