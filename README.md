@@ -68,9 +68,9 @@ Every agent reads the purpose and its ticket first, so the engineer knows why a 
 
 **A stated structure.** A project's code lives in five folders: `domain` holds what the product knows and does, as one module for each concept behind a single `index.ts`; `components` holds the design system; `app` holds the screens; `lib` and `db` hold the rest. Lint fails an import that crosses a boundary, and `ARCHITECTURE.md` names one reference feature that the engineer reads before every build.
 
-**Two reviewers with different jobs.** Adam judges whether the approach fits the codebase's architecture and design rules. Ryan checks that the change does what its ticket asks and that it works.
+**Two reviewers with different jobs.** Adam judges whether the approach fits the codebase's architecture and design rules. Ryan checks that the change does what its ticket asks and that it works. A pull request of Markdown files alone has no behaviour for Ryan to check, so Adam alone reviews it.
 
-**As few pull requests as possible wait for you.** A pull request that passes its checks and both reviews merges by itself, unless it changes one of these:
+**As few pull requests as possible wait for you.** A pull request that passes its checks and its reviews merges by itself, unless it changes one of these:
 
 - **spend or limits:** a model, a timeout, how many tickets run at once;
 - **secrets or permissions:** a token, a workflow's permissions, the tools an agent may use;

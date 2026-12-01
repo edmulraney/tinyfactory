@@ -75,7 +75,7 @@ A file listed in `.claude/skills/bootstrap/manifest.txt`, and every template, is
 
 ## Off limits
 
-- **Every ticket here is a `factory` ticket,** and only **Fred** builds one. His pull request merges once both reviewers pass it, unless it changes what only the owner decides (`.tinyfactory/scripts/owner-decides.sh`), which waits for their approval:
+- **Every ticket here is a `factory` ticket,** and only **Fred** builds one. His pull request merges once its reviews pass, unless it changes what only the owner decides (`.tinyfactory/scripts/owner-decides.sh`), which waits for their approval:
   - **spend or limits:** a model, effort, turn limit or timeout, the tickets in flight;
   - **secrets or permissions:** a `permissions:` block, a secret, a token or key script, the tools or bots an agent may use;
   - **this rule:** the scripts that decide the hold.
