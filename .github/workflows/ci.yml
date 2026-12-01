@@ -382,10 +382,10 @@ jobs:
           PROOF: ${{ steps.proof.outputs.artifact-url }}
           PASSED: ${{ steps.playwright.outcome == 'success' }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        # needs-e2e.sh reads the commit a "passed" comment names.
+        # The report the bypass secret was taken out of, which names each failed test.
         run: |
-          if [ "$PASSED" = true ]; then said="passed for $HEAD_SHA"; else said="ran"; fi
-          gh pr comment "$PR" --body "End-to-end tests $said against $PREVIEW. Screenshots and test results - $PROOF"
+          .tinyfactory/scripts/e2e-comment.sh "$PASSED" "$HEAD_SHA" "$PREVIEW" "$PROOF" apps/web/test-results/results.json > "$RUNNER_TEMP/e2e-comment.md"
+          gh pr comment "$PR" --body-file "$RUNNER_TEMP/e2e-comment.md"
       # It runs only when every step before it passed, as `review` does. The pull request's code has run, so `review`
       # trusts the label only when it is the variable's.
       - name: Choose the owner's runner while its heartbeat is fresh, or GitHub's
@@ -551,8 +551,10 @@ jobs:
         if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'
         continue-on-error: true
         run: |
-          curl -fsSL https://claude.ai/install.sh -o "$RUNNER_TEMP/install-claude.sh"
-          bash "$RUNNER_TEMP/install-claude.sh"
+          set -o pipefail
+          # The version claude-code-action v1.0.286 installs (#807).
+          curl -fsSL https://claude.ai/install.sh | bash -s -- 2.1.330
+          "$HOME/.local/bin/claude" --version
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # A session has no token to ask GitHub with, as text it reads could have it send one out.
       # If it fails, review.sh says that each review was not finished.
