@@ -163,7 +163,7 @@ while read -r workflow job; do
   before=$(job "$workflow" "$job" | sed -n "/^    steps:\$/,/^      - name: $name/p")
   ! grep -E '.tinyfactory/scripts/|secrets\.|(^|[^a-z])gh ' <<<"$before" | grep -v "name: $name" | grep -q . \
     || fail "expected no script, secret or call to GitHub before the step"
-  grep -q 'uses: actions/checkout@v4' <<<"$before" || fail "expected the checkout that holds trusted.sh before the step"
+  grep -q 'uses: actions/checkout@' <<<"$before" || fail "expected the checkout that holds trusted.sh before the step"
   github
   started_by owner owner
   expect_status 0

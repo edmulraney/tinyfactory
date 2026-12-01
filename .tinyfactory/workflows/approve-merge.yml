@@ -39,7 +39,7 @@ jobs:
       before: ${{ steps.before.outcome }}
       failed: ${{ steps.failed.outputs.printed }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           fetch-depth: 2   # the commit before the merge is tested when the merge fails
@@ -59,7 +59,7 @@ jobs:
       # Not the shared setup action: an install the merge broke is a failed test of main, not a failed job.
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         if: steps.tested.outputs.tested != 'true'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         if: steps.tested.outputs.tested != 'true'
         with:
           node-version: 24
@@ -105,7 +105,7 @@ jobs:
       statuses: read   # to see that Vercel skipped a deployment
       checks: read     # to read why a job never started, and run it again if for billing
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # main's copy of the scripts, never the pull request's.
           ref: ${{ github.event.repository.default_branch }}
@@ -182,7 +182,7 @@ jobs:
       pull-requests: read   # to read the owner's review
       actions: write        # to start fix.yml, and the retro
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # main's copy of the scripts, never the pull request's.
           ref: ${{ github.event.repository.default_branch }}

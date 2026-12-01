@@ -15,7 +15,7 @@ jobs:
       pull-requests: read   # to see which tickets are in flight
       actions: write        # to run again each run that waited, and to start implement.yml
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Lift the hold and start again what waited
         env:
           GH_TOKEN: ${{ github.token }}
