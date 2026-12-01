@@ -365,13 +365,14 @@ expect_output "| Adam and Ryan | \$2.00 | 90 s | 12 | \$2.00 |"
 expect_no_output "| Adam | \$"
 expect_nothing_left
 
-scenario "one-session answers with no findings for one reviewer: stops, and says whose"
+scenario "one-session answers with no findings for one reviewer: that reviewer's review is cut short, and the other's counts"
 repo
 echo '{"is_error":false,"total_cost_usd":1,"duration_ms":9,"num_turns":3,"structured_output":{"adam":{"findings":[]}}}' > "$T/both"
 benchmark claude-fable-5-2 medium one-session
-expect_failure
-expect_output "Ryan's review of pull request #7 ended with no findings"
-expect_no_output "| #7 |"
+expect_status 0
+expect_output "| #7 | The query has no time limit | missed | cut short |"
+expect_output "| Adam | 0 | 1 | 0 | 0 |"
+expect_output "| Ryan | 0 | 0 | 0 | 1 |"
 expect_nothing_left
 
 scenario "one-session, and the case's commit holds no skill of a reviewer: stops before its review"
@@ -451,35 +452,86 @@ repo
 stub claude 'echo "API error" >&2; exit 1'
 benchmark
 expect_failure
-expect_output "Adam's review of pull request #7 ended with no findings, so the benchmark stopped"
+expect_output "Adam's review of pull request #7 printed no result, so the benchmark stopped"
+expect_output "API error"
 expect_no_output "known problems found"
 expect_no_output "| #7 |"
 expect_nothing_left
 
-scenario "a review is cut short at its turn limit: stops, and the problem is not counted as missed"
+# cut_short <cost>: what a session that reached its turn limit prints.
+cut_short() {
+  echo "{\"is_error\":true,\"subtype\":\"error_max_turns\",\"total_cost_usd\":$1,\"duration_ms\":9000,\"num_turns\":41}"
+}
+
+scenario "a review is cut short at its turn limit in the second of three cases: the run carries on, the row says cut short, and its cost and turns count"
+repo
+answer ryan 0.50 80000 "$(finding src/out.ts "LIMIT is exported and nothing imports it.")"
+for pr in 8 9; do
+  pull_request "$pr"
+  a_case "$pr" '{"problem": "An unused export", "files": ["src/out.ts"], "pattern": "export"}'
+done
+cut_short 2.34 > "$T/short"
+stub claude '
+  if [ "$1" = --version ]; then cat "$T/version"; exit; fi
+  case "$*" in
+    *"You are Ryan."*"pull request #8 "*) cat "$T/short"; exit 1 ;;
+    *"You are Adam."*) cat "$T/adam" ;; *) cat "$T/ryan" ;;
+  esac'
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both past all "$T/line"
+expect_status 0
+expect_output "| #7 | The query has no time limit | missed | missed |"
+expect_output "| #8 | An unused export | missed | cut short |"
+expect_output "| #9 | An unused export | missed | found |"
+expect_output "3 past cases: 1 of 3 known problems found by either reviewer, \$6.34 in all."
+expect_output "| Reviewer | Found | Missed | Matching no known problem | Cut short |"
+expect_output "| Adam | 0 | 3 | 0 | 0 |"
+expect_output "| Ryan | 1 | 1 | 1 | 1 |"
+expect_output "| Ryan | \$1.11 | 56 s | 19.7 | \$3.34 |"
+[ "$(jq -c '[.reviewers, .sessions]' "$T/line")" = '[[{"reviewer":"Adam","found":0,"missed":3,"unmatched":0,"cut_short":0},{"reviewer":"Ryan","found":1,"missed":1,"unmatched":1,"cut_short":1}],[{"session":"Adam","cost":3,"turns":27},{"session":"Ryan","cost":3.34,"turns":59}]]' ] \
+  || fail "expected Ryan's review cut short, and its cost and turns, in the line, found: $(cat "$T/line")"
+expect_nothing_left
+
+scenario "a review answers with no list of findings, though its session did not fail: it is cut short"
+repo
+echo '{"is_error":false,"total_cost_usd":1,"duration_ms":9,"num_turns":2,"result":"Looks good."}' > "$T/ryan"
+benchmark
+expect_status 0
+expect_output "| #7 | The query has no time limit | missed | cut short |"
+expect_output "| Ryan | 0 | 0 | 0 | 1 |"
+
+scenario "every reviewer is cut short on a case: its problem counts in neither the found nor the known problems"
+repo
+pull_request 8
+a_case 8 '{"problem": "An unused export", "files": ["src/out.ts"], "pattern": "export"}'
+cut_short 2.34 > "$T/short"
+stub claude '
+  if [ "$1" = --version ]; then cat "$T/version"; exit; fi
+  case "$*" in *"pull request #8 "*) cat "$T/short"; exit 1 ;; *) cat "$T/ryan" ;; esac'
+benchmark claude-fable-5-2 medium two-sessions ryan
+expect_status 0
+expect_output "| #8 | An unused export | cut short |"
+expect_output "2 past cases: 0 of 1 known problems found by Ryan,"
+expect_output "| Ryan | 0 | 1 | 0 | 1 |"
+
+scenario "every review is cut short: fails and says so after printing the tables, and writes no line"
 repo
 pull_request 12
 a_case 12 '{"problem": "A second problem", "files": ["src/out.ts"], "pattern": "export"}'
-stub claude '
-  case "$*" in
-    *"You are Ryan."*"pull request #7 "*) echo "{\"is_error\":true,\"subtype\":\"error_max_turns\",\"total_cost_usd\":2,\"duration_ms\":9}"; exit 1 ;;
-    *) cat "$T/adam" ;;
-  esac'
-benchmark
+cut_short 2.34 > "$T/adam"
+cut_short 1.00 > "$T/ryan"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both past all "$T/line"
 expect_failure
-expect_output "Ryan's review of pull request #7 ended with no findings, so the benchmark stopped"
-expect_output "error_max_turns"
-expect_no_output "| #7 |"
-expect_no_output "known problems found"
+expect_calls 4 "claude -p"
+expect_output "Every review was cut short, so the run measured nothing and writes no line"
+expect_output "| #12 | A second problem | cut short | cut short |"
+expect_output "| Adam | 0 | 0 | 0 | 2 |"
+expect_output "\$6.68 in all."
+[ ! -e "$T/line" ] || fail "expected no line, found: $(cat "$T/line")"
 expect_nothing_left
-
-scenario "a review answers with no list of findings: stops, though its session did not fail"
-repo
-echo '{"is_error":false,"total_cost_usd":1,"duration_ms":9,"result":"Looks good."}' > "$T/ryan"
-benchmark
+cut_short 2.00 > "$T/both"
+benchmark claude-fable-5-2 medium one-session
 expect_failure
-expect_output "Ryan's review of pull request #7 ended with no findings"
-expect_no_output "| #7 |"
+expect_output "Every review was cut short"
 
 scenario "a later case's review fails: the rows of the cases before it stand"
 repo
@@ -489,7 +541,7 @@ stub claude 'case "$*" in *"pull request #12 "*) exit 1 ;; *) cat "$T/adam" ;; e
 benchmark
 expect_failure
 expect_output "| #7 | The query has no time limit | missed | missed |"
-expect_output "Adam's review of pull request #12 ended with no findings"
+expect_output "Adam's review of pull request #12 printed no result"
 expect_no_output "| #12 |"
 expect_nothing_left
 
@@ -631,7 +683,7 @@ expect_output "| Reviewer | Found | Missed | Noise |"
 expect_output "| Adam | 0 | 2 | 0 |"
 expect_output "| Ryan | 1 | 1 | 1 |"
 expect_no_output "The query has no time limit"
-[ "$(jq -c '[.set, .reviewers[1], (.unmatched_findings | map(.problem))]' "$T/line")" = '["seeded",{"reviewer":"Ryan","found":1,"missed":1,"unmatched":1},["The file has no trailing comment."]]' ] \
+[ "$(jq -c '[.set, .reviewers[1], (.unmatched_findings | map(.problem))]' "$T/line")" = '["seeded",{"reviewer":"Ryan","found":1,"missed":1,"unmatched":1,"cut_short":0},["The file has no trailing comment."]]' ] \
   || fail "expected the seeded set, Ryan's totals and the noise, found: $(cat "$T/line")"
 expect_nothing_left
 
@@ -803,7 +855,7 @@ expect_status 0
 expect_output "| Ryan | 1 | 1 |"
 expected=$(jq -nc --arg date "$(date -u +%F)" --arg commit "$(git rev-parse HEAD)" '{date: $date, run: 46643595226,
   commit: $commit, claude_code: "2.1.330", model: "claude-opus-5-5", effort: "high", variant: "two-sessions", set: "past", cases: 2,
-  left_out: 0, reviewers: [{reviewer: "Adam", found: 0, missed: 2, unmatched: 0}, {reviewer: "Ryan", found: 1, missed: 1, unmatched: 1}],
+  left_out: 0, reviewers: [{reviewer: "Adam", found: 0, missed: 2, unmatched: 0, cut_short: 0}, {reviewer: "Ryan", found: 1, missed: 1, unmatched: 1, cut_short: 0}],
   sessions: [{session: "Adam", cost: 2, turns: 18}, {session: "Ryan", cost: 1.01, turns: 18}],
   unmatched_findings: [{pr: 9, file: "src/health.ts", line: 9, kind: "bug", problem: "The query has no time limit, so the check never ends.",
     fix: "Change it.", reviewer: "Ryan"}]}')
@@ -833,7 +885,7 @@ expect_status 0
 rm .tinyfactory/benchmark/7.json
 run "$scripts/benchmark.sh" claude-fable-5-2 medium no-tools both past all "$T/line"
 expect_status 0
-[ "$(jq -c '[.cases, .left_out, .reviewers, .sessions]' "$T/line")" = '[0,1,[{"reviewer":"Adam","found":0,"missed":0,"unmatched":0},{"reviewer":"Ryan","found":0,"missed":0,"unmatched":0}],[]]' ] \
+[ "$(jq -c '[.cases, .left_out, .reviewers, .sessions]' "$T/line")" = '[0,1,[{"reviewer":"Adam","found":0,"missed":0,"unmatched":0,"cut_short":0},{"reviewer":"Ryan","found":0,"missed":0,"unmatched":0,"cut_short":0}],[]]' ] \
   || fail "expected no case reviewed and no session, found: $(cat "$T/line")"
 
 scenario "the run's line of one reviewer: that reviewer's found and missed, and its session alone"
@@ -841,7 +893,7 @@ repo
 answer ryan 0.50 80000 "$(finding src/health.ts "The query has no time limit.")"
 run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions ryan past all "$T/line"
 expect_status 0
-[ "$(jq -c '[.reviewers, .sessions]' "$T/line")" = '[[{"reviewer":"Ryan","found":1,"missed":0,"unmatched":0}],[{"session":"Ryan","cost":0.5,"turns":9}]]' ] \
+[ "$(jq -c '[.reviewers, .sessions]' "$T/line")" = '[[{"reviewer":"Ryan","found":1,"missed":0,"unmatched":0,"cut_short":0}],[{"session":"Ryan","cost":0.5,"turns":9}]]' ] \
   || fail "expected Ryan's totals alone, found: $(cat "$T/line")"
 
 scenario "claude --version prints no version: stops before any review, as the line could not say what ran it"
