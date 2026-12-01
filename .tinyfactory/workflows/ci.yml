@@ -551,8 +551,10 @@ jobs:
         if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'
         continue-on-error: true
         run: |
-          curl -fsSL https://claude.ai/install.sh -o "$RUNNER_TEMP/install-claude.sh"
-          bash "$RUNNER_TEMP/install-claude.sh"
+          set -o pipefail
+          # The version claude-code-action v1.0.286 installs, so that the builds and the reviews run one Claude Code.
+          curl -fsSL https://claude.ai/install.sh | bash -s -- 2.1.330
+          "$HOME/.local/bin/claude" --version
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # A session has no token to ask GitHub with, as text it reads could have it send one out.
       # If it fails, review.sh says that each review was not finished.
