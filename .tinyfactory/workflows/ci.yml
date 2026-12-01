@@ -586,7 +586,7 @@ jobs:
             ${{ steps.scope-ryan.outputs.brief }}
         run: |
           .tinyfactory/scripts/review.sh sessions "$PR" "$HEAD_SHA" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.carry-ryan.outputs.carried != 'true' && 'ryan' || '' }} -- \
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 40 \
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_REVIEW || vars.AGENT_EFFORT || 'medium' }} --max-turns 40 \
             --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Bash(git diff:*),Bash(git log:*)" \
             --settings "$AGENT_SETTINGS"
       # Also after a sessions' step that failed: each review is then said to be unfinished. No verdict is not a
