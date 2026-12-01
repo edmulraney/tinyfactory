@@ -1,0 +1,69 @@
+{
+  "pr": 916,
+  "issue": 877,
+  "facts": {
+    "pr": 916,
+    "issue": 877,
+    "title": "feat: Keep a preview database until merge when a page changes",
+    "branch": "feat/877-keep-page-preview-database",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T21:23:07Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 5.66,
+    "turns": 98
+  },
+  "lesson": {
+    "summary": "Change factory-engineer step 7 so Fred also fixes a defect his draft reviewer describes but waives. On #916 both draft reviewers named the open pull request still in e2e that could lose its branch, called it too unlikely to raise, and both CI reviewers failed it. #895 failed the same way.",
+    "title": "Fix a defect a draft reviewer names but waives",
+    "cause": "skill-missing",
+    "detail": "Ticket #877 asked for the oldest kept branch to be deleted when Neon runs out of slots. Fred's first build deleted the oldest other preview branch instead. His draft reviewers failed it: such a branch could belong to a pull request whose e2e is running. Fred applied the fix the draft Adam suggested, which deletes the branch of the open pull request updated longest ago. On the second draft review, both reviewers saw the hole in that fix. A comment, label or review also moves updated_at, so a pull request still in e2e could still be picked. The draft Ryan wrote \"It is not a finding, because the trigger is that unlikely.\" The draft Adam wrote \"One edge I did not raise as a finding.\" Step 7 tells Fred to fix each finding, so he only corrected the comment that overstated the case, and handed over. Both CI reviewers failed the same line as a bug, using the review-code skill's own definition: an input or state for which the code does the wrong thing. fred-fix rewrote the choice to use the time e2e passed (33 turns, $1.24), and the combined second review passed it. The same round also fixed two findings the draft review missed: the page path list repeated in three documents, and a stale slot count in free-tier/481.md. So the round would still have run, only with less work. #895 had the same cause: a draft reviewer named a risk, waived it, and the CI reviewer failed it.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/916",
+      "https://github.com/edmulraney/tinyfactory/issues/877",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46738865286",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46742087283",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46743316607",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46745764834"
+    ],
+    "change": {
+      "kind": "skill",
+      "target": ".claude/skills/factory-engineer/SKILL.md",
+      "proposal": "In step 7, change \"Fix each `design` or `bug` finding that holds against the code\" to \"Fix each `design` or `bug` finding that holds against the code, and each defect the subagent describes but does not raise as one.\" The standard answer to reviewers disagreeing on a borderline call is a gate that makes the merge decision, and the CI review is that gate. When the draft reviewer has already written the defect down, though, Fred fixing it costs a few turns in a session he is already running, not another round. The rule asks for no third review, so it adds no draft rounds.",
+      "removes": "Nothing."
+    },
+    "cost": {
+      "amount": "One fix round and its second review: fred-fix $1.24 over 762 s, and the combined review $0.49 over 59 s. That is $1.73 and about 13.7 minutes of the ticket's $5.66. No work was lost and nothing stopped for the owner.",
+      "minutes": 13.7,
+      "kind": []
+    },
+    "saves": "This run would have saved about 4 of fred-fix's 12.7 minutes, roughly $0.40 of its $1.24: the time spent rewriting the eviction choice and its stand-in (20:57 to 21:01). The round itself would still have run for the two findings the draft review missed. On a run like #895, where the waived defect was the only CI finding, it saves the whole round of $1.31 and about 12 minutes.",
+    "repeats": [
+      "20261201T180329Z-lesson-run46709796481.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
