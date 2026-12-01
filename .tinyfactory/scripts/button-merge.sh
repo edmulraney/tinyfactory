@@ -55,8 +55,8 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
     case "$main $before" in
       "success "*)
         status=0
-        # The reviews passed when the head's `review` job did, as the merge gate reads it: that job alone knows which
-        # reviewers the pull request needed (decisions A824). The button is the owner's approval and overrides them, saying so once.
+        # The reviews passed when the head's `review` job did, which the `merge` job waits for: only that job decides
+        # which reviewers the pull request needs (decisions A824). The button is the owner's approval and overrides them, saying so once.
         said="Merged with GitHub's merge button before its reviews had passed"
         head=$(jq -r '.headRefOid // ""' <<<"$view")
         run=$(retry "$script_dir/ci-run.sh" "$head" databaseId) \

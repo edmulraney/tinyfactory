@@ -594,10 +594,10 @@ permissions() { job "$1" | sed -n '/^    permissions:$/,/^    [a-z-]*:\( .*\)\{0
 carried="\${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} \${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }}"
 step_named() { job review | awk -v name="      - name: $1" '$0 == name { on = 1; print; next } on && /^      (- |#)/ { exit } on'; }
 commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed -e 1d -e 's/^          //'; }
-unless_both_carried="        if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'"
+unless_no_session="        if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'"
 
 # A change to either side must fail here: the workflow cannot run before it merges.
-scenario "ci.yml runs the sessions once, in a checkout of the base, with the reviewers whose pass does not stand, their prompts and formats"
+scenario "ci.yml runs the sessions once, in a checkout of the base, with the reviewers needed whose pass does not stand, their prompts and formats"
 step=$(job review | sed -n '/^        id: reviews$/,/^      - name:/p')
 grep -qF ".tinyfactory/scripts/review.sh sessions \"\$PR\" \"\$HEAD_SHA\" $carried -- \\" <<<"$step" \
   || fail "expected the step to name each reviewer only when its pass does not stand"
@@ -628,7 +628,7 @@ grep -qxF "        run: git -c credential.helper= -c credential.helper='!f() { e
 context=$(step_named "Write what a reviewer reads from GitHub beside the checkout")
 grep -qxF '        run: .tinyfactory/scripts/review.sh context "$PR"' <<<"$context" || fail "expected a step to write what a reviewer reads from GitHub"
 grep -qxF '          GH_TOKEN: ${{ github.token }}' <<<"$context" || fail "expected that step to be given the token that reads"
-grep -qxF "$unless_both_carried" <<<"$context" || fail "expected nothing written when both passes were carried: no session starts then"
+grep -qxF "$unless_no_session" <<<"$context" || fail "expected nothing written when no reviewer's session starts"
 [ "$(job review | grep -n -F 'review.sh context' | cut -d: -f1)" -lt "$(job review | grep -n -xF '        id: reviews' | cut -d: -f1)" ] \
   || fail "expected it written before the sessions"
 
@@ -650,7 +650,7 @@ grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' <<<"$p
 scenario "ci.yml starts no session while the usage limit holds every agent, and keeps the run's place"
 limit=$(job review | grep -B2 -A8 -xF '        id: limit')
 grep -qxF '          .tinyfactory/scripts/usage-limit.sh wait "$PR" "the review" failed' <<<"$limit" || fail "expected the job to wait for the usage limit, failing so that it is run again"
-grep -qxF "$unless_both_carried" <<<"$limit" || fail "expected no wait when both passes were carried: no session starts then"
+grep -qxF "$unless_no_session" <<<"$limit" || fail "expected no wait when no reviewer's session starts"
 [ "$(job review | grep -n -xF '        id: limit' | cut -d: -f1)" -lt "$(job review | grep -n -xF '        id: reviews' | cut -d: -f1)" ] \
   || fail "expected the wait before the sessions"
 

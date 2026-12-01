@@ -625,7 +625,7 @@ jobs:
           name: session-review-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/reviews
           retention-days: 90
-          if-no-files-found: ignore   # both passes still stand, or the usage limit held the reviews
+          if-no-files-found: ignore   # no session ran: each reviewer needed had a pass that stands, or the usage limit held the reviews
       # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
       - name: Tell whether this job stopped at its time limit
         id: time-limit
