@@ -38,14 +38,14 @@ token=""
 deadline=$(( $(date +%s) + $(jq -r .expires_in <<<"$start") ))
 while [ "$(date +%s)" -lt "$deadline" ]; do
   perl -e 'select(undef, undef, undef, $ARGV[0])' "$interval"
-  answer=$(curl -fsS -X POST https://github.com/login/oauth/access_token \
+  response=$(curl -fsS -X POST https://github.com/login/oauth/access_token \
     -H 'Accept: application/json' -d "client_id=$client_id" -d "device_code=$device" \
     -d 'grant_type=urn:ietf:params:oauth:grant-type:device_code')
-  case "$(jq -r '.error // empty' <<<"$answer")" in
-    '') token=$(jq -r .access_token <<<"$answer"); scopes=$(jq -r .scope <<<"$answer"); break ;;
+  case "$(jq -r '.error // empty' <<<"$response")" in
+    '') token=$(jq -r .access_token <<<"$response"); scopes=$(jq -r .scope <<<"$response"); break ;;
     authorization_pending) ;;
     slow_down) interval=$((interval + 5)) ;;
-    *) echo "approval failed: $(jq -r .error <<<"$answer")"; exit 1 ;;
+    *) echo "approval failed: $(jq -r .error <<<"$response")"; exit 1 ;;
   esac
 done
 [ -n "$token" ] || { echo "nobody approved the code in time"; exit 1; }

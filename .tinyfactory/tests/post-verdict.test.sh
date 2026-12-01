@@ -20,7 +20,7 @@ a_review() {
     done < "$T/fail"
     case "$*" in
       "pr view 7 --json author --jq .author.login") cat "$T/author" ;;
-      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) hold_on_github ;;
+      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) limit_on_github ;;
       "pr comment 7 --body-file "*) cat "$5" >> "$T/posted" ;;
       "pr comment 7 --body "*) printf "%s\n" "$5" >> "$T/posted" ;;
       "pr edit 7 --add-label needs-human") ;;
@@ -45,9 +45,9 @@ expect_status 0
 [ "$(cat "$T/posted")" = '**Adam (architecture and taste): PASS**'$'\n\n''<!-- factory:assumptions [] -->' ] \
   || fail "expected the verdict in one line and the hidden list, and nothing else, got: $(cat "$T/posted")"
 expect_no_call "needs-human"
-! grep -q cut-short "$T/outputs" || fail "expected a review with a verdict not to be marked cut short"
+! grep -q incomplete "$T/outputs" || fail "expected a review with a verdict not to be marked incomplete"
 
-scenario "a fail is posted with its findings, the job fails, and it is not marked cut short: a fix round starts"
+scenario "a fail is posted with its findings, the job fails, and it is not marked incomplete: a fix round starts"
 a_review
 OUTPUT='{"findings":[{"file":"apps/web/src/a.ts","line":4,"kind":"misbehaves","problem":"Divides by zero.","fix":"Guard the empty list."},{"file":"apps/web/src/b.ts","kind":"breaks-rule","problem":"Unused, against TASTE.md.","fix":"Delete it."}]}' \
   run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
@@ -58,7 +58,7 @@ expect_posted "   Fix: Guard the empty list."
 expect_posted '2. **Breaks a rule:** `apps/web/src/b.ts`: Unused, against TASTE.md.'
 [ "$(sed -n 2,3p "$T/posted")" = $'\n''1. **Misbehaves:** `apps/web/src/a.ts:4`: Divides by zero.' ] || fail "expected the findings straight after the verdict's line, got: $(cat "$T/posted")"
 expect_no_call "needs-human"
-! grep -q cut-short "$T/outputs" || fail "expected a failed review not to be marked cut short"
+! grep -q incomplete "$T/outputs" || fail "expected a failed review not to be marked incomplete"
 
 hidden() { grep -x -- '<!-- factory:assumptions .* -->' "$T/posted" | sed -e 's/^<!-- factory:assumptions //' -e 's/ -->$//'; }
 two_assumptions='[{"assumes":"GitHub accepts `queue: max` on a job.","if_wrong":"Every merge stops."},{"assumes":"`neon branches list` prints JSON with --output json.","if_wrong":"The step deletes nothing."}]'
@@ -150,7 +150,7 @@ expect_status 0
    Fix: Split it.' ] || fail "expected the pass, then the notes under their heading, got: $(cat "$T/posted")"
 [[ "$(cat "$T/posted")" != *"FAIL"* ]] || fail "expected notes not to be posted as a fail"
 expect_no_call "needs-human"
-! grep -q cut-short "$T/outputs" || fail "expected a pass with notes not to be marked cut short"
+! grep -q incomplete "$T/outputs" || fail "expected a pass with notes not to be marked incomplete"
 
 wrong='{"file":"c.ts","kind":"misbehaves","problem":"Wrong.","fix":"Right it."}'
 two_notes="{\"findings\":[$note,{\"file\":\"b.ts\",\"kind\":\"note\",\"problem\":\"A long function.\",\"fix\":\"Split it.\"}]}"
@@ -201,7 +201,7 @@ for call in "api repos" "pr list" "issue create" "issue comment"; do
   expect_posted "**Ryan (correctness): PASS**"
   expect_output "its notes are only in its comment on pull request #7"
   expect_no_call "needs-human"
-  ! grep -q cut-short "$T/outputs" || fail "expected no cut-short mark when $call fails"
+  ! grep -q incomplete "$T/outputs" || fail "expected no interrupted mark when $call fails"
 done
 
 scenario "a pass prints its notes above its assumptions"
@@ -211,19 +211,19 @@ expect_status 0
 [ "$(grep -n -e '^\*\*Out of scope' -e '^\*\*Assumptions' "$T/posted" | cut -d: -f1 | tr '\n' ' ')" = "3 8 " ] || fail "expected the notes, then the assumptions, got: $(cat "$T/posted")"
 [ "$(tail -n 1 "$T/posted")" = "<!-- factory:assumptions $(hidden) -->" ] || fail "expected the hidden line to be the comment's last"
 
-# expect_refused_for <findings> [<the reviewer's blocking kind>]: Ryan's verdict unless the kind is Adam's.
-expect_refused_for() {
+# expect_rejected_for <findings> [<the reviewer's blocking kind>]: Ryan's verdict unless the kind is Adam's.
+expect_rejected_for() {
   local reviewer="Ryan (correctness)"
   [ "${2:-bug}" = bug ] || reviewer="Adam (architecture and taste)"
   expect_status 1
-  expect_posted "Its verdict was refused, because each of its findings is \`${2:-bug}\` or \`out-of-scope\`, and these are not: $1. It is not posted, so no fix round starts"
+  expect_posted "Its verdict was rejected, because each of its findings is \`${2:-bug}\` or \`out-of-scope\`, and these are not: $1. It is not posted, so no fix round starts"
   expect_posted "Run the failed jobs again in https://github.com/owner/repo/actions/runs/900"
   [[ "$(cat "$T/posted")" != *": FAIL**"* && "$(cat "$T/posted")" != *": PASS**"* ]] || fail "expected it to be posted as neither a pass nor a fail"
   [[ "$(cat "$T/posted")" != *"Wrong."* ]] || fail "expected no finding to be posted"
   [[ "$(cat "$T/posted")" != *"factory:assumptions"* ]] || fail "expected no hidden list a script could take for a verdict's"
-  [[ "$(cat "$T/posted")" != *"Nothing is known to be wrong"* ]] || fail "expected a refused verdict not to be called a pull request with nothing wrong"
+  [[ "$(cat "$T/posted")" != *"Nothing is known to be wrong"* ]] || fail "expected a rejected verdict not to be called a pull request with nothing wrong"
   expect_call "gh pr edit 7 --add-label needs-human"
-  grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+  grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 }
 
 # A verdict from before the install: either reviewer gave any of the four kinds.
@@ -234,7 +234,7 @@ for reviewer in "Ryan (correctness)" "Adam (architecture and taste)"; do
     OUTPUT="{\"findings\":[$note,{\"file\":\"c.ts\",\"kind\":\"$kind\",\"problem\":\"Wrong.\",\"fix\":\"Right it.\"},$note],\"assumptions\":[]}" run "$scripts/post-verdict.sh" "$reviewer" 7
     expect_status 1
     expect_posted "**$reviewer: FAIL**"
-    ! grep -q cut-short "$T/outputs" || fail "expected a failed review not to be marked cut short"
+    ! grep -q incomplete "$T/outputs" || fail "expected a failed review not to be marked incomplete"
   done
 done
 
@@ -248,7 +248,7 @@ expect_status 1
 expect_posted "**Ryan (correctness): FAIL**"
 expect_posted '1. **Bug:** `c.ts:3`: Wrong.'
 expect_no_call "needs-human"
-! grep -q cut-short "$T/outputs" || fail "expected a failed review not to be marked cut short"
+! grep -q incomplete "$T/outputs" || fail "expected a failed review not to be marked incomplete"
 
 scenario "Adam's design finding fails the review, led by its kind, and a fix round starts"
 a_review
@@ -257,17 +257,17 @@ expect_status 1
 expect_posted "**Adam (architecture and taste): FAIL**"
 expect_posted '1. **Design:** `c.ts:3`: Wrong.'
 expect_no_call "needs-human"
-! grep -q cut-short "$T/outputs" || fail "expected a failed review not to be marked cut short"
+! grep -q incomplete "$T/outputs" || fail "expected a failed review not to be marked incomplete"
 
-scenario "Adam's bug is refused, beside a finding of his own: the kind is Ryan's"
+scenario "Adam's bug is rejected, beside a finding of his own: the kind is Ryan's"
 a_review
 OUTPUT="{\"findings\":[$(finding design),$(finding bug)],\"assumptions\":[]}" run "$scripts/post-verdict.sh" "Adam (architecture and taste)" 7 "$T/session.json"
-expect_refused_for "finding 2" design
+expect_rejected_for "finding 2" design
 
-scenario "Ryan's design finding is refused, beside a finding of his own: the kind is Adam's"
+scenario "Ryan's design finding is rejected, beside a finding of his own: the kind is Adam's"
 a_review
 OUTPUT="{\"findings\":[$(finding bug),$(finding design)],\"assumptions\":[]}" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
-expect_refused_for "finding 2"
+expect_rejected_for "finding 2"
 
 for reviewer in "Ryan (correctness)" "Adam (architecture and taste)"; do
   scenario "a finding of ${reviewer%% *}'s that is out of scope fails nothing: it is posted under its heading and kept in the notes ticket"
@@ -285,7 +285,7 @@ for reviewer in "Ryan (correctness)" "Adam (architecture and taste)"; do
 1. \`d.ts\`: The export beside it drops the header.
    Fix: Write the header row." ] || fail "expected the finding kept in the notes ticket, got: $(cat "$T/kept")"
   expect_no_call "needs-human"
-  ! grep -q cut-short "$T/outputs" || fail "expected a pass not to be marked cut short"
+  ! grep -q incomplete "$T/outputs" || fail "expected a pass not to be marked incomplete"
 done
 
 scenario "a fail lists a finding that is out of scope after what fails it, and keeps only that one"
@@ -310,7 +310,7 @@ expect_status 1
 expect_output 'the reviewer is Ryan or Adam, and "Greta (grammar)" is neither'
 expect_no_call "gh "
 [ ! -s "$T/posted" ] || fail "expected nothing posted, got: $(cat "$T/posted")"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 
 scenario "a fail lists what fails it first, each led by its kind, and the notes after under their heading"
 a_review
@@ -344,24 +344,24 @@ expect_posted '1. **Misbehaves:** `a.ts`: Wrong.'
 [[ "$(cat "$T/posted")" != *"**Assumptions**"* ]] || fail "expected a fail to print no list of assumptions, got: $(cat "$T/posted")"
 [ "$(hidden | jq -c .)" = "$(jq -c . <<<"$two_assumptions")" ] || fail "expected the hidden line to keep the list, got: $(hidden)"
 
-scenario "a finding with no kind is refused, beside ones that have theirs: it is neither a pass nor a fail"
+scenario "a finding with no kind is rejected, beside ones that have theirs: it is neither a pass nor a fail"
 a_review
 OUTPUT="{\"findings\":[$note,{\"file\":\"a.ts\",\"problem\":\"Wrong.\",\"fix\":\"Right it.\"}],\"assumptions\":[]}" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
-expect_refused_for "finding 2"
+expect_rejected_for "finding 2"
 
 scenario "a kind that no reviewer has is no kind, and the reviewer's own word for it never reaches the comment"
 a_review
 OUTPUT=$(jq -n '{findings: [{file: "a.ts", kind: "@claude blocker", problem: "Wrong.", fix: "Right it."}, {file: "b.ts", kind: 3, problem: "Wrong.", fix: "Right it."}, "Wrong.", {file: "c.ts", kind: "Note", problem: "Wrong.", fix: "Right it."}], assumptions: []}') \
   run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
-expect_refused_for "finding 1, finding 2, finding 3, finding 4"
+expect_rejected_for "finding 1, finding 2, finding 3, finding 4"
 [[ "$(cat "$T/posted")" != *"blocker"* ]] || fail "expected the reviewer's own kind not to be posted"
 
-scenario "when a verdict refused for a finding of no kind cannot be said on the pull request, the job fails and still starts no fix round"
+scenario "when a verdict rejected for a finding of no kind cannot be said on the pull request, the job fails and still starts no fix round"
 a_review
 echo "pr comment" > "$T/fail"
 OUTPUT='{"findings":[{"file":"a.ts","problem":"Wrong.","fix":"Right it."}]}' run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
 expect_status 1
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 
 words() { local n; for ((n = 1; n < $1; n++)); do printf 'word '; done; printf 'end.'; }
 
@@ -372,7 +372,7 @@ expect_status 1
 expect_posted "**Ryan (correctness): FAIL**"
 expect_posted "   Fix: $(words 42)"
 expect_no_call "needs-human"
-! grep -q cut-short "$T/outputs" || fail "expected a fail not to be marked cut short: that would keep the fix round from starting"
+! grep -q incomplete "$T/outputs" || fail "expected a fail not to be marked incomplete: that would keep the fix round from starting"
 
 scenario "a pass with an assumption over 40 words is posted, and the job passes"
 a_review
@@ -421,14 +421,14 @@ expect_posted "1. Assumes: GitHub accepts \`queue: max\` on a job.
 [[ "$(cat "$T/posted")" != *"does not list the key"* ]] || fail "expected the part that says why not to be left out"
 [ "$(hidden | jq -c .)" = '[{"assumes":"GitHub accepts `queue: max` on a job.","if_wrong":"Every merge stops."}]' ] || fail "expected the hidden line to hold it as an assumption, got: $(hidden)"
 
-scenario "when a refused verdict cannot be said on the pull request, the job fails and still starts no fix round"
+scenario "when a rejected verdict cannot be said on the pull request, the job fails and still starts no fix round"
 a_review
 echo "pr comment" > "$T/fail"
 OUTPUT='{"findings":[{"file":"b.ts","problem":"Wrong.","fix":"Right it."}]}' run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
 expect_status 1
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 
-scenario "a review cut short has not failed the pull request: it says why, asks for a person, and is marked cut short"
+scenario "a review interrupted has not failed the pull request: it says why, flags for a person, and is marked incomplete"
 a_review
 OUTPUT="" run "$scripts/post-verdict.sh" "Adam (architecture and taste)" 7 "$T/session.json"
 expect_status 1
@@ -437,7 +437,7 @@ expect_posted "The review ended without a verdict: the model's API was overloade
 expect_posted "no fix round starts"
 expect_posted "Run the failed jobs again in https://github.com/owner/repo/actions/runs/900"
 expect_call "gh pr edit 7 --add-label needs-human"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 [[ "$(cat "$T/posted")" != *": FAIL**"* ]] || fail "expected it not to be posted as a fail"
 [[ "$(cat "$T/posted")" != *": no verdict"* ]] || fail "expected it not to use the words run-facts.sh counts as a fail"
 
@@ -462,7 +462,7 @@ expect_output "Adam (architecture and taste): not reviewed. .github/workflows/ci
 expect_output "git fetch origin main && git merge origin/main"
 expect_no_call "needs-human"
 expect_no_call "gh pr comment"
-[ ! -s "$T/outputs" ] || fail "expected it not to be marked cut short: that would keep the fix round from starting"
+[ ! -s "$T/outputs" ] || fail "expected it not to be marked incomplete: that would keep the fix round from starting"
 
 scenario "no verdict in such a run, on a pull request a person opened: no fix round will start, so a comment tells its author what to do"
 a_review; in_a_run installed
@@ -472,7 +472,7 @@ expect_status 1
 expect_posted "**Ryan (correctness): not reviewed.** .github/workflows/ci.yml on main has changed since this run began: this run uses the workflow from before the install"
 expect_posted "git fetch origin main && git merge origin/main"
 expect_no_call "needs-human"
-[ ! -s "$T/outputs" ] || fail "expected it not to be marked cut short"
+[ ! -s "$T/outputs" ] || fail "expected it not to be marked incomplete"
 
 scenario "no verdict in such a run, and GitHub does not say who opened the pull request: it is told, as a person's is"
 a_review; in_a_run installed
@@ -497,7 +497,7 @@ OUTPUT="" run "$scripts/post-verdict.sh" "Adam (architecture and taste)" 7 "$T/s
 expect_status 1
 expect_posted "**Adam (architecture and taste): review not finished.**"
 expect_call "gh pr edit 7 --add-label needs-human"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 
 scenario "a verdict is posted as given in a run whose ci.yml differs from main's: the reviewer had its token"
 a_review; in_a_run installed
@@ -505,12 +505,12 @@ OUTPUT='{"findings":[]}' run "$scripts/post-verdict.sh" "Adam (architecture and 
 expect_status 0
 expect_posted "**Adam (architecture and taste): PASS**"
 
-scenario "a finding of no kind in such a run is still refused: its reviewer ran"
+scenario "a finding of no kind in such a run is still rejected: its reviewer ran"
 a_review; in_a_run installed
 OUTPUT='{"findings":[{"file":"b.ts","problem":"Wrong.","fix":"Right it."}]}' run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
 expect_status 1
 expect_posted "and these are not: finding 1"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 
 scenario "no verdict, and main cannot be read to compare: an unfinished review, and a person is asked"
 a_review; in_a_run installed
@@ -521,7 +521,7 @@ expect_posted "review not finished"
 [ "$(sed -n 1p "$T/posted")" = "**Adam (architecture and taste): review not finished.** Run the failed jobs again in https://github.com/owner/repo/actions/runs/900: the reviewer then reviews this pull request." ] && [ -z "$(sed -n 2p "$T/posted")" ] \
   || fail "expected the comment's first line to say what a person must do, got: $(head -n 1 "$T/posted")"
 expect_call "gh pr edit 7 --add-label needs-human"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 
 scenario "a result with no list of findings is an unfinished review too, whatever verdict it names"
 for result in '{"verdict":"fail"}' '{"verdict":"pass","findings":"none"}' '[]' 'not json'; do
@@ -529,7 +529,7 @@ for result in '{"verdict":"fail"}' '{"verdict":"pass","findings":"none"}' '[]' '
   OUTPUT="$result" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
   expect_status 1
   expect_posted "The review ended without a verdict"
-  grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs for: $result"
+  grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs for: $result"
   [[ "$(cat "$T/posted")" != *": FAIL**"* && "$(cat "$T/posted")" != *": PASS**"* ]] || fail "expected it not to be posted as a verdict: $result"
 done
 
@@ -552,7 +552,7 @@ OUTPUT="" run "$scripts/post-verdict.sh" "Adam (architecture and taste)" 7 "$T/s
 expect_status 0
 expect_posted "**Adam (architecture and taste): PASS**"
 expect_no_call "needs-human"
-! grep -q cut-short "$T/outputs" || fail "expected a review with a saved verdict not to be marked cut short"
+! grep -q incomplete "$T/outputs" || fail "expected a review with a saved verdict not to be marked incomplete"
 
 scenario "a fail the action did not give is posted with its findings and fails the job: a fix round starts"
 past_limit '{"findings":[{"file":"a.ts","line":4,"kind":"misbehaves","problem":"Divides by zero.","fix":"Guard the empty list."}]}'
@@ -561,7 +561,7 @@ expect_status 1
 expect_posted "**Ryan (correctness): FAIL**"
 expect_posted '1. **Misbehaves:** `a.ts:4`: Divides by zero.'
 expect_no_call "needs-human"
-! grep -q cut-short "$T/outputs" || fail "expected a failed review not to be marked cut short"
+! grep -q incomplete "$T/outputs" || fail "expected a failed review not to be marked incomplete"
 
 scenario "a verdict given in a continued session past the limit is posted, not the one of the session before"
 past_limit '{"findings":[{"file":"b.ts","kind":"misbehaves","problem":"Wrong.","fix":"Right it."}]}'
@@ -576,14 +576,14 @@ past_limit null
 OUTPUT="" run "$scripts/post-verdict.sh" "Adam (architecture and taste)" 7 "$T/session.json"
 expect_status 1
 expect_posted "**Adam (architecture and taste): review not finished.**"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 
 scenario "when the unfinished review cannot be posted, the job fails and still starts no fix round"
 a_review
 echo "pr comment" > "$T/fail"
 OUTPUT="" run "$scripts/post-verdict.sh" "Adam (architecture and taste)" 7 "$T/session.json"
 expect_status 1
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 
 scenario "when the label cannot be added, the job fails and still starts no fix round"
 a_review
@@ -591,7 +591,7 @@ echo "pr edit" > "$T/fail"
 OUTPUT="" run "$scripts/post-verdict.sh" "Adam (architecture and taste)" 7 "$T/session.json"
 expect_status 1
 expect_posted "review not finished"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 
 scenario "a pass that cannot be posted fails the job: nothing merges on a verdict nobody can read"
 a_review
@@ -604,22 +604,22 @@ limit_ended() {
   printf '[{"type":"system","subtype":"init","session_id":"c22ab626"},{"type":"rate_limit_event","rate_limit_info":{"status":"rejected","resetsAt":%s}},{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":429,"result":"You'\''ve hit your Fable limit · resets Nov 23, 11am (UTC). Switch to another model to continue.","session_id":"c22ab626"}]\n' "$1" > "$T/session.json"
 }
 
-scenario "a review the usage limit ended holds every agent until the reset time, keeps its place and asks for no person"
+scenario "a review the usage limit ended is reached until the reset time, is queued and asks for no person"
 sessions_remote sessions
 a_review
 limit_ended 99999999999
 OUTPUT="" run "$scripts/post-verdict.sh" "Adam (architecture and taste)" 7 "$T/session.json"
 expect_status 1
-[ "$(the_hold)" = "99999999999"$'\n'"failed 900" ] || fail "expected the reset time, and run 900 to be run again for its failed jobs, got: $(the_hold)"
-[ "$(sort -u "$T/outputs")" = "cut-short=true"$'\n'"held=true"$'\n'"kept=true" ] || fail "expected the job to be marked cut short and held, its place kept, so no fix round starts, got: $(cat "$T/outputs")"
+[ "$(the_limit)" = "99999999999"$'\n'"failed 900" ] || fail "expected the reset time, and run 900 to be rerun for its failed jobs, got: $(the_limit)"
+[ "$(sort -u "$T/outputs")" = "incomplete=true"$'\n'"limited=true"$'\n'"queued=true" ] || fail "expected the job to be marked incomplete and held, the run queued, so no fix round starts, got: $(cat "$T/outputs")"
 [[ "$(cat "$T/kept")" == "Nothing to do: Adam's review starts after the Claude usage limit resets on 5138-11-16 09:46 UTC."* ]] \
   || fail "expected the pull request to be told when the review starts, got: $(cat "$T/kept")"
 expect_no_call "needs-human"
 [ ! -s "$T/posted" ] || fail "expected no other comment, got: $(cat "$T/posted")"
 
-scenario "a review the usage limit ended asks for a person, as any cut short, when the reset time cannot be written"
+scenario "a review the usage limit ended flags for a person, as any interrupted, when the reset time cannot be written"
 sessions_remote sessions
-refuses_pushes
+rejects_pushes
 a_review
 limit_ended 99999999999
 OUTPUT="" run "$scripts/post-verdict.sh" "Ryan (correctness)" 7 "$T/session.json"
@@ -627,9 +627,9 @@ expect_status 1
 expect_posted "**Ryan (correctness): review not finished.**"
 expect_posted "The review ended without a verdict: the Claude usage limit was reached"
 expect_call "gh pr edit 7 --add-label needs-human"
-grep -qxF "cut-short=true" "$T/outputs" || fail "expected cut-short=true in the step's outputs"
+grep -qxF "incomplete=true" "$T/outputs" || fail "expected incomplete=true in the step's outputs"
 
-scenario "a review ended by a usage limit that has since reset asks for a person too"
+scenario "a review ended by a usage limit that has since reset flags for a person too"
 sessions_remote sessions
 a_review
 limit_ended 1000000000

@@ -35,7 +35,7 @@ set -- "$file"
 if [ -d "$folder" ]; then
   for entry in "$folder"/*; do
     if [ -f "$entry" ] && [ ! -s "$entry" ]; then
-      # awk never opens an empty file, so it is refused here.
+      # awk never opens an empty file, so it is rejected here.
       echo "$entry: this file is empty, and a file here holds entries or a section of the log"
       failed=1
     elif [ -f "$entry" ] && [[ "$entry" != *.md ]]; then

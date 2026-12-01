@@ -75,7 +75,7 @@ done
 
 . "$script_dir/sessions-branch.sh"
 
-# replace_screenshots <clone>: replaced, not added to, so a job run again for the commit leaves no image its comment lacks.
+# replace_screenshots <clone>: replaced, not added to, so a job rerun for the commit leaves no image its comment lacks.
 replace_screenshots() {
   rm -rf "${1:?}/$folder" && mkdir -p "$1/$folder" && cp "$tmp/shots/"*.png "$1/$folder/"
 }

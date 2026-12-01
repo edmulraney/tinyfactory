@@ -143,7 +143,7 @@ expect_count 0
 run "$scripts/fix-rounds.sh" 7
 expect_count 1
 
-scenario "anything else asked for is refused, and nothing is read"
+scenario "anything else asked for is rejected, and nothing is read"
 comments "$round"
 run "$scripts/fix-rounds.sh" 7 everyone
 expect_status 2

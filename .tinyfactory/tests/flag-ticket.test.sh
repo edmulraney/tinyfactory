@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for flag-ticket.sh: the ticket a pull request closes is flagged for a person; gh is the one stand-in.
+# Tests for flag-ticket.sh: the ticket a pull request closes is flagged for a person; gh is the one stub.
 . "$(dirname "$0")/helpers.sh"
 
 # Pull request #7 closes #12; $T/fail holds one line per gh call, by its first words, that should fail.

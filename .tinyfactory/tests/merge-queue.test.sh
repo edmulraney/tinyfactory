@@ -40,7 +40,7 @@ open() {
 add() { run "$scripts/merge-queue.sh" add "$1" "$2"; : > "$T/calls"; }
 list() { run "$scripts/merge-queue.sh" list; }
 
-scenario "a pull request that is added waits to merge: it is told so, and merge-group.yml is started"
+scenario "a pull request that is added waits to merge: it is notified, and merge-group.yml is started"
 github
 open 7 "$seven"
 run "$scripts/merge-queue.sh" add 7 "$seven"
@@ -107,7 +107,7 @@ run "$scripts/merge-queue.sh" removed 7 "$seven"
 expect_status 0
 [ "$out" = "failed"$'\n'"Not merged." ] || fail "expected a removal for failed checks, got: $out"
 
-scenario "refuses a removal with no reason it knows, which would go into a comment"
+scenario "rejects a removal with no reason it knows, which would go into a comment"
 github
 run "$scripts/merge-queue.sh" remove 7 "$seven" "Not merged."
 expect_status 2
@@ -141,7 +141,7 @@ expect_status 0
 expect_no_call "gh pr comment"
 expect_call "gh workflow run merge-group.yml"
 
-scenario "asks six times, then fails and asks a person to start the workflow, when merge-group.yml could not be started: the pull request keeps its place"
+scenario "asks six times, then fails and asks a person to start the workflow, when merge-group.yml could not be started: the pull request stays in the merge queue"
 github
 open 7 "$seven"
 echo "workflow run merge-group.yml" > "$T/fail"
@@ -169,7 +169,7 @@ expect_output "merge-group.yml is disabled, and a person was asked to enable and
 list
 expect_output "7 $seven"
 
-scenario "fails when merge-group.yml is disabled and the pull request could not be told that a person must enable it"
+scenario "fails when merge-group.yml is disabled and the pull request could not be notified that a person must enable it"
 github
 open 7 "$seven"
 add 7 "$seven"
@@ -177,7 +177,7 @@ touch "$T/disabled"
 echo "pr comment 7 --body Review this pull request" > "$T/fail"
 run "$scripts/merge-queue.sh" add 7 "$seven"
 expect_failure
-expect_output "could not be told that a person must enable and start it"
+expect_output "could not be notified that a person must enable and start it"
 expect_no_call "gh pr edit"
 
 scenario "fails when merge-group.yml is disabled and needs-human could not be added"
@@ -189,7 +189,7 @@ run "$scripts/merge-queue.sh" add 7 "$seven"
 expect_failure
 expect_output "needs-human could not be added to pull request #7"
 
-scenario "says so, and starts nothing, when the pull request could not be told that it waits"
+scenario "says so, and starts nothing, when the pull request could not be notified that it waits"
 github
 open 7 "$seven"
 echo "pr comment 7 --body <!-- factory:merge-queue added" > "$T/fail"
@@ -236,7 +236,7 @@ run "$scripts/merge-queue.sh" remove 7 "$seven" failed "Not merged."
 expect_failure
 expect_output "so it still waits"
 
-scenario "refuses a commit that is not one, which would go into a comment"
+scenario "rejects a commit that is not one, which would go into a comment"
 github
 run "$scripts/merge-queue.sh" add 7 "abc -->"
 expect_status 2

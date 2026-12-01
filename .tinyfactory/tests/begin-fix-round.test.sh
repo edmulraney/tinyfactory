@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for begin-fix-round.sh: whether a fix round goes ahead, and for whom; only gh and sleep are stand-ins.
+# Tests for begin-fix-round.sh: whether a fix round goes ahead, and for whom; only gh and sleep are stubs.
 . "$(dirname "$0")/helpers.sh"
 . "$(dirname "$0")/fix-round-github.sh"
 . "$(dirname "$0")/sessions-remote.sh"
@@ -171,7 +171,7 @@ printf '===== left out of a merge =====\n===== conflict with main =====\n' > "$T
 begin
 expect_written "counted=true"
 
-scenario "a round for a conflict begins for a pull request that has used its three, and a fourth for a failed check is still refused"
+scenario "a round for a conflict begins for a pull request that has used its three, and a fourth for a failed check is still rejected"
 checks_failed; in_conflict; no_ci_run
 echo "[$round,$round,$round]" > "$T/comments.json"
 begin
@@ -185,7 +185,7 @@ echo "[$round,$round,$round]" > "$T/comments.json"
 begin
 expect_stopped
 
-scenario "no second round for a conflict at the head one already ran for: says so, and tells the pull request nothing more"
+scenario "no second round for a conflict at the head one already ran for: says so, and comments on the pull request nothing more"
 checks_failed; in_conflict; no_ci_run
 echo "[{\"id\":2,\"user\":{\"login\":\"github-actions[bot]\"},\"body\":\"<!-- factory:conflict-round $head -->The fix round for a conflict\"}]" > "$T/comments.json"
 begin
@@ -210,7 +210,7 @@ expect_written "go=true"
 expect_written "counted=true"
 
 scenario "the owner's round stays the owner's when only a conflict is there besides"
-checks_failed; in_conflict; no_ci_run; sent_back
+checks_failed; in_conflict; no_ci_run; changes_requested
 begin
 expect_written "counted=false"
 expect_written "label=the owner's fix round"
@@ -264,7 +264,7 @@ recorded() {
 }
 
 scenario "a pull request with three rounds used, whose checks failed only because the run is an install behind, is neither stopped nor left waiting: a round for a fresh run begins"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 echo "[$round,$round,$round]" > "$T/comments.json"
 begin
 expect_status 0
@@ -294,7 +294,7 @@ expect_no_call "--add-label needs-human"
 expect_no_call "retro.yml"
 
 scenario "the same request made twice for one head begins one round for a fresh run: the second goes on as any other failure does"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 begin
 expect_written "counted=fresh-run:$ci_yml"
 recorded
@@ -306,7 +306,7 @@ expect_written "round=1"
 expect_call "Fix round 1 of 3"
 
 scenario "made twice for a pull request with three rounds used, the second request stops it for a person"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 echo "[$round,$round,$round]" > "$T/comments.json"
 begin
 expect_written "counted=fresh-run:$ci_yml"
@@ -317,14 +317,14 @@ expect_status 0
 expect_stopped
 
 scenario "a round for a fresh run begins again once main holds another ci.yml"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 echo "[$(fresh_run_round)]" > "$T/comments.json"
 echo dddddddddddddddddddddddddddddddddddddddd > "$T/ci-yml"
 begin
 expect_written "counted=fresh-run:dddddddddddddddddddddddddddddddddddddddd"
 
 scenario "the owner's round stays the owner's when the run is an install behind besides"
-checks_failed; not_settled "$stale_run"; sent_back
+checks_failed; not_installed "$stale_run"; changes_requested
 begin
 expect_written "counted=false"
 expect_written "label=the owner's fix round"
@@ -332,7 +332,7 @@ expect_written "label=the owner's fix round"
 # The last is the read that counts the rounds: collect-failures.sh reads the comments too, for another reason.
 for words in "api repos/{owner}/{repo}/contents/.github" "api repos/{owner}/{repo}/issues/7/comments?per_page=100 --paginate --jq .[] "; do
   scenario "the run an install behind: stops with a message, and begins no round, when this fails: gh $words"
-  checks_failed; not_settled "$stale_run"
+  checks_failed; not_installed "$stale_run"
   echo "$words" > "$T/fail"
   begin
   expect_status 1
@@ -343,7 +343,7 @@ for words in "api repos/{owner}/{repo}/contents/.github" "api repos/{owner}/{rep
 done
 
 scenario "the owner's round: goes ahead for a pull request the owner sent back, though nothing failed"
-checks_failed; nothing_failed; sent_back
+checks_failed; nothing_failed; changes_requested
 begin
 expect_status 0
 expect_written "go=true"
@@ -355,7 +355,7 @@ expect_call "gh pr comment 7 --body The owner's fix round: Fred is making the ch
 expect_output "the owner's fix round for pull request #7"
 
 scenario "the owner's round leaves what the owner asked for, and no log, in a file of its own: allow-skill-write.sh reads it"
-checks_failed; sent_back
+checks_failed; changes_requested
 echo "what an earlier run left" > "$T/owner-review.txt"
 begin
 expect_written "label=the owner's fix round"
@@ -373,14 +373,14 @@ expect_written "counted=true"
 [ ! -e "$T/owner-review.txt" ] || fail "expected no file of what the owner asked for"
 
 scenario "the owner's round started with no such file named, as fix.yml did before it named one, still gives the engineer what the owner asked for"
-checks_failed; nothing_failed; sent_back
+checks_failed; nothing_failed; changes_requested
 : > "$T/outputs"
 run env GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp GITHUB_OUTPUT="$T/outputs" "$scripts/begin-fix-round.sh" 7 "$T/failed.txt" repo-owner
 expect_written "label=the owner's fix round"
 grep -qxF "Not like this: keep the old column order." "$T/failed.txt" || fail "expected what the owner asked for to be in the file the engineer is given"
 
 scenario "the owner's round goes ahead for a pull request that has used its three rounds"
-checks_failed; sent_back
+checks_failed; changes_requested
 echo "[$round,$round,$round]" > "$T/comments.json"
 begin
 expect_status 0
@@ -394,7 +394,7 @@ grep -qxF "===== the owner asked for changes =====" "$T/failed.txt" || fail "exp
 owner_round() { echo "{\"id\":4,\"user\":{\"login\":\"$1\"},\"body\":\"<!-- factory:owner-round $2 -->The owner's fix round: the engineer's session ran.\"}"; }
 
 scenario "no second owner's round for a request that has had one: a merge that landed while that round ran started this one"
-checks_failed; sent_back
+checks_failed; changes_requested
 echo "[$(owner_round 'github-actions[bot]' 41)]" > "$T/comments.json"
 begin
 expect_status 0
@@ -403,7 +403,7 @@ expect_no_call "--remove-label"
 expect_output "no fix round: the owner's fix round already ran for what repo-owner asked for on pull request #7, and pushed nothing: it waits for its owner"
 
 scenario "a second request sent while the first one's round ran gets its own round, though that round was recorded after it"
-checks_failed; sent_back
+checks_failed; changes_requested
 reviewed 42 repo-owner CHANGES_REQUESTED "$head" "And put the totals last."
 echo "[$(owner_round 'github-actions[bot]' 41)]" > "$T/comments.json"
 begin
@@ -413,8 +413,8 @@ expect_written "counted=false"
 expect_written "review=42"
 grep -qxF "And put the totals last." "$T/failed.txt" || fail "expected what the second request asked for to be in the file the engineer is given"
 
-scenario "only the factory's own record of an owner's round counts: a comment that quotes it refuses no round"
-checks_failed; sent_back
+scenario "only the factory's own record of an owner's round counts: a comment that quotes it rejects no round"
+checks_failed; changes_requested
 echo "[$(owner_round 'claude[bot]' 41)]" > "$T/comments.json"
 begin
 expect_status 0
@@ -423,7 +423,7 @@ expect_written "counted=false"
 expect_written "review=41"
 
 scenario "the owner's round takes needs-human off the pull request and its ticket, which is in progress again"
-checks_failed; sent_back
+checks_failed; changes_requested
 begin
 expect_call "gh pr edit 7 --remove-label needs-human"
 expect_call "gh issue edit 12 --remove-label needs-human --add-label in-progress"
@@ -456,7 +456,7 @@ expect_written "go=false"
 expect_output "Could not take needs-human off pull request #7, so no fix round was begun."
 
 scenario "the round begins when GitHub fails once to take needs-human off: the call is made again"
-checks_failed; sent_back
+checks_failed; changes_requested
 echo "pr edit 7 --remove-label" > "$T/fail-once"
 begin
 expect_status 0
@@ -482,7 +482,7 @@ expect_written "go=true"
 [ "$(grep -c '^gh pr comment 7 --body Fix round 1 of 3' "$T/calls")" = 2 ] || fail "expected the announcement to be made a second time"
 
 scenario "a round announced whose label never comes off: one comment says no round began and how to start one, and it ends with an error"
-checks_failed; sent_back
+checks_failed; changes_requested
 echo "pr edit 7 --remove-label" > "$T/fail"
 : > "$T/outputs"
 run env GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp GITHUB_OUTPUT="$T/outputs" GITHUB_RUN_ID=900 GITHUB_SERVER_URL=https://github.example "$scripts/begin-fix-round.sh" 7 "$T/failed.txt" repo-owner
@@ -497,7 +497,7 @@ expect_output "Could not take needs-human off pull request #7, so no fix round w
 expect_no_call "gh issue edit"
 
 scenario "the owner's round whose ticket could not be marked in progress says on the pull request that no round began"
-checks_failed; sent_back
+checks_failed; changes_requested
 echo "issue edit 12" > "$T/fail"
 begin
 expect_status 1
@@ -536,7 +536,7 @@ begin
 expect_stopped
 
 scenario "no round is the owner's when no owner is given: fix.yml as it was before it passed one"
-checks_failed; nothing_failed; sent_back
+checks_failed; nothing_failed; changes_requested
 : > "$T/outputs"
 run env GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp GITHUB_OUTPUT="$T/outputs" "$scripts/begin-fix-round.sh" 7 "$T/failed.txt"
 expect_status 0
@@ -544,7 +544,7 @@ expect_no_round
 expect_no_call "pulls/7/reviews"
 
 scenario "no owner's round for a pull request the factory did not open: it is its author's to change"
-checks_failed; sent_back
+checks_failed; changes_requested
 echo '{"state":"OPEN","author":{"login":"someone-else"},"headRefName":"feat/own-work","baseRefName":"main","labels":[]}' > "$T/pull"
 begin
 expect_status 0
@@ -553,7 +553,7 @@ expect_no_call "--remove-label"
 
 while IFS='|' read -r words message; do
   scenario "the owner's round: stops with a message, and begins no round, when this fails: gh $words"
-  checks_failed; sent_back
+  checks_failed; changes_requested
   echo "$words" > "$T/fail"
   begin
   expect_status 1
@@ -573,13 +573,13 @@ issue edit 12|Could not mark issue #12 as in progress again, so the owner's fix 
 CALLS
 
 scenario "what the owner asked for could not be read: the file is not left with only part of what there is to fix"
-checks_failed; sent_back
+checks_failed; changes_requested
 echo "api repos/{owner}/{repo}/pulls/7/comments" > "$T/fail"
 begin
 [ ! -e "$T/failed.txt" ] || fail "expected the file to be taken away"
 
 scenario "needs-human stays on a pull request whose owner's round could not be announced"
-checks_failed; sent_back
+checks_failed; changes_requested
 echo "pr comment 7" > "$T/fail"
 begin
 expect_no_call "--remove-label"
@@ -649,7 +649,7 @@ expect_no_round
 expect_output "nothing is there to fix on pull request #7"
 
 scenario "the owner's round stays the owner's when no ci run of the head ran its jobs"
-checks_failed; only_skipped_run; sent_back
+checks_failed; only_skipped_run; changes_requested
 begin
 expect_status 0
 expect_written "counted=false"
@@ -666,25 +666,25 @@ expect_written "go=false"
 expect_output "Could not list the ci runs for 5555555, the head of pull request #7, so no fix round was begun."
 expect_no_call "gh pr comment"
 
-scenario "refuses anything that is not a pull request number"
+scenario "rejects anything that is not a pull request number"
 checks_failed
 begin '7; echo'
 expect_status 1
 expect_no_round
 expect_no_call "gh "
 
-scenario "no round when checks failed because the workflows on main had not settled: checks is run again"
-checks_failed; not_settled
+scenario "no round when checks failed because the workflows on main had not finished installing: checks is rerun"
+checks_failed; not_installed
 begin
 expect_status 0
 expect_no_round
 expect_call "gh run rerun --job 30"
-expect_output "no fix round: the checks of pull request #7 failed because the workflows on main had not settled"
+expect_output "no fix round: the checks of pull request #7 failed because the workflows on main had not finished installing"
 expect_no_call "gh pr edit"
 expect_no_call "gh workflow run"
 
 scenario "the same for a pull request that has used its three rounds: it is not stopped"
-checks_failed; not_settled "$never_installed"
+checks_failed; not_installed "$never_installed"
 echo "[$round,$round,$round]" > "$T/comments.json"
 begin
 expect_status 0
@@ -694,7 +694,7 @@ expect_no_call "needs-human"
 expect_no_call "retro.yml"
 
 scenario "a round goes ahead when checks failed that way a second time, in a later attempt of the run"
-checks_failed; not_settled
+checks_failed; not_installed
 echo '[{"databaseId":900,"attempt":2}]' > "$T/runs"
 begin
 expect_status 0
@@ -702,7 +702,7 @@ expect_written "go=true"
 expect_no_call "gh run rerun"
 
 scenario "the owner's round goes ahead though checks failed that way: what the owner asked for is there to fix"
-checks_failed; not_settled; sent_back
+checks_failed; not_installed; changes_requested
 begin
 expect_status 0
 expect_written "go=true"
@@ -710,8 +710,8 @@ expect_written "counted=false"
 expect_no_call "gh run rerun"
 
 # The head's read failing is covered by false-alarm.test.sh: owner-review.sh makes that read first.
-scenario "workflows not settled: stops with a message, and begins no round, when the attempt of the ci run cannot be read"
-checks_failed; not_settled
+scenario "workflows not installed: stops with a message, and begins no round, when the attempt of the ci run cannot be read"
+checks_failed; not_installed
 mv "$T/bin/gh" "$T/bin/github"
 stub gh 'case "$*" in *"/actions/workflows/ci.yml/runs?"*"(.attempt)"*) echo "gh: failed: $*" >&2; exit 1 ;; esac; exec "$T/bin/github" "$@"'
 begin
@@ -720,13 +720,13 @@ expect_no_round
 expect_output "Whether an engineer can fix what failed on pull request #7 is not known, so no fix round was begun."
 expect_no_call "gh run rerun"
 
-scenario "workflows not settled: stops with a message, and begins no round, when this fails: gh run rerun --job 30"
-checks_failed; not_settled
+scenario "workflows not installed: stops with a message, and begins no round, when this fails: gh run rerun --job 30"
+checks_failed; not_installed
 echo "run rerun --job 30" > "$T/fail"
 begin
 expect_status 1
 expect_no_round
-expect_output "and could not be run again"
+expect_output "and could not be rerun"
 
 while IFS='|' read -r words message; do
   scenario "stops with a message, and begins no round, when this fails: gh $words"
@@ -782,7 +782,7 @@ expect_call "gh pr edit 7 --remove-label needs-human"
 expect_no_call "--remove-label waits-for-main"
 
 scenario "the owner's round on a labelled pull request is its retest as well: the label off, and main to merge beside what the owner asked for"
-checks_failed; waits_for_main; sent_back
+checks_failed; waits_for_main; changes_requested
 begin
 expect_status 0
 expect_written "counted=false"
@@ -801,7 +801,7 @@ in_conflict; nothing_failed
 begin
 expect_written "counted=conflict"
 ! grep -qF "waits-for-main" "$T/failed.txt" || fail "expected a round for a conflict not to be told of the label"
-checks_failed; sent_back
+checks_failed; changes_requested
 begin
 expect_written "counted=false"
 ! grep -qF "waits-for-main" "$T/failed.txt" || fail "expected the owner's round not to be told of the label"
@@ -819,16 +819,16 @@ checks_failed
 begin
 [ -z "$(find "$T/work" "$T/tmp" -mindepth 1)" ] || fail "expected no file left in the working or temporary directory"
 
-scenario "while the Claude usage limit holds every agent no round begins: the run keeps its place, and the pull request is told when it starts"
+scenario "while the Claude usage limit is reached no round begins: the run is queued, and the pull request is told when it starts"
 checks_failed
 sessions_remote sessions
-hold_is 99999999999
+limit_is 99999999999
 : > "$T/outputs"
 run env GITHUB_OUTPUT="$T/outputs" GITHUB_RUN_ID=900 "$scripts/begin-fix-round.sh" 7 "$T/failed.txt"
 expect_status 0
-[ "$(cat "$T/outputs")" = "held=true"$'\n'"kept=true"$'\n'"go=false" ] || fail "expected it to write held=true, kept=true and go=false, got: $(cat "$T/outputs")"
-expect_output "no fix round: the Claude usage limit holds every agent until 5138-11-16 09:46 UTC: a fix round starts after it"
-[ "$(the_hold)" = "99999999999"$'\n'"run 900" ] || fail "expected run 900 to keep its place on the sessions branch, got: $(the_hold)"
+[ "$(cat "$T/outputs")" = "limited=true"$'\n'"queued=true"$'\n'"go=false" ] || fail "expected it to write limited=true, queued=true and go=false, got: $(cat "$T/outputs")"
+expect_output "no fix round: the Claude usage limit is reached until 5138-11-16 09:46 UTC: a fix round starts after it"
+[ "$(the_limit)" = "99999999999"$'\n'"run 900" ] || fail "expected run 900 to be queued on the sessions branch, got: $(the_limit)"
 expect_first_line "gh issue comment 7 --body" "Nothing to do: a fix round starts after the Claude usage limit resets on 5138-11-16 09:46 UTC."
 expect_no_call "gh pr edit"
 expect_no_call "gh pr comment"
@@ -839,6 +839,6 @@ checks_failed
 echo "api repos/{owner}/{repo}/contents/usage-limit" > "$T/fail"
 begin
 expect_status 1
-expect_output "Whether the Claude usage limit holds every agent is not known, so no fix round was begun for pull request #7."
+expect_output "Whether the Claude usage limit is reached is not known, so no fix round was begun for pull request #7."
 expect_no_call "gh pr edit"
 expect_no_call "gh pr comment"

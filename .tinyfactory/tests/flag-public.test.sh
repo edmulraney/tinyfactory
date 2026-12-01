@@ -37,15 +37,15 @@ expect_call "gh issue create --title $title --label needs-human --body"
 [ -z "$(sed -n 2p "$T/body")" ] || fail "expected the first line to stand alone"
 expect_output "https://github.com/owner/repo/issues/50"
 
-scenario "the ticket says what anyone can now read, what the factory still refuses, and the two things left to the owner"
+scenario "the ticket says what anyone can now read, what the factory still rejects, and the two things left to the owner"
 github
 run "$scripts/flag-public.sh"
 expect_part "What anyone can now read" "Every ticket and pull request"
 expect_part "What anyone can now read" "the decision record"
 expect_part "What anyone can now read" "Every agent's transcript"
 expect_part "What anyone can now read" "open an issue or a pull request"
-expect_part "What the factory still refuses" "only for an account with write access"
-expect_part "What the factory still refuses" "starts no build, no agent and no merge"
+expect_part "What the factory still blocks" "only for an account with write access"
+expect_part "What the factory still blocks" "starts no build, no agent and no merge"
 expect_part "What is left to you" '1. **Add a `SECURITY.md`**'
 expect_part "What is left to you" "2. **Ask an assistant to run the \`publicize-repo\` skill,**"
 
@@ -81,7 +81,7 @@ run "$scripts/flag-public.sh"
 expect_status 0
 expect_calls 1 "gh issue close 50 --reason duplicate"
 expect_output "issue #48 already tells the owner that the repository is public: https://github.com/owner/repo/issues/50, filed at the same time, was closed"
-expect_no_output "told the owner that the repository is public: "
+expect_no_output "notified the owner that the repository is public: "
 
 scenario "whether another run filed the ticket too cannot be read: it says so, and the owner is told"
 github
@@ -89,7 +89,7 @@ echo "sort=created" > "$T/fail"
 run "$scripts/flag-public.sh"
 expect_status 0
 expect_output "Whether another run filed the same ticket as #50 could not be read from GitHub, so #50 stays open."
-expect_output "told the owner that the repository is public: https://github.com/owner/repo/issues/50"
+expect_output "notified the owner that the repository is public: https://github.com/owner/repo/issues/50"
 expect_no_call "gh issue close"
 
 scenario "a pull request with the same title stops none: the ticket is filed"
@@ -99,21 +99,21 @@ run "$scripts/flag-public.sh"
 expect_status 0
 expect_calls 1 "gh issue create"
 
-scenario "the open tickets cannot be read: it stops, says the owner was not told, and files nothing"
+scenario "the open tickets cannot be read: it stops, says the owner was not notified, and files nothing"
 github
 echo "api repos" > "$T/fail"
 run "$scripts/flag-public.sh"
 expect_status 1
-expect_output "The owner was not told that the repository is public: the open tickets could not be read"
+expect_output "The owner was not notified that the repository is public: the open tickets could not be read"
 expect_no_call "issue create"
 
-scenario "the ticket cannot be filed: it stops and says the owner was not told"
+scenario "the ticket cannot be filed: it stops and says the owner was not notified"
 github
 echo "issue create" > "$T/fail"
 run "$scripts/flag-public.sh"
 expect_status 1
-expect_output "The owner was not told that the repository is public: the ticket that says so could not be filed"
-expect_no_output "told the owner that the repository is public: "
+expect_output "The owner was not notified that the repository is public: the ticket that says so could not be filed"
+expect_no_output "notified the owner that the repository is public: "
 
 scenario "the workflow that runs it starts on GitHub's public event, as events.sh lists it"
 cd "$root" || exit 1

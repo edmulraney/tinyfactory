@@ -107,17 +107,17 @@ echo "$old" > "$T/answers-after"
 echo "database: agree to Neon's terms" > "$T/needs-owner"
 run "$deploy" shop
 expect_status 0
-expect_output "production did not report main's commit: the deployment runs again when you rerun setup after the steps above"
+expect_output "production did not report main's commit: the deployment reruns when you rerun setup after the steps above"
 expect_no_output "deploy ok"
 [ ! -s "$T/production" ] || fail "expected no production address for the closing summary"
 
-scenario "stops with Vercel's answer when Vercel refuses the deployment, and waits for nothing"
+scenario "stops with Vercel's answer when Vercel rejects the deployment, and waits for nothing"
 a_project "$old"
 echo "/v13/deployments" > "$T/fail"
 run "$deploy" shop
 expect_status 1
 expect_output "Error: forbidden"
-expect_output "deploy.sh: Vercel refused to deploy main ($main) of 'shop' to production."
+expect_output "deploy.sh: Vercel failed to deploy main ($main) of 'shop' to production."
 expect_no_call "sleep"
 [ ! -s "$T/production" ] || fail "expected no production address for the closing summary"
 

@@ -58,7 +58,7 @@ unfinished=apps/web.unfinished
 fresh=no
 if [ ! -d apps/web ]; then
   fresh=yes
-  mkdir -p apps  # create-next-app refuses to run if the parent folder is missing
+  mkdir -p apps  # create-next-app fails to run if the parent folder is missing
   touch "$unfinished"
   pnpm create next-app@latest apps/web \
     --ts --eslint --app --src-dir --tailwind --import-alias "@/*" \

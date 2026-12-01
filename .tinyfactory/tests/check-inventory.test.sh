@@ -61,7 +61,7 @@ all_owned() {
   echo ours > LEARNINGS.md
   # A Markdown file below the root is not this check's business.
   echo ours > docs/guide.md
-  echo ours > .tinyfactory/scripts/ship.sh
+  echo ours > .tinyfactory/scripts/merge-group.sh
   echo same > .tinyfactory/workflows/ci.yml
   echo same > .github/workflows/ci.yml
   git add . && git commit -q -m "everything owned"
@@ -72,7 +72,7 @@ all_owned
 echo plan > .tinyfactory/plan.md
 # A folder whose name only starts like a listed one is not covered by it.
 mkdir .tinyfactory/scripts-old
-echo old > .tinyfactory/scripts-old/ship.sh
+echo old > .tinyfactory/scripts-old/merge-group.sh
 # A benchmark case is owned by name; a note beside it is not a case.
 mkdir .tinyfactory/benchmark
 echo '{}' > .tinyfactory/benchmark/7.json
@@ -84,27 +84,27 @@ expect_output "These files have no owner."
 expect_output ".tinyfactory/plan.md"
 expect_output ".tinyfactory/benchmark/notes.md"
 expect_no_output ".tinyfactory/benchmark/7.json"
-expect_output ".tinyfactory/scripts-old/ship.sh"
-expect_no_output ".tinyfactory/scripts/ship.sh"
+expect_output ".tinyfactory/scripts-old/merge-group.sh"
+expect_no_output ".tinyfactory/scripts/merge-group.sh"
 expect_no_output ".tinyfactory/workflows/ci.yml"
 expect_no_output "inventory ok"
 
 scenario "fails a file in factory/, where the factory was, and a line naming a path into it, and names each"
 all_owned
 old=factory
-mkdir "$old" && echo old > "$old/ship.sh"
-printf 'run %s/scripts/ship.sh\n' "$old" > .tinyfactory/scripts/run.sh
+mkdir "$old" && echo old > "$old/merge-group.sh"
+printf 'run %s/scripts/merge-group.sh\n' "$old" > .tinyfactory/scripts/run.sh
 printf 'x="${1:-%s/workflows/ci.yml}"\n' "$old" > .tinyfactory/scripts/default.sh
 # A benchmark case names a path as its commit held it.
 mkdir .tinyfactory/benchmark
-printf '{"files": ["%s/scripts/ship.sh"]}\n' "$old" > .tinyfactory/benchmark/7.json
+printf '{"files": ["%s/scripts/merge-group.sh"]}\n' "$old" > .tinyfactory/benchmark/7.json
 git add .
 run "$scripts/check-inventory.sh"
 expect_status 1
 expect_no_output ".tinyfactory/benchmark/7.json"
 expect_output "The factory is in .tinyfactory/, and these still use $old/"
-expect_output "$old/ship.sh"
-expect_output ".tinyfactory/scripts/run.sh:1:run $old/scripts/ship.sh"
+expect_output "$old/merge-group.sh"
+expect_output ".tinyfactory/scripts/run.sh:1:run $old/scripts/merge-group.sh"
 expect_output ".tinyfactory/scripts/default.sh:1:"
 expect_no_output "inventory ok"
 
@@ -112,7 +112,7 @@ scenario "passes a folder named factory inside the app, and a path into it, and 
 all_owned
 mkdir -p apps/web/src/factory
 echo 'export const user = 1;' > apps/web/src/factory/scripts.ts
-printf 'import { user } from "./factory/scripts";\nrun .tinyfactory/scripts/ship.sh in tinyfactory/scripts\n' > apps/web/src/page.ts
+printf 'import { user } from "./factory/scripts";\nrun .tinyfactory/scripts/merge-group.sh in tinyfactory/scripts\n' > apps/web/src/page.ts
 git add .
 run "$scripts/check-inventory.sh"
 expect_status 0

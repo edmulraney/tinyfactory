@@ -102,7 +102,7 @@ run "$scripts/check-ticket.sh" 12
 expect_status 0
 [ -z "$out" ] || fail "expected it to print nothing"
 
-scenario "the research template's own example checks are ones a script can run, and its empty sections are refused"
+scenario "the research template's own example checks are ones a script can run, and its empty sections are rejected"
 ticket research "$(awk 'dashes == 2; /^---$/ {dashes++}' "$root/.github/ISSUE_TEMPLATE/research.md")"
 run "$scripts/check-ticket.sh" 12
 expect_status 1
@@ -110,7 +110,7 @@ expect_output 'Section "## Question" is missing or empty.'
 expect_no_output '"## Checks"'
 expect_no_output "No check a script can run"
 
-scenario "refuses a research ticket missing a section"
+scenario "rejects a research ticket missing a section"
 replace_first "$research_body" "## What to read
 Public running forums. Nothing behind a login.
 " ""
@@ -120,7 +120,7 @@ expect_status 1
 expect_output 'Section "## What to read" is missing or empty.'
 expect_no_output '"## Question"'
 
-scenario "refuses a research ticket whose checks name no file under product/ for a script to look at"
+scenario "rejects a research ticket whose checks name no file under product/ for a script to look at"
 replace_first "$research_body" '- 5 files `product/research/*-profile.md`, each with `## Situation` and `## Sources`
 - `product/signals.md`' '- Five profiles exist, each listing its sources.
 - `apps/web/README.md`'
@@ -130,7 +130,7 @@ expect_status 1
 expect_output '- No script can run the check "- Five profiles exist, each listing its sources."'
 expect_output '- No script can run the check "- `apps/web/README.md`"'
 
-scenario "refuses a research ticket with one check a script can run beside one it cannot"
+scenario "rejects a research ticket with one check a script can run beside one it cannot"
 for unrunnable in '- Each profile cites its sources.' '- `product/../CLAUDE.md`' '- 0 files `product/research/x.md`'; do
   replace_first "$research_body" '- `product/signals.md`' "- \`product/signals.md\`
 $unrunnable"
@@ -141,7 +141,7 @@ $unrunnable"
   expect_no_output "5 files"
 done
 
-scenario "refuses a research ticket whose checks hold no list line"
+scenario "rejects a research ticket whose checks hold no list line"
 replace_first "$research_body" '- 5 files `product/research/*-profile.md`, each with `## Situation` and `## Sources`
 - `product/signals.md`' 'The profiles in `product/research/` read well.'
 ticket research "$replaced"
@@ -154,7 +154,7 @@ ticket factory $'## Change\r\nAdd a check.\r\n\r\n## How we will know it works\r
 run "$scripts/check-ticket.sh" 12
 expect_status 0
 
-scenario "refuses a ticket with no type label"
+scenario "rejects a ticket with no type label"
 ticket question "## Change
 Something."
 run "$scripts/check-ticket.sh" 12
@@ -169,7 +169,7 @@ expect_status 1
 expect_output "- No ticket type. Add one of the labels: initiative, bug, tweak, chore, research, factory."
 expect_no_output "Section"
 
-scenario "refuses a ticket with two type labels, says which, and checks it against neither template"
+scenario "rejects a ticket with two type labels, says which, and checks it against neither template"
 ticket chore "## Change
 Rename a module."
 jq '.labels += [{name: "bug"}]' "$T/issue.json" > "$T/both.json" && mv "$T/both.json" "$T/issue.json"
@@ -185,7 +185,7 @@ jq '.labels += [{name: "proposal"}]' "$T/issue.json" > "$T/both.json" && mv "$T/
 run "$scripts/check-ticket.sh" 12
 expect_status 0
 
-scenario "refuses a proof ticket as nothing to build, and does not ask for a type"
+scenario "rejects a proof ticket as nothing to build, and does not ask for a type"
 name="Confirm the next retro proposal passes the ticket check"
 ticket proof "$factory_body"
 run "$scripts/check-ticket.sh" 12
@@ -194,7 +194,7 @@ expect_output "has nothing to build"
 expect_no_output "No ticket type"
 expect_no_output "Section"
 
-scenario "refuses a proof ticket that also carries a type"
+scenario "rejects a proof ticket that also carries a type"
 ticket proof "$factory_body"
 jq '.labels += [{name: "factory"}]' "$T/issue.json" > "$T/both.json" && mv "$T/both.json" "$T/issue.json"
 run "$scripts/check-ticket.sh" 12
@@ -232,7 +232,7 @@ run "$scripts/check-ticket.sh" 12
 expect_status 1
 expect_output 'Section "## Change" is missing or empty.'
 
-scenario "refuses acceptance criteria that are not numbered"
+scenario "rejects acceptance criteria that are not numbered"
 ticket tweak "## Change
 Rename the button.
 
@@ -245,7 +245,7 @@ run "$scripts/check-ticket.sh" 12
 expect_status 1
 expect_output "No numbered acceptance criteria"
 
-scenario "refuses a factory ticket with no way to know it works"
+scenario "rejects a factory ticket with no way to know it works"
 ticket factory "## Change
 Add a check."
 run "$scripts/check-ticket.sh" 12
@@ -267,7 +267,7 @@ ticket factory "$factory_body"
 run "$scripts/check-ticket.sh" 12
 expect_status 0
 
-scenario "refuses a title of 61 characters, and says how long it is"
+scenario "rejects a title of 61 characters, and says how long it is"
 name="Move the factory tests from pnpm lint to pnpm test for 2 runs"
 ticket factory "$factory_body"
 run "$scripts/check-ticket.sh" 12
@@ -303,7 +303,7 @@ run "$scripts/check-ticket.sh" 12
 expect_status 0
 [ -z "$out" ] || fail "expected it to print nothing"
 
-scenario "refuses a \"Change\" section of 121 words, and says how long it is"
+scenario "rejects a \"Change\" section of 121 words, and says how long it is"
 ticket factory "$(change_of 121)"
 run "$scripts/check-ticket.sh" 12
 expect_status 1
@@ -338,7 +338,7 @@ run "$scripts/check-ticket.sh" 12
 expect_status 0
 [ -z "$out" ] || fail "expected it to print nothing"
 
-scenario "still refuses an empty \"Change\" section on a ticket opened before the limit began"
+scenario "still rejects an empty \"Change\" section on a ticket opened before the limit began"
 ticket factory "## Change
 
 ## How we will know it works
@@ -377,13 +377,13 @@ run "$scripts/check-ticket.sh" --draft factory "a queue: line up tickets, one at
 expect_status 0
 [ -z "$out" ] || fail "expected it to print nothing"
 
-scenario "refuses a draft with a title of 61 characters"
+scenario "rejects a draft with a title of 61 characters"
 printf '%s\n' "$factory_body" > draft.md
 run "$scripts/check-ticket.sh" --draft factory "Move the factory tests from pnpm lint to pnpm test for 2 runs" draft.md
 expect_status 1
 expect_output "is 61 characters long, and the limit is 60"
 
-scenario "refuses a draft with a section missing or a type that is none of the six"
+scenario "rejects a draft with a section missing or a type that is none of the six"
 printf '## Change\nAdd a check.\n' > draft.md
 run "$scripts/check-ticket.sh" --draft factory "$name" draft.md
 expect_status 1
@@ -423,7 +423,7 @@ draft() {
   run "$scripts/check-ticket.sh" --draft factory "$name" draft.md
 }
 
-scenario "refuses a ticket that names a label the factory lacks, and lists the labels that exist"
+scenario "rejects a ticket that names a label the factory lacks, and lists the labels that exist"
 printf '%s\n' "$escaped_defect" > draft.md
 run "$scripts/check-ticket.sh" --draft factory "$name" draft.md
 expect_status 1
@@ -441,7 +441,7 @@ run "$scripts/check-ticket.sh" --draft factory "$name" draft.md
 expect_status 0
 [ -z "$out" ] || fail "expected it to print nothing"
 
-scenario "refuses a new label whose line names no existing label, or gives no reason"
+scenario "rejects a new label whose line names no existing label, or gives no reason"
 draft 'The retro runs on a ticket labelled `escaped-defect`.
 
 New label: escaped-defect. defect cannot serve because it does not exist.'
@@ -558,14 +558,14 @@ states() {
   run "$scripts/check-ticket.sh" --draft "$1" "$name" draft.md
 }
 
-scenario "refuses the ticket that let a gap ship, which lists no states, and says the section is missing"
+scenario "rejects the ticket that let a gap ship, which lists no states, and says the section is missing"
 printf '%s\n' "$keep_race" > draft.md
 run "$scripts/check-ticket.sh" --draft initiative "$name" draft.md
 expect_status 1
 expect_output 'Section "## States" is missing or empty.'
 [ "$(wc -l <<<"$out")" -eq 1 ] || fail "expected the missing section to be its only problem"
 
-scenario "refuses a bug and a tweak with no states, and asks none of a chore or of a ticket opened before the rule"
+scenario "rejects a bug and a tweak with no states, and asks none of a chore or of a ticket opened before the rule"
 for type in bug tweak; do
   printf '## Change\nRename the button.\n\n## What happens\nNothing.\n\n## What should happen\nA download.\n\n## Steps to reproduce\nPress it.\n\n%s\n' "$criteria" > draft.md
   run "$scripts/check-ticket.sh" --draft "$type" "$name" draft.md
@@ -585,7 +585,7 @@ run "$scripts/check-ticket.sh" 12
 expect_status 1
 expect_output 'Section "## States" is missing or empty.'
 
-scenario "refuses a template's own states section, whose examples are comments"
+scenario "rejects a template's own states section, whose examples are comments"
 for type in initiative bug tweak; do
   states "$type" "$(awk '/^## States$/ {on = 1; next} /^## / {on = 0} on' "$root/.github/ISSUE_TEMPLATE/$type.md")"
   expect_status 1
@@ -610,7 +610,7 @@ for line in "No screen" "No screen." "  No screen  "; do
   [ -z "$out" ] || fail "expected it to print nothing"
 done
 
-scenario "refuses a row that neither names a criterion nor says unchanged"
+scenario "rejects a row that neither names a criterion nor says unchanged"
 states initiative '- Dashboard, signed in with a race: I see the race (AC1)
 - Dashboard, signed in with a saved race and a new one chosen: I keep the saved race'
 expect_status 1
@@ -618,7 +618,7 @@ expect_output 'The row "- Dashboard, signed in with a saved race and a new one c
 expect_output 'Write each as "- <screen>, <state>: <what the person sees> (AC1)"'
 [ "$(wc -l <<<"$out")" -eq 1 ] || fail "expected no problem with the row that names AC1"
 
-scenario "refuses a row that names a criterion the ticket does not have"
+scenario "rejects a row that names a criterion the ticket does not have"
 states initiative '- Dashboard, signed in with a race: I see the race (AC1)
 - Dashboard, signed in with no race: I am asked to choose one (AC5)
 - Sign-in page, signed out: unchanged, as AC14 shows'
@@ -627,7 +627,7 @@ expect_output 'names AC5, and the ticket has no criterion AC5.'
 expect_output 'names AC14, and the ticket has no criterion AC14.'
 [ "$(wc -l <<<"$out")" -eq 2 ] || fail "expected one line for each criterion the ticket lacks, and none for AC1"
 
-scenario "refuses a line that is no row, and \"No screen\" beside rows"
+scenario "rejects a line that is no row, and \"No screen\" beside rows"
 states initiative 'The dashboard changes for everyone.
 - Dashboard, signed in with a race: I see the race (AC1)'
 expect_status 1
@@ -650,7 +650,7 @@ $1
   run "$scripts/check-ticket.sh" 12
 }
 
-scenario "refuses a factory ticket that names a skill or the seed and no file's path under .claude/skills/, a folder's included"
+scenario "rejects a factory ticket that names a skill or the seed and no file's path under .claude/skills/, a folder's included"
 for named in 'The `operate` skill reads the variable with `gh api`.' \
   'The skills `operate` and `promote` read it.' \
   "The seed's \`outboundCall\` aborts its request." \

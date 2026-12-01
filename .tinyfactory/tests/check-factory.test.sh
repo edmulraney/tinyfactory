@@ -86,7 +86,7 @@ expect_output ".tinyfactory/scripts/listed.sh: a brace list in double quotes, in
 expect_output "  2:echo"
 expect_no_output "factory scripts ok"
 
-scenario "fails on one in the body of a stand-in, with escaped quotes or a range in it, in a test file too"
+scenario "fails on one in the body of a stub, with escaped quotes or a range in it, in a test file too"
 repo_with one.test.sh "stub gh 'json \"\$(echo \"{\\\"id\\\":1,\\\"name\\\":2}\")\"'
 x=\"page \$(echo \"{1..3}\")\""
 run "$scripts/check-factory.sh"
@@ -257,11 +257,11 @@ expect_output "factory scripts ok: 2 checked"
 
 scenario "fails on a header of two lines, naming the file and the line"
 repo_with one.test.sh 'true'
-printf '%s\n' '#!/usr/bin/env bash' '# Ships a pull request.' '# It lives in one place because two things ship.' '# Usage: ship.sh <pr-number>' 'true' > .tinyfactory/scripts/ship.sh
+printf '%s\n' '#!/usr/bin/env bash' '# Ships a pull request.' '# It lives in one place because two things ship.' '# Usage: merge-group.sh <pr-number>' 'true' > .tinyfactory/scripts/merge-group.sh
 git add .
 run "$scripts/check-factory.sh"
 expect_status 1
-expect_output ".tinyfactory/scripts/ship.sh: its header is one line of 120 characters or fewer"
+expect_output ".tinyfactory/scripts/merge-group.sh: its header is one line of 120 characters or fewer"
 expect_output "  line 3 is neither: # It lives in one place because two things ship."
 expect_no_output "factory scripts ok"
 
@@ -289,7 +289,7 @@ expect_no_output "ignored.sh"
 
 scenario "fails on a line under the usage that is not indented under it"
 repo_with one.test.sh 'true'
-printf '%s\n' '#!/usr/bin/env bash' '# Ships a pull request.' '# Usage: ship.sh <pr-number>' '# It never ends in silence.' 'true' > .tinyfactory/scripts/ship.sh
+printf '%s\n' '#!/usr/bin/env bash' '# Ships a pull request.' '# Usage: merge-group.sh <pr-number>' '# It never ends in silence.' 'true' > .tinyfactory/scripts/merge-group.sh
 git add .
 run "$scripts/check-factory.sh"
 expect_status 1

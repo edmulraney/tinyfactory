@@ -113,9 +113,9 @@ by_link_only() {
     return
   fi
   neon api "/projects/$project/branches/$1/auth/plugins/magic-link" -X PATCH -F enabled=true >/dev/null \
-    || { echo "Neon refused to switch Magic Link on for $2 ($1); run this script again"; exit 1; }
+    || { echo "Neon failed to switch Magic Link on for $2 ($1); run this script again"; exit 1; }
   neon api "/projects/$project/branches/$1/auth/email_and_password" -X PATCH -F enabled=false >/dev/null \
-    || { echo "Neon refused to switch email and password off for $2 ($1), so anyone can still sign up there with a password; run this script again"; exit 1; }
+    || { echo "Neon failed to switch email and password off for $2 ($1), so anyone can still sign up there with a password; run this script again"; exit 1; }
   now=$(settings "$1") || { echo "cannot read the sign-in settings of $2 ($1) back from Neon; run this script again"; exit 1; }
   [ "$now" = "true false" ] \
     || { echo "Neon does not show Magic Link on and email and password off for $2 ($1) after they were set; run this script again"; exit 1; }
@@ -133,7 +133,7 @@ if grep -qxF -- "$address" <<<"$domains"; then
   echo "Neon Auth already trusts the production address $address"
 else
   neon api "/projects/$project/branches/$branch/auth/domains" -X POST -f "domain=$address" -f auth_provider=better_auth >/dev/null \
-    || { echo "Neon refused to trust the production address $address, so nobody can sign in there; run this script again"; exit 1; }
+    || { echo "Neon failed to trust the production address $address, so nobody can sign in there; run this script again"; exit 1; }
   domains=$(trusted) || { echo "cannot read the addresses the production branch ($branch) trusts back from Neon; run this script again"; exit 1; }
   grep -qxF -- "$address" <<<"$domains" \
     || { echo "Neon does not list the production address $address as trusted after it was added, so nobody can sign in there; run this script again"; exit 1; }
@@ -153,7 +153,7 @@ if listed NEON_AUTH_BASE_URL production; then
   echo "NEON_AUTH_BASE_URL is already set for production"
 else
   jq -n --arg value "$url" '{key: "NEON_AUTH_BASE_URL", value: $value, type: "encrypted", target: ["production"]}' | add \
-    || { echo "Vercel refused NEON_AUTH_BASE_URL for production; run this script again"; exit 1; }
+    || { echo "Vercel rejected NEON_AUTH_BASE_URL for production; run this script again"; exit 1; }
   echo "set NEON_AUTH_BASE_URL for production"
 fi
 if listed NEON_AUTH_BASE_URL preview; then
@@ -172,7 +172,7 @@ for target in production preview; do
   fi
   openssl rand -base64 32 | tr -d '\n' \
     | jq -Rc --arg target "$target" '{key: "NEON_AUTH_COOKIE_SECRET", value: ., type: "sensitive", target: [$target]}' | add \
-    || { echo "could not generate NEON_AUTH_COOKIE_SECRET, or Vercel refused it, for $target; run this script again"; exit 1; }
+    || { echo "could not generate NEON_AUTH_COOKIE_SECRET, or Vercel rejected it, for $target; run this script again"; exit 1; }
   echo "set NEON_AUTH_COOKIE_SECRET for $target (generated, shown nowhere)"
 done
 

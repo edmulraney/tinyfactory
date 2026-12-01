@@ -187,30 +187,30 @@ reviews=0
 
 # stopped <name>: a session that printed no result holds no cost to count, so the benchmark stops.
 stopped() {
-  die "$1's review of pull request #$pr printed no result, so the benchmark stopped: its table holds only the cases before this one. claude printed: ${answer:-nothing}"
+  die "$1's review of pull request #$pr printed no result, so the benchmark stopped: its table holds only the cases before this one. claude printed: ${response:-nothing}"
 }
 
 # session <name> <system prompt file> <schema> <prompt> <claude arguments>...: one session of the case checked out in
-# $work/tree, given the skills as that commit has them in its system prompt, as review.sh gives them. Its answer is
-# left in $answer, and its cost, time and turns are added to $work/sessions.
+# $work/tree, given the skills as that commit has them in its system prompt, as review.sh gives them. Its response is
+# left in $response, and its cost, time and turns are added to $work/sessions.
 session() {
   local name="$1" system="$2" schema="$3" prompt="$4"
   shift 4
-  answer=$(cd "$work/tree" && claude -p "$prompt" --model "$model" --effort "$effort" "$@" \
+  response=$(cd "$work/tree" && claude -p "$prompt" --model "$model" --effort "$effort" "$@" \
     --append-system-prompt-file "$system" \
     --setting-sources project --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
     --json-schema "$schema" --output-format json) || true
   jq -e '(.total_cost_usd | type == "number")
-    and (.duration_ms | type == "number") and (.num_turns | type == "number")' <<<"$answer" >/dev/null 2>&1 \
+    and (.duration_ms | type == "number") and (.num_turns | type == "number")' <<<"$response" >/dev/null 2>&1 \
     || stopped "$name"
-  jq -c --arg session "$name" '{session: $session, cost: .total_cost_usd, ms: .duration_ms, turns: .num_turns}' <<<"$answer" >> "$work/sessions"
+  jq -c --arg session "$name" '{session: $session, cost: .total_cost_usd, ms: .duration_ms, turns: .num_turns}' <<<"$response" >> "$work/sessions"
 }
-# findings <reviewer> <path>: the reviewer's findings at that jq path of the last session's answer, each with the
+# findings <reviewer> <path>: the reviewer's findings at that jq path of the last session's response, each with the
 # reviewer's name, added to $work/findings. With no list there, the review was cut short, and $work/cut says so.
 findings() {
   reviews=$((reviews + 1))
-  if jq -e ".structured_output$2 | type == \"array\"" <<<"$answer" >/dev/null 2>&1; then
-    jq -c --arg reviewer "$1" ".structured_output$2[] | .reviewer = \$reviewer" <<<"$answer" >> "$work/findings"
+  if jq -e ".structured_output$2 | type == \"array\"" <<<"$response" >/dev/null 2>&1; then
+    jq -c --arg reviewer "$1" ".structured_output$2[] | .reviewer = \$reviewer" <<<"$response" >> "$work/findings"
   else
     jq -nc --argjson pr "$pr" --arg reviewer "$1" '{pr: $pr, reviewer: $reviewer}' >> "$work/cut"
   fi
@@ -244,7 +244,7 @@ $(cat "$work/diff")
     [ "$variant" != two-sessions ] || adam_tools=(--tools "")
   else
     diff="The diff is too long for this prompt: run \`git diff $base HEAD\`."
-    # A session with no tools could not read the diff, so its answer would be counted as a review of nothing.
+    # A session with no tools could not read the diff, so its response would be counted as a review of nothing.
     if [ "$variant" = no-tools ]; then
       jq -r --arg pr "$pr" --argjson reviewers "$reviewers" \
         '(.problems + (.known // []))[] | "| #\($pr) | \(.problem) | \($reviewers | map("left out") | join(" | ")) |"' "$case"

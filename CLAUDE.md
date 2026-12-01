@@ -24,7 +24,7 @@ All four must pass before a pull request is marked ready for review.
 
 ## Tests
 
-- A script's tests are `.tinyfactory/tests/<script>.test.sh`; `helpers.sh` makes the stand-ins for outside commands.
+- A script's tests are `.tinyfactory/tests/<script>.test.sh`; `helpers.sh` makes the stubs for outside commands.
 - A change to setup (`.claude/skills/bootstrap/`) is proven by `.claude/skills/bootstrap/scripts/scaffold.sh demo`, run by its full path in an empty temporary directory outside this repository. It ends with `scaffold ok`.
 - There is no app here, so there are no acceptance or end-to-end tests. A ticket says what can be run or observed to prove it.
 
@@ -76,7 +76,7 @@ A file listed in `.claude/skills/bootstrap/manifest.txt`, and every template, is
 ## Off limits
 
 - **Every ticket here is a `factory` ticket,** and only **Fred** builds one. His pull request merges once its reviews pass, unless it changes what only the owner decides (`.tinyfactory/scripts/owner-decides.sh`), which waits for their approval:
-  - **spend or limits:** a model, effort, turn limit or timeout, the tickets in flight;
+  - **spend or limits:** a model, effort, turn limit or timeout, the tickets in progress;
   - **secrets or permissions:** a `permissions:` block, a secret, a token or key script, the tools or bots an agent may use;
   - **this rule:** the scripts that decide the hold.
 - **The bar:** `TASTE.md` and the `write` skill it imports, `CLAUDE.md` and `SECURITY.md`. Whoever changes one, the pull request waits for the owner.

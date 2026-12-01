@@ -18,17 +18,17 @@ case "$whose" in
   "") marker="<!-- factory:fix-round -->" ;;
   # The owner's rounds are not among the three, and their own marker starts the retro.
   owner)
-    # The id goes into the filter below, so anything that is not one is refused.
+    # The id goes into the filter below, so anything that is not one is rejected.
     [[ "$head" =~ ^[0-9]*$ ]] || { echo "$usage" >&2; exit 2; }
     # A record names the review its round was begun for, so the marker without one matches every record.
     marker="<!-- factory:owner-round ${head:+$head }" ;;
-  # A round for only a conflict is in neither count above: one at a head refuses another there.
+  # A round for only a conflict is in neither count above: one at a head rejects another there.
   conflict)
-    # The commit goes into the filter below, so anything that is not one is refused.
+    # The commit goes into the filter below, so anything that is not one is rejected.
     [[ "$head" =~ ^([0-9a-f]{7,64}|all)$ ]] || { echo "$usage" >&2; exit 2; }
     # A record names the head its round began with, so the marker without one matches every record.
     marker="<!-- factory:conflict-round "; [ "$head" = all ] || marker+="$head -->" ;;
-  # A round only for a ci run with that ci.yml is in no count above: one refuses another.
+  # A round only for a ci run with that ci.yml is in no count above: one rejects another.
   fresh-run)
     [[ "$head" =~ ^[0-9a-f]{40,64}$ ]] || { echo "$usage" >&2; exit 2; }
     marker="<!-- factory:fresh-run-round $head -->" ;;

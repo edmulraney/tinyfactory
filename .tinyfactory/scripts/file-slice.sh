@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Files one slice of an idea as an unstarted ticket and a sub-issue of the idea, and prints the ticket's number.
 # Usage: file-slice.sh <idea-number> <type> <title> <body-file>
-#        Needs GH_TOKEN (issues: write). A draft its template refuses is printed with what is wrong, and not filed.
+#        Needs GH_TOKEN (issues: write). A draft its template rejects is printed with what is wrong, and not filed.
 #        Nor is one whose "States" hold a row missing from the journey's map: the "## Journey" part of Peta's last
 #        comment on the idea that has one, and product/journeys/<journey>.md (run from the repo root).
 #        A ticket GitHub does not add to the idea as a sub-issue is still filed, and the idea says what to do.
@@ -18,7 +18,7 @@ die() { echo "$1" >&2; exit 1; }
 [[ "$type" =~ ^[a-z]+$ ]] || die "\"$type\" is not a ticket type."
 [ -f "$body" ] || die "$body is not a file, so no ticket was filed."
 
-# Checked before it is filed: GitHub deletes no issue for an agent, so a refused one would stay.
+# Checked before it is filed: GitHub deletes no issue for an agent, so a rejected one would stay.
 status=0
 problems=$("$script_dir/check-ticket.sh" --draft "$type" "$title" "$body") || status=$?
 [ "$status" -le 1 ] || die "check-ticket.sh could not check the draft, so no ticket was filed."
@@ -63,7 +63,7 @@ fi
 url=$(gh issue create --title "$title" --label "$type" --body-file "$body") \
   || die "Could not file \"$title\" on GitHub."
 number="${url##*/}"
-# The idea is what Peta's next run reads, so a run cut short files no slice twice.
+# The idea is what Peta's next run reads, so an interrupted run files no slice twice.
 gh issue comment "$idea" --body "Filed #$number: $title" >/dev/null \
   || die "Filed #$number, but could not say so on idea #$idea. Do not file \"$title\" again."
 # The idea then lists its slices, and close-idea.sh closes it with the last of them. Not a task list in the idea:

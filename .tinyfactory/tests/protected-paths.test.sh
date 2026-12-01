@@ -8,8 +8,8 @@ protected=(
   ".claude/settings.json"
   ".github/workflows/ci.yml"
   ".github/PULL_REQUEST_TEMPLATE.md"
-  ".tinyfactory/scripts/ship.sh"
-  ".tinyfactory/tests/ship.test.sh"
+  ".tinyfactory/scripts/merge-group.sh"
+  ".tinyfactory/tests/merge-group.test.sh"
   ".tinyfactory/decisions.md"
 )
 for path in "${protected[@]}"; do
@@ -56,9 +56,9 @@ scenario "prints only the factory's files of a mixed change, and fails"
 run "$scripts/protected-paths.sh" <<<"apps/web/src/app/page.tsx
 TASTE.md
 apps/web/src/lib/forecast.ts
-.tinyfactory/scripts/ship.sh"
+.tinyfactory/scripts/merge-group.sh"
 expect_status 1
-[ "$out" = ".tinyfactory/scripts/ship.sh" ] || fail "expected exactly .tinyfactory/scripts/ship.sh"
+[ "$out" = ".tinyfactory/scripts/merge-group.sh" ] || fail "expected exactly .tinyfactory/scripts/merge-group.sh"
 
 scenario "passes a change with no files"
 run "$scripts/protected-paths.sh" </dev/null

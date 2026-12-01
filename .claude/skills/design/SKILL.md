@@ -31,4 +31,4 @@ One file for each slice in `.refine/screens.md`: `.design/<slice number>-<two to
 
 ## Show them
 
-Run `.tinyfactory/scripts/post-designs.sh <idea>` once every design is written. It renders each at both widths and shows them in one comment on the idea. Correct what it rejects and run it again. Once it says the designs are posted, stop: a second run posts a second comment.
+Run `.tinyfactory/scripts/post-designs.sh <idea>` once every design is written. It renders each at both widths and shows them in one comment on the idea. Correct what it rejects and rerun it. Once it says the designs are posted, stop: a second run posts a second comment.

@@ -10,17 +10,17 @@ allow() { echo '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","deci
 
 request=$(cat)
 file=$(jq -r '.tool_input.file_path // empty' <<<"$request") || {
-  echo "Could not read the permission request, so the write stays refused." >&2
+  echo "Could not read the permission request, so the write stays denied." >&2
   exit 1
 }
 root=$(git rev-parse --show-toplevel)
 path=${file#"$root"/}
 
-# Printing no decision leaves the write refused, as with no hook.
+# Printing no decision leaves the write denied, as with no hook.
 # A build's new branch changes no file, so its ticket's text decides.
 if [ $# -gt 0 ] && [ "$1" != --owner-review ]; then
   [ -r "$1" ] || {
-    echo "Could not read the ticket's text in $1, so the write to $file stays refused." >&2
+    echo "Could not read the ticket's text in $1, so the write to $file stays denied." >&2
     exit 1
   }
   # A path with `..` in it could name a file outside the skills.
@@ -34,7 +34,7 @@ fi
 
 # A fix round (decisions A475b).
 changed=$(git -C "$root" diff --name-only origin/main...HEAD -- .claude/skills) || {
-  echo "Could not read from git which skill files this pull request changes, so the write to $file stays refused." >&2
+  echo "Could not read from git which skill files this pull request changes, so the write to $file stays denied." >&2
   exit 1
 }
 if grep -qxF -- "$path" <<<"$changed"; then
@@ -47,12 +47,12 @@ review="${2:-}"
 [ -n "$review" ] && [ -e "$review" ] || exit 0
 # A path with `..` in it could name a file outside the skills.
 [[ "$path" != *..* ]] || exit 0
-# A name counts only when a space, a quote, a closing bracket, punctuation or the line's end follows it: a name cut short
+# A name counts only when a space, a quote, a closing bracket, punctuation or the line's end follows it: a name interrupted
 # at another character, such as the `[` of `app/[id]/page.tsx`, would name the folder above the file the owner named.
 # The match includes that following character because BSD grep has no lookahead (decisions H632a).
 # grep exits 1 when it finds no skill path, and higher when it cannot read the file.
 found=$(grep -oE '\.claude/skills/[A-Za-z0-9_./-]+($|[][:space:]`'\''",:;?!)])' "$review") || [ $? -eq 1 ] || {
-  echo "Could not read what the owner asked for in $review, so the write to $file stays refused." >&2
+  echo "Could not read what the owner asked for in $review, so the write to $file stays denied." >&2
   exit 1
 }
 # Strip from each path the character that follows it, then a trailing slash or full stop.

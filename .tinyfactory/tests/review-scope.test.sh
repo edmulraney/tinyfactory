@@ -267,7 +267,7 @@ scope "$ryan" 9999999999999999999999999999999999999999
 expect_status 1
 expect_whole "The head commit 9999999999999999999999999999999999999999 is not in this checkout"
 
-scenario "the job run again for the commit that failed is given the verdict, with nothing pushed since"
+scenario "the job rerun for the commit that failed is given the verdict, with nothing pushed since"
 a_pull_request
 verdict "$ryan" "$first" "$fail_json"
 scope

@@ -110,7 +110,7 @@ expect_output "Ticket #31 is the same as #30, filed first by another run, and co
 [ "$out" = "${out#30}" ] || fail "expected no number printed for a ticket that was not closed"
 
 for words in "" "TASTE.md" "#31"; do
-  scenario "refuses, and calls nothing: close-duplicate.sh $words"
+  scenario "rejects, and calls nothing: close-duplicate.sh $words"
   github
   # shellcheck disable=SC2086
   look $words

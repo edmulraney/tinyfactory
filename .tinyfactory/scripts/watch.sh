@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Watches the factory for whoever drives it through a backlog, and exits when what it prints changes.
-# Usage: watch.sh [seconds between looks, 60 if not given]
+# Usage: watch.sh [poll interval in seconds, 60 if not given]
 #        Needs GH_TOKEN and GH_REPO, or a checkout gh can read.
 set -euo pipefail
 
@@ -8,37 +8,37 @@ die() { echo "$1" >&2; exit 1; }
 
 interval="${1:-60}"
 case "$interval" in
-  "" | *[!0-9]*) die "Usage: watch.sh [seconds between looks]. \"$interval\" is not a number of seconds." ;;
+  "" | *[!0-9]*) die "Usage: watch.sh [poll interval in seconds]. \"$interval\" is not a number of seconds." ;;
 esac
 
 # look: sets $state, what it prints; $events, the lines whose change is an event; and $later (decisions H7).
-look() {
+poll() {
   local waiting main flagged proposals proofs open ended runs old id workflow branch event started line pass passes="" failed="" slid=""
   waiting=$(gh pr list --state open --label needs-human --limit 100 --json number,title \
     --jq '.[] | "waiting for the owner: pull request #\(.number) \(.title)"') \
-    || die "The pull requests waiting for the owner could not be read from GitHub, so the watch stopped. Run it again."
+    || die "The pull requests waiting for the owner could not be read from GitHub, so the watch stopped. Rerun it."
   # The commit main is at shows a merge and the install after it.
   main=$(gh api "repos/{owner}/{repo}/commits/main" \
     --jq '"last merge: \(.sha[0:7]) \(.commit.message | split("\n")[0])"') \
-    || die "The commit main is at could not be read from GitHub, so the watch stopped. Run it again."
+    || die "The commit main is at could not be read from GitHub, so the watch stopped. Rerun it."
   flagged=$(gh issue list --state open --label needs-human --limit 100 --json number,title \
     --jq '.[] | "flagged for a person: #\(.number) \(.title)"') \
-    || die "The issues flagged for a person could not be read from GitHub, so the watch stopped. Run it again."
+    || die "The issues flagged for a person could not be read from GitHub, so the watch stopped. Rerun it."
   proposals=$(gh issue list --state open --label proposal --limit 100 --json number,title \
     --jq '.[] | "to read when convenient: proposal #\(.number) \(.title)"') \
-    || die "The proposals could not be read from GitHub, so the watch stopped. Run it again."
+    || die "The proposals could not be read from GitHub, so the watch stopped. Rerun it."
   proofs=$(gh issue list --state open --label proof --limit 100 --json number,title \
     --jq '.[] | "to read when convenient: proof ticket #\(.number) \(.title)"') \
-    || die "The proof tickets could not be read from GitHub, so the watch stopped. Run it again."
+    || die "The proof tickets could not be read from GitHub, so the watch stopped. Rerun it."
   later=$(printf '%s\n%s\n' "$proposals" "$proofs" | grep -v '^$' || true)
   open=$(gh pr list --state open --limit 100 --json headRefName --jq '.[].headRefName') \
-    || die "The branches with an open pull request could not be read from GitHub, so the watch stopped. Run it again."
+    || die "The branches with an open pull request could not be read from GitHub, so the watch stopped. Rerun it."
   # Asked for one ending at a time, so that each keeps its own 20 newest. Not `cancelled`: every run a person stops ends so,
   # and a job past its timeout-minutes, which also ends `cancelled` (decisions A463), gets a retro (#166).
   for ended in failure timed_out startup_failure; do
     runs=$(gh run list --status "$ended" --limit "$window" --json databaseId,workflowDatabaseId,workflowName,headBranch,event,startedAt,displayTitle \
       --jq '.[] | "\(.databaseId)\t\(.workflowDatabaseId)\t\(.headBranch)\t\(.event)\t\(.startedAt)\tfailed run: \(.databaseId) \(.workflowName) on \(.headBranch): \(.displayTitle)"') \
-      || die "The runs that ended $ended could not be read from GitHub, so the watch stopped. Run it again."
+      || die "The runs that ended $ended could not be read from GitHub, so the watch stopped. Rerun it."
     old="oldest_$ended"
     if [ -n "$first" ] && [ "$(grep -c . <<<"$runs" || true)" -ge "$window" ]; then
       printf -v "$old" '%s' "$(cut -f 1 <<<"$runs" | sort -n | head -n 1)"
@@ -53,7 +53,7 @@ look() {
         if [ -z "$pass" ]; then
           pass=$(gh api --method GET "repos/{owner}/{repo}/actions/workflows/$workflow/runs" \
             -f branch="$branch" -f status=success -f per_page=1 --jq '.workflow_runs[0].run_started_at // 0') \
-            || die "The last passing run of workflow $workflow on $branch could not be read from GitHub, so the watch stopped. Run it again."
+            || die "The last passing run of workflow $workflow on $branch could not be read from GitHub, so the watch stopped. Rerun it."
           passes+="$workflow $branch $pass"$'\n'
         fi
         # Compared by when each started: a run that started earlier can pass after a newer one failed.
@@ -78,7 +78,7 @@ first=yes
 state=""
 events=""
 later=""
-look
+poll
 before="$events"
 printf '%s\n' "$state"
 [ -z "$later" ] || printf '%s\n' "$later"
@@ -88,7 +88,7 @@ echo "watching: looking again every $interval seconds, until a line changes that
 # ending (#120).
 while [ "$events" = "$before" ]; do
   sleep "$interval"
-  look
+  poll
 done
 
 echo

@@ -30,10 +30,10 @@ if [ -n "$owner" ]; then
   fi
   whose="the owner's fix round"
 else
-  # What failed lies outside it, so a round would fix nothing; flagged, it holds no place.
+  # What failed lies outside it, so a round would fix nothing; flagged, it holds no slot.
   if [ "$marked" = true ]; then
     gh pr edit "$pr" --add-label needs-human >/dev/null \
-      || die "Pull request #$pr is labelled waits-for-main, and needs-human could not be added to it, so it still holds a place among the tickets being built."
+      || die "Pull request #$pr is labelled waits-for-main, and needs-human could not be added to it, so it still holds a slot among the tickets being built."
     echo "pull request #$pr is labelled waits-for-main, as what failed lies outside it: no fix round was started, and the next merge tests it again"
     exit 0
   fi
@@ -77,8 +77,8 @@ else
       exit 0
     fi
     gh workflow run fix.yml -f pr="$pr" >/dev/null \
-      || die "The checks of pull request #$pr could not be run again: GitHub did not start fix.yml."
-    echo "the checks of pull request #$pr failed because the workflows on main had not settled, which no engineer can fix: fix.yml was started to run them again, and no fix round is used"
+      || die "The checks of pull request #$pr could not be rerun: GitHub did not start fix.yml."
+    echo "the checks of pull request #$pr failed because the workflows on main had not finished installing, which no engineer can fix: fix.yml was started to run them again, and no fix round is used"
     exit 0
   fi
   whose="a fix round"

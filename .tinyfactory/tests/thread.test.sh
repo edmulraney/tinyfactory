@@ -3,8 +3,8 @@
 . "$(dirname "$0")/helpers.sh"
 
 # github: ticket 12 and pull request 7, each written on by the owner, the factory's two bots and others.
-# $T/fail holds a word of the call to fail. trusted.sh is a stand-in beside a copy of the script: it passes each
-# login $T/trusted lists, refuses any other, and cannot say for the one $T/unknown holds.
+# $T/fail holds a word of the call to fail. trusted.sh is a stub beside a copy of the script: it passes each
+# login $T/trusted lists, rejects any other, and cannot say for the one $T/unknown holds.
 github() {
   jq -n '{number: 12, title: "Export the forecast", body: "Add a button.", state: "open", created_at: "2026-11-17T08:00:00Z",
           user: {login: "owner"}, labels: [{name: "tweak"}, {name: "ready"}]}' > "$T/issue-12"
@@ -181,7 +181,7 @@ expect_output "GitHub did not say what stranger may do."
 expect_output "Whether every account that wrote on #12 is trusted is not known, so none of its text is printed."
 expect_no_text
 
-scenario "refuses what is not a number, and calls nothing"
+scenario "rejects what is not a number, and calls nothing"
 github
 thread "12/comments"
 expect_status 1

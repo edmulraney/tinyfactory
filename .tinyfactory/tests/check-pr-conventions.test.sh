@@ -26,7 +26,7 @@ passes() {
   expect_status 0
   expect_output "pull request conventions ok"
 }
-refuses() {
+rejects() {
   expect_status 1
   expect_output "$1"
   expect_no_output "pull request conventions ok"
@@ -40,7 +40,7 @@ expect_output "The description was not checked"
 expect_no_call "gh"
 
 for bad in "Export forecast as CSV" "feature: export forecast" "feat:export forecast" "feat: " "Feat: export forecast"; do
-  scenario "refuses the title \"$bad\""
+  scenario "rejects the title \"$bad\""
   run "$scripts/check-pr-conventions.sh" "$bad" "$branch"
   expect_status 1
   expect_output "PR title \"$bad\" must look like"
@@ -58,7 +58,7 @@ long="feat: export the forecast as CSV from the forecast page for every runner"
 run "$scripts/check-pr-conventions.sh" "$long" "$branch"
 expect_status 0
 
-scenario "refuses a title of 73 characters, and says how long it is"
+scenario "rejects a title of 73 characters, and says how long it is"
 run "$scripts/check-pr-conventions.sh" "feat: export the forecast as CSV from the forecast page for every runner2" "$branch"
 expect_status 1
 expect_output "is 73 characters long, and the limit is 72"
@@ -73,7 +73,7 @@ expect_status 1
 expect_output "must look like"
 
 for bad in "export-forecast-csv" "feat/12-Export-CSV" "feat/12_export_csv" "feature/12-export-csv" "feat/12-" "feat/"; do
-  scenario "refuses the branch \"$bad\""
+  scenario "rejects the branch \"$bad\""
   run "$scripts/check-pr-conventions.sh" "$title" "$bad"
   expect_status 1
   expect_output "Branch \"$bad\" must look like"
@@ -127,43 +127,43 @@ check "Closes #12
 $(printf 'word %.0s' {1..50})"
 passes
 
-scenario "refuses a paragraph of 51 words, and says how long it is"
+scenario "rejects a paragraph of 51 words, and says how long it is"
 check "Closes #12
 
 $(printf 'word %.0s' {1..51})"
-refuses "The paragraph on what changed is 51 words long, and the limit is 50. Keep a first sentence that says what changed and stands alone"
+rejects "The paragraph on what changed is 51 words long, and the limit is 50. Keep a first sentence that says what changed and stands alone"
 
 scenario "counts a paragraph written over several lines as one"
 check "Closes #12
 
 $(printf 'word %.0s' {1..30})
 $(printf 'word %.0s' {1..30})"
-refuses "The paragraph on what changed is 60 words long"
+rejects "The paragraph on what changed is 60 words long"
 
-scenario "refuses a second paragraph, quoting its first line once"
+scenario "rejects a second paragraph, quoting its first line once"
 check 'Closes #12
 
 The forecast exports as CSV.
 
 It was verified with pnpm test.
 And by hand.'
-refuses 'This line is outside the description'"'"'s shape: "It was verified with pnpm test."'
+rejects 'This line is outside the description'"'"'s shape: "It was verified with pnpm test."'
 expect_no_output "And by hand."
 
-scenario "refuses text after the labelled lines"
+scenario "rejects text after the labelled lines"
 check "$short
 Read the export module first."
-refuses 'This line is outside the description'"'"'s shape: "Read the export module first."'
+rejects 'This line is outside the description'"'"'s shape: "Read the export module first."'
 
-scenario "refuses a description that does not say what changed"
+scenario "rejects a description that does not say what changed"
 check 'Closes #12'
-refuses "The description does not say what changed. Say it in one paragraph of 50 words at most, after the closing line. Its first sentence says what changed and stands alone."
+rejects "The description does not say what changed. Say it in one paragraph of 50 words at most, after the closing line. Its first sentence says what changed and stands alone."
 
 # However the closing line is written, it is not the paragraph.
 for closing in 'Closes #12.' 'Fixes: #12' 'Closes https://github.com/acme/myapp/issues/12' 'Resolves acme/myapp#12' 'Closes #<n>'; do
-  scenario "refuses a description that is only \"$closing\""
+  scenario "rejects a description that is only \"$closing\""
   check "$closing"
-  refuses "The description does not say what changed."
+  rejects "The description does not say what changed."
 done
 
 scenario "passes a paragraph after a closing line written as a URL"
@@ -176,13 +176,13 @@ scenario "counts a first line that says more than which ticket closes as the par
 check 'Closes #12 by exporting the forecast as CSV from a button.'
 passes
 
-scenario "refuses a description of 100 words in all, though its paragraph is short enough"
+scenario "rejects a description of 100 words in all, though its paragraph is short enough"
 check "Closes #12
 
 $(printf 'word %.0s' {1..50})
 
 Differs from the ticket: $(printf 'word %.0s' {1..44})"
-refuses "The description is 100 words long, and the whole of it must be under 100."
+rejects "The description is 100 words long, and the whole of it must be under 100."
 expect_no_output "the limit is 50"
 
 scenario "passes a description of 99 words in all"
@@ -193,24 +193,24 @@ $(printf 'word %.0s' {1..50})
 Differs from the ticket: $(printf 'word %.0s' {1..43})"
 passes
 
-scenario "refuses a list of tickets"
+scenario "rejects a list of tickets"
 check 'Closes #12
 
 The forecast exports as CSV.
 
 - #40
 - #41'
-refuses 'The description lists tickets ("- #40"). A pull request finishes its ticket or is not ready'
+rejects 'The description lists tickets ("- #40"). A pull request finishes its ticket or is not ready'
 expect_output '"- #41"'
 expect_no_call "gh api repos"
 
-scenario "refuses tickets as what the owner is needed for"
+scenario "rejects tickets as what the owner is needed for"
 check 'Closes #12
 
 The forecast exports as CSV.
 
 Needs from the owner after merging: #40, #41'
-refuses '"Needs from the owner after merging: #40, #41" lists tickets.'
+rejects '"Needs from the owner after merging: #40, #41" lists tickets.'
 
 scenario "lets the paragraph mention a ticket in a sentence"
 check 'Closes #12
@@ -218,44 +218,44 @@ check 'Closes #12
 The forecast exports as CSV, with the columns #40 settled.'
 passes
 
-scenario "refuses a heading in the short shape"
+scenario "rejects a heading in the short shape"
 replace_first "$short" 'Differs from the ticket' '## Notes
 Differs from the ticket'
 check "$replaced"
-refuses 'its shape has none: "## Notes"'
+rejects 'its shape has none: "## Notes"'
 
-scenario "refuses a sub-heading"
+scenario "rejects a sub-heading"
 check "$short
 
 ### Follow-ups"
-refuses '"### Follow-ups"'
+rejects '"### Follow-ups"'
 
-scenario "refuses a heading made by underlining a line"
+scenario "rejects a heading made by underlining a line"
 check "$short
 
 Follow-ups
 ---
 Re-run board.sh."
-refuses "Follow-ups (underlined with ---"
+rejects "Follow-ups (underlined with ---"
 
-scenario "refuses a heading written as an HTML tag"
+scenario "rejects a heading written as an HTML tag"
 check "$short
 
 <h3>Follow-ups</h3>"
-refuses "<h3>Follow-ups</h3>"
+rejects "<h3>Follow-ups</h3>"
 
-scenario "refuses a heading inside a quote"
+scenario "rejects a heading inside a quote"
 check "$short
 
 > ## To do
 > Re-run board.sh."
-refuses '"## To do"'
+rejects '"## To do"'
 
-scenario "refuses a heading inside a list item"
+scenario "rejects a heading inside a list item"
 check "$short
 
 - ## To do"
-refuses '"## To do"'
+rejects '"## To do"'
 
 scenario "lets a description quote a comment mark or a heading tag in backticks"
 check 'Closes #12
@@ -263,11 +263,11 @@ check 'Closes #12
 A `<!--` that never closes fails, and so does an `<h2>` tag.'
 passes
 
-scenario "refuses a comment that never closes, which would hide the rest"
+scenario "rejects a comment that never closes, which would hide the rest"
 check 'Closes #12
 
 <!-- The forecast exports as CSV.'
-refuses 'A "<!--" in the description is never closed'
+rejects 'A "<!--" in the description is never closed'
 
 
 scenario "does not read pasted output in a code fence as headings"
@@ -293,12 +293,12 @@ The forecast exports as CSV.
 # a comment in a script
 ```
 ### Follow-ups'
-refuses '"### Follow-ups"'
+rejects '"### Follow-ups"'
 
 
 scenario "stops when the third argument is neither a pull request number nor a file"
 run "$scripts/check-pr-conventions.sh" "$title" "$branch" "$T/no-such-file.md"
-refuses "is neither a pull request number nor a description file"
+rejects "is neither a pull request number nor a description file"
 
 
 # built <first commit> <work commit> <ticket edited>: a branch whose two commits and whose ticket's edit have these times.
@@ -317,7 +317,7 @@ reported="Ticket #12 was edited at 2026-11-17T20:34:00Z, after this build began:
 scenario "fails when the ticket was edited after the build began, though the work was committed after the edit"
 built 2026-11-17T20:31:48Z 2026-11-17T20:37:04Z 2026-11-17T20:34:00Z
 check "$short"
-refuses "$reported"
+rejects "$reported"
 
 scenario "fails for an edit once: the next check passes"
 built 2026-11-17T20:31:48Z 2026-11-17T20:37:04Z 2026-11-17T20:34:00Z
@@ -331,13 +331,13 @@ built 2026-11-17T20:31:48Z 2026-11-17T20:37:04Z 2026-11-17T20:34:00Z
 check "$short"
 echo '"2026-11-17T20:40:00Z"' > "$T/edited"
 check "$short"
-refuses "Ticket #12 was edited at 2026-11-17T20:40:00Z"
+rejects "Ticket #12 was edited at 2026-11-17T20:40:00Z"
 
 scenario "compares the times in UTC, whatever the time zone it runs in"
 built 2026-11-17T20:31:48Z 2026-11-17T20:37:04Z 2026-11-17T20:34:00Z
 printf '%s\n' "$short" > "$T/description.md"
 run env TZ=Asia/Tokyo "$scripts/check-pr-conventions.sh" "$title" "$branch" "$T/description.md"
-refuses "$reported"
+rejects "$reported"
 
 scenario "passes a ticket last edited before the build began"
 built 2026-11-17T20:31:48Z 2026-11-17T20:37:04Z 2026-11-17T20:30:00Z
@@ -396,24 +396,24 @@ passes
 expect_call "gh pr view 34 --json body"
 expect_no_call "gh api"
 
-scenario "refuses an open pull request whose description is too long"
+scenario "rejects an open pull request whose description is too long"
 open_pr "Closes #12
 
 $(printf 'word %.0s' {1..51})"
 run "$scripts/check-pr-conventions.sh" "$title" "$branch" 34
-refuses "The paragraph on what changed is 51 words long"
+rejects "The paragraph on what changed is 51 words long"
 
 scenario "passes an open pull request with no description's closing line"
 open_pr "The forecast exports as CSV."
 run "$scripts/check-pr-conventions.sh" "$title" "$branch" 34
 passes
 
-scenario "refuses an open pull request with an empty description"
+scenario "rejects an open pull request with an empty description"
 open_pr ""
 run "$scripts/check-pr-conventions.sh" "$title" "$branch" 34
-refuses "The description does not say what changed."
+rejects "The description does not say what changed."
 
 scenario "stops when the description cannot be read from GitHub"
 stub gh 'echo "gh: could not connect" >&2; exit 1'
 run "$scripts/check-pr-conventions.sh" "$title" "$branch" 34
-refuses "Could not read the description of pull request #34 from GitHub, so it was not checked."
+rejects "Could not read the description of pull request #34 from GitHub, so it was not checked."

@@ -2,7 +2,7 @@
 # Decides whether an agent's session, which has just ended, is continued in the same job.
 # Usage: continue-session.sh build  <execution-file> <wait-seconds> <role> <issue-number>
 #        continue-session.sh fix    <execution-file> <wait-seconds> <role> <pr-number> <head-before> [again]
-#        OUTPUT='<json>' continue-session.sh answer <execution-file> <wait-seconds> <role> <pr-number>
+#        OUTPUT='<json>' continue-session.sh review <execution-file> <wait-seconds> <role> <pr-number>
 #        BUDGET, when set, is the dollars the job's first session was given: a continued session is then given what
 #        is left of it as `limit`, the argument `--max-budget-usd <dollars>`.
 #        Needs GH_TOKEN (build and fix: to read; contents: write, to save the transcript).
@@ -45,14 +45,14 @@ case "$kind" in
     finish="Do not end your turn until the fix is pushed. If nothing needs pushing, because you rebutted every finding or stopped on purpose, and you have said so on the pull request, answer with one line and nothing else: what a person must do now, or \"Nothing to do\", then what the factory does next and when."
     # flag-unfinished.sh puts that line first in its comment.
     ;;
-  answer)
+  review)
     key="pr-$number"
     missing="You have not given your result."
     finish="Do not end your turn until you have given it."
     # A verdict the action did not give is not asked for again.
     [ -z "$("$script_dir/review-verdict.sh" "$file")" ] || skip "the agent returned its result"
     ;;
-  *) echo "usage: continue-session.sh build|fix|answer <execution-file> <wait-seconds> <role> <number> [<head-before> [again]]" >&2; exit 2 ;;
+  *) echo "usage: continue-session.sh build|fix|review <execution-file> <wait-seconds> <role> <number> [<head-before> [again]]" >&2; exit 2 ;;
 esac
 
 ended=""; session=""; cause=""
@@ -88,10 +88,10 @@ fi
 
 # Saved before the wait, so that a job cancelled while it waits has kept the transcript. A review's session is
 # given no GitHub token, so the step that posts its verdict saves the copy kept below.
-[ "$kind" = answer ] || "$script_dir/save-session.sh" "$role" "$key" "$file"
+[ "$kind" = review ] || "$script_dir/save-session.sh" "$role" "$key" "$file"
 if [ -n "${RUNNER_TEMP:-}" ]; then
-  mkdir -p "$RUNNER_TEMP/cut-short-sessions"
-  cp "$file" "$RUNNER_TEMP/cut-short-sessions/$(date -u +%Y%m%dT%H%M%SZ)-$role.json"
+  mkdir -p "$RUNNER_TEMP/interrupted-sessions"
+  cp "$file" "$RUNNER_TEMP/interrupted-sessions/$(date -u +%Y%m%dT%H%M%SZ)-$role.json"
 fi
 
 if [ "$ended" = api_error ]; then
@@ -103,6 +103,6 @@ fi
   echo "continue=true"
   echo "session=$session"
   [ -z "$limit" ] || echo "limit=$limit"
-  echo "prompt=Your session ended before your work was handed over: $cause. $missing The files and this conversation are as you left them, so carry on from the step you had reached and do not start again. Run every command in the foreground. $finish"
+  echo "prompt=Your session ended before your work was marked ready: $cause. $missing The files and this conversation are as you left them, so carry on from the step you had reached and do not start again. Run every command in the foreground. $finish"
 } >> "$outputs"
 echo "continuing session $session: $cause"

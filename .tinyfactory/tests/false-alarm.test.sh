@@ -17,20 +17,20 @@ for sentence in "was edited directly. Undo that and change" "in case an install 
 done
 
 scenario "true when only checks failed, saying an installed copy was edited directly, in the run's first attempt"
-checks_failed; not_settled
+checks_failed; not_installed
 alarm
 expect_status 0
 expect_result true
 
 scenario "true for the other sentence: an approved change that was still not installed after the wait"
-checks_failed; not_settled "$never_installed"
+checks_failed; not_installed "$never_installed"
 alarm
 expect_status 0
 expect_result true
 
 scenario "false for a run an install behind in its own workflow: running checks again would not give it main's workflow"
 grep -qF -- "this run uses the workflow from before the install" "$scripts/check-inventory.sh" || fail "check-inventory.sh no longer prints the sentence this scenario is about"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 alarm
 expect_status 0
 expect_result false
@@ -44,7 +44,7 @@ expect_result false
 [ ! -s "$T/calls" ] || fail "expected no call to GitHub"
 
 scenario "false when another job failed as well: that one is an engineer's to fix"
-checks_failed; not_settled
+checks_failed; not_installed
 echo '{"jobs":[{"id":30,"name":"checks","conclusion":"failure"},{"id":31,"name":"e2e","conclusion":"failure"}]}' > "$T/jobs"
 alarm
 expect_result false
@@ -57,7 +57,7 @@ alarm
 expect_result false
 
 scenario "false when the pull request is in conflict as well"
-checks_failed; not_settled; in_conflict
+checks_failed; not_installed; in_conflict
 alarm
 expect_result false
 
@@ -67,7 +67,7 @@ alarm
 expect_result false
 
 scenario "false in a later attempt of the run: the same sentence twice is no gap of a few seconds"
-checks_failed; not_settled
+checks_failed; not_installed
 echo '[{"databaseId":900,"attempt":2}]' > "$T/runs"
 alarm
 expect_status 0
@@ -75,12 +75,12 @@ expect_result false
 
 for words in "pr view 7 --json headRefOid" "api repos/{owner}/{repo}/actions/workflows/ci.yml/runs"; do
   scenario "stops with a message, and answers nothing, when this fails: gh $words"
-  checks_failed; not_settled
+  checks_failed; not_installed
   GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp "$scripts/collect-failures.sh" "$T/failed.txt" 7 >/dev/null 2>&1
   echo "$words" > "$T/fail"
   run env GH_TOKEN=workflow-token "$scripts/false-alarm.sh" 7 "$T/failed.txt"
   expect_status 1
-  expect_output "so whether its checks have been run again is not known"
+  expect_output "so whether its checks have been rerun is not known"
   expect_no_output true
   expect_no_output false
 done

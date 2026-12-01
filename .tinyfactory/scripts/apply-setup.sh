@@ -9,12 +9,12 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 dir=".claude/skills/bootstrap/scripts"
 
 repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
-# On its own line, so a failed listing stops the script (decisions H7). The files endpoint, because GitHub refuses `gh pr diff` for a very large diff.
+# On its own line, so a failed listing stops the script (decisions H7). The files endpoint, because GitHub rejects `gh pr diff` for a very large diff.
 files=$(gh api "repos/$repo/pulls/$pr/files" --paginate --jq '.[].filename')
 changed=$(grep -E "^$dir/[^/]+\.sh$" <<<"$files" || true)
 [ -n "$changed" ] || { echo "pull request #$pr changed no setup script; nothing to apply"; exit 0; }
 
-# ship.sh passes the commit when it found the merge on main itself.
+# merge-group.sh passes the commit when it found the merge on main itself.
 commit="${2:-}"
 [ -n "$commit" ] || commit=$(gh pr view "$pr" --json mergeCommit --jq '.mergeCommit.oid // ""')
 [ -n "$commit" ] || { echo "pull request #$pr is not merged; nothing to apply"; exit 1; }
@@ -79,7 +79,7 @@ issue=""
 [ "$waiting" -eq 0 ] || issue=$("$script_dir/linked-issue.sh" "$pr")
 # The first line says what a person must do.
 if [ "$waiting" -eq 1 ]; then
-  printf 'Run by hand, with your own logins, each setup script below that failed or was not run: the factory does not run it again.\n\n' | cat - "$body" > "$body.todo"
+  printf 'Run by hand, with your own logins, each setup script below that failed or was not run: the factory does not rerun it.\n\n' | cat - "$body" > "$body.todo"
   mv "$body.todo" "$body"
 fi
 # A failure is told to the ticket, and fails this script (decisions U9).

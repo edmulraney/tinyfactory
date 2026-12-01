@@ -159,7 +159,7 @@ expect_written "test=false"
 [[ "$(jq -r .not_tested "$T/result.json")" == *"holds a workflow change that was not installed five minutes after it merged"* ]] \
   || fail "expected the result to say why the group was not tested, got: $(cat "$T/result.json")"
 
-scenario "fails and begins no group when main cannot be read again while it waits for an install: the merge job starts the run again"
+scenario "fails and begins no group when main cannot be read again while it waits for an install: the merge job starts the rerun"
 github
 (cd "$T/scratch" && git fetch --quiet origin main && git checkout --quiet --detach origin/main && echo "name: ci, changed" > .tinyfactory/workflows/ci.yml \
   && git commit --quiet -am "feat: change ci (#6)" && git push --quiet origin HEAD:main)

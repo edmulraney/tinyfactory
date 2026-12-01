@@ -6,9 +6,9 @@
 #        The folder holds the earlier lessons, each as retro.yml saved it. The execution file is the one the retro's
 #        session left, or with `--rewritten` the one the session asked to rewrite its proposal left; either may be missing.
 #        Prints the sentence for the run's ticket, or nothing for a lesson below the bar.
-#        A proposal `check-ticket.sh` refuses is not filed: the step's outputs `rewrite=true`, `session` and `prompt`
-#        have retro.yml ask the session to rewrite it. With `--rewritten`, or with no session to ask, a refused
-#        proposal is filed with `needs-human` and what was refused, and no build is started.
+#        A proposal `check-ticket.sh` rejects is not filed: the step's outputs `rewrite=true`, `session` and `prompt`
+#        have retro.yml ask the session to rewrite it. With `--rewritten`, or with no session to ask, a rejected
+#        proposal is filed with `needs-human` and what was rejected, and no build is started.
 #        A filed proposal whose lesson counts minutes of cost and cites an earlier lesson, one the folder holds from
 #        another pull request, ticket and run, is labelled `ready` and its build started; one that cites neither, or
 #        whose build cannot be started, waits for a person.
@@ -81,12 +81,12 @@ while IFS= read -r name; do
 done <<<"$cited"
 [ "$seen_before" = true ] || accepted=false
 
-# Only an empty title is replaced, so no finding is lost; GitHub refuses one over 256 characters.
+# Only an empty title is replaced, so no finding is lost; GitHub rejects one over 256 characters.
 title=$(jq -r '.lesson.title // "" | split("\n")[0] // "" | gsub("^\\s+|\\s+$"; "")' "$lesson" | cut -c1-256)
 [ -n "$title" ] || title=$(jq -r '.lesson.summary | split("\n")[0]' "$lesson" | cut -c1-60)
-# A proposal the template refuses would have its build refused, so it is checked as the gate checks it (#394).
+# A proposal the template rejects would have its build rejected, so it is checked as the gate checks it (#394).
 printf '%s\n' "$body" > "$work/body.md"
-refused=""
+rejected=""
 check=0
 problems=$("$script_dir/check-ticket.sh" --draft factory "$title" "$work/body.md") || check=$?
 if [ "$check" -eq 1 ] && [ -n "$problems" ]; then
@@ -103,32 +103,32 @@ if [ "$check" -eq 1 ] && [ -n "$problems" ]; then
     {
       echo "rewrite=true"
       echo "session=$session"
-      echo "prompt=The proposal your lesson files was refused, because it must follow the ticket template: $(tr '\n' ' ' <<<"$problems")The ticket's title is \`title\`. \"## Change\" holds \`change.target\`, \`change.kind\`, \`change.proposal\` and \`change.removes\`. Give the lesson again with those fields rewritten to pass, and nothing else changed."
+      echo "prompt=The proposal your lesson files was rejected, because it must follow the ticket template: $(tr '\n' ' ' <<<"$problems")The ticket's title is \`title\`. \"## Change\" holds \`change.target\`, \`change.kind\`, \`change.proposal\` and \`change.removes\`. Give the lesson again with those fields rewritten to pass, and nothing else changed."
     } >> "${GITHUB_OUTPUT:-/dev/null}"
-    echo "the ticket template refuses the proposal, so its session is asked to rewrite it, and nothing is filed yet:" >&2
+    echo "the ticket template rejects the proposal, so its session is asked to rewrite it, and nothing is filed yet:" >&2
     echo "$problems" >&2
     exit 0
   fi
   accepted=false
   if [ "$rewritten" = true ]; then asked="was asked once to rewrite it"; else asked="could not be asked to rewrite it"; fi
-  refused="Edit this proposal to put right what is listed below, then add the \`ready\` label, or close it: nothing is built until then.
+  rejected="Edit this proposal to put right what is listed below, then add the \`ready\` label, or close it: nothing is built until then.
 
-The ticket template refuses it, and the retro's session $asked:
+The ticket template rejects it, and the retro's session $asked:
 
 $problems"
 elif [ "$check" -ne 0 ]; then
   die "The proposal of the lesson in $saved could not be checked against the ticket template, so nothing is filed. The lesson is saved."
 fi
 
-# `retro` stays for good. GitHub refuses the labels until setup has made them.
+# `retro` stays for good. GitHub rejects the labels until setup has made them.
 labels=(--label factory --label proposal --label retro)
 # A ticket flagged for a person says first what they must do, and no build of it is started here.
 flagged="Add the \`ready\` label to have this proposal built, or close it: nothing is built until then.
 
 $body"
-if [ -n "$refused" ]; then
+if [ -n "$rejected" ]; then
   labels+=(--label needs-human)
-  body="$refused
+  body="$rejected
 
 $body"
   flagged="$body"
@@ -143,18 +143,18 @@ if [ "$accepted" = true ] && [[ "$number" =~ ^[0-9]+$ ]]; then
   if ! gh issue edit "$number" --add-label ready >/dev/null; then
     echo "Issue #$number, a proposal for a repeated fault, could not be labelled ready: it waits for a person to add the label." >&2
   elif gh workflow run implement.yml -f issue="$number" >/dev/null; then
-    gh issue comment "$number" --body "Started without asking: this proposal cites an earlier lesson and a cost in minutes, and the owner's rule accepts and starts a proposal for a fault that has happened before and cost time. Its build starts once a place is free." >/dev/null \
+    gh issue comment "$number" --body "Started without asking: this proposal cites an earlier lesson and a cost in minutes, and the owner's rule accepts and starts a proposal for a fault that has happened before and cost time. Its build starts once a slot is free." >/dev/null \
       || echo "The build of issue #$number was started, and the issue could not be told which rule started it." >&2
     echo "It proposes a change to the factory, and started its build, as the owner's rule for a repeated fault allows: $url"
     exit 0
   elif gh issue edit "$number" --remove-label ready >/dev/null; then
     echo "The build of issue #$number, a proposal for a repeated fault, could not be started: it waits for a person to add the ready label." >&2
   else
-    echo "The build of issue #$number, a proposal for a repeated fault, could not be started, and the ready label could not be taken off it: its build starts when a place next frees." >&2
+    echo "The build of issue #$number, a proposal for a repeated fault, could not be started, and the ready label could not be taken off it: its build starts when a slot next frees." >&2
   fi
 fi
-if [ -n "$refused" ]; then
-  echo "It proposes a change to the factory, which the ticket template refuses and a person must edit before it is built: $url"
+if [ -n "$rejected" ]; then
+  echo "It proposes a change to the factory, which the ticket template rejects and a person must edit before it is built: $url"
 else
   echo "It proposes a change to the factory: $url"
 fi

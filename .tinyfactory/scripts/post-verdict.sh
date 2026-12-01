@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Posts a reviewer's verdict: a fail exits 1, so its job is red; an unfinished review asks for a person instead.
+# Posts a reviewer's verdict: a fail exits 1, so its job is red; an unfinished review flags for a person instead.
 # Usage: OUTPUT='<json>' [HEAD_SHA=<commit>] post-verdict.sh "<reviewer name>" <pr-number> [<execution-file>]
 #        The execution file is the last session's saved result, read for the verdict and the cause.
-#        Needs GH_TOKEN (pull-requests and issues: write; contents: write, to hold every agent when the usage limit ended the review).
+#        Needs GH_TOKEN (pull-requests and issues: write; contents: write, to stop every agent when the usage limit ended the review).
 set -euo pipefail
 
 reviewer="$1"; pr="$2"; file="${3:-}"
@@ -15,7 +15,7 @@ case "$reviewer" in
   Adam*) own=design ;;
   *)
     # Marked first, as below: a verdict nobody can judge starts no fix round.
-    echo "cut-short=true" >> "${GITHUB_OUTPUT:-/dev/null}"
+    echo "incomplete=true" >> "${GITHUB_OUTPUT:-/dev/null}"
     echo "post-verdict.sh: the reviewer is Ryan or Adam, and \"$reviewer\" is neither, so its kinds of finding are not known. Nothing was posted." >&2
     exit 1 ;;
 esac
@@ -36,7 +36,7 @@ case "$state" in
   pass|fail) verdict=$state ;;
   "unkind "*) unkind=${state#unkind } ;;
 esac
-# No verdict, or one refused for its kinds, has not failed the pull request.
+# No verdict, or one rejected for its kinds, has not failed the pull request.
 if [ -z "$verdict" ]; then
   # Checked before anything is written; not for a rejected verdict, whose reviewer ran so had its token.
   behind=""
@@ -49,15 +49,15 @@ if [ -z "$verdict" ]; then
     exit 1
   fi
   # Written first: if GitHub cannot be told, the job still fails, and still starts no fix round.
-  echo "cut-short=true" >> "${GITHUB_OUTPUT:-/dev/null}"
+  echo "incomplete=true" >> "${GITHUB_OUTPUT:-/dev/null}"
   if [ -n "$unkind" ]; then
-    message="Its verdict was refused, because each of its findings is \`$own\` or \`out-of-scope\`, and these are not: $unkind. It is not posted, so no fix round starts, and this pull request does not merge until it has been reviewed."
+    message="Its verdict was rejected, because each of its findings is \`$own\` or \`out-of-scope\`, and these are not: $unkind. It is not posted, so no fix round starts, and this pull request does not merge until it has been reviewed."
   else
     outcome=$("$script_dir/session-outcome.sh" "$file")
     cause=$(sed -n 's/^cause=//p' <<<"$outcome")
     # A review the usage limit ended waits for the reset and not for a person; held, the call exits 1.
     resets=$(sed -n 's/^resets=//p' <<<"$outcome")
-    if [ -n "$resets" ] && "$script_dir/usage-limit.sh" hold "$resets" >/dev/null; then
+    if [ -n "$resets" ] && "$script_dir/usage-limit.sh" set "$resets" >/dev/null; then
       "$script_dir/usage-limit.sh" wait "$pr" "${reviewer%% *}'s review" failed || exit 1
     fi
     message="The review ended without a verdict: $cause. Nothing is known to be wrong with this pull request, so no fix round starts, and it does not merge until it has been reviewed."

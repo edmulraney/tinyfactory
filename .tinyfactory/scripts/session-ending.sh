@@ -16,5 +16,5 @@ if [ -n "$file" ] && [ -f "$file" ]; then
       elif .subtype == "error_max_budget_usd" then "budget_exhausted"
       else .terminal_reason // "" end' "$file" 2>/dev/null) || reason=""
 fi
-# The word tells a session cut short from outside, worth retrying, from one that ended of its own.
+# The word tells an interrupted session from outside, worth retrying, from one that ended of its own.
 echo "${reason:-none}"

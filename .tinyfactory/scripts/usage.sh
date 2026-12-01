@@ -35,10 +35,10 @@ section='
     (["Week", "People active"] + $events + ["Tickets deployed"] | map("---") | row),
     ($lines | map(select(.event == ""))[] | .week as $week
      | ($lines | map(select(.week == $week and .event != "")) | map({key: .event, value: .}) | from_entries) as $of
-     | [$deployed[] | select(.weeks | index($week)) | "[#\(.number)](\($base)/issues/\(.number)) \(.title | cell)"] as $shipped
+     | [$deployed[] | select(.weeks | index($week)) | "[#\(.number)](\($base)/issues/\(.number)) \(.title | cell)"] as $deployed
      | [$week, (.people | tostring)]
        + ($events | map(($of[.] // {times: 0, people: 0}) | "\(.times | plural("time"; "times")) by \(.people | plural("person"; "people"))"))
-       + [if $shipped == [] then "None" else $shipped | join("; ") end]
+       + [if $deployed == [] then "None" else $deployed | join("; ") end]
      | row)'
 jq -rn --rawfile rows "$rows" --slurpfile tickets "$tickets" --arg heading "$heading" \
     --arg base "${GITHUB_SERVER_URL:-https://github.com}/$GITHUB_REPOSITORY" "$section" \

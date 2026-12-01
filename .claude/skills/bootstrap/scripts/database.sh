@@ -87,7 +87,7 @@ if [ -z "$(off "$connection")" ]; then
 else
   jq -n --argjson deployments "$branching" '{deployments: $deployments}' \
     | vc api "/v1/storage/stores/$store/connections/$(jq -r .id <<<"$connection")" -X PATCH --input - --raw >/dev/null 2>&1 \
-    || echo "Vercel refused to switch on a database branch per preview"
+    || echo "Vercel failed to switch on a database branch per preview"
   connection=$(connected)
   still=$(off "$connection")
   if [ -n "$still" ]; then

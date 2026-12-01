@@ -49,12 +49,12 @@ OUTPUT="" run "$scripts/retro-lesson.sh" "$T/session.json"
 expect_no_lesson
 
 scenario "a session out of turns has no lesson"
-# Not marked as an error, and holding a lesson, so that the subtype alone is what refuses it.
+# Not marked as an error, and holding a lesson, so that the subtype alone is what rejects it.
 session '{"type":"result","subtype":"error_max_turns","is_error":false,"terminal_reason":"max_turns","num_turns":40,"structured_output":{"summary":"half","cause":"outside"}}'
 OUTPUT="" run "$scripts/retro-lesson.sh" "$T/session.json"
 expect_no_lesson
 
-scenario "a session the model's API cut short has no lesson, whatever its result holds"
+scenario "a session the model's API interrupted has no lesson, whatever its result holds"
 session '{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":529,"structured_output":{"summary":"half","cause":"outside"}}'
 OUTPUT="" run "$scripts/retro-lesson.sh" "$T/session.json"
 expect_no_lesson

@@ -4,7 +4,7 @@
 
 purpose="$root/.claude/skills/bootstrap/scripts/purpose.sh"
 
-# A stand-in for Claude Code: it writes PURPOSE.md when $T/writes exists, runs the Stop hook from --settings as Claude
+# A stub for Claude Code: it writes PURPOSE.md when $T/writes exists, runs the Stop hook from --settings as Claude
 # Code does when an answer ends, and then records that the session stayed open, as one does until the owner leaves it.
 claude_session() {
   stub claude "$(cat <<'STUB'

@@ -4,7 +4,7 @@
 #        The comment is the one that started the run; with none, the label did.
 #        A `ready` label the owner added to the idea is their "go" to Peta's proposal, whatever started the run:
 #        it comes off the idea, and the file ends with it. On an idea with no proposal it accepts nothing, and
-#        the idea is told so.
+#        the idea is notified.
 #        The file holds the usage section of the weekly page too, when the page has one.
 #        Writes start=true or start=false to GITHUB_OUTPUT. Needs GH_TOKEN (issues and contents: write) and GITHUB_REPOSITORY.
 set -euo pipefail
@@ -14,8 +14,8 @@ issue="${1:?$usage}"; owner="${2:?$usage}"; file="${3:?$usage}"; comment="${4:-}
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 outputs="${GITHUB_OUTPUT:-/dev/null}"
 
-# refuse exits 0: the workflow runs no later step and ends green.
-refuse() { echo "start=false" >> "$outputs"; echo "not started: $1"; exit 0; }
+# skip exits 0: the workflow runs no later step and ends green.
+skip() { echo "start=false" >> "$outputs"; echo "not started: $1"; exit 0; }
 die() { echo "start=false" >> "$outputs"; echo "$1" >&2; exit 1; }
 
 # Each goes into a call or a filter, so anything that is not a number or a login fails here.
@@ -25,15 +25,15 @@ die() { echo "start=false" >> "$outputs"; echo "$1" >&2; exit 1; }
 
 idea=$(gh api "repos/{owner}/{repo}/issues/$issue") \
   || die "Could not read issue #$issue from GitHub, so whether it is an idea is not known."
-jq -e 'has("pull_request") | not' <<<"$idea" >/dev/null || refuse "#$issue is a pull request"
-[ "$(jq -r .state <<<"$idea")" = open ] || refuse "issue #$issue is closed"
-jq -e 'any(.labels[]; .name == "idea")' <<<"$idea" >/dev/null || refuse "issue #$issue is not labelled idea"
+jq -e 'has("pull_request") | not' <<<"$idea" >/dev/null || skip "#$issue is a pull request"
+[ "$(jq -r .state <<<"$idea")" = open ] || skip "issue #$issue is closed"
+jq -e 'any(.labels[]; .name == "idea")' <<<"$idea" >/dev/null || skip "issue #$issue is not labelled idea"
 
-# An idea is its author's to edit, so Peta reads one only a trusted account opened; refuse posts nothing on it.
+# An idea is its author's to edit, so Peta reads one only a trusted account opened; skip posts nothing on it.
 author=$(jq -r '.user.login // ""' <<<"$idea")
 trusted=0
 "$script_dir/trusted.sh" "$author" || trusted=$?
-[ "$trusted" -ne 1 ] || refuse "issue #$issue was opened by ${author:-an account GitHub no longer names}, and Peta runs only for an idea opened by an account that may write to this repository"
+[ "$trusted" -ne 1 ] || skip "issue #$issue was opened by ${author:-an account GitHub no longer names}, and Peta runs only for an idea opened by an account that may write to this repository"
 [ "$trusted" -eq 0 ] || die "Whether $author, who opened issue #$issue, may write to this repository is not known, so Peta did not run."
 
 # Peta acts on nobody's comment but the owner's, so nobody else can steer her, and on none that asks the mention agent.
@@ -42,9 +42,9 @@ if [ -n "$comment" ]; then
   started_by=$(gh api "repos/{owner}/{repo}/issues/comments/$comment") \
     || die "Could not read comment $comment from GitHub, so whether the owner wrote it is not known."
   author=$(jq -r .user.login <<<"$started_by")
-  [ "$author" = "$owner" ] || refuse "the comment is by $author, and only one by $owner, the repo's owner, starts Peta"
+  [ "$author" = "$owner" ] || skip "the comment is by $author, and only one by $owner, the repo's owner, starts Peta"
   jq -e '(.body // "") | ascii_downcase | contains("@claude") | not' <<<"$started_by" >/dev/null \
-    || refuse "the comment holds @claude, which the mention agent answers"
+    || skip "the comment holds @claude, which the mention agent answers"
 fi
 
 # The owner's "go" is the label the idea carries, by the event that last added it, whatever started the run.
@@ -56,15 +56,15 @@ if jq -e 'any(.labels[]; .name == "ready")' <<<"$idea" >/dev/null; then
   added_by=$(tail -n 1 <<<"$added_by")
   [ "$added_by" != "$owner" ] || go=true
   [ "$go" = true ] || [ "$label" != ready ] \
-    || refuse "the ready label was added by ${added_by:-nobody GitHub names}, and only $owner, the repo's owner, starts Peta with it"
+    || skip "the ready label was added by ${added_by:-nobody GitHub names}, and only $owner, the repo's owner, starts Peta with it"
 elif [ "$label" = ready ]; then
-  refuse "the ready label that started this run is no longer on issue #$issue"
+  skip "the ready label that started this run is no longer on issue #$issue"
 fi
 
-# Peta does not run while the Claude usage limit holds every agent: usage-limit.sh reruns this run.
+# Peta does not run while the Claude usage limit is reached: usage-limit.sh reruns this run.
 limit=$("$script_dir/usage-limit.sh" wait "$issue" "Peta's run on this idea") \
-  || die "Whether the Claude usage limit holds every agent is not known, so Peta did not run for issue #$issue."
-[ -z "$limit" ] || refuse "$limit"
+  || die "Whether the Claude usage limit is reached is not known, so Peta did not run for issue #$issue."
+[ -z "$limit" ] || skip "$limit"
 
 # Her own comments, and each `Filed #<n>` file-slice.sh writes in her session, are the Claude app's.
 # Anyone else's is left out, so she cannot act on it, as is the owner's that holds @claude: both agents once ran for
@@ -83,8 +83,8 @@ if [ "$go" = true ]; then
 
 The label accepted nothing, because this idea holds no proposal yet. It was taken off." >/dev/null \
       && gh issue edit "$issue" --remove-label ready >/dev/null \
-      || die "The ready label on issue #$issue accepts nothing, because the idea holds no proposal yet, but the idea could not be told so and the label taken off."
-    [ "$label" != ready ] || refuse "issue #$issue holds no proposal of Peta's for the ready label to accept: it was told so"
+      || die "The ready label on issue #$issue accepts nothing, because the idea holds no proposal yet, but the idea could not be notified and the label taken off."
+    [ "$label" != ready ] || skip "issue #$issue holds no proposal of Peta's for the ready label to accept: it was notified"
     go=false
   else
     # The label is the owner's word once, so it comes off and a later proposal can be given it again.

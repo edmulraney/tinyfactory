@@ -6,7 +6,7 @@
 a_branch() {
   git init -q -b main .
   mkdir -p docs
-  echo "echo hi" > ship.sh
+  echo "echo hi" > merge-group.sh
   echo "# Guide" > docs/guide.md
   git add . && git commit -q -m "start"
   git checkout -q -b feature
@@ -31,15 +31,15 @@ expect_result "reviews=false"
 expect_output "changes Markdown files alone, so Adam reviews it and Ryan does not."
 
 scenario "Ryan reviews when one file of code changes beside Markdown files"
-a_branch README.md ship.sh docs/guide.md
+a_branch README.md merge-group.sh docs/guide.md
 decide
 expect_status 0
 expect_result "reviews=true"
-expect_output "changes more than Markdown files (ship.sh), so Ryan reviews it."
+expect_output "changes more than Markdown files (merge-group.sh), so Ryan reviews it."
 
 scenario "Ryan reviews a script renamed to a Markdown file"
 a_branch
-git checkout -q feature && git mv ship.sh ship.md && git commit -q -m "rename" && head=$(git rev-parse HEAD) && git checkout -q main
+git checkout -q feature && git mv merge-group.sh ship.md && git commit -q -m "rename" && head=$(git rev-parse HEAD) && git checkout -q main
 decide
 expect_result "reviews=true"
 
@@ -50,7 +50,7 @@ expect_result "reviews=true"
 
 scenario "Ryan reviews what main changed after the branch left it, by the branch's own change alone"
 a_branch docs/guide.md
-echo "changed" >> ship.sh && git commit -q -am "main moves on"
+echo "changed" >> merge-group.sh && git commit -q -am "main moves on"
 decide
 expect_result "reviews=false"
 

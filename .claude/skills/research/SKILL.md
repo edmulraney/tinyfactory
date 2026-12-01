@@ -29,7 +29,7 @@ Public posts are written by real people who did not agree to be studied.
 
 1. **Read the ticket:** `.tinyfactory/scripts/thread.sh <n>`. "Output" names the files to write and "Checks" defines done.
 2. **Stop if it cannot be done as written:** the sources need a login, or the output would break a rule above. Comment on the issue with the specific problem, run `gh issue edit <n> --add-label needs-human --remove-label in-progress`, and stop.
-3. **Branch** from `main`: `docs/<n>-<slug>`, the slug two to five words naming what will be known (`runner-profiles`). Then show the ticket as in progress on the board: `git commit --allow-empty -m "chore: start work on #<n>"`, push the branch, and `gh pr create --draft --title "docs: <the ticket's title>" --body "Closes #<n>"`. No checks run on a draft. If the branch already has a draft pull request, from a build that was cut short, carry on in that one.
+3. **Branch** from `main`: `docs/<n>-<slug>`, the slug two to five words naming what will be known (`runner-profiles`). Then show the ticket as in progress on the board: `git commit --allow-empty -m "chore: start work on #<n>"`, push the branch, and `gh pr create --draft --title "docs: <the ticket's title>" --body "Closes #<n>"`. No checks run on a draft. If the branch already has a draft pull request, from a build that was interrupted, carry on in that one.
 4. **Search and read** what "What to read" names, until further pages repeat what you have.
 5. **Write the findings** to the files "Output" names, in `product/research/` unless it says otherwise, each with the lines "Checks" asks for. A research file holds 500 words at most, in this order: `## Findings`, a table of claim and source; `## Not answered`, what the sources do not answer; `## Sources`.
 6. **Sort each finding** as step 3 of the `intake` skill says, with your files as the research summary. Evidence you add to `product/signals.md` is marked synthetic. Synthetic evidence is enough to watch a problem and never enough to build on: no finding becomes a ticket.
@@ -44,7 +44,7 @@ Public posts are written by real people who did not agree to be studied.
    Differs from the ticket: the profiles rest on one forum, because the other asks for a login.
    ```
 
-   `gh pr edit <pr> --title "docs: <the ticket's title>" --body "<description>"`, then `.tinyfactory/scripts/check-pr-conventions.sh "<title>" "<branch>" <pr>` and fix what it reports, then, last, `.tinyfactory/scripts/hand-over.sh <pr>`, which pushes and marks the pull request ready; commit nothing after it. Marking it ready starts the checks and reviews, and the build is not finished until then.
+   `gh pr edit <pr> --title "docs: <the ticket's title>" --body "<description>"`, then `.tinyfactory/scripts/check-pr-conventions.sh "<title>" "<branch>" <pr>` and fix what it reports, then, last, `.tinyfactory/scripts/mark-ready.sh <pr>`, which pushes and marks the pull request ready; commit nothing after it. Marking it ready starts the checks and reviews, and the build is not finished until then.
 
 ## Fixing a pull request
 

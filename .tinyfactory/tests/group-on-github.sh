@@ -10,7 +10,7 @@
 #        .tinyfactory/list.md holds a table and an ordered list, and main's .gitattributes marks it `merge=list`.
 #        test_group <number>...           runs test-group.sh on those pull requests, in that order; $T/result.json holds what it found
 #        The checks pass unless $T/lint, which `pnpm lint` runs in the checkout, fails.
-#        queue_on_github "$@"             answers a gh stand-in's calls from merge-queue.sh: $T/open.json holds the open
+#        queue_on_github "$@"             answers a gh stub's calls from merge-queue.sh: $T/open.json holds the open
 #                                         pull requests and $T/comments-<n> the comments of one, the script's own among them
 
 github_repo() {

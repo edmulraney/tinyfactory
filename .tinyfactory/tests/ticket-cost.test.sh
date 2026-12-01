@@ -241,7 +241,7 @@ expect_output "Could not read .tinyfactory/budget.txt, so the budget of ticket #
 expect_no_output "Claude usage"
 
 for given in "not json" "" '{"pr":72}'; do
-  scenario "whether figures are over a budget is refused for figures that are not the script's own: ${given:-nothing}"
+  scenario "whether figures are over a budget is rejected for figures that are not the script's own: ${given:-nothing}"
   github
   over <<<"$given"
   expect_failure
@@ -260,7 +260,7 @@ for type in $(sed -n 's/^types=(\(.*\))$/\1/p' "$scripts/check-ticket.sh"); do
 done
 
 for given in "not json" "" '{"pr":72}'; do
-  scenario "the four lines are refused for figures that are not the script's own: ${given:-nothing}"
+  scenario "the four lines are rejected for figures that are not the script's own: ${given:-nothing}"
   github
   run "$scripts/ticket-cost.sh" --comment <<<"$given"
   expect_failure
@@ -299,7 +299,7 @@ cost --json 72 "$T/sessions"
 expect_status 0
 [ "$(jq -c '[.seconds, .split]' <<<"$out")" = '[null,null]' ] || fail "expected no time and no split"
 
-scenario "stops for a person: needs-human put on the ticket or the pull request while it was on neither"
+scenario "flags for a person: needs-human put on the ticket or the pull request while it was on neither"
 github; one_build
 # One stop flagged on both, taken off both; one on the ticket alone, before any pull request; one still on the pull request.
 labelled pr-events labeled needs-human 08:20
@@ -507,7 +507,7 @@ for words in "pr view 72 --json body" "api repos/{owner}/{repo}/git/trees/sessio
   nothing_left
 done
 
-scenario "with no sessions folder: a list of folders that GitHub cut short stops it, and is not read as a ticket with no session"
+scenario "with no sessions folder: a list of folders that GitHub interrupted stops it, and is not read as a ticket with no session"
 github; one_build
 : > "$T/truncated"
 cost 72
@@ -582,7 +582,7 @@ expect_output "Could not read the events of ticket #58"
 expect_no_output "| Ticket"
 
 for words in "" "--month" "--month 2026-13" "--month november" "seventy" "--json" "--json seventy" "--table 72"; do
-  scenario "refuses, with its usage and no call to GitHub: ticket-cost.sh $words"
+  scenario "rejects, with its usage and no call to GitHub: ticket-cost.sh $words"
   github
   # shellcheck disable=SC2086
   cost $words
@@ -611,7 +611,7 @@ expect_status 0
 [ "$out" = "1.79" ] || fail "expected 1.79, \$10.21 less \$6.82, \$1.20 and \$0.40, got: $out"
 nothing_left
 
-scenario "a budget already spent leaves one cent, as Claude Code refuses an amount of 0"
+scenario "a budget already spent leaves one cent, as Claude Code rejects an amount of 0"
 github; one_build
 a_session pr-72 fred-fix 802 2.10
 left pr 72
@@ -663,7 +663,7 @@ expect_failure
 expect_output "the budget of ticket #57 is not known"
 
 for words in "--left" "--left issue" "--left ticket 57" "--left pr seventy"; do
-  scenario "refuses, with its usage and no call to GitHub: ticket-cost.sh $words"
+  scenario "rejects, with its usage and no call to GitHub: ticket-cost.sh $words"
   github
   # shellcheck disable=SC2086
   cost $words

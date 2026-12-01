@@ -1,22 +1,22 @@
-# Runs refused jobs again, then starts the tickets that wait with `ready`, when a factory pull request closes unmerged.
+# Reruns blocked jobs, then starts the tickets that wait with `ready`, when a factory pull request closes unmerged.
 name: start-waiting
 
 on:
-  # `_target` runs main's copy of this file. ship.sh runs the script itself after a merge, whoever merged.
+  # `_target` runs main's copy of this file. merge-group.sh runs the script itself after a merge, whoever merged.
   pull_request_target:
     types: [closed]
 
 jobs:
   start:
-    # A person's pull request held no place.
+    # A person's pull request held no slot.
     if: github.event.pull_request.user.login == 'claude[bot]' && github.event.pull_request.merged == false
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       contents: read
       issues: write         # to see which tickets wait, and tell one that it waits for another
-      pull-requests: read   # to see which tickets are in flight
-      actions: write        # to start implement.yml, and to run a refused run again
+      pull-requests: read   # to see which tickets are in progress
+      actions: write        # to start implement.yml, and to rerun a blocked run
       checks: read          # to read why a job never started
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -30,13 +30,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           SENDER: ${{ github.event.sender.login }}
         run: .tinyfactory/scripts/trusted.sh "$SENDER"
-      - name: Run again the jobs GitHub refused to start for billing
+      - name: Rerun the jobs GitHub blocked for billing
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .tinyfactory/scripts/rerun-refused.sh
-      # A refused run that could not be read or run again holds back no waiting ticket.
+        run: .tinyfactory/scripts/rerun-billing-blocked.sh
+      # A blocked run that could not be read or rerun holds back no waiting ticket.
       # None is started in a run an account that is not trusted started.
-      - name: Start the tickets that wait for the place this pull request held
+      - name: Start the tickets that wait for the slot this pull request held
         if: steps.trusted.outcome != 'failure' && !cancelled()
         env:
           GH_TOKEN: ${{ github.token }}

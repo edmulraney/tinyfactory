@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for .tinyfactory/scripts/events.sh, on stand-in workflows and the scripts that start them.
+# Tests for .tinyfactory/scripts/events.sh, on stub workflows and the scripts that start them.
 . "$(dirname "$0")/helpers.sh"
 
 workflow() {

@@ -3,7 +3,7 @@
 . "$(dirname "$0")/helpers.sh"
 . "$(dirname "$0")/trusted-on-github.sh"
 
-# $T/fail lists the gh calls that fail, $T/after those that fail once the ticket has its place; $T/rival lists rivals.
+# $T/fail lists the gh calls that fail, $T/after those that fail once the ticket has its slot; $T/rival lists rivals.
 # $T/labels holds the ticket's labels, $T/ticket who opened it, and $T/writers the accounts that may write to the repo.
 # $T/events holds the repo's issue events, newest first.
 # $T/ready holds the open issues labelled ready, for start-waiting.sh: a lower number has carried ready longer.
@@ -51,13 +51,13 @@ pull() {
       labels: (if $label == "" then [] else [{name: $label}] end)}'
 }
 pulls_are() { printf '%s\n' "$@" | jq -cs . > "$T/pulls"; }
-limit_holds() { echo "$1" > "$T/usage-limit"; }
+limit_set() { echo "$1" > "$T/usage-limit"; }
 soon=$(( $(date +%s) + 3600 ))
 past=$(( $(date +%s) - 60 ))
 when=$(jq -rn --argjson at "$soon" '$at | strftime("%Y-%m-%d %H:%M UTC")')
 
-# took_places <number>...: the tickets labelled in-progress, the last to be labelled first, among other events.
-took_places() {
+# took_slots <number>...: the tickets labelled in-progress, the last to be labelled first, among other events.
+took_slots() {
   printf '%s\n' "$@" | jq -c '{event: "labeled", label: {name: "in-progress"}, issue: {number: .}},
     {event: "labeled", label: {name: "ready"}, issue: {number: .}}, {event: "closed", issue: {number: 99}}' | jq -cs . > "$T/events"
 }
@@ -69,10 +69,10 @@ start() {
 expect_written() {
   [ "$(cat "$T/outputs")" = "start=$1" ] || fail "expected it to write start=$1 and nothing else"
 }
-expect_place() {
+expect_slot() {
   jq -e --argjson n "$1" 'any(.[]; .number == $n)' "$T/issues" >/dev/null || fail "expected issue #$1 to be left in-progress"
 }
-expect_no_place() {
+expect_no_slot() {
   jq -e --argjson n "$1" 'all(.[]; .number != $n)' "$T/issues" >/dev/null || fail "expected issue #$1 not to be left in-progress"
 }
 expect_untouched() {
@@ -80,18 +80,18 @@ expect_untouched() {
   expect_no_call "gh issue comment"
 }
 
-scenario "starts a ticket when nothing is in flight: ready and needs-human come off, in-progress goes on"
+scenario "starts a ticket when nothing is in progress: ready and needs-human come off, in-progress goes on"
 github
 start
 expect_status 0
 expect_written true
 expect_call "gh issue edit 12 --remove-label ready --remove-label needs-human --add-label in-progress"
 expect_no_call "gh issue comment"
-# gh refuses a whole edit that names a label the repo does not have, so a ticket without proposal never names it.
+# gh rejects a whole edit that names a label the repo does not have, so a ticket without proposal never names it.
 expect_no_call "proposal"
-expect_place 12
+expect_slot 12
 
-scenario "a ticket another account opened takes no place and starts no session: it is told why, loses ready and is flagged for a person"
+scenario "a ticket another account opened takes no slot and starts no session: it is told why, loses ready and is flagged for a person"
 github
 opened_by stranger
 start
@@ -103,9 +103,9 @@ expect_call 'Not started: `stranger` opened this ticket and may not write to thi
 expect_call "gh issue edit 12 --remove-label ready --add-label needs-human"
 expect_no_call "in-progress"
 expect_no_call "workflow run"
-expect_no_place 12
+expect_no_slot 12
 
-scenario "a ticket another account opened is refused the same way when the waiting are started from it"
+scenario "a ticket another account opened is rejected the same way when the waiting are started from it"
 github
 opened_by stranger
 start 12 workflow_dispatch
@@ -115,7 +115,7 @@ expect_calls 1 "gh issue comment 12 --body File this ticket again"
 expect_call "gh issue edit 12 --remove-label ready --add-label needs-human"
 expect_no_call "in-progress"
 
-scenario "a ticket whose author GitHub no longer names is refused the same way"
+scenario "a ticket whose author GitHub no longer names is rejected the same way"
 github
 echo '{"user":null}' > "$T/ticket"
 start
@@ -134,10 +134,10 @@ for author in owner colleague 'claude[bot]' 'github-actions[bot]'; do
   expect_written true
   expect_call "gh issue edit 12 --remove-label ready --remove-label needs-human --add-label in-progress"
   expect_no_call "gh issue comment"
-  expect_place 12
+  expect_slot 12
 done
 
-scenario "a short form of a bot's login is not the bot: a ticket by an account named so is refused"
+scenario "a short form of a bot's login is not the bot: a ticket by an account named so is rejected"
 github
 opened_by github-actions
 start
@@ -172,7 +172,7 @@ echo "issue comment" > "$T/fail"
 start
 expect_status 1
 expect_written false
-expect_output "it could not be told so and flagged for a person"
+expect_output "it could not be notified and flagged for a person"
 expect_no_call "gh issue edit"
 github
 opened_by stranger
@@ -180,19 +180,19 @@ echo "issue edit" > "$T/fail"
 start
 expect_status 1
 expect_written false
-expect_output "it could not be told so and flagged for a person"
-expect_no_place 12
+expect_output "it could not be notified and flagged for a person"
+expect_no_slot 12
 
-scenario "an accepted proposal loses proposal as it takes its place, with ready and needs-human"
+scenario "an accepted proposal loses proposal as it takes its slot, with ready and needs-human"
 github
 proposal
 start
 expect_status 0
 expect_written true
 expect_call "gh issue edit 12 --remove-label ready --remove-label needs-human --remove-label proposal --add-label in-progress"
-expect_place 12
+expect_slot 12
 
-scenario "a proposal refused a place keeps proposal: a sixth waits with it"
+scenario "a proposal denied a slot keeps proposal: a sixth waits with it"
 github
 proposal
 in_progress 20 21 22 28 29
@@ -201,7 +201,7 @@ expect_status 0
 expect_written false
 expect_no_call "gh issue edit"
 
-scenario "a proposal already in flight keeps proposal: only ready comes off"
+scenario "a proposal already in progress keeps proposal: only ready comes off"
 github
 proposal
 pulls_are "$(pull 30 fix/12-this-ticket)"
@@ -214,35 +214,35 @@ expect_no_call "proposal"
 scenario "a proposal the usage limit holds keeps proposal"
 github
 proposal
-limit_holds "$soon"
+limit_set "$soon"
 start
 expect_status 0
 expect_written false
-expect_output "the Claude usage limit holds every agent until $when"
+expect_output "the Claude usage limit is reached until $when"
 expect_no_call "proposal"
 
-scenario "a proposal that steps back from the last place gets proposal back with ready"
+scenario "a proposal that steps back from the last slot gets proposal back with ready"
 github
 proposal
 in_progress 20 21 28 29
 echo 13 > "$T/rival"
-took_places 12 13
+took_slots 12 13
 start
 expect_status 0
 expect_written false
 expect_call "gh issue edit 12 --remove-label in-progress --add-label ready --add-label proposal"
-expect_no_place 12
+expect_no_slot 12
 
-scenario "a proposal whose place is given back gets proposal back: nobody has accepted it until ready is added again"
+scenario "a proposal whose slot is released gets proposal back: nobody has accepted it until ready is added again"
 github
 proposal
 echo "api repos/{owner}/{repo}/issues?state=open&labels=in-progress" > "$T/after"
 start
 expect_status 1
 expect_written false
-expect_output "Its place was given back"
+expect_output "Its slot was released"
 expect_call "gh issue edit 12 --remove-label in-progress --add-label proposal"
-expect_no_place 12
+expect_no_slot 12
 
 scenario "with three being built or checked a fourth starts"
 github
@@ -251,9 +251,9 @@ pulls_are "$(pull 30 feat/20-first-ticket)" "$(pull 31 fix/21-other-ticket)" "$(
 start
 expect_status 0
 expect_written true
-expect_output "started: issue #12 takes a place, with 4 other tickets in flight"
+expect_output "started: issue #12 takes a slot, with 4 other tickets in progress"
 expect_no_call "gh issue comment"
-expect_place 12
+expect_slot 12
 
 scenario "with four being built or checked a fifth starts"
 github
@@ -262,9 +262,9 @@ pulls_are "$(pull 30 feat/20-first-ticket)" "$(pull 31 fix/21-other-ticket)" "$(
 start
 expect_status 0
 expect_written true
-expect_output "started: issue #12 takes a place, with 5 other tickets in flight"
+expect_output "started: issue #12 takes a slot, with 5 other tickets in progress"
 expect_no_call "gh issue comment"
-expect_place 12
+expect_slot 12
 
 scenario "with five being built or checked a sixth waits: it keeps ready, and one comment says why and names the five"
 github
@@ -273,7 +273,7 @@ pulls_are "$(pull 30 feat/20-first-ticket)" "$(pull 31 fix/21-other-ticket)" "$(
 start
 expect_status 0
 expect_written false
-expect_output "not started: 5 tickets are being built or checked, so issue #12 waits with ready until a place frees"
+expect_output "not started: 5 tickets are being built or checked, so issue #12 waits with ready until a slot frees"
 [ "$(grep -c '^gh issue comment' "$T/calls")" -eq 1 ] || fail "expected one comment and no more"
 expect_call "gh issue comment 12 --body Waiting: 5 tickets are being built or checked, and that is the most the factory allows at once."
 expect_call "- #20 (pull request #30)"
@@ -282,17 +282,17 @@ expect_call "- #22 (being built)"
 expect_call "- #24 (being built)"
 expect_call "- #25 (being built)"
 expect_no_call "#23"
-expect_call "This ticket keeps the \`ready\` label, and its build starts when one of them has merged, been closed or been left for a person."
+expect_call "This ticket keeps the \`ready\` label, and its build starts when one of them has merged, been closed or been flagged for a person."
 expect_no_call "gh issue edit"
-expect_no_place 12
+expect_no_slot 12
 
-scenario "a waiting ticket started when a place freed, and finding none, waits on and is not told twice"
+scenario "a waiting ticket started when a slot freed, and finding none, waits on and is not notified twice"
 github
 in_progress 20 21 22 28 29
 start 12 workflow_dispatch
 expect_status 0
 expect_written false
-expect_output "issue #12 waits with ready until a place frees"
+expect_output "issue #12 waits with ready until a slot frees"
 expect_untouched
 
 scenario "a run whose ticket no longer carries ready starts nothing: another run started its build"
@@ -309,22 +309,22 @@ start
 expect_written false
 expect_untouched
 
-scenario "a ticket and its pull request are one in flight, so two tickets with a pull request each leave a place"
+scenario "a ticket and its pull request are one in progress, so two tickets with a pull request each leave a slot"
 github
 in_progress 20 21 28 29
 pulls_are "$(pull 30 feat/20-first-ticket)" "$(pull 31 fix/21-other-ticket)"
 start
 expect_written true
 
-scenario "two pull requests waiting for the owner hold no place a build needs: beside three tickets being built, a new ticket starts"
+scenario "two pull requests waiting for the owner hold no slot a build needs: beside three tickets being built, a new ticket starts"
 github
 in_progress 22 28 29
 pulls_are "$(pull 30 feat/20-a-ticket app/claude needs-human)" "$(pull 31 fix/21-b-ticket app/claude needs-human)"
 start
 expect_status 0
 expect_written true
-expect_output "started: issue #12 takes a place, with 5 other tickets in flight"
-expect_place 12
+expect_output "started: issue #12 takes a slot, with 5 other tickets in progress"
+expect_slot 12
 expect_no_call "gh issue comment"
 
 scenario "with five pull requests waiting for the owner nothing starts, and the comment says that is why"
@@ -335,16 +335,16 @@ pulls_are "$(pull 30 feat/20-a-ticket app/claude needs-human)" "$(pull 31 fix/21
 start
 expect_status 0
 expect_written false
-expect_output "not started: 5 pull requests wait for the owner, so issue #12 waits with ready until a place frees"
+expect_output "not started: 5 pull requests wait for the owner, so issue #12 waits with ready until a slot frees"
 [ "$(grep -c '^gh issue comment' "$T/calls")" -eq 1 ] || fail "expected one comment and no more"
 expect_call "gh issue comment 12 --body Waiting: 5 pull requests wait for the owner, and that is the most the factory allows at once."
 expect_call "- #20 (pull request #30, waiting for a person)"
 expect_call "- #24 (pull request #34, waiting for a person)"
 expect_call "This ticket keeps the \`ready\` label, and its build starts when the owner has merged or closed one of them."
 expect_no_call "gh issue edit"
-expect_no_place 12
+expect_no_slot 12
 
-scenario "four pull requests waiting for the owner and two tickets being built leave a place"
+scenario "four pull requests waiting for the owner and two tickets being built leave a slot"
 github
 in_progress 25 26
 pulls_are "$(pull 30 feat/20-a-ticket app/claude needs-human)" "$(pull 31 fix/21-b-ticket app/claude needs-human)" \
@@ -352,7 +352,7 @@ pulls_are "$(pull 30 feat/20-a-ticket app/claude needs-human)" "$(pull 31 fix/21
 start
 expect_written true
 
-scenario "a factory pull request that names no ticket takes one of the five places"
+scenario "a factory pull request that names no ticket takes one of the five slots"
 github
 in_progress 20 21 28 29
 pulls_are "$(pull 32 chore/no-ticket)"
@@ -361,33 +361,33 @@ expect_written false
 expect_call "- pull request #32, which names no ticket"
 expect_no_call "gh issue edit"
 
-scenario "a factory pull request that names no ticket and waits for the owner takes none of the five places"
+scenario "a factory pull request that names no ticket and waits for the owner takes none of the five slots"
 github
 in_progress 20 21 28 29
 pulls_are "$(pull 32 chore/no-ticket app/claude needs-human)"
 start
 expect_written true
 
-scenario "a person's pull requests take no place"
+scenario "a person's pull requests take no slot"
 github
 in_progress 20 21 28 29
 pulls_are "$(pull 40 feat/40-mine ada)" "$(pull 41 feat/41-mine ada)"
 start
 expect_written true
 
-scenario "a ticket already in-progress is refused and keeps its labels: only ready comes off"
+scenario "a ticket already in-progress is rejected and keeps its labels: only ready comes off"
 github
 in_progress 12
 start
 expect_status 0
 expect_written false
-expect_output "not started: issue #12 is already in flight: #12 (being built)"
+expect_output "not started: issue #12 is already in progress: #12 (being built)"
 [ "$(grep -c '^gh issue edit' "$T/calls")" -eq 1 ] || fail "expected one label change and no more"
 expect_call "gh issue edit 12 --remove-label ready"
 expect_no_call "needs-human"
-expect_place 12
+expect_slot 12
 
-scenario "with no pull request to show where it is, it is told how to free a place no build holds"
+scenario "with no pull request to show where it is, it is told how to free a slot no build holds"
 github
 in_progress 12
 start
@@ -400,11 +400,11 @@ in_progress 12
 pulls_are "$(pull 130 feat/12-a-ticket app/claude "" true)"
 start
 expect_written false
-expect_output "not started: issue #12 is already in flight: #12 (being built, in draft pull request #130)"
+expect_output "not started: issue #12 is already in progress: #12 (being built, in draft pull request #130)"
 expect_call "gh issue comment 12 --body Not started again: this ticket is labelled \`in-progress\`"
-expect_place 12
+expect_slot 12
 
-scenario "a ticket whose build was cut short, leaving only a draft, is built again"
+scenario "a ticket whose build was interrupted, leaving only a draft, is built again"
 github
 pulls_are "$(pull 130 feat/12-a-ticket app/claude needs-human true)"
 start
@@ -412,18 +412,18 @@ expect_status 0
 expect_written true
 expect_call "gh issue edit 12 --remove-label ready --remove-label needs-human --add-label in-progress"
 expect_no_call "gh issue comment"
-expect_place 12
+expect_slot 12
 
-scenario "another ticket's unfinished draft still takes a place"
+scenario "another ticket's unfinished draft still takes a slot"
 github
 in_progress 20 21 28 29
 pulls_are "$(pull 131 feat/22-other-ticket app/claude needs-human true)"
 start
 expect_written false
 expect_call "- #22 (draft pull request #131, left unfinished)"
-expect_no_place 12
+expect_no_slot 12
 
-scenario "another ticket's draft, cut short and waiting with ready, takes no place: beside four being built the build starts"
+scenario "another ticket's draft, interrupted and waiting with ready, takes no slot: beside four being built the build starts"
 github
 in_progress 20 21 28 29
 pulls_are "$(pull 131 feat/22-other-ticket app/claude "" true)"
@@ -431,128 +431,128 @@ wait_with_ready 12 22
 start 12 workflow_dispatch
 expect_status 0
 expect_written true
-expect_place 12
+expect_slot 12
 
-scenario "stops, with ready left on, when a ticket in-progress cannot be told why it was refused"
+scenario "stops, with ready left on, when a ticket in-progress cannot be told why it was rejected"
 github
 in_progress 12
 echo "issue comment" > "$T/fail"
 start
 expect_status 1
 expect_written false
-expect_output "already in flight and was not started again, but it could not be told so"
+expect_output "already in progress and was not started again, but it could not be notified"
 expect_no_call "gh issue edit"
 
-scenario "a ticket whose pull request is open is refused the same way, in-progress or not"
+scenario "a ticket whose pull request is open is rejected the same way, in-progress or not"
 github
 pulls_are "$(pull 31 fix/12-a-ticket app/claude needs-human)"
 start
 expect_written false
-expect_output "issue #12 is already in flight: #12 (pull request #31, waiting for a person)"
+expect_output "issue #12 is already in progress: #12 (pull request #31, waiting for a person)"
 [ "$(grep -c '^gh issue edit' "$T/calls")" -eq 1 ] || fail "expected one label change and no more"
 expect_call "gh issue edit 12 --remove-label ready"
 expect_no_call "gh issue comment"
 
-scenario "a ticket already in flight is refused as that, not as a sixth, when the places are full"
+scenario "a ticket already in progress is rejected as that, not as a sixth, when the slots are full"
 github
 in_progress 12 20 21 28 29
 start
 expect_written false
 expect_no_call "tickets are being built"
 
-scenario "#12 is not #112 or #1: their being in flight does not refuse it"
+scenario "#12 is not #112 or #1: their being in progress does not reject it"
 github
 in_progress 112 1
 start
 expect_written true
 
-scenario "two tickets labelled at the same moment do not both take the last place: the later one steps back and waits"
+scenario "two tickets labelled at the same moment do not both take the last slot: the later one steps back and waits"
 github
 in_progress 20 21 28 29
 echo 13 > "$T/rival"
-took_places 12 13
+took_slots 12 13
 start
 expect_status 0
 expect_written false
 expect_call "gh issue edit 12 --remove-label in-progress --add-label ready"
 expect_call "gh issue comment 12 --body Waiting: 5 tickets are being built or checked, and that is the most the factory allows at once."
 expect_call "- #13 (being built)"
-expect_call "Another ticket asked for the last place at the same moment as this one, and took it."
-expect_no_place 12
+expect_call "Another ticket asked for the last slot at the same moment as this one, and took it."
+expect_no_slot 12
 
-scenario "the earlier of the two keeps the last place: they do not both step back"
+scenario "the earlier of the two keeps the last slot: they do not both step back"
 github
 in_progress 20 21 28 29
 echo 13 > "$T/rival"
-took_places 13 12
+took_slots 13 12
 start
 expect_status 0
 expect_written true
 expect_no_call "gh issue comment"
 expect_no_call "--remove-label in-progress"
-expect_place 12
+expect_slot 12
 
-scenario "of those labelled together the one that takes the fifth place keeps it and the next waits"
+scenario "of those labelled together the one that takes the fifth slot keeps it and the next waits"
 github
 in_progress 10 11 28 29
 echo 13 > "$T/rival"
-took_places 14 13 12 11 10
+took_slots 14 13 12 11 10
 start
 expect_written true
 github
 in_progress 10 11 9 28 29
 echo 13 > "$T/rival"
-took_places 14 13 12 9 11 10
+took_slots 14 13 12 9 11 10
 start
 expect_written false
-expect_no_place 12
+expect_no_slot 12
 
-scenario "a later ticket whose build was cut short at a draft held no place before either: the earlier one keeps the last place"
+scenario "a later ticket whose build was interrupted at a draft held no slot before either: the earlier one keeps the last slot"
 github
 in_progress 20 28 29
 pulls_are "$(pull 131 feat/13-other-ticket app/claude "" true)"
 wait_with_ready 12 13
 echo "13 21" > "$T/rival"
-took_places 13 12 21
+took_slots 13 12 21
 start
 expect_status 0
 expect_written true
 expect_no_call "gh issue comment"
-expect_place 12
+expect_slot 12
 
-scenario "an earlier ticket being built in its draft keeps its place: the later one steps back"
+scenario "an earlier ticket being built in its draft keeps its slot: the later one steps back"
 github
 in_progress 20 28 29
 pulls_are "$(pull 131 feat/13-other-ticket app/claude "" true)"
 wait_with_ready 12 13
 echo "13 21" > "$T/rival"
-took_places 12 13 21
+took_slots 12 13 21
 start
 expect_written false
 expect_call "- #13 (being built, in draft pull request #131)"
-expect_no_place 12
+expect_no_slot 12
 
 scenario "steps back when the list of events does not hold its own label: it cannot show it was first"
 github
 in_progress 20 21 28 29
 echo 13 > "$T/rival"
-took_places 13
+took_slots 13
 start
 expect_written false
-expect_no_place 12
+expect_no_slot 12
 
-scenario "a waiting ticket that loses the last place at the same moment waits on with ready, and is not told twice"
+scenario "a waiting ticket that loses the last slot at the same moment waits on with ready, and is not notified twice"
 github
 in_progress 20 21 28 29
 echo 13 > "$T/rival"
-took_places 12 13
+took_slots 12 13
 start 12 workflow_dispatch
 expect_status 0
 expect_written false
 expect_call "gh issue edit 12 --remove-label in-progress --add-label ready"
 expect_no_call "gh issue comment"
 
-scenario "gives its place back when which ticket was first cannot be read"
+scenario "releases its slot when which ticket was first cannot be read"
 github
 in_progress 20 21 28 29
 echo 13 > "$T/rival"
@@ -560,41 +560,41 @@ echo "api repos/{owner}/{repo}/issues/events" > "$T/fail"
 start
 expect_status 1
 expect_written false
-expect_output "which took it first could not be read from GitHub. Its place was given back"
-expect_no_place 12
+expect_output "which took it first could not be read from GitHub. Its slot was released"
+expect_no_slot 12
 
 scenario "says so when the labels of a ticket that stepped back cannot be put back"
 github
 in_progress 20 21 28 29
 echo 13 > "$T/rival"
-took_places 12 13
+took_slots 12 13
 echo "issue edit" > "$T/after"
 start
 expect_status 1
 expect_written false
-expect_output "it holds a place with no build until in-progress is removed by hand"
+expect_output "it holds a slot with no build until in-progress is removed by hand"
 
 scenario "stops when a ticket that stepped back cannot be told it waits"
 github
 in_progress 20 21 28 29
 echo 13 > "$T/rival"
-took_places 12 13
+took_slots 12 13
 echo "issue comment" > "$T/after"
 start
 expect_status 1
 expect_written false
-expect_output "Its place was given back, and it is started when a place frees"
-expect_no_place 12
+expect_output "Its slot was released, and it is started when a slot frees"
+expect_no_slot 12
 
-scenario "two tickets labelled at the same moment both start when there is a place for each"
+scenario "two tickets labelled at the same moment both start when there is a slot for each"
 github
 in_progress 20 28 29
 echo 13 > "$T/rival"
 start
 expect_written true
-expect_place 12
+expect_slot 12
 
-scenario "labelled while another waits beside one free place, it waits with a comment and the waiting ticket is started"
+scenario "labelled while another waits beside one free slot, it waits with a comment and the waiting ticket is started"
 github
 in_progress 20 21 28 29
 wait_with_ready 12 5
@@ -603,10 +603,10 @@ expect_status 0
 expect_written false
 expect_call "gh workflow run implement.yml -f issue=5"
 [ "$(grep -c '^gh issue comment' "$T/calls")" -eq 1 ] || fail "expected one comment and no more"
-expect_call "gh issue comment 12 --body Waiting: a place was free, and it went to a ticket ahead of this one in the queue. This ticket keeps the \`ready\` label, and its build starts when a place frees."
-expect_output "not started: the free place went to a ticket ahead of it in the queue, so issue #12 waits with ready until a place frees"
+expect_call "gh issue comment 12 --body Waiting: a slot was free, and it went to a ticket ahead of this one in the queue. This ticket keeps the \`ready\` label, and its build starts when a slot frees."
+expect_output "not started: the free slot went to a ticket ahead of it in the queue, so issue #12 waits with ready until a slot frees"
 expect_no_call "gh issue edit"
-expect_no_place 12
+expect_no_slot 12
 
 scenario "a ticket whose body says After #20 while #20 is open is not started: start-waiting.sh tells it, and it keeps ready"
 github
@@ -620,9 +620,9 @@ expect_output "not started: issue #12 comes after a ticket that is still open, s
 [ "$(grep -c '^gh issue comment' "$T/calls")" -eq 1 ] || fail "expected the ticket to be told once"
 expect_call "gh issue comment 12 --body <!-- factory:after 20 -->"
 expect_no_call "gh issue edit"
-expect_no_place 12
+expect_no_slot 12
 
-scenario "with a place for each, the waiting ticket is started and the new one takes the other"
+scenario "with a slot for each, the waiting ticket is started and the new one takes the other"
 github
 in_progress 20 28 29
 wait_with_ready 12 5
@@ -632,9 +632,9 @@ expect_written true
 expect_call "gh workflow run implement.yml -f issue=5"
 expect_no_call "issue=12"
 expect_no_call "gh issue comment"
-expect_place 12
+expect_slot 12
 
-scenario "a ticket labelled before the others that carry ready takes the one place, and starts none of them"
+scenario "a ticket labelled before the others that carry ready takes the one slot, and starts none of them"
 github
 in_progress 20 21 28 29
 wait_with_ready 30 12 31
@@ -642,9 +642,9 @@ start
 expect_status 0
 expect_written true
 expect_no_call "gh workflow run"
-expect_place 12
+expect_slot 12
 
-scenario "a ticket started when a place freed was given it in order already: the waiting are not read again"
+scenario "a ticket started when a slot freed was given it in order already: the waiting are not read again"
 github
 in_progress 20 21 28 29
 wait_with_ready 12 5
@@ -675,7 +675,7 @@ expect_output "start-waiting.sh could not settle its turn in the queue"
 expect_untouched
 expect_no_call "gh workflow run"
 
-scenario "takes the place itself when the build of the ticket ahead of it cannot be started"
+scenario "takes the slot itself when the build of the ticket ahead of it cannot be started"
 github
 in_progress 20 21 28 29
 wait_with_ready 12 5
@@ -685,7 +685,7 @@ expect_status 0
 expect_written true
 expect_output "the build of these waiting tickets could not be started: #5"
 expect_no_call "gh issue comment"
-expect_place 12
+expect_slot 12
 
 scenario "stops, with ready left on, when a ticket that gave way cannot be told it waits"
 github
@@ -695,39 +695,39 @@ echo "issue comment" > "$T/fail"
 start
 expect_status 1
 expect_written false
-expect_output "the free place went to a ticket ahead of it in the queue, but it could not be told so. It keeps the ready label"
+expect_output "the free slot went to a ticket ahead of it in the queue, but it could not be notified. It keeps the ready label"
 expect_no_call "gh issue edit"
 
-scenario "while the usage limit holds every agent a build is refused with the reset time, and the ticket keeps ready"
+scenario "while the usage limit is reached a build is rejected with the reset time, and the ticket keeps ready"
 github
-limit_holds "$soon"
+limit_set "$soon"
 start
 expect_status 0
 expect_written false
-expect_output "not started: the Claude usage limit holds every agent until $when, so issue #12 waits with ready"
+expect_output "not started: the Claude usage limit is reached until $when, so issue #12 waits with ready"
 expect_call "gh issue comment 12 --body Waiting: the Claude usage limit covers the whole account, and no agent starts until it resets on $when. This ticket keeps the \`ready\` label, and its build starts after that. If the limit was lifted sooner, start everything that waits at once on the [\`resume\` workflow's page](https://github.com/owner/myapp/actions/workflows/resume.yml), where \"Run workflow\" starts it."
 expect_no_call "gh issue edit"
 expect_no_call "gh workflow run implement.yml"
-expect_no_place 12
+expect_no_slot 12
 
-scenario "a ticket the waiting were started from is refused the same way, and is not told again"
+scenario "a ticket the waiting were started from is rejected the same way, and is not notified again"
 github
-limit_holds "$soon"
+limit_set "$soon"
 start 12 workflow_dispatch
 expect_status 0
 expect_written false
-expect_output "the Claude usage limit holds every agent until $when"
+expect_output "the Claude usage limit is reached until $when"
 expect_untouched
 
 scenario "the same ticket is started once the reset time has passed"
 github
-limit_holds "$past"
+limit_set "$past"
 start
 expect_status 0
 expect_written true
 expect_call "gh issue edit 12 --remove-label ready --remove-label needs-human --add-label in-progress"
 expect_no_call "gh issue comment"
-expect_place 12
+expect_slot 12
 
 scenario "a ticket flagged for a person is started when no limit holds"
 github
@@ -742,17 +742,17 @@ echo "api repos/{owner}/{repo}/contents/usage-limit" > "$T/fail"
 start
 expect_status 1
 expect_written false
-expect_output "Issue #12 was not started: whether the Claude usage limit holds every agent could not be read from GitHub. It keeps the ready label"
+expect_output "Issue #12 was not started: whether the Claude usage limit is reached could not be read from GitHub. It keeps the ready label"
 expect_untouched
 
-scenario "stops, with ready left on, when a ticket the limit holds cannot be told so"
+scenario "stops, with ready left on, when a ticket the limit holds cannot be notified"
 github
-limit_holds "$soon"
+limit_set "$soon"
 echo "issue comment" > "$T/fail"
 start
 expect_status 1
 expect_written false
-expect_output "because the Claude usage limit holds every agent until $when, but it could not be told so. It keeps the ready label"
+expect_output "because the Claude usage limit is reached until $when, but it could not be notified. It keeps the ready label"
 expect_no_call "gh issue edit"
 
 scenario "stops, with ready left on, when the ticket's labels cannot be read"
@@ -771,10 +771,10 @@ echo "api repos/{owner}/{repo}/issues?state=open&labels=in-progress" > "$T/fail"
 start
 expect_status 1
 expect_written false
-expect_output "Issue #12 was not started: what is in flight could not be read from GitHub"
+expect_output "Issue #12 was not started: what is in progress could not be read from GitHub"
 expect_untouched
 
-scenario "the same when only the pull requests cannot be read: two in flight is not known"
+scenario "the same when only the pull requests cannot be read: two in progress is not known"
 github
 in_progress 20
 echo "pr list" > "$T/fail"
@@ -790,37 +790,37 @@ start
 expect_status 1
 expect_written false
 expect_output "it could not be labelled in-progress"
-expect_no_place 12
+expect_no_slot 12
 
-scenario "gives its place back when the second look fails: no ticket is left in-progress with no build"
+scenario "releases its slot when the second look fails: no ticket is left in-progress with no build"
 github
 echo "api repos/{owner}/{repo}/issues?state=open&labels=in-progress" > "$T/after"
 start
 expect_status 1
 expect_written false
-expect_output "could not be read from GitHub a second time. Its place was given back"
+expect_output "could not be read from GitHub a second time. Its slot was released"
 expect_call "gh issue edit 12 --remove-label in-progress"
-expect_no_place 12
+expect_no_slot 12
 
-scenario "says so when the place cannot be given back"
+scenario "says so when the slot cannot be given back"
 github
 printf 'api repos/{owner}/{repo}/issues?state=open&labels=in-progress\nissue edit\n' > "$T/after"
 start
 expect_status 1
 expect_written false
-expect_output "it holds a place with no build until the label is removed by hand"
+expect_output "it holds a slot with no build until the label is removed by hand"
 
-scenario "stops, with ready left on, when a sixth ticket cannot be told that it waits"
+scenario "stops, with ready left on, when a sixth ticket cannot be notified that it waits"
 github
 in_progress 20 21 22 28 29
 echo "issue comment" > "$T/fail"
 start
 expect_status 1
 expect_written false
-expect_output "it could not be told so"
+expect_output "it could not be notified"
 expect_no_call "gh issue edit"
 
-scenario "stops when ready cannot be taken off a refused ticket"
+scenario "stops when ready cannot be taken off a rejected ticket"
 github
 in_progress 12
 echo "issue edit" > "$T/fail"
@@ -829,7 +829,7 @@ expect_status 1
 expect_written false
 expect_output "the ready label could not be taken off it"
 
-scenario "refuses anything that is not an issue number, and calls nothing"
+scenario "rejects anything that is not an issue number, and calls nothing"
 github
 start "12 --add-label deployed"
 expect_status 1
@@ -837,25 +837,25 @@ expect_written false
 expect_output "is not an issue number"
 expect_no_call "gh "
 
-# A change to either side must fail here: implement.yml skips a refused build's steps on what this script writes.
-scenario "implement.yml runs it first, and every step after it is skipped for a ticket refused a place"
+# A change to either side must fail here: implement.yml skips a rejected build's steps on what this script writes.
+scenario "implement.yml runs it first, and every step after it is skipped for a ticket denied a slot"
 workflow="$root/.tinyfactory/workflows/implement.yml"
 grep -qF 'run: .tinyfactory/scripts/start-build.sh "$ISSUE"' "$workflow" || fail "implement.yml does not run start-build.sh"
-# A step with no condition would run for a refused ticket, and one that fails would turn the run red.
+# A step with no condition would run for a rejected ticket, and one that fails would turn the run red.
 unguarded() {
-  awk -v needs="steps.place.outputs.start == 'true'" '
+  awk -v needs="steps.slot.outputs.start == 'true'" '
     function check() { if (after && step != "" && !guarded) print step }
     /^      - / { check(); if (placed) after = 1; step = $0; sub(/^      - (name: )?/, "", step); guarded = 0 }
-    /^        id: place$/ { placed = 1 }
+    /^        id: slot$/ { placed = 1 }
     /^        if: / && index($0, needs) { guarded = 1 }
-    # The run of a refused build is green, so a step for a failed or cancelled job does not run in it.
+    # The run of a rejected build is green, so a step for a failed or cancelled job does not run in it.
     /^        if: (cancelled\(\)$|steps\.trusted\.outcome != \047failure\047 && \(failure\(\) \|\| \(cancelled\(\) && )/ { guarded = 1 }
-    END { check(); if (!after) print "(no step follows the one with id: place)" }' "$1"
+    END { check(); if (!after) print "(no step follows the one with id: slot)" }' "$1"
 }
 unguarded_steps=$(unguarded "$workflow")
-[ -z "$unguarded_steps" ] || fail "implement.yml has steps that would run for a ticket refused a place: $unguarded_steps"
-grep -v "if: steps.place.outputs.start == 'true'$" "$workflow" > "$T/unguarded.yml"
+[ -z "$unguarded_steps" ] || fail "implement.yml has steps that would run for a ticket denied a slot: $unguarded_steps"
+grep -v "if: steps.slot.outputs.start == 'true'$" "$workflow" > "$T/unguarded.yml"
 [ "$(unguarded "$T/unguarded.yml" | head -n 1)" = "Validate the ticket against its template" ] \
-  || fail "a step after the place with no condition on it was not found"
+  || fail "a step after the slot with no condition on it was not found"
 [ "$(grep -n 'start-build.sh' "$workflow" | head -n 1 | cut -d: -f1)" -lt "$(grep -n 'check-ticket.sh' "$workflow" | head -n 1 | cut -d: -f1)" ] \
-  || fail "implement.yml validates the ticket before it has a place"
+  || fail "implement.yml validates the ticket before it has a slot"

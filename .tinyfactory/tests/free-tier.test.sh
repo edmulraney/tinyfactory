@@ -243,5 +243,5 @@ expect_output "| Sign | Which limit | What to buy |"
 printed=$(sort -u <<<"$out")
 lost=$(cat .tinyfactory/free-tier.md .tinyfactory/free-tier/*.md | sort -u | comm -23 - <(printf '%s\n' "$printed"))
 [ -z "$lost" ] || fail "a line of the log's files is not printed: ${lost:0:200}"
-[ -z "$(git ls-files .tinyfactory | xargs grep -l '^### 16\. Three tickets in flight at most' | grep -v '^\.tinyfactory/free-tier/entry-16\.md$')" ] \
+[ -z "$(git ls-files .tinyfactory | xargs grep -l '^### 16\. Three tickets in progress at most' | grep -v '^\.tinyfactory/free-tier/entry-16\.md$')" ] \
   || fail "a committed file other than entry-16.md holds entry 16, so the whole log is committed somewhere"

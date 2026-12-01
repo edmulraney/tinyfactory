@@ -30,14 +30,14 @@ expect_result "review=false"
 expect_output "Commit 2dc3c98 is the only one on its branch and changes no file"
 
 scenario "a review for a first commit that changes a file"
-branch 1 .tinyfactory/scripts/ship.sh
+branch 1 .tinyfactory/scripts/merge-group.sh
 decide
 expect_status 0
 expect_result "review=true"
 expect_output "Commit 2dc3c98 is not a build's empty first commit alone"
 
 scenario "a review for the start commit and the work pushed after it"
-branch 2 .tinyfactory/scripts/ship.sh
+branch 2 .tinyfactory/scripts/merge-group.sh
 decide
 expect_result "review=true"
 

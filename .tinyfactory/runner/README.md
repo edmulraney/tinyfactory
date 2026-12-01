@@ -6,7 +6,7 @@ Four jobs that run an agent (`implement`, `fix`, `retro`, `review`) run on GitHu
 
 - Docker running;
 - a `gh` login that administers the repository;
-- a private repository. In a public one a stranger's pull request could name the runner, so `pnpm runner` refuses it, the workflows do not read `AGENT_RUNNER` there, and `publicize-repo.sh` removes every runner first.
+- a private repository. In a public one a stranger's pull request could name the runner, so `pnpm runner` rejects it, the workflows do not read `AGENT_RUNNER` there, and `publicize-repo.sh` removes every runner first.
 
 ## What `pnpm runner` does
 
@@ -17,13 +17,13 @@ Four jobs that run an agent (`implement`, `fix`, `retro`, `review`) run on GitHu
 
 ## What a job can reach
 
-Each container holds none of the machine's files. It reaches the internet and neither the machine nor its network: its firewall (`firewall.sh`) refuses every private, multicast and broadcast address but its resolver's DNS port (decisions [A790a](../decisions/790.md)).
+Each container holds none of the machine's files. It reaches the internet and neither the machine nor its network: its firewall (`firewall.sh`) rejects every private, multicast and broadcast address but its resolver's DNS port (decisions [A790a](../decisions/790.md)).
 
 Where Docker cannot set a container's firewall, `pnpm runner` says so as it starts, and runs each container without the firewall. There an agent job steered by a web page or a package can reach each service the machine offers at `host.docker.internal` and each device on its network. Running `pnpm runner` there accepts that exposure.
 
 ## When the machine goes
 
-An agent job goes to the machine only while `AGENT_RUNNER_SEEN` is under 3 minutes old (decisions [A755a](../decisions/755.md)), or when GitHub refuses the job that reads it, as it does once the account's Actions minutes are spent (decisions [A789a](../decisions/789.md)). So when the machine sleeps, loses its network or dies, or Docker ends, the agent jobs started 3 minutes later run on GitHub's runner. Every agent job sent to the machine and not yet taken when it goes waits, unbilled, until it is back, or until GitHub cancels it after 24 hours. A job run again alone, as a review held by the Claude usage limit is, can wait the same way: it keeps the runner its run chose first.
+An agent job goes to the machine only while `AGENT_RUNNER_SEEN` is under 3 minutes old (decisions [A755a](../decisions/755.md)), or when GitHub rejects the job that reads it, as it does once the account's Actions minutes are spent (decisions [A789a](../decisions/789.md)). So when the machine sleeps, loses its network or dies, or Docker ends, the agent jobs started 3 minutes later run on GitHub's runner. Every agent job sent to the machine and not yet taken when it goes waits, unbilled, until it is back, or until GitHub cancels it after 24 hours. A job rerun alone, as a review held by the Claude usage limit is, can wait the same way: it keeps the runner its run chose first.
 
 ## Stopping `pnpm runner`
 

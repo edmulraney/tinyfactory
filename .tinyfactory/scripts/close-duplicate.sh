@@ -23,7 +23,7 @@ open=$(gh api "repos/{owner}/{repo}/issues?state=open&sort=created&direction=des
   || die "Whether another run filed the same ticket as #$filed could not be read from GitHub, so #$filed stays open."
 [ -n "$first" ] || exit 0
 
-# ready goes first: start-build.sh then refuses a build the other run started in the same second.
+# ready goes first: start-build.sh then rejects a build the other run started in the same second.
 gh issue edit "$filed" --remove-label ready >/dev/null \
   && gh issue close "$filed" --reason duplicate --comment "Nothing to do: two runs filed this ticket at once, and #$first, filed first, is the one that is built." >/dev/null \
   || die "Ticket #$filed is the same as #$first, filed first by another run, and could not be closed: close #$filed."

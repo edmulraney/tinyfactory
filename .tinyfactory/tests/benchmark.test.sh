@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Tests for benchmark.sh, on a repo of its own, an origin that holds its pull requests, and a stand-in for the model.
+# Tests for benchmark.sh, on a repo of its own, an origin that holds its pull requests, and a stub for the model.
 . "$(dirname "$0")/helpers.sh"
 . "$(dirname "$0")/sessions-remote.sh"
 
 # A repo whose origin holds `main` and pull request #7, one commit ahead of it, and a ci.yml with the reviewers' job.
-# The stand-in for claude answers one session for both from $T/both, Adam from $T/adam and Ryan from $T/ryan, and notes
+# The stub for claude answers one session for both from $T/both, Adam from $T/adam and Ryan from $T/ryan, and notes
 # the commit it was run in, the commits it can reach, the refs it holds and the system prompt it was given.
 repo() {
   git init -q -b main .
@@ -426,7 +426,7 @@ grep -qx '| #12 | A big problem | left out |' <<<"$out" || fail "expected the ca
 expect_output "0 of 1 known problems found by Ryan, \$0.50 in all."
 expect_no_output "Adam"
 
-scenario "one-session and one reviewer: refuses before any review"
+scenario "one-session and one reviewer: rejects before any review"
 repo
 for alone in adam ryan; do
   benchmark claude-fable-5-2 medium one-session "$alone"
@@ -961,9 +961,9 @@ record <<<"$(a_run 1)"
 expect_status 0
 [ "$(benchmarks)" = "$(recorded 1)" ] || fail "expected the line on a new sessions branch, found: $(pushed_files)"
 
-scenario "record: every push is refused: fails, saying the result is only in the run's summary"
+scenario "record: every push is rejected: fails, saying the result is only in the run's summary"
 sessions_remote sessions
-refuses_pushes
+rejects_pushes
 record <<<"$(a_run 1)"
 expect_failure
 expect_output "Benchmark run 1 could not be written to benchmark.jsonl on the sessions branch: its result is only in the run's summary."

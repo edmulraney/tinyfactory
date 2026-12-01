@@ -41,10 +41,10 @@ EOF
     esac'
 }
 apply() { run env GH_TOKEN=workflow-token "$@" "$scripts/apply-setup.sh" 7; }
-comment_says() {
+comment_has() {
   [[ "$(cat "$T/comment" 2>/dev/null)" == *"$1"* ]] || fail "expected the comment on the pull request to hold: $1"
 }
-ticket_says() {
+ticket_has() {
   [[ "$(cat "$T/ticket-comment" 2>/dev/null)" == *"$1"* ]] || fail "expected the comment on the ticket to hold: $1"
 }
 comment_lacks() {
@@ -73,10 +73,10 @@ scenario "runs the merged copy of board.sh with the board token and nothing else
 merged_change board.sh
 apply BOARD_TOKEN=board-token
 expect_status 0
-comment_says 'Applied `board.sh` (as merged in abcdef0):'
-comment_says "the merged copy of board.sh ran with: myapp"
-comment_says "from the root of the merged tree"
-comment_says "GH_TOKEN=board-token BOARD_TOKEN=unset"
+comment_has 'Applied `board.sh` (as merged in abcdef0):'
+comment_has "the merged copy of board.sh ran with: myapp"
+comment_has "from the root of the merged tree"
+comment_has "GH_TOKEN=board-token BOARD_TOKEN=unset"
 comment_lacks "workflow-token"
 expect_no_call "needs-human"
 left_nothing_behind
@@ -85,20 +85,20 @@ scenario "leaves board.sh to the owner when the run was given no board token"
 merged_change board.sh
 apply
 expect_status 0
-comment_says '`board.sh` changed, and this run was not given the `BOARD_TOKEN` secret'
-comment_says "\`$setup/board.sh myapp\`"
+comment_has '`board.sh` changed, and this run was not given the `BOARD_TOKEN` secret'
+comment_has "\`$setup/board.sh myapp\`"
 comment_lacks "the merged copy of board.sh ran"
-[ "$(sed -n 1p "$T/comment")" = "Run by hand, with your own logins, each setup script below that failed or was not run: the factory does not run it again." ] && [ -z "$(sed -n 2p "$T/comment")" ] || fail "expected the comment's first line to say what a person must do, got: $(head -n 1 "$T/comment")"
+[ "$(sed -n 1p "$T/comment")" = "Run by hand, with your own logins, each setup script below that failed or was not run: the factory does not rerun it." ] && [ -z "$(sed -n 2p "$T/comment")" ] || fail "expected the comment's first line to say what a person must do, got: $(head -n 1 "$T/comment")"
 expect_call "gh issue edit 12 --add-label needs-human"
 
 scenario "runs the merged copy of labels.sh with the workflow's own token, and keeps the board token from it"
 merged_change labels.sh
 apply BOARD_TOKEN=board-token
 expect_status 0
-comment_says 'Applied `labels.sh` (as merged in abcdef0):'
-comment_says "the merged copy of labels.sh ran with: owner/myapp"
-comment_says "from the root of the merged tree"
-comment_says "GH_TOKEN=workflow-token BOARD_TOKEN=unset"
+comment_has 'Applied `labels.sh` (as merged in abcdef0):'
+comment_has "the merged copy of labels.sh ran with: owner/myapp"
+comment_has "from the root of the merged tree"
+comment_has "GH_TOKEN=workflow-token BOARD_TOKEN=unset"
 expect_no_call "needs-human"
 left_nothing_behind
 
@@ -112,9 +112,9 @@ merged_change labels.sh
 failing_labels
 apply
 expect_status 1
-ticket_says 'Ran `labels.sh` (as merged in abcdef0 by pull request #7) and it failed with exit 3'
-ticket_says "could not create the label"
-[ "$(head -n 1 "$T/ticket-comment")" = "Run by hand, with your own logins, each setup script below that failed or was not run: the factory does not run it again." ] || fail "expected the comment's first line to say what a person must do, got: $(head -n 1 "$T/ticket-comment")"
+ticket_has 'Ran `labels.sh` (as merged in abcdef0 by pull request #7) and it failed with exit 3'
+ticket_has "could not create the label"
+[ "$(head -n 1 "$T/ticket-comment")" = "Run by hand, with your own logins, each setup script below that failed or was not run: the factory does not rerun it." ] || fail "expected the comment's first line to say what a person must do, got: $(head -n 1 "$T/ticket-comment")"
 expect_call "gh issue edit 12 --add-label needs-human"
 expect_no_call "gh pr comment"
 expect_output "a setup script failed after the merge of pull request #7"
@@ -125,9 +125,9 @@ merged_change board.sh labels.sh vercel.sh
 failing_labels
 apply BOARD_TOKEN=board-token
 expect_status 1
-ticket_says 'Applied `board.sh`'
-ticket_says 'Ran `labels.sh`'
-ticket_says '`vercel.sh` changed'
+ticket_has 'Applied `board.sh`'
+ticket_has 'Ran `labels.sh`'
+ticket_has '`vercel.sh` changed'
 expect_call "gh issue edit 12 --add-label needs-human"
 
 scenario "flags the pull request itself, with the output, when a failed script's pull request closes no ticket"
@@ -136,7 +136,7 @@ failing_labels
 echo "A person's own pull request." > "$T/body"
 apply
 expect_status 1
-comment_says "could not create the label"
+comment_has "could not create the label"
 expect_call "gh pr edit 7 --add-label needs-human"
 expect_no_call "gh issue"
 
@@ -155,7 +155,7 @@ failing_labels
 echo "issue edit 12" > "$T/fail"
 apply
 expect_failure
-ticket_says "could not create the label"
+ticket_has "could not create the label"
 expect_no_output "a setup script failed after the merge"
 
 scenario "neither runs nor flags a script that changes nothing in a project already set up"
@@ -171,8 +171,8 @@ scenario "never runs a script it holds no credential for, and leaves it to the o
 merged_change vercel.sh github.sh
 apply BOARD_TOKEN=board-token
 expect_status 0
-comment_says '`vercel.sh` changed, and the factory holds no credential that can run it'
-comment_says '`github.sh` changed, and the factory holds no credential that can run it'
+comment_has '`vercel.sh` changed, and the factory holds no credential that can run it'
+comment_has '`github.sh` changed, and the factory holds no credential that can run it'
 comment_lacks "the merged copy of"
 expect_call "gh issue edit 12 --add-label needs-human"
 
@@ -180,7 +180,7 @@ scenario "treats a script nobody has classified as needing the owner"
 merged_change brand-new-step.sh
 apply BOARD_TOKEN=board-token
 expect_status 0
-comment_says '`brand-new-step.sh` changed, and the factory holds no credential that can run it'
+comment_has '`brand-new-step.sh` changed, and the factory holds no credential that can run it'
 comment_lacks "the merged copy of"
 expect_call "gh issue edit 12 --add-label needs-human"
 
@@ -188,9 +188,9 @@ scenario "applies each changed script in one comment"
 merged_change board.sh labels.sh vercel.sh
 apply BOARD_TOKEN=board-token
 expect_status 0
-comment_says 'Applied `board.sh`'
-comment_says 'Applied `labels.sh`'
-comment_says '`vercel.sh` changed'
+comment_has 'Applied `board.sh`'
+comment_has 'Applied `labels.sh`'
+comment_has '`vercel.sh` changed'
 expect_call "gh issue edit 12 --add-label needs-human"
 
 scenario "flags the pull request itself when it closes no ticket"
@@ -211,7 +211,7 @@ expect_no_call "gh pr comment"
 expect_no_call "needs-human"
 left_nothing_behind
 
-scenario "refuses a pull request that is not merged"
+scenario "rejects a pull request that is not merged"
 merged_change board.sh
 echo '{"mergeCommit":null}' > "$T/merge.json"
 apply BOARD_TOKEN=board-token
@@ -277,5 +277,5 @@ merged_change labels.sh
 echo '{"mergeCommit":null}' > "$T/merge.json"
 run env GH_TOKEN=workflow-token "$scripts/apply-setup.sh" 7 "$merged"
 expect_status 0
-comment_says "Applied \`labels.sh\` (as merged in abcdef0)"
+comment_has "Applied \`labels.sh\` (as merged in abcdef0)"
 expect_no_call "gh pr view 7 --json mergeCommit"

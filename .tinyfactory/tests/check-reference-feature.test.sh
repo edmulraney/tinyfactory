@@ -13,7 +13,7 @@ project() {
     '## Environments' '' 'Every environment answers `GET /api/health`.' > ARCHITECTURE.md
 }
 check() { run "$scripts/check-reference-feature.sh"; }
-refuses() {
+rejects() {
   expect_status 1
   expect_output "$1"
   expect_no_output "reference feature ok"
@@ -29,20 +29,20 @@ scenario "fails when a file the section names is deleted, with the line and the 
 project
 rm apps/web/src/server/twin/index.test.ts
 check
-refuses 'ARCHITECTURE.md:10: the section "## Reference feature" names apps/web/src/server/twin/index.test.ts, and the repo holds no such file'
+rejects 'ARCHITECTURE.md:10: the section "## Reference feature" names apps/web/src/server/twin/index.test.ts, and the repo holds no such file'
 
 scenario "fails when a file the section names is moved"
 project
 mkdir apps/web/src/app/home
 mv apps/web/src/app/page.tsx apps/web/src/app/home/page.tsx
 check
-refuses "ARCHITECTURE.md:9: the section \"## Reference feature\" names apps/web/src/app/page.tsx"
+rejects "ARCHITECTURE.md:9: the section \"## Reference feature\" names apps/web/src/app/page.tsx"
 
 scenario "reports every missing file, not only the first"
 project
 rm apps/web/src/app/page.tsx apps/web/src/server/twin/index.test.ts
 check
-refuses "names apps/web/src/app/page.tsx"
+rejects "names apps/web/src/app/page.tsx"
 expect_output "names apps/web/src/server/twin/index.test.ts"
 
 scenario "fails a path written from the app's folder, which is no path from the repo root"
@@ -50,23 +50,23 @@ project
 sed -i.bak '/^## Environments/,$d' ARCHITECTURE.md
 echo '1. **A table has one owner.** `src/server/twin/index.ts` reads it.' >> ARCHITECTURE.md
 check
-refuses "names src/server/twin/index.ts, and the repo holds no such file"
+rejects "names src/server/twin/index.ts, and the repo holds no such file"
 
 scenario "fails a document with no such section"
 project
 sed -i.bak 's/^## Reference feature$/## Example/' ARCHITECTURE.md
 check
-refuses 'ARCHITECTURE.md: it has no section "## Reference feature"'
+rejects 'ARCHITECTURE.md: it has no section "## Reference feature"'
 
 scenario "fails a section that names no file"
 project
 sed -i.bak '/^1\. /d' ARCHITECTURE.md
 check
-refuses 'ARCHITECTURE.md: its section "## Reference feature" names no file'
+rejects 'ARCHITECTURE.md: its section "## Reference feature" names no file'
 
 scenario "fails where there is no ARCHITECTURE.md"
 check
-refuses "ARCHITECTURE.md: there is no such file"
+rejects "ARCHITECTURE.md: there is no such file"
 
 scenario "lint.sh runs the check"
 grep -qxF '.tinyfactory/scripts/check-reference-feature.sh' "$scripts/lint.sh" || fail "expected lint.sh, which both run, to run check-reference-feature.sh"

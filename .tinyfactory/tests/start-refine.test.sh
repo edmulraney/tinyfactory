@@ -18,7 +18,7 @@ github() {
   stub gh '
     if grep -qF -- "$(cat "$T/fail")" <<<"$*"; then echo "gh: could not connect" >&2; exit 1; fi
     case "$*" in
-      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) hold_on_github ;;
+      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) limit_on_github ;;
       "api repos/{owner}/{repo}/contents/metrics.md?ref=sessions "*)
         [ -e "$T/metrics.md" ] || { echo "gh: Not Found (HTTP 404)" >&2; exit 1; }
         cat "$T/metrics.md" ;;
@@ -151,7 +151,7 @@ expect_written true
 grep -qxF "Filed #40: Ask which race" .refine/idea.md || fail "expected the file to hold what file-slice.sh wrote in Peta's session"
 ! grep -q "Filed #41\|Filed #42\|Filed #43\|helper" .refine/idea.md || fail "expected a line by anyone but the Claude app to be left out"
 
-scenario "an idea another account opened is refused when it is labelled, and nothing is written to it"
+scenario "an idea another account opened is rejected when it is labelled, and nothing is written to it"
 github
 opened_by stranger
 start
@@ -162,7 +162,7 @@ expect_nothing_written
 expect_no_call "issues/12/comments"
 expect_no_call "usage-limit"
 
-scenario "an idea another account opened is refused when the owner comments on it, and nothing is written to it"
+scenario "an idea another account opened is rejected when the owner comments on it, and nothing is written to it"
 github
 opened_by stranger
 start 3
@@ -172,7 +172,7 @@ expect_output "issue #12 was opened by stranger"
 expect_nothing_written
 expect_no_call "issues/comments/3"
 
-scenario "an idea whose author GitHub no longer names is refused the same way"
+scenario "an idea whose author GitHub no longer names is rejected the same way"
 github
 change_issue '.user = null'
 start
@@ -260,7 +260,7 @@ expect_written false
 expect_output "is a pull request"
 expect_no_file
 
-scenario "refuses a number, a login or a comment id that is not one"
+scenario "rejects a number, a login or a comment id that is not one"
 github
 run "$scripts/start-refine.sh" "12; rm" owner idea.md
 expect_status 1
@@ -297,16 +297,16 @@ expect_written false
 expect_output "Could not read the comments on issue #12 from GitHub"
 expect_no_file
 
-scenario "while the Claude usage limit holds every agent Peta does not run: the run keeps its place, and the idea is told when she does"
+scenario "while the Claude usage limit is reached Peta does not run: the run is queued, and the idea is told when she does"
 github
 sessions_remote sessions
-hold_is 99999999999
+limit_is 99999999999
 : > "$T/outputs"
 run env GITHUB_OUTPUT="$T/outputs" GITHUB_RUN_ID=900 "$scripts/start-refine.sh" 12 owner "$T/work/.refine/idea.md" 3
 expect_status 0
-[ "$(cat "$T/outputs")" = "held=true"$'\n'"kept=true"$'\n'"start=false" ] || fail "expected it to write held=true, kept=true and start=false, got: $(cat "$T/outputs")"
-expect_output "not started: the Claude usage limit holds every agent until 5138-11-16 09:46 UTC: Peta's run on this idea starts after it"
-[ "$(the_hold)" = "99999999999"$'\n'"run 900" ] || fail "expected run 900 to keep its place on the sessions branch, got: $(the_hold)"
+[ "$(cat "$T/outputs")" = "limited=true"$'\n'"queued=true"$'\n'"start=false" ] || fail "expected it to write limited=true, queued=true and start=false, got: $(cat "$T/outputs")"
+expect_output "not started: the Claude usage limit is reached until 5138-11-16 09:46 UTC: Peta's run on this idea starts after it"
+[ "$(the_limit)" = "99999999999"$'\n'"run 900" ] || fail "expected run 900 to be queued on the sessions branch, got: $(the_limit)"
 expect_first_line "gh issue comment 12 --body" "Nothing to do: Peta's run on this idea starts after the Claude usage limit resets on 5138-11-16 09:46 UTC."
 expect_no_file
 
@@ -315,8 +315,8 @@ github
 echo "contents/usage-limit" > "$T/fail"
 start 3
 expect_status 1
-[ "$(cat "$T/outputs")" = "held=true"$'\n'"start=false" ] || fail "expected it to write held=true and start=false, got: $(cat "$T/outputs")"
-expect_output "Whether the Claude usage limit holds every agent is not known, so Peta did not run for issue #12."
+[ "$(cat "$T/outputs")" = "limited=true"$'\n'"start=false" ] || fail "expected it to write limited=true and start=false, got: $(cat "$T/outputs")"
+expect_output "Whether the Claude usage limit is reached is not known, so Peta did not run for issue #12."
 expect_no_file
 
 # proposed: Peta's proposal is the idea's last comment.
@@ -480,14 +480,14 @@ expect_written false
 expect_output "The ready label could not be taken off issue #12, so Peta did not run."
 expect_no_file
 
-scenario "stops when an idea with no proposal cannot be told so, and leaves the label on"
+scenario "stops when an idea with no proposal cannot be notified, and leaves the label on"
 github
 echo '[]' > "$T/comments"
 echo "issue comment 12" > "$T/fail"
 labelled_ready
 expect_status 1
 expect_written false
-expect_output "the idea could not be told so"
+expect_output "the idea could not be notified"
 expect_no_call "gh issue edit"
 expect_no_file
 

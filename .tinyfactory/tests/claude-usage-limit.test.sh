@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Tests that claude.yml's reply starts no session while the Claude usage limit holds every agent.
+# Tests that claude.yml's reply starts no session while the Claude usage limit is reached.
 . "$(dirname "$0")/helpers.sh"
 
 ahead=99999999999
 ahead_in_words="5138-11-16 09:46 UTC"
 
 # The step's commands, read from the workflow, so a change there fails here.
-commands=$(awk '$0 == "      - name: Stop while the Claude usage limit holds every agent" { on = 1; next } on && /^      (- |#)/ { exit } on' \
+commands=$(awk '$0 == "      - name: Stop while the Claude usage limit is reached" { on = 1; next } on && /^      (- |#)/ { exit } on' \
   "$root/.tinyfactory/workflows/claude.yml" | sed -n '/^        run: |$/,$p' | sed '1d; s/^          //; s|\.tinyfactory/scripts/|'"$root"'/.tinyfactory/scripts/|g')
 [ -n "$commands" ] || fail "expected claude.yml to hold the step that waits for the usage limit"
 
-# github [hold]: the hold, when given, on the sessions branch; $T/fail lists the gh calls that fail, by their first words.
+# github [hold]: the limit, when given, on the sessions branch; $T/fail lists the gh calls that fail, by their first words.
 github() {
   if [ -n "${1:-}" ]; then echo "$1" > "$T/usage-limit"; else rm -f "$T/usage-limit"; fi
   : > "$T/fail"; : > "$T/outputs"; : > "$T/env"
@@ -19,7 +19,7 @@ github() {
       case "$*" in "$words"*) echo "gh: could not connect" >&2; exit 1 ;; esac
     done < "$T/fail"
     case "$*" in
-      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) hold_on_github ;;
+      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) limit_on_github ;;
       "issue comment 12 --body "*) ;;
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;
     esac'
@@ -34,22 +34,22 @@ expect_session() {
   [ "$(cat "$T/env")" = "${1:+MODEL=$1}" ] || fail "expected the environment to get: ${1:+MODEL=$1}"$'\n'"it got: $(cat "$T/env")"
 }
 
-scenario "with no hold the session starts on the first model, and nobody is told"
+scenario "with no limit the session starts on the first model, and nobody is notified"
 github
 replied second
 expect_status 0
 expect_session first
 expect_no_call "gh issue comment"
 
-scenario "a hold of every agent starts no session and tells the owner when to ask again"
+scenario "a limit on every agent starts no session and tells the owner when to ask again"
 github "$ahead"
 replied second
 expect_status 0
-[ "$(cat "$T/outputs")" = "held=true" ] || fail "expected the step to write held=true, and it wrote: $(cat "$T/outputs")"
+[ "$(cat "$T/outputs")" = "limited=true" ] || fail "expected the step to write limited=true, and it wrote: $(cat "$T/outputs")"
 [ ! -s "$T/env" ] || fail "expected no model to be written, got: $(cat "$T/env")"
-expect_call "gh issue comment 12 --body Ask again after $ahead_in_words: the Claude usage limit holds every agent until then"
+expect_call "gh issue comment 12 --body Ask again after $ahead_in_words: the Claude usage limit is reached until then"
 
-scenario "a hold of the first model starts the session on the second, and of the second on the first"
+scenario "a limit on the first model starts the session on the second, and of the second on the first"
 github "$ahead first"
 replied second
 expect_status 0
@@ -60,11 +60,11 @@ replied second
 expect_status 0
 expect_session first
 
-scenario "a hold of the first model with no second one named starts no session"
+scenario "a limit on the first model with no second one named starts no session"
 github "$ahead first"
 replied
 expect_status 0
-[ "$(cat "$T/outputs")" = "held=true" ] || fail "expected the step to write held=true, and it wrote: $(cat "$T/outputs")"
+[ "$(cat "$T/outputs")" = "limited=true" ] || fail "expected the step to write limited=true, and it wrote: $(cat "$T/outputs")"
 
 scenario "a hold that cannot be read starts the session on the first model"
 github "$ahead"
@@ -74,7 +74,7 @@ expect_status 0
 expect_session
 expect_output "the reply runs on the first model"
 
-scenario "an owner who cannot be told that the hold stopped the reply fails the step, so the failed run says so"
+scenario "an owner who cannot be notified that the limit stopped the reply fails the step, so the failed run says so"
 github "$ahead"
 echo "issue comment" > "$T/fail"
 replied second

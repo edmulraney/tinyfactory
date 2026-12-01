@@ -64,13 +64,13 @@ trap 'exit 0' INT TERM
 
 # slot <number>: registers a runner that takes one job and leaves, again and again, until GitHub says the repository is public.
 slot() {
-  local answer token
+  local response token
   while :; do
-    answer=$(private) || true
-    [ "$answer" != false ] || return 0
+    response=$(private) || true
+    [ "$response" != false ] || return 0
     # A failed call is retried: a slot that ended would leave AGENT_RUNNER set with one runner fewer to take a job.
     # The token reaches the container in its environment, never on a command line another process can read.
-    [ "$answer" = true ] && token=$(gh api --method POST "repos/$repo/actions/runners/registration-token" --jq .token) \
+    [ "$response" = true ] && token=$(gh api --method POST "repos/$repo/actions/runners/registration-token" --jq .token) \
       && RUNNER_TOKEN="$token" docker run --rm --label "$image=$repo" --env RUNNER_TOKEN "${container[@]}" bash -c \
         './config.sh --url "$0" --token "$RUNNER_TOKEN" --name "$1" --labels "$2" --ephemeral --replace --unattended --disableupdate >/dev/null && unset RUNNER_TOKEN && exec ./run.sh' \
         "https://github.com/$repo" "$host-$1" "$label" \

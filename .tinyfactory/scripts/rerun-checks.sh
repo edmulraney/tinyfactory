@@ -7,7 +7,7 @@ set -euo pipefail
 pr="${1:?Usage: rerun-checks.sh <pr-number> [seconds to wait for the run to end]}"; wait="${2:-0}"
 
 die() { echo "$1" >&2; exit 1; }
-unread="so its checks were not run again"
+unread="so its checks were not rerun"
 
 # Each answer is read on a line of its own (decisions H7).
 head=$(gh pr view "$pr" --json headRefOid --jq .headRefOid) \
@@ -31,4 +31,4 @@ job=$(gh api "repos/{owner}/{repo}/actions/runs/$id/jobs" --paginate --jq '.jobs
 [ -n "$job" ] || die "The ci run $id for pull request #$pr has no job named checks, $unread."
 gh run rerun --job "$job" >/dev/null \
   || die "GitHub did not run checks again in ci run $id for pull request #$pr."
-echo "checks is running again for pull request #$pr"
+echo "checks is rerunning for pull request #$pr"

@@ -2,7 +2,7 @@
 # Checks a pull request's title, branch name and description against the conventions in CLAUDE.md.
 # Usage: check-pr-conventions.sh "<pr title>" "<branch name>" [<pr-number> | <description-file>]
 #        <pr-number>         an open pull request: its description is read from GitHub.
-#        <description-file>  before the pull request exists, as engineers run it: ci runs again only on a push, so a
+#        <description-file>  before the pull request exists, as engineers run it: ci reruns only on a push, so a
 #                            description it fails costs a fix round with nothing to push. Fails once when the branch's
 #                            ticket was edited after its first commit.
 #        With neither, only the title and the branch are checked. A pull request number needs `gh` and a login that
@@ -29,7 +29,7 @@ fi
 if [ "${#title}" -gt 72 ]; then
   problem "PR title \"$title\" is ${#title} characters long, and the limit is 72. Name the change in one clause; the reason belongs in the description."
 fi
-# in-flight.sh reads a ticket's number from its branch.
+# in-progress.sh reads a ticket's number from its branch.
 if ! grep -qE "^($types)/([0-9]+-)?[a-z0-9]+(-[a-z0-9]+)*$" <<<"$branch"; then
   problem "Branch \"$branch\" must look like \"<type>/<issue-number>-<short-slug>\", e.g. feat/12-export-csv."
 fi
@@ -49,7 +49,7 @@ elif [ -f "$what" ]; then
 else
   die "\"$what\" is neither a pull request number nor a description file."
 fi
-# Only at hand-over, and once for each edit: no script sees the engineer read the ticket, and one failure makes it read
+# Only at mark-ready, and once for each edit: no script sees the engineer read the ticket, and one failure makes it read
 # again. A commit newer than the edit proves nothing: on #317 the work was committed after the edit, unread (#325).
 if [ -f "$what" ] && [[ "$branch" =~ ^[a-z]+/([0-9]+)- ]]; then
   ticket="${BASH_REMATCH[1]}"
@@ -89,9 +89,9 @@ tagged=$(tr -d '\r' <<<"$body" | awk '
     }
     return out
   }
-  # One line is held back, because only the next line says whether it was underlined.
-  function flush() { if (have) print held_tag "\t" held; have = 0 }
-  function hold(tag, text) { flush(); held_tag = tag; held = text; have = 1 }
+  # One line is buffered back, because only the next line says whether it was underlined.
+  function flush() { if (have) print buffered_tag "\t" buffered; have = 0 }
+  function buffer(tag, text) { flush(); buffered_tag = tag; buffered = text; have = 1 }
   {
     quoted = $0
     while (sub(/^ ? ? ?> ?/, "", quoted)) ;
@@ -100,7 +100,7 @@ tagged=$(tr -d '\r' <<<"$body" | awk '
       # quote a ``` one, and pasted output may hold a line of ~~~.
       probe = quoted; sub(/^[ \t]+/, "", probe); sub(/[ \t]+$/, "", probe)
       if (probe ~ ("^[" fence_char "]+$") && length(probe) >= fence_length) fence = 0
-      hold("T", $0); plain = ""; next
+      buffer("T", $0); plain = ""; next
     }
     line = $0; out = ""
     while (line != "") {
@@ -121,24 +121,24 @@ tagged=$(tr -d '\r' <<<"$body" | awk '
       # A ``` line with another backtick after it is inline code, not a fence.
       if (substr(probe, 1, 1) == "~" || index(substr(bare, RSTART + RLENGTH), "`") == 0) {
         fence = 1; fence_char = substr(probe, 1, 1); fence_length = length(probe)
-        hold("T", out); plain = ""; next
+        buffer("T", out); plain = ""; next
       }
     }
     under = out
     while (sub(/^[ \t]*>/, "", under)) ;
     gsub(/^[ \t]+|[ \t]+$/, "", under)
     if (under ~ /^(=+|-+)$/) {
-      if (plain == "") hold("T", out)
-      else { held_tag = "H"; held = plain " (underlined with " under ", which makes it a heading; leave a blank line above a rule)" }
+      if (plain == "") buffer("T", out)
+      else { buffered_tag = "H"; buffered = plain " (underlined with " under ", which makes it a heading; leave a blank line above a rule)" }
       plain = ""; next
     }
     if (bare ~ /^ ? ? ?#+([ \t]|$)/) {
       sub(/^ */, "", bare); sub(/[ \t]+#*[ \t]*$/, "", bare); sub(/[ \t]+/, " ", bare)
-      hold("H", bare); plain = ""
+      buffer("H", bare); plain = ""
     } else if (match(tolower(mask(out)), /<h[1-6][ \t>]/)) {
-      hold("H", substr(out, RSTART)); plain = ""
+      buffer("H", substr(out, RSTART)); plain = ""
     } else {
-      hold("T", out); plain = bare; gsub(/^[ \t]+|[ \t]+$/, "", plain)
+      buffer("T", out); plain = bare; gsub(/^[ \t]+|[ \t]+$/, "", plain)
     }
   }
   END { flush(); if (comment) print "U\t" }')

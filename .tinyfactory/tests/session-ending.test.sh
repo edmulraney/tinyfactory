@@ -4,7 +4,7 @@
 
 session() { printf '%s\n' "$1" > "$T/session.json"; }
 
-scenario "a session the model's API cut short"
+scenario "a session the model's API interrupted"
 session '[{"type":"system","subtype":"api_retry"},{"type":"assistant"},{"type":"result","is_error":true,"terminal_reason":"api_error","api_error_status":529}]'
 run "$scripts/session-ending.sh" "$T/session.json"
 expect_status 0
@@ -42,7 +42,7 @@ session '[{"type":"assistant"},{"type":"result","is_error":false,"terminal_reaso
 run "$scripts/session-ending.sh" "$T/session.json"
 [ "$out" = completed ] || fail "expected completed"
 
-scenario "a session that ran out of turns is told from one cut short"
+scenario "a session that ran out of turns is told from one interrupted"
 session '[{"type":"assistant"},{"type":"result","is_error":true,"terminal_reason":"max_turns"}]'
 run "$scripts/session-ending.sh" "$T/session.json"
 [ "$out" = max_turns ] || fail "expected max_turns"

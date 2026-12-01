@@ -2,7 +2,7 @@
 name: install-workflows
 
 on:
-  # `_target` runs main's copy of this file; a merge by ship.sh starts no workflow, so ship.sh dispatches this instead.
+  # `_target` runs main's copy of this file; a merge by merge-group.sh starts no workflow, so merge-group.sh dispatches this instead.
   pull_request_target:
     types: [closed]
     paths: ['.tinyfactory/workflows/**']
@@ -20,7 +20,7 @@ concurrency:
 env:
   PR: ${{ inputs.pr || github.event.pull_request.number }}
   DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-  RULE: 062dde76b6441276019538c017643116c74139d8   # the git id of .tinyfactory/scripts/owner-decides.sh (decisions W272b)
+  RULE: b0ffd06ffb8e70f0f859263e5eb8ae1d1f2ee418   # the git id of .tinyfactory/scripts/owner-decides.sh (decisions W272b)
   CARRY: b359bdf73b3616d9d5de42fc40280fe01d192f0e   # the git id of .tinyfactory/scripts/only-merged-main.sh (decisions W456)
 
 jobs:
@@ -56,8 +56,8 @@ jobs:
           OWNER: ${{ github.repository_owner }}
         run: |
           set -euo pipefail
-          refused="$RUNNER_TEMP/refused.md"
-          : > "$refused"
+          rejected="$RUNNER_TEMP/rejected.md"
+          : > "$rejected"
 
           view=$(gh pr view "$PR" --json state,baseRefName,headRefOid,mergeCommit,mergedBy,reviews)
           if [ "$(jq -r .state <<<"$view")" != MERGED ] || [ "$(jq -r .baseRefName <<<"$view")" != "$DEFAULT_BRANCH" ]; then
@@ -74,7 +74,7 @@ jobs:
           git fetch --quiet ${whole[@]+"${whole[@]}"} "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/pull/$PR/head"
           [ "$(git rev-parse FETCH_HEAD)" = "$head" ]
           # It is judged against main as its merge left it: a later merge to the same source is the next run's.
-          # Judged against main as it is, a later merge made it refuse both: #437 cost #438 a fix round.
+          # Judged against main as it is, a later merge made it reject both: #437 cost #438 a fix round.
           merged=$(jq -r '.mergeCommit.oid // ""' <<<"$view")
           git merge-base --is-ancestor "$merged" HEAD || {
             echo "the merge commit of pull request #$PR, \"$merged\", is not on $DEFAULT_BRANCH, so what its merge left there is not known"
@@ -148,11 +148,11 @@ jobs:
             unapproved="\`$OWNER\` neither approved commit \`${head:0:7}\` nor merged it themselves, and"
             # `app/github-actions` is how gh writes the workflows' own token, which an agent's session does not push with.
             if [ "$(jq -r '.mergedBy.login' <<<"$view")" != app/github-actions ]; then
-              echo "- $unapproved it was not the merge gate that merged it." >> "$refused"
+              echo "- $unapproved it was not the merge gate that merged it." >> "$rejected"
               exit 1
             fi
             if [ "$(blob HEAD .tinyfactory/scripts/owner-decides.sh)" != "$RULE" ]; then
-              echo "- $unapproved \`.tinyfactory/scripts/owner-decides.sh\` on \`$DEFAULT_BRANCH\` is not the script this installer names (\`${RULE:0:7}\`), so nothing the owner approved says whether this change needs them." >> "$refused"
+              echo "- $unapproved \`.tinyfactory/scripts/owner-decides.sh\` on \`$DEFAULT_BRANCH\` is not the script this installer names (\`${RULE:0:7}\`), so nothing the owner approved says whether this change needs them." >> "$rejected"
               exit 1
             fi
             git cat-file blob "$RULE" > "$RUNNER_TEMP/owner-decides.sh"
@@ -161,12 +161,12 @@ jobs:
               {
                 echo "- $unapproved it changes what only they may decide:"
                 printf '\n  ```\n%s\n  ```\n' "$(sed 's/^/  /' <<<"$theirs")"
-              } >> "$refused"
+              } >> "$rejected"
               exit 1
             fi
           fi
 
-          # main is not locked on the free plan: a source pushed straight to it or an old approval replayed is refused.
+          # main is not locked on the free plan: a source pushed straight to it or an old approval replayed is rejected.
           mkdir -p .github/workflows
           while IFS= read -r source; do
             [ -n "$source" ] || continue
@@ -180,13 +180,13 @@ jobs:
             elif [ "$(blob HEAD "$installed")" = "$(blob HEAD "$source")" ]; then
               echo "$installed is already what $source on $DEFAULT_BRANCH holds, so nothing waits to be installed"
             elif [[ "$name" == */* ]]; then
-              echo "- \`$source\` is in a folder. GitHub runs only the files directly in \`.github/workflows/\`." >> "$refused"
+              echo "- \`$source\` is in a folder. GitHub runs only the files directly in \`.github/workflows/\`." >> "$rejected"
             elif [ "$read_by_owner" != absent ] && ! git ls-tree "$head" -- "$source" | grep -qE '^100(644|755) blob '; then
-              echo "- \`$source\` is not an ordinary file (a link, perhaps), so its diff does not show what would run." >> "$refused"
+              echo "- \`$source\` is not an ordinary file (a link, perhaps), so its diff does not show what would run." >> "$rejected"
             elif [ "$at_merge" != "$read_by_owner" ] && ! applies_to_installed; then
-              echo "- \`$source\` on \`$DEFAULT_BRANCH\`, as this pull request's merge \`${merged:0:7}\` left it, is neither what commit \`${head:0:7}\` held nor \`$installed\` with that commit's change of the file applied, so it holds a change that was not reviewed in this pull request, or one not installed yet." >> "$refused"
+              echo "- \`$source\` on \`$DEFAULT_BRANCH\`, as this pull request's merge \`${merged:0:7}\` left it, is neither what commit \`${head:0:7}\` held nor \`$installed\` with that commit's change of the file applied, so it holds a change that was not reviewed in this pull request, or one not installed yet." >> "$rejected"
             elif [ "$at_merge" = "$read_by_owner" ] && [ "$(blob HEAD "$installed")" != "$(blob "$base" "$source")" ]; then
-              echo "- \`$installed\` is not what this pull request's diff of \`$source\` was made against, so the diff that was reviewed is not the whole difference between what runs now and what would run." >> "$refused"
+              echo "- \`$installed\` is not what this pull request's diff of \`$source\` was made against, so the diff that was reviewed is not the whole difference between what runs now and what would run." >> "$rejected"
             elif [ "$at_merge" = absent ]; then
               git rm --quiet "$installed"
               echo "removed $installed"
@@ -198,7 +198,7 @@ jobs:
           done < <(git diff --no-renames --name-only "$base" "$head" -- .tinyfactory/workflows)
 
           # All or nothing: a pull request's workflows are reviewed together.
-          [ ! -s "$refused" ] || exit 1
+          [ ! -s "$rejected" ] || exit 1
           if git diff --cached --quiet; then
             echo "pull request #$PR has no workflow change left to install"
           else
@@ -227,7 +227,7 @@ jobs:
           # By this subject a later run tells that the pull request is installed (decisions W496).
           git -c user.name="$BOT" -c user.email="$BOT@users.noreply.github.com" \
             commit --quiet -m "ci: install the workflow changes merged in #$PR"
-          # If main moved since the checkout this is refused, and the run can simply be started again.
+          # If main moved since the checkout this is rejected, and the run can simply be started again.
           git push --quiet "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$DEFAULT_BRANCH"
           # The record first-runs.sh reads; a label that could not be added fails nothing.
           changed=$(git show --diff-filter=AM --name-only --format= HEAD -- .github/workflows | sed 's|^\.github/workflows/||' | xargs)
@@ -249,23 +249,23 @@ jobs:
           gh pr comment "$PR" --body-file "$RUNNER_TEMP/installed.md"
 
       # Nothing is said in a run an account that is not trusted started.
-      - name: Tell a person when the change was not installed
+      - name: Notify a person when the change was not installed
         if: steps.trusted.outcome != 'failure' && failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # The first line says what a person must do.
           {
-            if [ -s "$RUNNER_TEMP/refused.md" ]; then
+            if [ -s "$RUNNER_TEMP/rejected.md" ]; then
               printf 'File the two `factory` tickets described below: the factory installs nothing until the second merges.\n\n'
             else
               # The link is written here, as workflow-page.sh writes it: this step runs when the checkout failed too.
               printf 'Read the log linked below, then start the installer again on the [`install-workflows` workflow'"'"'s page](%s/%s/actions/workflows/install-workflows.yml), where "Run workflow" starts it with `pr` set to `%s`. The changes are installed when that run passes.\n\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$PR"
             fi
             printf 'The workflow changes in this pull request were **not installed**, so `.github/workflows/` still runs the earlier versions and `pnpm lint` fails on `%s` until the two folders match.\n\n' "$DEFAULT_BRANCH"
-            if [ -s "$RUNNER_TEMP/refused.md" ]; then
-              cat "$RUNNER_TEMP/refused.md"
-              # A new change on top of main would be refused too: its diff would start from a source never installed.
+            if [ -s "$RUNNER_TEMP/rejected.md" ]; then
+              cat "$RUNNER_TEMP/rejected.md"
+              # A new change on top of main would be rejected too: its diff would start from a source never installed.
               printf '\nNothing was installed. To recover, in two `factory` tickets: first put each workflow this pull request changed in `.tinyfactory/workflows/` back to exactly what `.github/workflows/` holds (deleting it if there is none), which makes `pnpm lint` pass again and installs nothing; then make the change again from there, so the whole difference is reviewed in one diff.\n'
             else
               printf 'The checks passed or never finished, and a later step failed: the log says which. If it was the push, start `install-workflows` again with this pull request'"'"'s number. If it was the token, the project has no workflow app yet: `.claude/skills/bootstrap/scripts/workflow-app.sh` creates it.\n'
@@ -305,7 +305,7 @@ jobs:
           exit 1
 
       # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
-      - name: Tell whether this job stopped at its time limit
+      - name: Check whether this job hit its time limit
         id: limit
         if: cancelled()
         env:

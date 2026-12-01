@@ -50,7 +50,7 @@ grep -qF '!cancelled() && ' <<<"$proof" || fail "expected the visual proof's com
 ! grep -q 'always()' <<<"$proof" || fail "expected the visual proof's comment not to run on always(), which holds in a cancelled run"
 
 # A job stopped at its time limit is cancelled, and nothing else in the run said so (#898).
-report_step="Say that the end-to-end tests were cancelled"
+report_step="Report that the end-to-end tests were cancelled"
 # reported: e2e's step that reports the cancel, run for pull request #7 at commit abc1234…, whose head is $T/pr-head.
 # $T/fail lists the gh calls, by their first words, that fail; $T/posted keeps what was posted.
 reported() {

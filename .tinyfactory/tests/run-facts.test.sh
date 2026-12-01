@@ -60,8 +60,8 @@ a_job() {  # a_job <id> <name> <conclusion or null> <step>...
 }
 jobs_are() { printf '%s\n' "$@" | jq -sc '{jobs: .}' > "$T/jobs"; }
 
-# The shape of a real session cut short by an overloaded API: issue-57, run 43822853321.
-a_session_cut_short() {  # a_session_cut_short <folder> <role>
+# The shape of a real session interrupted by an overloaded API: issue-57, run 43822853321.
+an_interrupted_session() {  # an_interrupted_session <folder> <role>
   mkdir -p "$T/sessions/$1"
   {
     echo '{"type":"assistant","message":{"content":[{"type":"text","text":"Committing."}]}}'
@@ -80,7 +80,7 @@ a_session_that_finished() {  # a_session_that_finished <folder> <role> <run> <co
     > "$T/sessions/$1/20261116T080000Z-$2-run$3.json"
 }
 
-a_build_cut_short() {
+an_interrupted_build() {
   a_run implement issues failure
   jobs_are "$(a_job 31 implement failure \
     "$(step "Validate the ticket against its template" success 07:19:00 07:19:02)" \
@@ -98,10 +98,10 @@ a_build_cut_short() {
 2026-11-16T07:35:20.1000000Z ##[error]Process completed with exit code 1.
 2026-11-16T07:35:21.1000000Z saved fred session as issue-57/20261116T073527Z-fred-run900.json
 LOG
-  a_session_cut_short issue-57 fred
+  an_interrupted_session issue-57 fred
 }
 
-a_merge_github_refused() {
+a_merge_github_rejected() {
   a_run approve-merge pull_request_review failure
   jobs_are "$(a_job 41 ship failure \
     "$(step "Run actions/checkout@v4" success 06:55:00 06:55:02)" \
@@ -125,7 +125,7 @@ expect_fact() {  # expect_fact <jq filter> <value>
 }
 
 scenario "a failed run: names the job and step that failed, and the workflow"
-github; a_build_cut_short
+github; an_interrupted_build
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
 expect_fact .run 900
@@ -139,7 +139,7 @@ expect_fact '.failed[0].step' "The engineer builds the ticket"
 expect_fact .factory_failure true
 
 scenario "a failed run: gives the end of the failed step's log, and not the steps around it"
-github; a_build_cut_short
+github; an_interrupted_build
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_fact '.failed[0].log | contains("\"is_error\": true")' true
 expect_fact '.failed[0].log | contains("Process completed with exit code 1")' true
@@ -149,14 +149,14 @@ expect_fact '.failed[0].log | contains("##[group]")' false
 expect_fact '.failed[0].log | contains("2026-11-16T")' false
 
 scenario "a failed run: gives no more than the last 60 lines of a long step"
-github; a_build_cut_short
+github; an_interrupted_build
 for line in $(seq 1 200); do echo "2026-11-16T07:20:00.0000000Z line $line"; done >> "$T/log-31"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_fact '.failed[0].log | split("\n") | length' 60
 expect_fact '.failed[0].log | split("\n") | last' "line 200"
 
 scenario "an agent session that ended on an API error: says how it ended, the retries before it, and its cost"
-github; a_build_cut_short
+github; an_interrupted_build
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
 expect_fact '.agents | length' 1
@@ -173,14 +173,14 @@ expect_fact .cost_usd 5.44
 expect_fact .turns 41
 
 scenario "a failed run: the ticket is the issue its log names"
-github; a_build_cut_short
+github; an_interrupted_build
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_fact .issue 57
 expect_fact .pr null
 expect_no_call "gh pr view"
 
 scenario "a failed run: counts only the sessions of that run"
-github; a_build_cut_short
+github; an_interrupted_build
 a_session_that_finished issue-57 fred 901 6.82
 a_session_that_finished lessons lesson 900 0.94
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
@@ -188,7 +188,7 @@ expect_fact '.agents | length' 1
 expect_fact .cost_usd 5.44
 
 scenario "a session that finished: no error, no reason given, no retries"
-github; a_build_cut_short
+github; an_interrupted_build
 rm "$T/sessions/issue-57/"*
 a_session_that_finished issue-57 fred 900 6.82
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
@@ -200,7 +200,7 @@ expect_fact '.agents[0].result' null
 expect_fact '.agents[0].seconds' 60
 
 scenario "a step that failed on a GitHub error: the log's end holds the error, and the ticket is the one the pull request closes"
-github; a_merge_github_refused
+github; a_merge_github_rejected
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
 expect_fact .workflow approve-merge
@@ -212,7 +212,7 @@ expect_fact .issue 63
 expect_fact .factory_failure true
 
 scenario "a run with no agent session: no agents and no cost"
-github; a_merge_github_refused
+github; a_merge_github_rejected
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
 expect_fact '.agents | length' 0
@@ -220,7 +220,7 @@ expect_fact .cost_usd 0
 expect_fact .turns 0
 
 scenario "a run with no agent session: the same without a sessions folder"
-github; a_merge_github_refused
+github; a_merge_github_rejected
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900
 expect_status 0
 expect_fact '.agents | length' 0
@@ -244,7 +244,7 @@ a_run ci pull_request failure
 jobs_are "$(a_job 52 review failure "$(step "Adam reviews architecture and taste, and Ryan correctness, at the same time" failure 08:02:00 08:02:01)")" \
          "$(a_job 53 fix failure "$(step "The engineer fixes the pull request" failure 08:03:00 08:09:00)")"
 printf '2026-11-16T08:03:00.1000000Z   PR: 72\n2026-11-16T08:09:00.0000000Z ##[error]Process completed with exit code 1.\n' > "$T/log-53"
-a_session_cut_short pr-72 fred-fix
+an_interrupted_session pr-72 fred-fix
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
 expect_fact '.failed | map(.job) | join(",")' fix
@@ -280,7 +280,7 @@ expect_fact .pr 72
 expect_fact .issue 57
 
 scenario "a job still finishing: its failed step already counts"
-github; a_build_cut_short
+github; an_interrupted_build
 jobs_are "$(a_job 31 implement null \
   "$(step "The engineer builds the ticket" failure 07:19:10 07:35:20)")"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
@@ -288,7 +288,7 @@ expect_fact '.failed[0].step' "The engineer builds the ticket"
 expect_fact .factory_failure true
 
 scenario "a job that ran out of time: it counts, with no step named"
-github; a_build_cut_short
+github; an_interrupted_build
 jobs_are "$(a_job 31 implement timed_out \
   "$(step "The engineer builds the ticket" cancelled 07:19:10 08:19:10)")"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
@@ -300,7 +300,7 @@ expect_fact .issue 57
 expect_fact .factory_failure true
 
 scenario "a job stopped at its time limit that asked for its retro: it counts, with no step named"
-github; a_build_cut_short
+github; an_interrupted_build
 jobs_are "$(a_job 31 implement cancelled \
   "$(step "The engineer builds the ticket" cancelled 07:19:10 08:19:10)" \
   "$(step "Start a retro when this job failed" success 08:19:12 08:19:13)")"
@@ -311,7 +311,7 @@ expect_fact '.failed[0].step' null
 expect_fact .factory_failure true
 
 scenario "a job a person cancelled, which asked for no retro: not the factory's failure"
-github; a_build_cut_short
+github; an_interrupted_build
 jobs_are "$(a_job 31 implement cancelled \
   "$(step "The engineer builds the ticket" cancelled 07:19:10 07:25:00)" \
   "$(step "Start a retro when this job failed" skipped 07:25:02 07:25:02)")"
@@ -320,7 +320,7 @@ expect_status 0
 expect_fact '.failed | length' 0
 expect_fact .factory_failure false
 
-scenario "a ticket refused at validation: failed as designed, so not the factory's failure"
+scenario "a ticket rejected at validation: failed as designed, so not the factory's failure"
 github
 a_run implement issues failure
 jobs_are "$(a_job 31 implement failure \
@@ -331,11 +331,11 @@ expect_status 0
 expect_fact '.failed[0].step' "Validate the ticket against its template"
 expect_fact .factory_failure false
 
-scenario "a build that could not find out whether it had a place is the factory's failure"
+scenario "a build that could not find out whether it had a slot is the factory's failure"
 github
 a_run implement issues failure
 jobs_are "$(a_job 31 implement failure \
-  "$(step "Take a place among the tickets in flight" failure 07:19:00 07:19:02)")"
+  "$(step "Take a slot among the tickets in progress" failure 07:19:00 07:19:02)")"
 printf '2026-11-16T07:19:00.3000000Z   ISSUE: 57\n' > "$T/log-31"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
@@ -360,7 +360,7 @@ expect_fact '.failed | length' 0
 expect_fact .factory_failure false
 
 scenario "a log GitHub is slow to serve: asked for again until it comes"
-github; a_build_cut_short
+github; an_interrupted_build
 mv "$T/log-31" "$T/log-31.later"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
@@ -368,7 +368,7 @@ expect_fact '.failed[0].log | contains("Process completed with exit code 1")' tr
 [ "$(grep -c 'jobs/31/logs' "$T/calls")" = 3 ] || fail "expected three askings, got $(grep -c 'jobs/31/logs' "$T/calls")"
 
 scenario "a log that never comes: says so, and the ticket is known by where the transcript was saved"
-github; a_build_cut_short
+github; an_interrupted_build
 rm "$T/log-31"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
@@ -379,14 +379,14 @@ expect_fact '.agents[0].terminal_reason' api_error
 [ "$(grep -c 'jobs/31/logs' "$T/calls")" = 6 ] || fail "expected six askings, got $(grep -c 'jobs/31/logs' "$T/calls")"
 
 scenario "an empty log with no error: says that is why no log came"
-github; a_build_cut_short
+github; an_interrupted_build
 : > "$T/log-31"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
 expect_fact '.failed[0].log' "(log not available after a minute: an empty log, with no error)"
 
-scenario "a failed step's log that holds colour codes, which gh refuses unless asked: read, and the codes stripped"
-github; a_build_cut_short
+scenario "a failed step's log that holds colour codes, which gh rejects unless asked: read, and the codes stripped"
+github; an_interrupted_build
 printf '2026-11-16T07:35:19.1000000Z \033[36;1mpnpm lint\033[0m\n2026-11-16T07:35:20.1000000Z \033[31msrc/page.tsx: unused variable\033[0m\n' > "$T/log-31"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
@@ -394,14 +394,14 @@ expect_fact '.failed[0].log' "pnpm lint"$'\n'"src/page.tsx: unused variable"
 [ "$(grep -c 'jobs/31/logs' "$T/calls")" = 1 ] || fail "expected one asking, got $(grep -c 'jobs/31/logs' "$T/calls")"
 
 scenario "no temporary file to hold gh's error: stops and says so"
-github; a_build_cut_short
+github; an_interrupted_build
 stub mktemp 'exit 1'
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 1
 expect_output "Could not make a temporary file, so the facts of the run were not read."
 
 scenario "no log and no transcript: the ticket is not known, and the facts say so"
-github; a_merge_github_refused
+github; a_merge_github_rejected
 rm "$T/log-41"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
@@ -410,7 +410,7 @@ expect_fact .issue null
 expect_fact .factory_failure true
 
 scenario "step times in a form it does not know: the end of the whole job's log"
-github; a_build_cut_short
+github; an_interrupted_build
 jq -c '.jobs[0].steps[1].started_at = "2026-11-16T07:19:10.000-08:00"' "$T/jobs" > "$T/jobs.new" && mv "$T/jobs.new" "$T/jobs"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
@@ -418,7 +418,7 @@ expect_fact '.failed[0].log | contains("Process completed with exit code 1")' tr
 expect_fact '.failed[0].log | contains("saved fred session")' true
 
 scenario "a transcript that cannot be read: listed as unreadable, not left out"
-github; a_build_cut_short
+github; an_interrupted_build
 echo 'not json' > "$T/sessions/issue-57/20261116T073527Z-fred-run900.json"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
@@ -427,7 +427,7 @@ expect_fact '.agents[0].role' fred
 expect_fact .cost_usd 0
 
 scenario "a transcript that is an empty file: listed as unreadable, not left out"
-github; a_build_cut_short
+github; an_interrupted_build
 : > "$T/sessions/issue-57/20261116T073527Z-fred-run900.json"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
@@ -435,7 +435,7 @@ expect_fact '.agents | length' 1
 expect_fact '.agents[0].unreadable' true
 
 scenario "a transcript that ends with no result: its cost is null, not nothing"
-github; a_build_cut_short
+github; an_interrupted_build
 echo '[{"type":"system","subtype":"init","model":"claude-fable-5-2"},{"type":"assistant"}]' > "$T/sessions/issue-57/20261116T073527Z-fred-run900.json"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_status 0
@@ -444,7 +444,7 @@ expect_fact '.agents[0].model' claude-fable-5-2
 expect_fact .cost_usd 0
 
 scenario "a failed run: stops with a message, and prints no facts, when the run cannot be read"
-github; a_build_cut_short
+github; an_interrupted_build
 echo "api repos/{owner}/{repo}/actions/runs/900" > "$T/fail-exactly"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_failure
@@ -454,7 +454,7 @@ expect_no_output '"factory_failure"'
 expect_no_call "runs/900/jobs"
 
 scenario "a failed run: stops with a message, and prints no facts, when its jobs cannot be read"
-github; a_build_cut_short
+github; an_interrupted_build
 echo "api repos/{owner}/{repo}/actions/runs/900/jobs" > "$T/fail"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_failure
@@ -464,7 +464,7 @@ expect_no_output '"factory_failure"'
 expect_no_call "/logs"
 
 scenario "a failed run: stops with a message when the pull request's ticket cannot be read"
-github; a_merge_github_refused
+github; a_merge_github_rejected
 echo "pr view 66" > "$T/fail"
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 expect_failure
@@ -1029,7 +1029,7 @@ expect_fact .pr 72
 expect_fact .issue 57
 expect_fact '.agents[0].file | startswith("pr-72/")' true
 
-scenario "a request for help: what is no link to a comment is refused before GitHub is asked"
+scenario "a request for help: what is no link to a comment is rejected before GitHub is asked"
 github; a_request_answered
 for link in "https://github.example/owner/myapp/issues/12" "issues/12#issuecomment-5" "$ask"$'\n'"go=true" "go=true"$'\n'"$ask" "https://github.example/owner/myapp/commit/abc#issuecomment-5"; do
   run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --ask 900 "$link" "$T/sessions"
@@ -1073,7 +1073,7 @@ run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --ask 900 "$ask" "$T/ses
 expect_failure
 expect_output "Could not read the jobs of workflow run 900 from GitHub, so what failed is not known."
 expect_no_output '"ask"'
-[ -z "$(find "$T/sessions" -name '*-run900.json')" ] || fail "expected the copied transcript to be taken back"
+[ -z "$(find "$T/sessions" -name '*-run900.json')" ] || fail "expected the copied transcript to be reverted"
 
 # Ticket #574, a defect the owner met in use, which pull request #577 closed.
 a_defect() {
@@ -1120,7 +1120,7 @@ expect_failure
 expect_output "Could not read ticket #574 from GitHub, so the facts of the defect are not known."
 expect_no_output '"defect"'
 
-scenario "a defect met in use: what is no ticket's number is refused before GitHub is asked"
+scenario "a defect met in use: what is no ticket's number is rejected before GitHub is asked"
 github; a_defect
 for number in "574; go=true" "#574" "five"; do
   run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --defect "$number" "$T/sessions"
@@ -1130,11 +1130,11 @@ done
 expect_no_call "gh"
 
 scenario "leaves nothing behind"
-github; a_build_cut_short
+github; an_interrupted_build
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --run 900 "$T/sessions"
 [ -z "$(find "$T/work" "$T/tmp" -mindepth 1)" ] || fail "expected no file left in the working or temporary directory"
 
-# A rename in the workflows must fail here, or a refused ticket would start a paid retro and a failed merge none.
+# A rename in the workflows must fail here, or a rejected ticket would start a paid retro and a failed merge none.
 scenario "the step and jobs it knows by name are still called that in the workflows"
 name="Validate the ticket against its template"
 grep -qF -- "- name: $name" "$root/.tinyfactory/workflows/implement.yml" || fail "implement.yml has no step named: $name"

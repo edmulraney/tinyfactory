@@ -13,7 +13,7 @@ jobs:
       issues: write   # to look for the ticket and file it
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Tell the owner what the public repository shows
+      - name: Notify the owner of what the public repository shows
         env:
           GH_TOKEN: ${{ github.token }}
         run: .tinyfactory/scripts/flag-public.sh

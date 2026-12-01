@@ -146,11 +146,11 @@ expect_call "gh api repos/owner/myapp/pulls/7/files --paginate"
 scenario "fails a pull request that changes a file outside product/, and names each"
 ticket research '- `product/signals.md`'
 mkdir -p product && echo "# Signals" > product/signals.md
-printf 'product/signals.md\napps/web/src/app/page.tsx\n.tinyfactory/scripts/ship.sh\nproduct-notes.md\n' > "$T/changed"
+printf 'product/signals.md\napps/web/src/app/page.tsx\n.tinyfactory/scripts/merge-group.sh\nproduct-notes.md\n' > "$T/changed"
 check 12 7
 expect_status 1
 expect_output "Pull request #7 changes apps/web/src/app/page.tsx. A research ticket's pull request changes only files under product/."
-expect_output "Pull request #7 changes .tinyfactory/scripts/ship.sh."
+expect_output "Pull request #7 changes .tinyfactory/scripts/merge-group.sh."
 expect_output "Pull request #7 changes product-notes.md."
 expect_no_output "changes product/signals.md"
 expect_no_output "is as its ticket's checks say"

@@ -81,7 +81,7 @@ ci_run databaseId,status
 expect_failure
 expect_output "gh: could not connect"
 
-scenario "refuses fields that are not names separated by commas, and asks GitHub nothing"
+scenario "rejects fields that are not names separated by commas, and asks GitHub nothing"
 runs "[$passed]"
 for fields in 'databaseId status' 'databaseId,' '.databaseId' '' 'headSha'; do
   ci_run "$fields"

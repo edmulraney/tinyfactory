@@ -9,7 +9,7 @@ Find the cause of the run's friction and write it down. Fix nothing and change n
 
 ## What you are given
 
-- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or cut short at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their "Request changes" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.
+- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or interrupted at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their "Request changes" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.
 - **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.
 - **Earlier lessons**, one JSON file each, in the folder the prompt names.
 - `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.
@@ -24,7 +24,7 @@ Find the cause of the run's friction and write it down. Fix nothing and change n
    - `told-nobody`: it stopped without a comment or label that tells a person what happened.
 4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.
 5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:
-   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);
+   1. for `process`, removing or loosening what caused it: a check that rejected good work is deleted or loosened, never given an exception (`TASTE.md`);
    2. a script, lint rule or check that fails earlier;
    3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;
    4. removing or rewording an instruction in a skill;
@@ -33,7 +33,7 @@ Find the cause of the run's friction and write it down. Fix nothing and change n
    For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.
 
    "Nothing" is a valid answer for a one-off the factory handled well.
-6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:
+6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; an interrupted session, what it had spent. `cost.kind` lists each that is true:
    - `lost-work`: as in step 3;
    - `lost-money`: a session's cost bought nothing;
    - `stopped`: the run stopped for a person.

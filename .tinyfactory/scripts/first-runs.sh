@@ -5,7 +5,7 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
-. "$script_dir/shipping.sh"
+. "$script_dir/merge-common.sh"
 
 status=0
 failed() { echo "$1" >&2; status=1; }
@@ -61,7 +61,7 @@ for pr in $waiting; do
       pending=1
       continue
     fi
-    # Of the events anyone can raise, only a run a trusted account started counts: any other shows only a refusal.
+    # Of the events anyone can raise, only a run a trusted account started counts: any other shows only a rejection.
     id="" unknown=""
     while read -r _ run link result event actor; do
       case "$event" in

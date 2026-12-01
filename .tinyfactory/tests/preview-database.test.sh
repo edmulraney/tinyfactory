@@ -130,11 +130,11 @@ for broken in "curl:*/projects/proj/branches" "curl:*/databases" "curl:*connecti
   scenario "a failed ${broken%%:*} call (${broken#*:}) stops the step with nothing reset"
   neon
   preview_had "1795353999203 $(sha 'ALTER TABLE "runs" ADD COLUMN "race" integer;')"
-  # The stand-in fails the one call and answers the rest as before.
+  # The stub fails the one call and answers the rest as before.
   command=${broken%%:*}
   mv "$T/bin/$command" "$T/bin/$command.real"
   # The pattern sits in a variable, so its spaces and parentheses are matched as a pattern, not parsed as code.
-  stub "$command" "pattern='${broken#*:}'; case \"\$*\" in \$pattern) echo refused >&2; exit 22 ;; esac; exec \"\$T/bin/$command.real\" \"\$@\""
+  stub "$command" "pattern='${broken#*:}'; case \"\$*\" in \$pattern) echo rejected >&2; exit 22 ;; esac; exec \"\$T/bin/$command.real\" \"\$@\""
   step_runs
   expect_failure
   expect_no_call "restore"
@@ -233,7 +233,7 @@ for broken in "gh:*statuses*" "curl:*/projects/proj/branches" "curl:*/databases"
   command=${broken%%:*}
   mv "$T/bin/$command" "$T/bin/$command.real"
   # The pattern sits in a variable, so its spaces and parentheses are matched as a pattern, not parsed as code.
-  stub "$command" "pattern='${broken#*:}'; case \"\$*\" in \$pattern) echo refused >&2; exit 22 ;; esac; exec \"\$T/bin/$command.real\" \"\$@\""
+  stub "$command" "pattern='${broken#*:}'; case \"\$*\" in \$pattern) echo rejected >&2; exit 22 ;; esac; exec \"\$T/bin/$command.real\" \"\$@\""
   e2e_step_runs
   expect_failure
   [[ "$out" != *"emptied"* ]] || fail "expected no word that the branch was emptied, got: $out"
@@ -276,7 +276,7 @@ else
     insert into races (account_id) values ($$u1$$); insert into runs select id, $$u1$$ from races;' >/dev/null \
     || fail "expected the tables to be made"
   sql "$delete_people" >/dev/null || fail "expected the SQL to run"
-  sql "$delete_people" >/dev/null || fail "expected the SQL to run again on a branch with nobody in it"
+  sql "$delete_people" >/dev/null || fail "expected the SQL to rerun on a branch with nobody in it"
   left=$(sql 'select concat_ws($$ $$, (select count(*) from neon_auth."user"), (select count(*) from neon_auth.session),
     (select count(*) from neon_auth.account), (select count(*) from neon_auth.verification), (select count(*) from races),
     (select count(*) from runs), (select count(*) from neon_auth.jwks), (select count(*) from drizzle.__drizzle_migrations))')

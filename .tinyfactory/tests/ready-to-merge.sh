@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # GitHub and production around a pull request that is ready to ship, for the ship, merge-gate and approve-merge tests.
-# Usage: . ready-to-ship.sh   (after helpers.sh)
-#        ready_to_ship                  pull request #7 closes #12, and its checks and reviews passed
+# Usage: . ready-to-merge.sh   (after helpers.sh)
+#        ready_to_merge                  pull request #7 closes #12, and its checks and reviews passed
 #        ship [<pr>:<head>...]          ships a group the test passed whole: pull request #7 alone when none is named
 #        found <result> <pr>:<head>...  what test-group.sh writes of pull requests it all found so, in $T/result.json;
 #                                       each still waits to merge
@@ -18,8 +18,8 @@ merged=abcdef0123456789abcdef0123456789abcdef01
 main=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 older=0000000000000000000000000000000000000001
 
-# Pull request #7 closes #12; each scenario changes the one $T file it is about, which the gh stand-in below reads.
-ready_to_ship() {
+# Pull request #7 closes #12; each scenario changes the one $T file it is about, which the gh stub below reads.
+ready_to_merge() {
   printf 'Closes #12\n\nThe forecast exports as CSV.\n' > "$T/body"
   echo '[{"filename":"apps/web/src/app/page.tsx"}]' > "$T/files.json"
   # GitHub's one list of the pull request's comments: $T/rounds holds those a scenario sets whole, $T/comments those `comment` adds.
@@ -56,7 +56,7 @@ ready_to_ship() {
   printf '[url "file://%s/github/"]\n  insteadOf = https://x-access-token:workflow-token@github.com/\n' "$T" > "$T/gitconfig"
   export GIT_CONFIG_GLOBAL="$T/gitconfig"
   export head
-  # Written into the stand-in: ship.sh has a function with a variable named `merged`, and a Mac's bash 3.2 then
+  # Written into the stub: merge-group.sh has a function with a variable named `merged`, and a Mac's bash 3.2 then
   # hides an exported variable of that name from each command the function runs.
   stub gh "merged=$merged"'
     while IFS= read -r words; do
@@ -82,7 +82,7 @@ ready_to_ship() {
       "api --method GET repos/{owner}/{repo}/issues -f state=all -f labels=factory -f since="*) json "[]" "$@" ;;
       "pr view 7 --json headRefOid,mergeCommit") echo "{\"headRefOid\":\"$head\",\"mergeCommit\":{\"oid\":\"$merged\"}}" ;;
       "api repos/{owner}/{repo}/commits/$merged "*) json "{\"parents\":[{\"sha\":\"$(cat "$T/main")\"}]}" "$@" ;;
-      # What the merge gate reads of a ticket that takes back pull request #5: $T/ticket-author holds who filed #12, a person
+      # What the merge gate reads of a ticket that reverts pull request #5: $T/ticket-author holds who filed #12, a person
       # unless a scenario names the token of the workflows, and $T/taken.json who merged #5 and as which commit.
       "issue view 12 --json title,author") echo "{\"title\":\"$(cat "$T/title" 2>/dev/null || echo "Export forecast as CSV")\",\"author\":{\"login\":\"$(cat "$T/ticket-author" 2>/dev/null || echo repo-owner)\"}}" ;;
       "pr view 5 --json mergedBy,mergeCommit") cat "$T/taken.json" ;;
@@ -117,8 +117,8 @@ ready_to_ship() {
         json "{\"jobs\":[{\"run_id\":900,\"conclusion\":\"success\",\"started_at\":\"2026-11-16T08:40:00Z\",\"completed_at\":\"2026-11-16T08:43:30Z\",\"runner_id\":1000000001}]}" "$@" ;;
       "api repos/{owner}/{repo}/issues/12/events?per_page=100 "*) json "$(cat "$T/events-12.json")" "$@" ;;
       "api repos/{owner}/{repo}/issues/7/events?per_page=100 "*) json "[]" "$@" ;;
-      # What start-waiting.sh reads: $T/ready.json holds the tickets that wait with ready, and nothing else is in flight.
-      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) hold_on_github ;;
+      # What start-waiting.sh reads: $T/ready.json holds the tickets that wait with ready, and nothing else is in progress.
+      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) limit_on_github ;;
       # What measures.sh unusual reads: the record measures.sh pushed, and any line a scenario recorded before.
       "api repos/{owner}/{repo}/contents/measures.jsonl?ref=sessions "*) git --git-dir="$T/github/owner/myapp.git" show sessions:measures.jsonl ;;
       "api repos/{owner}/{repo}/issues?state=open&labels=ready&per_page=100 "*) json "$(cat "$T/ready.json" 2>/dev/null || echo "[]")" "$@" ;;
@@ -175,7 +175,7 @@ ready_to_ship() {
           json "$(cat "$T/open.json")" "$@"
         fi ;;
       "run rerun --job "*) ;;
-      # What rerun-refused.sh reads: $T/latest-runs.json holds the latest runs, newest first, $T/first-jobs/<run>
+      # What rerun-billing-blocked.sh reads: $T/latest-runs.json holds the latest runs, newest first, $T/first-jobs/<run>
       # the jobs of the first attempt of a run and $T/annotations/<job> what GitHub said of a job.
       "api --method GET repos/{owner}/{repo}/actions/runs -f created=>="*) json "{\"workflow_runs\":$(cat "$T/latest-runs.json" 2>/dev/null || echo "[]")}" "$@" ;;
       "api repos/{owner}/{repo}/actions/runs/"*"/attempts/1/jobs?per_page=100 "*) n=${2#*/runs/}; json "{\"jobs\":$(cat "$T/first-jobs/${n%/attempts*}")}" "$@" ;;
@@ -208,10 +208,10 @@ no_longer_waits() { jq --argjson n "$1" 'map(select(.number != $n))' "$T/queue.j
 ship() {
   [ $# -gt 0 ] || set -- "7:$head"
   found passed "$@"
-  run "$scripts/ship.sh" "$T/result.json" "$@"
+  run "$scripts/merge-group.sh" "$T/result.json" "$@"
 }
-# also_ships <number> <ticket>: another pull request of the group, which closes that ticket; sets $head_<number>.
-also_ships() {
+# also_merges <number> <ticket>: another pull request of the group, which closes that ticket; sets $head_<number>.
+also_merges() {
   echo "$2" > "$T/pulls/$1"
   printf -v "head_$1" '%s' "$(printf "${1}a%.0s" $(seq 20))"
 }

@@ -4,7 +4,7 @@
 
 # The checks lint.sh names, in its order.
 names() { sed -n -E 's|^\.tinyfactory/scripts/([a-z-]+\.sh).*|\1|p' "$scripts/lint.sh"; }
-# checks <failing> <status>: stand-ins for those checks, each noting that it ran; <failing> exits <status>.
+# checks <failing> <status>: stubs for those checks, each noting that it ran; <failing> exits <status>.
 checks() {
   mkdir -p .tinyfactory/scripts
   cp "$scripts/lint.sh" .tinyfactory/scripts/lint.sh

@@ -19,18 +19,18 @@ if [[ ! "$login" =~ ^[A-Za-z0-9][A-Za-z0-9_-]*$ ]]; then
   exit 1
 fi
 
-if ! answer=$(gh api "repos/{owner}/{repo}/collaborators/$login/permission" 2>&1); then
-  if [[ "$answer" == *"HTTP 404"* ]]; then
+if ! response=$(gh api "repos/{owner}/{repo}/collaborators/$login/permission" 2>&1); then
+  if [[ "$response" == *"HTTP 404"* ]]; then
     echo "$login is not trusted: GitHub knows no such account on this repository." >&2
     exit 1
   fi
-  echo "GitHub would not say whether $login may write to this repository, so nothing is done for that account: $answer" >&2
+  echo "GitHub would not say whether $login may write to this repository, so nothing is done for that account: $response" >&2
   exit 2
 fi
 
 # `permission` is the base role, so a custom role counts as the access it grants.
-if ! permission=$(jq -r '.permission // ""' <<<"$answer" 2>/dev/null) || [ -z "$permission" ]; then
-  echo "GitHub's answer names no permission for $login on this repository, so nothing is done for that account: $answer" >&2
+if ! permission=$(jq -r '.permission // ""' <<<"$response" 2>/dev/null) || [ -z "$permission" ]; then
+  echo "GitHub's response names no permission for $login on this repository, so nothing is done for that account: $response" >&2
   exit 2
 fi
 case "$permission" in

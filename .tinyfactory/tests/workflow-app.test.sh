@@ -4,7 +4,7 @@
 
 workflow_app="$root/.claude/skills/bootstrap/scripts/workflow-app.sh"
 
-# an_app: the repo has the app `myapp-workflows`, id 77, unless $T/no-app is there. GitHub refuses rulesets as a free
+# an_app: the repo has the app `myapp-workflows`, id 77, unless $T/no-app is there. GitHub rejects rulesets as a free
 # plan does on a private repo unless $T/ruleset holds the ruleset on main; $T/fail holds a word of the call to fail.
 an_app() {
   echo none > "$T/fail"

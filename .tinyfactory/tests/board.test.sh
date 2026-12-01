@@ -72,7 +72,7 @@ expect_output "all five automations are on"
 expect_output "board ok: https://github.com/users/owner/projects/4"
 expect_no_call "mutation"
 expect_no_call "template: projectV2("
-# A token that holds only `project` is refused `gh project` commands, so the script makes none.
+# A token that holds only `project` is rejected `gh project` commands, so the script makes none.
 expect_no_call "gh project "
 
 scenario "renames In review to In progress with its id unchanged, and keeps the other columns' ids"
@@ -155,7 +155,7 @@ expect_status 0
 expect_call "view=VIEW_proposals -f filter=label:proposal is:open"
 expect_no_call "createProjectV2View"
 
-scenario "stops when GitHub refuses a new view, and does not say the board is set up"
+scenario "stops when GitHub rejects a new view, and does not say the board is set up"
 github_holds
 change '.views.nodes |= .[0:3]'
 echo createProjectV2View > "$T/fail"
@@ -164,7 +164,7 @@ expect_failure
 expect_no_output 'created the "Proofs" view'
 expect_no_output "board ok"
 
-scenario "stops when GitHub refuses a view's filter"
+scenario "stops when GitHub rejects a view's filter"
 github_holds
 change '.views.nodes[3].filter = null'
 echo "filter=label:proof" > "$T/fail"
@@ -238,7 +238,7 @@ expect_no_call "createProjectV2("
 expect_no_call "copyProjectV2("
 expect_no_output "board ok"
 
-scenario "stops when GitHub refuses the copy, and creates no board from nothing"
+scenario "stops when GitHub rejects the copy, and creates no board from nothing"
 github_holds
 echo '[]' > "$T/projects.json"
 echo "copyProjectV2(" > "$T/fail"
@@ -248,7 +248,7 @@ expect_no_call "createProjectV2("
 expect_no_output "created board"
 expect_no_output "board ok"
 
-scenario "stops when GitHub refuses to create the board from nothing"
+scenario "stops when GitHub fails to create the board from nothing"
 github_holds
 echo '[]' > "$T/projects.json"
 touch "$T/template-hidden"
@@ -300,7 +300,7 @@ expect_failure
 expect_no_call "createProjectV2("
 expect_no_output "board ok"
 
-scenario "stops when GitHub refuses the columns"
+scenario "stops when GitHub rejects the columns"
 github_holds
 change '.field.options[1].name = "In review"'
 echo updateProjectV2Field > "$T/fail"
@@ -309,7 +309,7 @@ expect_failure
 expect_no_output "columns set"
 expect_no_output "board ok"
 
-scenario "stops when GitHub refuses the Board view's fields"
+scenario "stops when GitHub rejects the Board view's fields"
 github_holds
 change '.views.nodes[0].configuration.visibleFields.nodes = []'
 echo visibleFieldIds > "$T/fail"

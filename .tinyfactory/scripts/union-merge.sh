@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Says whether a commit merges into another once the lines both added to a list .gitattributes marks are kept.
-# Usage: settle-conflict.sh <into> <commit>   (in a repo that holds both; needs no token)
+# Usage: union-merge.sh <into> <commit>   (in a repo that holds both; needs no token)
 #        Prints nothing when they merge with no conflict as GitHub merges them, which reads no .gitattributes.
 #        Prints the tree of the merge when every conflict was lines that both added to a file <into> marks
 #        `merge=list`, which this merge alone keeps.
 #        Exit 1, having printed the files in conflict, when an engineer must fit them; exit 2 when git could not say.
 set -euo pipefail
 
-usage="Usage: settle-conflict.sh <into> <commit>"
+usage="Usage: union-merge.sh <into> <commit>"
 die() { echo "$1" >&2; exit 2; }
 into=$(git rev-parse --verify --quiet "${1:?$usage}^{commit}") || die "git holds no commit $1, so whether it conflicts is not known."
 commit=$(git rev-parse --verify --quiet "${2:?$usage}^{commit}") || die "git holds no commit $2, so whether it conflicts is not known."
@@ -17,7 +17,7 @@ merged() {
   local found code=0
   # Git knows no `list` driver but the one named here, so no other merge keeps both versions of a line.
   found=$(git -c merge.list.driver='git merge-file --union %A %O %B' --attr-source="$1" merge-tree --write-tree --name-only --no-messages "$into" "$commit" 2>&1) || code=$?
-  # git exits 1 for a conflict and for a merge it refuses, and only a merge it made prints a tree.
+  # git exits 1 for a conflict and for a merge it rejects, and only a merge it made prints a tree.
   [ "$code" -le 1 ] && [[ "$(head -n 1 <<<"$found")" =~ ^[0-9a-f]{40,64}$ ]] \
     || die "git could not merge ${commit:0:7} into ${into:0:7}, so whether they conflict is not known: $found"
   echo "$found"

@@ -1,4 +1,4 @@
-# The `revert` label on a shipped ticket takes it back: an engineer opens the pull request that reverts it.
+# The `revert` label on a deployed ticket reverts it: an engineer opens the pull request that reverts it.
 name: revert
 
 on:
@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: read
-      issues: write         # to file the ticket that takes it back, answer on the labelled one and take the label off
+      issues: write         # to file the ticket that reverts it, answer on the labelled one and take the label off
       pull-requests: read   # to read the pull request that shipped it
       actions: write        # to start implement.yml
     steps:

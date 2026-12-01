@@ -358,7 +358,7 @@ expect_failure
 expect_output "Neon names no default branch"
 expect_no_call "neon-auth enable"
 
-scenario "prints the clicks, and sets no variable, when Neon refuses to switch sign-in on"
+scenario "prints the clicks, and sets no variable, when Neon fails to switch sign-in on"
 a_product
 echo "neon-auth enable" > "$T/fail"
 run "$sign_in" myapp
@@ -369,12 +369,12 @@ expect_output "click    Enable Auth"
 [ ! -s "$T/posted" ] || fail "expected nothing to be sent to Vercel"
 expect_no_output "sign-in ok"
 
-scenario "stops when Vercel refuses a variable"
+scenario "stops when Vercel rejects a variable"
 a_product
 echo "env -X POST" > "$T/fail"
 run "$sign_in" myapp
 expect_failure
-expect_output "Vercel refused NEON_AUTH_BASE_URL for production"
+expect_output "Vercel rejected NEON_AUTH_BASE_URL for production"
 expect_no_output "sign-in ok"
 
 scenario "stops, with nothing sent to Vercel as a secret, when no secret can be generated"
@@ -440,20 +440,20 @@ expect_no_call "PATCH"
 [ ! -s "$T/posted" ] || fail "expected nothing to be sent to Vercel"
 expect_no_output "sign-in ok"
 
-scenario "stops when Neon refuses to switch the link on"
+scenario "stops when Neon fails to switch the link on"
 a_product
 echo "magic-link -X PATCH" > "$T/fail"
 run "$sign_in" myapp
 expect_failure
-expect_output "Neon refused to switch Magic Link on for the production branch (br-main-1)"
+expect_output "Neon failed to switch Magic Link on for the production branch (br-main-1)"
 expect_no_output "sign-in ok"
 
-scenario "stops, and says a password still works, when Neon refuses to switch the password off"
+scenario "stops, and says a password still works, when Neon fails to switch the password off"
 a_product
 echo "email_and_password" > "$T/fail"
 run "$sign_in" myapp
 expect_failure
-expect_output "Neon refused to switch email and password off for the production branch (br-main-1), so anyone can still sign up there with a password"
+expect_output "Neon failed to switch email and password off for the production branch (br-main-1), so anyone can still sign up there with a password"
 expect_no_output "sign-in ok"
 
 scenario "does not take Neon's word that the settings were changed"
@@ -472,12 +472,12 @@ expect_failure
 expect_output "cannot read the sign-in settings of the production branch (br-main-1) back from Neon"
 expect_no_output "sign-in ok"
 
-scenario "has finished production when Neon refuses a preview's branch"
+scenario "has finished production when Neon rejects a preview's branch"
 a_product
 echo "br-preview-9/auth/plugins/magic-link" > "$T/fail"
 run "$sign_in" myapp
 expect_failure
-expect_output "Neon refused to switch Magic Link on for the preview's branch preview/feat/12-export (br-preview-9)"
+expect_output "Neon failed to switch Magic Link on for the preview's branch preview/feat/12-export (br-preview-9)"
 [ "$(cat "$T/settings-br-main-1")" = "true false" ] || fail "expected production to sign people in by link"
 grep -qxF "NEON_AUTH_COOKIE_SECRET production" "$T/vercel" || fail "expected the variables to be set"
 expect_no_output "sign-in ok"
@@ -568,12 +568,12 @@ expect_no_call "auth/domains -X POST"
 [ ! -s "$T/posted" ] || fail "expected nothing to be sent to Vercel"
 expect_no_output "sign-in ok"
 
-scenario "stops, and says nobody can sign in, when Neon refuses the production address"
+scenario "stops, and says nobody can sign in, when Neon rejects the production address"
 a_product
 echo "auth/domains -X POST" > "$T/fail"
 run "$sign_in" myapp
 expect_failure
-expect_output "Neon refused to trust the production address https://myapp.example, so nobody can sign in there"
+expect_output "Neon failed to trust the production address https://myapp.example, so nobody can sign in there"
 [ ! -s "$T/posted" ] || fail "expected nothing to be sent to Vercel"
 expect_no_output "sign-in ok"
 

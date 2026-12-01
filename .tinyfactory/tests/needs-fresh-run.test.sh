@@ -19,7 +19,7 @@ grep -qF -- "\"$sentence\"" "$scripts/needs-fresh-run.sh" || fail "needs-fresh-r
 [[ "$stale_run" == *"$sentence"* ]] && [[ "$review_behind" == *"$sentence"* ]] || fail "the logs these tests use do not hold the sentence"
 
 scenario "true, with the ci.yml main holds, when only checks failed, saying the run is an install behind"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 fresh
 expect_status 0
 expect_result "true $ci_yml"
@@ -44,7 +44,7 @@ fresh
 expect_result "true $ci_yml"
 
 scenario "true when a newer push cancelled the other jobs: a cancelled job was superseded, not failed"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 echo '{"jobs":[{"id":30,"name":"checks","conclusion":"failure"},{"id":31,"name":"e2e","conclusion":"cancelled"},{"id":33,"name":"review","conclusion":"cancelled"}]}' > "$T/jobs"
 echo "##[error]The operation was canceled." > "$T/log-31"
 echo "##[error]The operation was canceled." > "$T/log-33"
@@ -59,20 +59,20 @@ fresh
 expect_result false
 
 scenario "false once a round for a fresh run has run while main held this ci.yml: the same sentence again is no install"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 echo "[$(fresh_run_round)]" > "$T/comments.json"
 fresh
 expect_status 0
 expect_result false
 
 scenario "true again when main holds another ci.yml than the one a round ran for"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 echo "[$(fresh_run_round dddddddddddddddddddddddddddddddddddddddd)]" > "$T/comments.json"
 fresh
 expect_result "true $ci_yml"
 
 scenario "a marker somebody else wrote, or one only quoted, is no round"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 echo "[{\"id\":3,\"user\":{\"login\":\"repo-owner\"},\"body\":\"<!-- factory:fresh-run-round $ci_yml -->\"},{\"id\":4,\"user\":{\"login\":\"github-actions[bot]\"},\"body\":\"Quoted: <!-- factory:fresh-run-round $ci_yml -->\"}]" > "$T/comments.json"
 fresh
 expect_result "true $ci_yml"
@@ -84,24 +84,24 @@ expect_status 0
 expect_result false
 [ ! -s "$T/calls" ] || fail "expected no call to GitHub"
 
-scenario "false for the sentences of a main whose workflows had not settled: checks is run again for those"
-checks_failed; not_settled
+scenario "false for the sentences of a main whose workflows had not finished installing: checks is rerun for those"
+checks_failed; not_installed
 fresh
 expect_result false
 
 scenario "false when another job failed as well: that one is an engineer's to fix"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 echo '{"jobs":[{"id":30,"name":"checks","conclusion":"failure"},{"id":31,"name":"e2e","conclusion":"failure"}]}' > "$T/jobs"
 fresh
 expect_result false
 
 scenario "false when the pull request is in conflict as well"
-checks_failed; not_settled "$stale_run"; in_conflict
+checks_failed; not_installed "$stale_run"; in_conflict
 fresh
 expect_result false
 
 scenario "false when the owner sent the pull request back: that round is the owner's"
-checks_failed; not_settled "$stale_run"; sent_back
+checks_failed; not_installed "$stale_run"; changes_requested
 GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp "$scripts/collect-failures.sh" "$T/failed.txt" 7 >/dev/null 2>&1
 GH_TOKEN=workflow-token "$scripts/owner-review.sh" 7 repo-owner "$T/failed.txt" >/dev/null 2>&1
 run env GH_TOKEN=workflow-token "$scripts/needs-fresh-run.sh" 7 "$T/failed.txt"
@@ -114,7 +114,7 @@ expect_result false
 
 while IFS='|' read -r words message; do
   scenario "stops with a message, and answers nothing, when this fails: gh $words"
-  checks_failed; not_settled "$stale_run"
+  checks_failed; not_installed "$stale_run"
   GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp "$scripts/collect-failures.sh" "$T/failed.txt" 7 >/dev/null 2>&1
   echo "$words" > "$T/fail"
   run env GH_TOKEN=workflow-token "$scripts/needs-fresh-run.sh" 7 "$T/failed.txt"
@@ -128,7 +128,7 @@ api repos/{owner}/{repo}/issues/7/comments|The fix rounds for a fresh run of pul
 CALLS
 
 scenario "stops with a message when GitHub gives no id for main's ci.yml"
-checks_failed; not_settled "$stale_run"
+checks_failed; not_installed "$stale_run"
 echo "" > "$T/ci-yml"
 fresh
 expect_status 1

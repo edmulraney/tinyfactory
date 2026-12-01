@@ -29,12 +29,12 @@ starts() {
   eval "[[ $condition ]]"
 }
 
-# github: ticket #574 on GitHub, no usage limit held, and a checkout whose save-session.sh puts a lesson
+# github: ticket #574 on GitHub, no usage limit reached, and a checkout whose save-session.sh puts a lesson
 # on the sessions branch the next run clones, which is .sessions here.
 github() {
   stub gh '
     case "$*" in
-      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) hold_on_github ;;
+      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) limit_on_github ;;
       "issue view 574 --json url,state,labels,closedByPullRequestsReferences")
         echo "{\"url\":\"https://github.example/owner/myapp/issues/574\",\"state\":\"CLOSED\",\"labels\":[{\"name\":\"bug\"}],\"closedByPullRequestsReferences\":[{\"number\":577}]}" ;;
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;
@@ -113,7 +113,7 @@ done < <(job | sed -n "/- name: Gather the run's facts/,\$p" | sed -n 's/^      
 
 scenario "the facts of a ticket that cannot be read stop the job, and no retro goes ahead"
 github
-stub gh 'case "$*" in "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) hold_on_github ;; *) echo "gh: could not connect" >&2; exit 1 ;; esac'
+stub gh 'case "$*" in "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) limit_on_github ;; *) echo "gh: could not connect" >&2; exit 1 ;; esac'
 labelled 900
 expect_failure
 expect_output "Could not read ticket #574 from GitHub, so the facts of the defect are not known."

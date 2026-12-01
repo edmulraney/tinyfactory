@@ -23,7 +23,7 @@ jobs:
       contains(fromJSON('["claude[bot]","github-actions[bot]"]'), github.event.issue.user.login || github.event.pull_request.user.login))
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    # The session holds this token and no other, so GitHub refuses it a push or a merge (decisions A372b).
+    # The session holds this token and no other, so GitHub rejects it a push or a merge (decisions A372b).
     permissions:
       contents: read
       issues: write
@@ -48,22 +48,22 @@ jobs:
       - name: Set the scripts aside as they are on main
         run: cp -R .tinyfactory/scripts "$RUNNER_TEMP/factory-scripts"
       # No session starts while the Claude usage limit holds its model, and one held on the first starts on the second (decisions A673a).
-      - name: Stop while the Claude usage limit holds every agent
+      - name: Stop while the Claude usage limit is reached
         id: limit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # A hold that cannot be read starts the session on the first model.
-          when=$(.tinyfactory/scripts/usage-limit.sh held) || when=""
+          when=$(.tinyfactory/scripts/usage-limit.sh check) || when=""
           if [ -n "$when" ]; then
-            gh issue comment "$NUMBER" --body "Ask again after $when: the Claude usage limit holds every agent until then, so nothing answered this request."
-            echo "held=true" >> "$GITHUB_OUTPUT"
+            gh issue comment "$NUMBER" --body "Ask again after $when: the Claude usage limit is reached until then, so nothing answered this request."
+            echo "limited=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           .tinyfactory/scripts/usage-limit.sh start "" "the reply" || echo "the reply runs on the first model"
       - name: The agent does what the owner asked
         id: session
-        if: steps.limit.outputs.held != 'true'
+        if: steps.limit.outputs.limited != 'true'
         uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
@@ -76,7 +76,7 @@ jobs:
 
             Your session differs from the one those skills describe:
             - Your token changes no file in the repository, approves nothing and merges nothing, and your commands are few. For a step you cannot take, or one that needs the owner's own login, give the owner the link to press on GitHub and what to fill in there; give a command only for a step no page does, such as a setup script that needs their login.
-            - The scripts you may run are main's copies in ${{ runner.temp }}/factory-scripts: `thread.sh`, `check-ticket.sh`, `in-flight.sh`, `open-issues.sh` and `start-waiting.sh`. Run them from there, never from `.tinyfactory/scripts/`. Read a ticket or a pull request with `thread.sh <number>`: `gh issue view` and `gh pr view` are not among your commands.
+            - The scripts you may run are main's copies in ${{ runner.temp }}/factory-scripts: `thread.sh`, `check-ticket.sh`, `in-progress.sh`, `open-issues.sh` and `start-waiting.sh`. Run them from there, never from `.tinyfactory/scripts/`. Read a ticket or a pull request with `thread.sh <number>`: `gh issue view` and `gh pr view` are not among your commands.
             - List the open issues with `open-issues.sh [<label>]`, and search the open issues and pull requests with `open-issues.sh --search <words>`; both leave out what a stranger opened. `gh issue list`, `gh pr list`, `gh pr diff`, `gh pr checks`, `gh run list` and `gh run view` are not among your commands. For a failed run, read the comment the factory left, which names the run to pass to `gh run rerun`, and give the owner the link to the run's page when it says too little.
             - A `ready` label you add starts no build. After adding it, run `${{ runner.temp }}/factory-scripts/start-waiting.sh` with no argument. It starts each waiting ticket in its turn, and prints which builds it started and which tickets still wait.
             - `gh workflow run fix.yml -f pr=<n>` starts a fix round, which updates the branch of a pull request the factory opened only when it conflicts with main or a check failed. For any other pull request behind main, give the owner the link to the pull request, where "Update branch" does it.
@@ -93,10 +93,10 @@ jobs:
           # `Edit(...)` is the rule a `Write` is checked against, and start-waiting.sh takes no argument (decisions A372c, A372f).
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }}
-            --tools "Read,Write,Edit,Glob,Grep,Bash" --allowedTools "Read,Edit(.reply/**),Glob,Grep,Bash(gh issue create:*),Bash(gh issue comment:*),Bash(gh issue edit:*),Bash(gh label list:*),Bash(gh label create:*),Bash(gh run rerun:*),Bash(gh workflow run fix.yml:*),Bash(${{ runner.temp }}/factory-scripts/thread.sh:*),Bash(${{ runner.temp }}/factory-scripts/check-ticket.sh:*),Bash(${{ runner.temp }}/factory-scripts/in-flight.sh:*),Bash(${{ runner.temp }}/factory-scripts/open-issues.sh:*),Bash(${{ runner.temp }}/factory-scripts/start-waiting.sh)"
+            --tools "Read,Write,Edit,Glob,Grep,Bash" --allowedTools "Read,Edit(.reply/**),Glob,Grep,Bash(gh issue create:*),Bash(gh issue comment:*),Bash(gh issue edit:*),Bash(gh label list:*),Bash(gh label create:*),Bash(gh run rerun:*),Bash(gh workflow run fix.yml:*),Bash(${{ runner.temp }}/factory-scripts/thread.sh:*),Bash(${{ runner.temp }}/factory-scripts/check-ticket.sh:*),Bash(${{ runner.temp }}/factory-scripts/in-progress.sh:*),Bash(${{ runner.temp }}/factory-scripts/open-issues.sh:*),Bash(${{ runner.temp }}/factory-scripts/start-waiting.sh)"
       # The reply is the session's own, so a session that fails leaves none.
       # Nothing is said in a run an account that is not trusted started.
-      - name: Say that the run failed
+      - name: Report that the run failed
         if: steps.trusted.outcome != 'failure' && (failure() || cancelled())
         env:
           GH_TOKEN: ${{ github.token }}
@@ -111,7 +111,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/factory-scripts/scrub-tokens.sh" "${{ steps.session.outputs.execution_file }}"
       # This job may not write the sessions branch (decisions A372b), so the retro reads the transcript from this run.
-      - name: Keep the transcript on this run
+      - name: Upload the transcript as an artifact
         if: always() && steps.session.outputs.execution_file != '' && steps.scrub.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

@@ -96,7 +96,7 @@ job claude claude | sed -n '/^    permissions:$/,/^    steps:$/p' | grep -qE '^ 
   || fail "expected the job to hold actions: write, which starts a workflow"
 
 scenario "the transcript is kept on the run, under the name run-facts.sh asks for, before the retro is started"
-found=$(step claude claude "Keep the transcript on this run")
+found=$(step claude claude "Upload the transcript as an artifact")
 grep -qE '^        uses: actions/upload-artifact@' <<<"$found" || fail "expected the step to upload an artifact"
 # shellcheck disable=SC2016
 for field in "        if: always() && steps.session.outputs.execution_file != '' && steps.scrub.outcome == 'success'" \
@@ -105,10 +105,10 @@ for field in "        if: always() && steps.session.outputs.execution_file != ''
 done
 # shellcheck disable=SC2016
 grep -qF -- '--name "session-claude-$run-$attempt"' "$scripts/run-facts.sh" || fail "expected run-facts.sh to download the artifact by that name"
-job claude claude | grep -E '^      - name: (Keep the transcript|Start a retro)' | head -n 1 | grep -q 'Keep the transcript' \
+job claude claude | grep -E '^      - name: (Upload the transcript|Start a retro)' | head -n 1 | grep -q 'Upload the transcript' \
   || fail "expected the transcript kept before the retro is started"
 
-# gathers <pr> <run> <comment>: runs the step of retro.yml that gathers the facts, with stand-ins for the scripts it calls.
+# gathers <pr> <run> <comment>: runs the step of retro.yml that gathers the facts, with stubs for the scripts it calls.
 gathers() {
   mkdir -p .tinyfactory/scripts .sessions
   printf '#!/usr/bin/env bash\necho "usage-limit.sh $*" >> "$T/calls"\n[ ! -e "$T/limit" ] || cat "$T/limit"\n' > .tinyfactory/scripts/usage-limit.sh
@@ -144,14 +144,14 @@ expect_failure
 expect_output "Could not read the comment"
 ! grep -q 'go=true' "$T/output" || fail "expected the retro not to go on"
 
-scenario "retro.yml starts no retro of a request while the usage limit holds every agent"
-echo "the usage limit holds every agent" > "$T/limit"
+scenario "retro.yml starts no retro of a request while the usage limit is reached"
+echo "the usage limit is reached" > "$T/limit"
 gathers "" 900 "$link"
 expect_status 0
 grep -qx 'go=false' "$T/output" || fail "expected the retro not to go on"
 expect_no_call "run-facts.sh"
 
-scenario "a failed run with no comment is still judged as a failure, and a comment with no run is refused"
+scenario "a failed run with no comment is still judged as a failure, and a comment with no run is rejected"
 echo '{"run":900,"workflow":"implement","factory_failure":false,"pr":null,"issue":12}' > "$T/facts"
 gathers "" 900 ""
 expect_status 0
@@ -162,7 +162,7 @@ expect_failure
 expect_output "Give a pull request number or a workflow run id."
 
 scenario "the retro of a request for help comments on no ticket"
-step retro retro "Say on the run's ticket what the retro found" | grep -E '^        if: ' | grep -qF "&& env.COMMENT == ''" \
+step retro retro "Comment on the run's ticket with what the retro found" | grep -E '^        if: ' | grep -qF "&& env.COMMENT == ''" \
   || fail "expected the step that comments to be skipped for a request for help"
 # shellcheck disable=SC2016
 grep -qxF '  COMMENT: ${{ inputs.comment }}' "$workflows/retro.yml" || fail "expected retro.yml to read the comment it is started with"

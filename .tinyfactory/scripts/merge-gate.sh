@@ -7,7 +7,7 @@ set -euo pipefail
 
 pr="$1"; head="$2"; owner="$3"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
-. "$script_dir/shipping.sh"
+. "$script_dir/merge-common.sh"
 
 # What the pull request changes is read from git: GitHub rejects the whole diff of a very large pull request.
 # GitHub keeps the pull request's last commit at this ref.
@@ -32,12 +32,12 @@ fi
 
 reviews=$(retry gh pr view "$pr" --json reviews) \
   || not_merged "GitHub did not return this pull request's reviews, so whether the owner approved it or sent it back is not known"
-# The commit the owner's latest review approved, if it approves. The gate runs again for a commit already approved.
+# The commit the owner's latest review approved, if it approves. The gate reruns for a commit already approved.
 approved=$(jq -r --arg owner "$owner" \
   '[.reviews[] | select(.author.login == $owner)] | last | select(.state == "APPROVED") | .commit.oid // ""' <<<"$reviews")
 # An approval stands over commits that only merge main, unless an older installer runs: the owner otherwise approved
 # one unchanged change again after each fix round that merged main (#409, #422).
-# stale: why an approval of an older commit does not stand, for the owner who is asked again.
+# stale: why an approval of an older commit does not stand, for the owner who is re-requested.
 stale=""
 if [ -n "$approved" ] && [ "$approved" != "$head" ] && [ "$behind" = false ]; then
   status=0
@@ -53,7 +53,7 @@ if [ "$approved" = "$head" ]; then
   exec "$script_dir/merge-queue.sh" add "$pr" "$head"
 fi
 # A review that only comments is no verdict, and dismissing a review withdraws its request.
-sent_back=$(jq -r --arg owner "$owner" \
+changes_requested=$(jq -r --arg owner "$owner" \
   '[.reviews[] | select(.author.login == $owner and .state != "COMMENTED" and .state != "PENDING")] | last | .state == "CHANGES_REQUESTED"' <<<"$reviews")
 
 issue=$(retry "$script_dir/linked-issue.sh" "$pr") \
@@ -62,16 +62,16 @@ issue=$(retry "$script_dir/linked-issue.sh" "$pr") \
 # GitHub's merge button, which needs no approval: it restores what the rules already let onto main, and waiting for the
 # owner would leave main failing meanwhile. The installer runs the same test.
 undoes_button_merge() {
-  local ticket taken merge commit paths path
+  local ticket reverted_pr merge commit paths path
   [ -n "$issue" ] || return 1
   ticket=$(retry gh issue view "$issue" --json title,author) \
-    || not_merged "GitHub did not return ticket #$issue, so whether this pull request takes back a merge made with the merge button is not known"
+    || not_merged "GitHub did not return ticket #$issue, so whether this pull request reverts a merge made with the merge button is not known"
   # Only a workflow files a ticket as `app/github-actions`, and revert.sh titles it so.
   [ "$(jq -r .author.login <<<"$ticket")" = app/github-actions ] || return 1
   [[ "$(jq -r .title <<<"$ticket")" =~ ^"Take back the button merge of pull request #"([0-9]+)$ ]] || return 1
-  taken="${BASH_REMATCH[1]}"
-  merge=$(retry gh pr view "$taken" --json mergedBy,mergeCommit) \
-    || not_merged "GitHub did not say who merged pull request #$taken, so whether this pull request takes back a merge made with the merge button is not known"
+  reverted_pr="${BASH_REMATCH[1]}"
+  merge=$(retry gh pr view "$reverted_pr" --json mergedBy,mergeCommit) \
+    || not_merged "GitHub did not say who merged pull request #$reverted_pr, so whether this pull request reverts a merge made with the merge button is not known"
   [ "$(jq -r '.mergedBy.login // ""' <<<"$merge")" = "$owner" ] || return 1
   commit=$(jq -r '.mergeCommit.oid // ""' <<<"$merge")
   [ -n "$commit" ] || return 1
@@ -104,15 +104,15 @@ owner_part() {
     fi
   done <<<"$names"
 }
-hold=""; shown=""
+owner_reason=""; shown=""
 if [ "$touches" = true ]; then
   factory=false
   [ -z "$issue" ] || factory=$(retry gh issue view "$issue" --json labels --jq '[.labels[].name] | index("factory") != null') \
     || not_merged "GitHub did not return the labels of ticket #$issue, so whether it is a \`factory\` ticket, which may change the factory's files, is not known"
-  # Only a `factory` ticket may change the factory's files, and nothing but this hold enforces it.
-  [ "$factory" = true ] || { hold="changes files only a \`factory\` ticket may change, and it closes none"; shown="$protected"; }
+  # Only a `factory` ticket may change the factory's files, and nothing but this check enforces it.
+  [ "$factory" = true ] || { owner_reason="changes files only a \`factory\` ticket may change, and it closes none"; shown="$protected"; }
 fi
-if [ -z "$hold" ]; then
+if [ -z "$owner_reason" ]; then
   # Asked of every pull request: the product's bar is held on any type of ticket (decisions M272e).
   diff=$(git diff "$base" "$head") \
     || not_merged "Git could not read this pull request's diff, so whether it changes what only the owner may decide is not known"
@@ -132,13 +132,13 @@ if [ -z "$hold" ]; then
       fi
       stale="what only the owner decides does not read the same at ${head:0:7} as at ${approved:0:7}"
     fi
-    hold="changes what only the repo owner may decide"
+    owner_reason="changes what only the repo owner may decide"
   elif [ "$behind" = true ]; then
-    hold="changes a workflow while the installer that runs is not yet the one \`main\` holds, and that one may refuse a change nobody approved"
+    owner_reason="changes a workflow while the installer that runs is not yet the one \`main\` holds, and that one may reject a change nobody approved"
     shown=$(grep '^\.tinyfactory/workflows/' <<<"$files")
   fi
 fi
-if [ -z "$hold" ] && [ "$sent_back" != true ]; then
+if [ -z "$owner_reason" ] && [ "$changes_requested" != true ]; then
   exec "$script_dir/merge-queue.sh" add "$pr" "$head"
 fi
 
@@ -158,10 +158,10 @@ assumptions=$(jq -rs '
   || not_merged "The reviewers' assumptions could not be read from their verdicts, so the owner cannot be shown them"
 [ -z "$assumptions" ] || assumptions="**Before you approve, what the reviewers could not check:**"$'\n\n'"$assumptions"$'\n\n'
 # The first line says what a person must do.
-if [ -n "$hold" ]; then
+if [ -n "$owner_reason" ]; then
   older=""
   [ -z "$approved" ] || older="The owner approved an older commit, \`${approved:0:7}\`, and that approval does not count for \`${head:0:7}\`${stale:+: $stale}."$'\n\n'
-  body=$(printf 'Approve this pull request: it merges as soon as the repo owner approves.\n\n%s%sThe reviews passed, but this pull request %s:\n\n```\n%s\n```\n' "$older" "$assumptions" "$hold" "$shown")
+  body=$(printf 'Approve this pull request: it merges as soon as the repo owner approves.\n\n%s%sThe reviews passed, but this pull request %s:\n\n```\n%s\n```\n' "$older" "$assumptions" "$owner_reason" "$shown")
 else
   body="Approve this pull request, or submit a \"Request changes\" review: an approval merges it, and a review sends it back to its engineer.
 
@@ -171,8 +171,8 @@ retry gh pr comment "$pr" --body "$body" >/dev/null
 retry gh pr edit "$pr" --add-label needs-human >/dev/null
 # The build is over; what is left is a person's decision, so the ticket is no longer in progress.
 [ -z "$issue" ] || retry gh issue edit "$issue" --remove-label in-progress --add-label needs-human >/dev/null
-# It no longer holds a place, so a waiting ticket can take it.
+# It no longer holds a slot, so a waiting ticket can take it.
 "$script_dir/start-waiting.sh" || {
-  echo "Pull request #$pr waits for the owner, and the tickets that wait with ready were not all started; each is started when a place next frees." >&2
+  echo "Pull request #$pr waits for the owner, and the tickets that wait with ready were not all started; each is started when a slot next frees." >&2
   exit 1
 }

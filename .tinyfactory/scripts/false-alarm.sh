@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Says whether what failed on a pull request is only `checks`, because the workflows on main had not settled.
+# Says whether what failed on a pull request is only `checks`, because main's workflows had not finished installing.
 # Usage: false-alarm.sh <pr-number> <failures-file>   (the file collect-failures.sh wrote)
 #        Needs GH_TOKEN (actions and pull-requests: read).
 #        Prints `true` or `false`. A failed read from GitHub exits 1 with a message.
@@ -25,8 +25,8 @@ fi
 
 # Each answer is read on a line of its own, so a failed read stops the script (decisions H7).
 head=$(gh pr view "$pr" --json headRefOid --jq .headRefOid) \
-  || die "Could not read pull request #$pr from GitHub, so whether its checks have been run again is not known."
+  || die "Could not read pull request #$pr from GitHub, so whether its checks have been rerun is not known."
 attempt=$("$(dirname "$0")/ci-run.sh" "$head" attempt) \
-  || die "Could not list the ci runs for ${head:0:7}, the head of pull request #$pr, so whether its checks have been run again is not known."
+  || die "Could not list the ci runs for ${head:0:7}, the head of pull request #$pr, so whether its checks have been rerun is not known."
 # Only the first attempt: a second failure with the same sentence is no gap of a few seconds.
 if [ "$attempt" = 1 ]; then echo true; else echo false; fi

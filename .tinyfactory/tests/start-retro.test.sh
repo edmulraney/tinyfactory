@@ -72,7 +72,7 @@ done < <(each_job)
 
 # stopped <workflow> <job> <minutes>: runs the time-limit step as that job would, cancelled so many minutes after it started; needs \$limit.
 stopped() {
-  local found; found=$(step "$1" "$2" "Tell whether this job stopped at its time limit")
+  local found; found=$(step "$1" "$2" "Check whether this job hit its time limit")
   STARTED=$(jq -rn "now - ($3 * 60 + 5) | todate")
   export STARTED
   : > "$T/output"
@@ -89,13 +89,13 @@ esac'
 
 while read -r workflow job; do
   scenario "the $job job of $workflow, cancelled at its time limit, starts its retro; cancelled before it, none"
-  found=$(step "$workflow" "$job" "Tell whether this job stopped at its time limit")
+  found=$(step "$workflow" "$job" "Check whether this job hit its time limit")
   grep -qx '        if: cancelled()' <<<"$found" || fail "expected the step to run only when the job was cancelled"
   grep -qx '        id: limit' <<<"$found" || fail "expected the step to be the one the retro's step reads"
   limit=$(sed -n 's/^          LIMIT_MINUTES: \([0-9]*\) .*/\1/p' <<<"$found")
   job "$workflow" "$job" | grep -qx "    timeout-minutes: $limit" \
     || fail "expected the step's limit to be the job's timeout-minutes"
-  job "$workflow" "$job" | grep -E '^      - name: (Tell whether|Start a retro)' | head -n 1 | grep -q 'Tell whether' \
+  job "$workflow" "$job" | grep -E '^      - name: (Check whether|Start a retro)' | head -n 1 | grep -q 'Check whether' \
     || fail "expected the step to come before the one that starts the retro"
   stub gh "$jobs_answer"
   stopped "$workflow" "$job" "$limit"
@@ -131,17 +131,17 @@ done
 ! grep -q 'workflow run retro.yml' "$workflows/retro.yml" || fail "expected retro.yml not to start itself"
 
 scenario "the probe of the time limit runs the two steps as the factory's jobs hold them"
-[ "$(commands "$(step probe-time-limit probe "Tell whether this job stopped at its time limit")")" \
-  = "$(commands "$(step implement implement "Tell whether this job stopped at its time limit")")" ] \
+[ "$(commands "$(step probe-time-limit probe "Check whether this job hit its time limit")")" \
+  = "$(commands "$(step implement implement "Check whether this job hit its time limit")")" ] \
   || fail "expected the probe to read the job's start with the commands the implement job runs"
 # shellcheck disable=SC2016
 for field in "        id: limit" "        if: cancelled()" '          GH_TOKEN: ${{ github.token }}' '          GH_REPO: ${{ github.repository }}'; do
-  step probe-time-limit probe "Tell whether this job stopped at its time limit" | grep -qxF -- "$field" \
+  step probe-time-limit probe "Check whether this job hit its time limit" | grep -qxF -- "$field" \
     || fail "expected the probe's time-limit step to hold: $field"
 done
 grep -qxF "        if: failure() || (cancelled() && steps.limit.outputs.reached == 'true')" <<<"$(step probe-time-limit probe)" \
   || fail "expected the probe's last-but-one step to run on the condition that starts a retro"
-limit=$(step probe-time-limit probe "Tell whether this job stopped at its time limit" | sed -n 's/^          LIMIT_MINUTES: \([0-9]*\) .*/\1/p')
+limit=$(step probe-time-limit probe "Check whether this job hit its time limit" | sed -n 's/^          LIMIT_MINUTES: \([0-9]*\) .*/\1/p')
 job probe-time-limit probe | grep -qx "    timeout-minutes: $limit" || fail "expected the probe's step to hold the job's timeout-minutes"
 
 scenario "the probe starts no retro and no other workflow"

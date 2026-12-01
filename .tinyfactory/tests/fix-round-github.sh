@@ -34,7 +34,7 @@ checks_failed() {
       case "$*" in "$words"*) [ "$(grep -cF -- "gh $words" "$T/calls")" -gt 1 ] || { echo "gh: failed once: $*" >&2; exit 1; } ;; esac
     done < "$T/fail-once"
     case "$*" in
-      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) hold_on_github ;;
+      "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) limit_on_github ;;
       "pr view 7 --json state,author,headRefOid,headRefName,labels,isDraft "* | "pr view 7 --json headRefOid,baseRefName,mergeable "*)
         # Each is set on its own, with no brace list.
         json "$(jq --arg head "$head" --arg m "$(head -n 1 "$T/mergeable")" --argjson draft "$(cat "$T/draft")" ".headRefOid = \$head | .mergeable = \$m | .isDraft = \$draft" "$T/pull")" "$@"
@@ -76,12 +76,12 @@ checks_failed() {
     esac'
   stub sleep ':'
 }
-# Sentences check-inventory.sh prints when the workflows on main had not settled.
+# Sentences check-inventory.sh prints when the workflows on main had not finished installing.
 edited_directly=".github/workflows/ci.yml was edited directly. Undo that and change .tinyfactory/workflows/ci.yml: the installer copies it in once that merges."
 never_installed="This check read main again every 10 seconds for 120 seconds, in case an install was on its way, and they still differ."
 # What it prints for a run that is an install behind in its own workflow.
 stale_run=".github/workflows/ci.yml is an install behind main, where it now matches its source. Nothing was edited, but this run uses the workflow from before the install. Merge main into the branch and push, which starts a run with the workflow main holds: git fetch origin main && git merge origin/main"
-not_settled() {
+not_installed() {
   printf '2026-11-16T15:37:55.1000000Z ##[group]Run pnpm lint\n2026-11-16T15:37:58.0000000Z %s\n2026-11-16T15:37:59.0000000Z ##[error]Process completed with exit code 1.\n' "${1:-$edited_directly}" > "$T/log-30"
 }
 # What workflow-behind.sh and post-verdict.sh print for a review with no verdict in a run behind main.
@@ -111,7 +111,7 @@ reviewed() {
     '. + [{id: $id, user: {login: $login}, state: $state, commit_id: $commit, body: $body}]' "$T/reviews.json" > "$T/reviews.new"
   mv "$T/reviews.new" "$T/reviews.json"
 }
-sent_back() {
+changes_requested() {
   reviewed 40 someone-else CHANGES_REQUESTED "$head" "Not the owner's."
   reviewed 41 repo-owner CHANGES_REQUESTED "$head" "Not like this: keep the old column order."
   echo '[{"pull_request_review_id":41,"path":"src/export.ts","line":12,"original_line":12,"body":"Dates first, as before."},

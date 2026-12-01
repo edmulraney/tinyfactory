@@ -24,12 +24,12 @@ parts='
 
 # counted <transcript> <arguments>...: the parts /context counts for a session started with the arguments.
 counted() {
-  local file="$1" answer
+  local file="$1" response
   shift
-  answer=$("${memory[@]}" claude -p /context --output-format json "$@" </dev/null) \
-    && jq -ce 'select(.result | type == "string" and contains("Context Usage"))' <<<"$answer" >/dev/null 2>&1 \
-    || die "claude -p /context printed no context usage for $file, so its parts are not counted. It printed: ${answer:-nothing}"
-  jq -c "$parts" <<<"$answer"
+  response=$("${memory[@]}" claude -p /context --output-format json "$@" </dev/null) \
+    && jq -ce 'select(.result | type == "string" and contains("Context Usage"))' <<<"$response" >/dev/null 2>&1 \
+    || die "claude -p /context printed no context usage for $file, so its parts are not counted. It printed: ${response:-nothing}"
+  jq -c "$parts" <<<"$response"
 }
 
 echo "| Agent | System prompt | Tool definitions | Rule files | Skills listed | Skill | Counted | First request |"

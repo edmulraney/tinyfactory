@@ -28,7 +28,7 @@ if [ "${#title}" -gt 60 ]; then
   title_problem "is ${#title} characters long, and the limit is 60. Name the change in one clause; the reason belongs in the body."
 fi
 
-# A proof ticket is never built, so the gate refuses it without asking for a type.
+# A proof ticket is never built, so the gate rejects it without asking for a type.
 case "$labels" in
   *" proof "*) echo "- A ticket labelled \`proof\` has nothing to build. Close it once the run it names has been seen."; exit 1 ;;
 esac
@@ -74,7 +74,7 @@ section() {
     | sed 's/<!--.*-->//g' | grep -v '^[[:space:]]*$' || true
 }
 
-# A ticket that does not follow its template is refused before a build.
+# A ticket that does not follow its template is rejected before a build.
 for heading in "${required[@]}"; do
   if [ -z "$(section "$heading")" ]; then
     echo "- Section \"## $heading\" is missing or empty."
@@ -115,15 +115,15 @@ if $states && [ -n "$rows" ] && ! [[ "$rows" =~ ^[[:space:]]*[Nn]o\ screen\.?[[:
     done
   done <<<"$rows"
 fi
-# A ticket that check-research.sh would refuse after the build is refused here, before it.
+# A ticket that check-research.sh would reject after the build is rejected here, before it.
 if [[ " ${required[*]} " == *" Checks "* ]] && [ -n "$(section "Checks")" ]; then
   checks=$(section "Checks" | grep -E '^- ' || true)
   if [ -z "$checks" ]; then
     echo "- No check a script can run. Write each as \"- 5 files \`product/research/*-profile.md\`, each with \`## Sources\`\": a path under product/ in backticks, then each line the files must hold."
     problems=1
-  elif ! refused=$("$(dirname "$0")/check-research.sh" --runnable <<<"$checks"); then
-    [ -n "$refused" ] || refused="The lines under \"## Checks\" could not be judged: check-research.sh failed."
-    sed 's/^/- /' <<<"$refused"
+  elif ! research_problems=$("$(dirname "$0")/check-research.sh" --runnable <<<"$checks"); then
+    [ -n "$research_problems" ] || research_problems="The lines under \"## Checks\" could not be judged: check-research.sh failed."
+    sed 's/^/- /' <<<"$research_problems"
     problems=1
   fi
 fi

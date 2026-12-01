@@ -18,7 +18,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
 usage="Usage: ticket-cost.sh <pr-number> [sessions-dir] | --json <pr-number> [sessions-dir] | --comment | --over-budget | --month <yyyy-mm> [sessions-dir] | --left issue|pr <number>"
 
-# tree <sha or branch> <type>: the SHA and path of each entry of that type. A listing GitHub cut short is a failure.
+# tree <sha or branch> <type>: the SHA and path of each entry of that type. A listing GitHub interrupted is a failure.
 tree() {
   gh api "repos/{owner}/{repo}/git/trees/$1" \
     --jq "if .truncated then error(\"truncated\") else .tree[] | select(.type == \"$2\") | \"\(.sha) \(.path)\" end"
@@ -152,7 +152,7 @@ cost_of() {
 
 # left <issue> [pr]: what --left prints for that ticket, whose sessions are saved under issue-<issue> and pr-<pr>.
 left() {
-  local issue="$1" pr="${2:-}" labels budget answer spent
+  local issue="$1" pr="${2:-}" labels budget response spent
   labels=$(gh issue view "$issue" --json labels --jq '.labels[].name') \
     || die "Could not read the labels of ticket #$issue, so its budget is not known."
   budget=$(budgets) || die "Could not read .tinyfactory/budget.txt, so the budget of ticket #$issue is not known."
@@ -160,19 +160,19 @@ left() {
     has[$1] { print $3 }' <<<"$budget")
   # As the cost comment counts it: a ticket with no type, or two, has no budget.
   [ "$(grep -c . <<<"$budget")" = 1 ] || return 0
-  if answer=$(tree sessions tree 2>&1); then
-    folders="$answer"
+  if response=$(tree sessions tree 2>&1); then
+    folders="$response"
   # A project whose first session is not saved yet has no sessions branch, and has spent nothing.
-  elif [[ "$answer" == *"HTTP 404"* ]]; then
+  elif [[ "$response" == *"HTTP 404"* ]]; then
     folders=""
   else
-    echo "$answer" >&2
+    echo "$response" >&2
     die "Could not list the folders of the sessions branch, so what ticket #$issue has spent is not known."
   fi
   fetch "issue-$issue"
   [ -z "$pr" ] || fetch "pr-$pr"
   spent=$("$script_dir/run-facts.sh" --spent "$sessions" "issue-$issue" ${pr:+"pr-$pr"}) || exit 1
-  # Claude Code refuses an amount of 0, so a budget already spent leaves one cent, which the first reply spends.
+  # Claude Code rejects an amount of 0, so a budget already spent leaves one cent, which the first reply spends.
   awk -v budget="$budget" -v spent="$spent" 'BEGIN { left = int((budget - spent) * 100 + 0.000001) / 100
     printf "%.2f\n", (left < 0.01 ? 0.01 : left) }'
 }

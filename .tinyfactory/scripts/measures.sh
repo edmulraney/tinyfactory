@@ -3,7 +3,7 @@
 # Usage: ticket-cost.sh --json <pr-number> | measures.sh record   writes the ticket's one line in measures.jsonl
 #        ticket-cost.sh --json <pr-number> | measures.sh unusual  a line for each of the ticket's sessions that took more
 #                                                                 than twice the median turns of its agent's recorded
-#                                                                 sessions, or was cut short at its turn limit
+#                                                                 sessions, or was interrupted at its turn limit
 #        measures.sh --week <yyyy>-W<ww> [sessions-dir]           the tickets merged in that ISO week (UTC)
 #        measures.sh --month <yyyy-mm> [sessions-dir]             the tickets merged in that month (UTC), and how many
 #                                                                 tickets were opened in it to cut each rule file
@@ -74,7 +74,7 @@ case "${1:-}" in
         | map({key: .[0].role, value: {median: (map(.turns) | median), count: length}}) | from_entries) as $usual
       | $line.agents[] | $usual[.role] as $agent
       | if .terminal_reason == "max_turns" then
-          "- **Unusual session:** `\(.role)` was cut short at its turn limit, after \(.turns) turns and \(.cost_usd | dollars)"
+          "- **Unusual session:** `\(.role)` was interrupted at its turn limit, after \(.turns) turns and \(.cost_usd | dollars)"
         elif .turns > 2 * $agent.median then
           "- **Unusual session:** `\(.role)` took \(.turns) turns and \(.cost_usd | dollars), more than twice the median of \($agent.median) turns over its \($agent.count) recorded sessions"
         else empty end' <<<"$record" \

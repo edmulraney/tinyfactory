@@ -4,7 +4,7 @@
 
 . "$(dirname "$0")/sessions-remote.sh"
 
-# browser <bash>: stands in for the browser. post-designs.sh hands it no variable, so the stand-in is told $T here,
+# browser <bash>: stands in for the browser. post-designs.sh hands it no variable, so the stub is told $T here,
 # and writes the variables it was given to $T/browser-env.
 browser() {
   stub pnpm "$1"
@@ -83,7 +83,7 @@ expect_status 1
 expect_nothing_posted
 expect_no_call "pnpm"
 
-scenario "refuses a design that loads a script, a style sheet, a font or a picture from another site, and says where"
+scenario "rejects a design that loads a script, a style sheet, a font or a picture from another site, and says where"
 for load in '<script src="https://cdn.tailwindcss.com"></script>' \
     '<link rel="stylesheet" href="//fonts.googleapis.com/css2?family=Inter">' \
     '<style>body { background: url(http://example.com/a.png) }</style>' \
@@ -171,7 +171,7 @@ expect_status 0
 [ "$(picture 3-names-git-config 1280)" = "$first" ] || fail "expected the same picture once .git/config holds another token"
 fi
 
-scenario "refuses a design whose name would not go into an address as written"
+scenario "rejects a design whose name would not go into an address as written"
 github sessions
 design "2 Race_card" "$plain"
 post
@@ -179,7 +179,7 @@ expect_status 1
 expect_output "name a design in lower-case letters, digits and hyphens"
 expect_nothing_posted
 
-scenario "refuses an idea's number that is not one"
+scenario "rejects an idea's number that is not one"
 github sessions
 design 2-race-card "$plain"
 post "12 --repo other/repo"
@@ -201,9 +201,9 @@ expect_status 1
 expect_output "Could not render .design/2-race-card.html at 375px wide, so nothing was posted."
 expect_nothing_posted
 
-scenario "stops when the sessions branch refuses the push, and posts no comment of broken pictures"
+scenario "stops when the sessions branch rejects the push, and posts no comment of broken pictures"
 github sessions
-refuses_pushes
+rejects_pushes
 design 2-race-card "$plain"
 post
 expect_status 1

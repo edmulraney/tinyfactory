@@ -3,7 +3,7 @@
 # Usage: retro-prompt.sh <subject> <sessions-dir>
 #        sessions-dir is a checkout of the sessions branch holding facts.json, as run-facts.sh printed it, and
 #        tickets.json when the open tickets could be listed. For the facts of a pull request it names each session over
-#        twice its agent's median turns or cut short at its turn limit (measures.sh unusual), which needs GH_TOKEN
+#        twice its agent's median turns or interrupted at its turn limit (measures.sh unusual), which needs GH_TOKEN
 #        (contents: read); when measures.jsonl cannot be downloaded, the prompt says so and the retro goes on.
 set -euo pipefail
 
@@ -20,7 +20,7 @@ unusual=""
 # unreadable or ended with no result, is left out, as ticket-cost.sh leaves it out of the record.
 if jq -e '(.pr | type) == "number" and any(.agents[]?; .cost_usd != null)' <<<"$facts" >/dev/null; then
   if found=$(jq -c '.agents |= map(select(.cost_usd != null))' <<<"$facts" | "$script_dir/measures.sh" unusual 2>&1); then
-    unusual=${found:-"No session took more than twice its agent's median turns or was cut short at its turn limit."}
+    unusual=${found:-"No session took more than twice its agent's median turns or was interrupted at its turn limit."}
   else
     # measures.sh says what it could not read, and that the unusual sessions are not known.
     unusual="$found"

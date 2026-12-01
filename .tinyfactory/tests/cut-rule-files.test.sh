@@ -76,7 +76,7 @@ expect_calls 1 "gh issue create"
 expect_call 'gh issue create --title Cut `TASTE.md` to budget --label factory --label ready --body ## Change'
 expect_call '`TASTE.md` holds 900 words on `main`, and its budget in `.tinyfactory/rule-files.txt` is 800 words.'
 expect_call 'move what only some tasks need to the document those tasks read, and delete what no agent needs to do its work well, to avoid a mistake or to save tokens (`.claude/skills/write/SKILL.md`, pattern 1). Do not raise the budget.'
-expect_output "TASTE.md holds 900 words and its budget is 800: filed with ready, and its build starts when a place is free, https://github.com/owner/myapp/issues/30"
+expect_output "TASTE.md holds 900 words and its budget is 800: filed with ready, and its build starts when a slot is free, https://github.com/owner/myapp/issues/30"
 expect_buildable 30
 expect_nothing_left
 
@@ -133,7 +133,7 @@ expect_calls 2 "gh issue create"
   || fail "expected #30 alone to be left open, got: $(jq -sc 'map(select(.state == "open") | .number)' "$T/tickets")"
 expect_calls 1 "gh issue close 31 --reason duplicate --comment Nothing to do: two runs filed this ticket at once, and #30, filed first, is the one that is built."
 out+=$'\n'$(cat "$T/other")
-expect_output "TASTE.md holds 900 words and its budget is 800: filed with ready, and its build starts when a place is free, https://github.com/owner/myapp/issues/30"
+expect_output "TASTE.md holds 900 words and its budget is 800: filed with ready, and its build starts when a slot is free, https://github.com/owner/myapp/issues/30"
 expect_output "TASTE.md holds 900 words and its budget is 800; another run filed issue #30 to cut it at the same time, so https://github.com/owner/myapp/issues/31 was closed"
 
 scenario "a ticket closed as a duplicate counts for no proposal: the third ticket in a month after one is filed with ready"
@@ -153,7 +153,7 @@ echo "api repos/{owner}/{repo}/issues?state=open&sort=created" > "$T/fail"
 cut
 expect_status 0
 expect_output "Whether another run filed the same ticket as #30 could not be read from GitHub, so #30 stays open."
-expect_output "filed with ready, and its build starts when a place is free, https://github.com/owner/myapp/issues/30"
+expect_output "filed with ready, and its build starts when a slot is free, https://github.com/owner/myapp/issues/30"
 expect_no_call "gh issue close"
 
 scenario "an open ticket for another file, a closed one for this file and a pull request titled as the ticket stop nothing"
@@ -296,7 +296,7 @@ expect_status 1
 expect_output "Could not list the tickets opened in 2026-11, so the tickets that cut a rule file are not counted."
 
 for words in "count" "count 2026-13" "count 2026-W47" "--month 2026-11"; do
-  scenario "refuses, and calls nothing: cut-rule-files.sh $words"
+  scenario "rejects, and calls nothing: cut-rule-files.sh $words"
   github
   # shellcheck disable=SC2086
   cut $words

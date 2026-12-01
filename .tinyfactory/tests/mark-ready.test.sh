@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for hand-over.sh: marks a pull request ready only once GitHub reports the last commit as its head.
+# Tests for mark-ready.sh: marks a pull request ready only once GitHub reports the last commit as its head.
 . "$(dirname "$0")/helpers.sh"
 
 # branch: a clone on a pushed branch with one commit more than its remote; sets $earlier and $last.
@@ -16,7 +16,7 @@ branch() {
   echo "$earlier" > "$T/head"
   stub gh 'case "$*" in
     "api repos/{owner}/{repo}/pulls/7 --jq "*) json "{\"head\":{\"sha\":\"$(cat "$T/head")\"}}" "$@" ;;
-    "pr ready 7") [ ! -e "$T/refuses" ] || { echo "gh: HTTP 502" >&2; exit 1; } ;;
+    "pr ready 7") [ ! -e "$T/rejects" ] || { echo "gh: HTTP 502" >&2; exit 1; } ;;
     *) echo "unexpected call: gh $*" >&2; exit 1 ;;
   esac'
   stub sleep ':'
@@ -26,7 +26,7 @@ on_branch() { git --git-dir="$T/remote.git" rev-parse feat/7-export-csv; }
 scenario "pushes the last commit and marks the pull request ready once it is the head"
 branch
 echo "$last" > "$T/head"
-run "$scripts/hand-over.sh" 7
+run "$scripts/mark-ready.sh" 7
 expect_status 0
 [ "$(on_branch)" = "$last" ] || fail "expected the branch on GitHub to hold the last commit"
 expect_calls 1 "gh pr ready 7"
@@ -39,7 +39,7 @@ stub sleep 'echo wait >> "$T/waits"
   [ "$(git --git-dir="$T/remote.git" rev-parse feat/7-export-csv)" = "'"$last"'" ] || echo "the branch lacks the last commit" > "$T/unpushed"
   ! grep -q "^gh pr ready" "$T/calls" || echo "marked ready before the head changed" > "$T/early"
   [ "$(wc -l < "$T/waits")" -lt 3 ] || echo "'"$last"'" > "$T/head"'
-run "$scripts/hand-over.sh" 7
+run "$scripts/mark-ready.sh" 7
 expect_status 0
 expect_calls 3 "sleep 5"
 [ ! -e "$T/unpushed" ] || fail "expected the branch to hold the last commit while the script waits"
@@ -49,19 +49,19 @@ expect_calls 1 "gh pr ready 7"
 
 scenario "stops with a message, and marks nothing ready, when the head never changes"
 branch
-run "$scripts/hand-over.sh" 7
+run "$scripts/mark-ready.sh" 7
 expect_status 1
 expect_calls 18 "sleep 5"
 expect_output "After 90 seconds GitHub still reports $earlier as the head of pull request #7, not the last commit, $last."
-expect_output "Pull request #7 was not marked ready: run hand-over.sh 7 again."
+expect_output "Pull request #7 was not marked ready: run mark-ready.sh 7 again."
 expect_no_call "gh pr ready"
 
-scenario "run again after the head changed, pushes nothing new and marks it ready"
+scenario "rerun after the head changed, pushes nothing new and marks it ready"
 branch
-run "$scripts/hand-over.sh" 7
+run "$scripts/mark-ready.sh" 7
 echo "$last" > "$T/head"
 : > "$T/calls"
-run "$scripts/hand-over.sh" 7
+run "$scripts/mark-ready.sh" 7
 expect_status 0
 expect_calls 1 "gh pr ready 7"
 expect_no_call "sleep"
@@ -69,7 +69,7 @@ expect_no_call "sleep"
 scenario "stops with a message, and asks GitHub nothing, when the push fails"
 branch
 git remote set-url origin "$T/missing.git"
-run "$scripts/hand-over.sh" 7
+run "$scripts/mark-ready.sh" 7
 expect_status 1
 expect_output "The push failed. Pull request #7 was not marked ready"
 expect_no_call "gh"
@@ -77,23 +77,23 @@ expect_no_call "gh"
 scenario "stops with a message, and marks nothing ready, when the head cannot be read"
 branch
 stub gh 'echo "gh: HTTP 502" >&2; exit 1'
-run "$scripts/hand-over.sh" 7
+run "$scripts/mark-ready.sh" 7
 expect_status 1
 expect_output "The head of pull request #7 could not be read from GitHub. Pull request #7 was not marked ready"
 expect_no_call "gh pr ready"
 expect_no_call "sleep"
 
-scenario "stops with a message when GitHub refuses to mark it ready"
+scenario "stops with a message when GitHub fails to mark it ready"
 branch
 echo "$last" > "$T/head"
-: > "$T/refuses"
-run "$scripts/hand-over.sh" 7
+: > "$T/rejects"
+run "$scripts/mark-ready.sh" 7
 expect_status 1
-expect_output "GitHub refused to mark it ready. Pull request #7 was not marked ready: run hand-over.sh 7 again."
+expect_output "GitHub failed to mark it ready. Pull request #7 was not marked ready: run mark-ready.sh 7 again."
 
 scenario "stops with its usage when no pull request is named"
 branch
-run "$scripts/hand-over.sh"
+run "$scripts/mark-ready.sh"
 expect_status 1
-expect_output "Usage: hand-over.sh <pr-number>"
+expect_output "Usage: mark-ready.sh <pr-number>"
 expect_no_call "gh"

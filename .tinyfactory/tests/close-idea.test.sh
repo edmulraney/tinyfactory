@@ -62,7 +62,7 @@ expect_output "issue #7, the parent of #41, is not an open idea: nothing was clo
 expect_no_call "gh issue close"
 expect_no_call "sub_issues"
 
-scenario "refuses what is not an issue number, and calls nothing"
+scenario "rejects what is not an issue number, and calls nothing"
 github
 run "$scripts/close-idea.sh" "41 --repo other/repo"
 expect_status 1

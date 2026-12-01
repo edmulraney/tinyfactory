@@ -78,10 +78,10 @@ $proves"
 \`$file\` holds $words words on \`main\`, and its budget in \`.tinyfactory/rule-files.txt\` is $budget words. Cut the file to its budget: move what only some tasks need to the document those tasks read, and delete what no agent needs to do its work well, to avoid a mistake or to save tokens (\`.claude/skills/write/SKILL.md\`, pattern 1). Do not raise the budget.
 
 $proves"
-    # ready at filing: start-waiting.sh, which ship.sh runs next, starts it in its turn.
+    # ready at filing: start-waiting.sh, which merge-group.sh runs next, starts it in its turn.
     labels=(--label factory --label ready)
     failed="Could not file the ticket that cuts $file to its word budget; the next merge files it."
-    filed="$file holds $words words and its budget is $budget: filed with ready, and its build starts when a place is free,"
+    filed="$file holds $words words and its budget is $budget: filed with ready, and its build starts when a slot is free,"
   fi
   url=$(gh issue create --title "$title" "${labels[@]}" --body "$body") || die "$failed"
   # Two runs at once both find no ticket open. When close-duplicate.sh fails, it says so and the ticket stays.

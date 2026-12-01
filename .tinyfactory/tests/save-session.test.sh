@@ -47,7 +47,7 @@ saved lessons lesson >/dev/null || fail "expected lessons/<time>-lesson-run900.j
 scenario "tries again when the push loses a race, and then saves"
 sessions_remote sessions
 transcript
-refuses_pushes 1
+rejects_pushes 1
 save ryan pr-7 "$T/out.json"
 expect_status 0
 expect_call "sleep"
@@ -58,7 +58,7 @@ scenario "says so and still exits 0 when the transcript cannot be pushed"
 sessions_remote sessions
 tip=$(on_github rev-parse sessions)
 transcript
-refuses_pushes
+rejects_pushes
 save esme issue-12 "$T/out.json"
 expect_status 0
 expect_output "could not save the esme session (push kept failing)"
@@ -182,7 +182,7 @@ expect_output "could not save the esme session (no temporary file)"
 scenario "says so and leaves nothing behind when the session file cannot be pushed"
 sessions_remote sessions
 session_file -work-repo abc '{"type":"user"}'
-refuses_pushes
+rejects_pushes
 save esme issue-12 ""
 expect_status 0
 expect_output "could not save the esme session (push kept failing)"

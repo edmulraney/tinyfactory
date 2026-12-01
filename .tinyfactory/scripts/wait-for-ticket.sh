@@ -37,7 +37,7 @@ After #$needed" >/dev/null \
     || die "Issue #$ticket was not left to wait for #$needed: the line \`After #$needed\` could not be added to its body. Nothing was changed."
 fi
 
-# ready before the comment: a ticket that waits untold is told by start-waiting.sh, and one told and not waiting never starts.
+# ready before the comment: a ticket that waits with no comment gets one from start-waiting.sh, and one notified and not waiting never starts.
 if ! gh issue edit "$ticket" --add-label ready --remove-label in-progress >/dev/null; then
   [ -n "$named" ] || gh issue edit "$ticket" --body "$body" >/dev/null \
     || die "Issue #$ticket was not left to wait for #$needed: its labels could not be changed, and the line \`After #$needed\` could not be taken out of its body again."

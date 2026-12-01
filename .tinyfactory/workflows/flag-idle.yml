@@ -13,8 +13,8 @@ jobs:
     permissions:
       contents: write       # to lift the hold of the Claude usage limit once it has reset
       issues: write         # to flag a ticket and tell it what was found
-      pull-requests: read   # to see which tickets are in flight
-      actions: write        # to run a refused run again
+      pull-requests: read   # to see which tickets are in progress
+      actions: write        # to rerun a blocked run
       checks: read          # to read why a job never started
     steps:
       # Before any checkout, and in no script, which an agent can change (decisions M15).
@@ -43,18 +43,18 @@ jobs:
                 fi
               done
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - name: Run again the jobs GitHub refused to start for billing
+      - name: Rerun the jobs GitHub blocked for billing
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .tinyfactory/scripts/rerun-refused.sh
+        run: .tinyfactory/scripts/rerun-billing-blocked.sh
       # GitHub runs no workflow for a review of a pull request in conflict, and the schedule is the one event left.
       - name: Start what the owner's review of a pull request in conflict asks for
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: .tinyfactory/scripts/missed-reviews.sh
-      # A refused run that could not be read or run again hides no idle ticket.
-      - name: Start again what the usage limit held, or flag each ticket in flight that nothing is working on
+      # A blocked run that could not be read or rerun hides no idle ticket.
+      - name: Rerun what the usage limit queued, or flag each ticket in progress that nothing is working on
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}

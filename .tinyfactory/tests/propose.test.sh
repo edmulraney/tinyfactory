@@ -19,7 +19,7 @@ expect_status 0
 expect_output "Posted on #12: 250 words."
 expect_call "gh issue comment 12 --body-file proposal.md"
 
-scenario "refuses a comment of 251 words with the count, and posts nothing"
+scenario "rejects a comment of 251 words with the count, and posts nothing"
 github
 words 251 > proposal.md
 propose
@@ -35,7 +35,7 @@ propose
 expect_status 0
 expect_call "gh issue comment 12 --body-file proposal.md"
 
-scenario "refuses a comment that asks the owner four decisions, and posts nothing"
+scenario "rejects a comment that asks the owner four decisions, and posts nothing"
 github
 decisions 4 > proposal.md
 propose
@@ -43,7 +43,7 @@ expect_status 1
 expect_output "It asks the owner 4 decisions, and 3 is the most."
 expect_no_call "gh issue comment"
 
-scenario "refuses four decisions written as plain lines or with another mark, and posts nothing"
+scenario "rejects four decisions written as plain lines or with another mark, and posts nothing"
 github
 { echo "## Needs you"; echo "Pick the plan."; echo "* Pick the price."; echo "3) Pick the name."; echo "Pick the colour."; } > proposal.md
 propose
@@ -59,7 +59,7 @@ for none in None None.; do
   expect_status 0
 done
 
-scenario "refuses a comment whose decisions sit under a bold line and not the heading, and posts nothing"
+scenario "rejects a comment whose decisions sit under a bold line and not the heading, and posts nothing"
 github
 decisions 4 | sed 's/^## Needs you$/4. **Needs you.**/' > proposal.md
 propose
@@ -91,7 +91,7 @@ propose
 expect_status 0
 expect_call "gh issue comment 12 --body-file proposal.md"
 
-scenario "refuses a map with a row that is in no slice and does not say unchanged, and posts nothing"
+scenario "rejects a map with a row that is in no slice and does not say unchanged, and posts nothing"
 github
 journey "- Home page, signed out: the race search, then the plan page (slice 1)" "- Plan page, signed in with no race: a dead end" > proposal.md
 propose
@@ -100,7 +100,7 @@ expect_output "The row \"- Plan page, signed in with no race: a dead end\" under
 expect_no_output "signed out"
 expect_no_call "gh issue comment"
 
-scenario "refuses a map with a row in a slice the proposal does not list, and posts nothing"
+scenario "rejects a map with a row in a slice the proposal does not list, and posts nothing"
 github
 journey "- Home page, signed out: the race search, then the plan page (slice 3)" > proposal.md
 propose
@@ -108,7 +108,7 @@ expect_status 1
 expect_output "names slice 3, and \"## Tickets\" has no line 3."
 expect_no_call "gh issue comment"
 
-scenario "refuses a map with a line that is not a row, or with no row, or with no name, and posts nothing"
+scenario "rejects a map with a line that is not a row, or with no row, or with no name, and posts nothing"
 github
 journey "The runner then sees the plan." > proposal.md
 propose
@@ -148,7 +148,7 @@ propose
 expect_status 0
 expect_call "gh issue comment 12 --body-file proposal.md"
 
-scenario "refuses a proposal that does not open with whether to build the idea, and posts nothing"
+scenario "rejects a proposal that does not open with whether to build the idea, and posts nothing"
 github
 proposal "Yes. product/signals.md asks for it." | sed 1,3d > proposal.md
 propose
@@ -160,7 +160,7 @@ expect_status 1
 expect_output 'does not open with the heading "## Should it be built"'
 expect_no_call "gh issue comment"
 
-scenario "refuses a proposal whose first part names nothing of the product's record, and posts nothing"
+scenario "rejects a proposal whose first part names nothing of the product's record, and posts nothing"
 github
 { proposal "Yes: runners want it."; echo; echo "## Decided"; echo "- As product/decisions/348.md has it: its reason."; } > proposal.md
 propose
@@ -168,7 +168,7 @@ expect_status 1
 expect_output 'The part "Should it be built" does not name product/.'
 expect_no_call "gh issue comment"
 
-scenario "refuses a proposal that says not to build the idea and lists no slice, and posts nothing"
+scenario "rejects a proposal that says not to build the idea and lists no slice, and posts nothing"
 github
 proposal "No: PURPOSE.md says it will not cover cycling, and product/signals.md holds no runner who asked." | sed '/^## Tickets$/,$d' > proposal.md
 propose

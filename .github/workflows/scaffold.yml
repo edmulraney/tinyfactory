@@ -27,7 +27,7 @@ jobs:
           cd tinyfactory
           npm pack --pack-destination "$RUNNER_TEMP"
           tar -xzf "$RUNNER_TEMP"/tinyfactory-*.tgz -C "$RUNNER_TEMP"
-      - name: Refuse a name that cannot be a repository
+      - name: Reject a name that cannot be a repository
         run: |
           if node "$RUNNER_TEMP/package/bin/tinyfactory.mjs" "Some Fun Idea"; then
             echo "the command accepted a name with spaces and capitals"

@@ -26,7 +26,7 @@ rows() {
 
 check() { run "$scripts/check-decisions.sh" decisions.md; }
 
-refuses() {
+rejects() {
   expect_status 1
   expect_output "$1"
 }
@@ -80,23 +80,23 @@ rm decisions/20.md.bak
 check
 expect_status 0
 
-scenario "refuses a 26-word decision, naming the file, the row and the rule"
+scenario "rejects a 26-word decision, naming the file, the row and the rule"
 record
 rows 20 "| T4 | $(words 26) | Why. | Costs: none. | Other: no. | #20 |"
 check
-refuses "decisions/20.md:3: T4: Decision is 26 words, and the limit is 25"
+rejects "decisions/20.md:3: T4: Decision is 26 words, and the limit is 25"
 
-scenario "refuses a 31-word reason"
+scenario "rejects a 31-word reason"
 record
 rows 20 "| T4 | Decision. | $(words 31) | Costs: none. | Other: no. | #20 |"
 check
-refuses "T4: Why is 31 words, and the limit is 30"
+rejects "T4: Why is 31 words, and the limit is 30"
 
-scenario "refuses a 41-word Tradeoffs cell and a 31-word Rejected cell"
+scenario "rejects a 41-word Tradeoffs cell and a 31-word Rejected cell"
 record
 rows 20 "| T4 | Decision. | Why. | $(words 41) | $(words 31) | #20 |"
 check
-refuses "T4: Tradeoffs is 41 words, and the limit is 40"
+rejects "T4: Tradeoffs is 41 words, and the limit is 40"
 expect_output "T4: Rejected is 31 words, and the limit is 30"
 
 scenario "names a To revisit row's cells by their own columns"
@@ -104,39 +104,39 @@ record
 mkdir decisions
 printf '%s\n| R1 | %s | Parked. | | #20 |\n' "$revisit" "$(words 26)" > decisions/20.md
 check
-refuses "R1: Idea is 26 words, and the limit is 25"
+rejects "R1: Idea is 26 words, and the limit is 25"
 expect_output "R1: Revisit when is empty"
 
-scenario "refuses an empty Tradeoffs cell, and passes an empty Rejected cell"
+scenario "rejects an empty Tradeoffs cell, and passes an empty Rejected cell"
 record
 rows 20 "| T4 | Decision. | Why. | | Other: no. | #20 |"
 check
-refuses "T4: Tradeoffs is empty"
+rejects "T4: Tradeoffs is empty"
 rows 20 "| T4 | Decision. | Why. | Costs: none. | | #20 |"
 check
 expect_status 0
 
-scenario "refuses an empty Decision, Why or Source cell"
+scenario "rejects an empty Decision, Why or Source cell"
 record
 rows 20 "| T4 |  | | Costs: none. | Other: no. | |"
 check
-refuses "T4: Decision is empty"
+rejects "T4: Decision is empty"
 expect_output "T4: Why is empty"
 expect_output "T4: Source is empty"
 
-scenario "refuses a duplicate ID in one file, naming where it is first"
+scenario "rejects a duplicate ID in one file, naming where it is first"
 record
 rows 20 "$good
 | T1 | Another decision. | Why. | Costs: none. | Other: no. | #20 |"
 check
-refuses "decisions/20.md:4: T1: ID is already used at decisions/20.md:3"
+rejects "decisions/20.md:4: T1: ID is already used at decisions/20.md:3"
 
-scenario "refuses a duplicate ID across two files"
+scenario "rejects a duplicate ID across two files"
 record
 rows 20 "$good"
 rows 69 "| T1 | Another decision. | Why. | Costs: none. | Other: no. | #20, #69 |"
 check
-refuses "decisions/69.md:3: T1: ID is already used at decisions/20.md:3"
+rejects "decisions/69.md:3: T1: ID is already used at decisions/20.md:3"
 
 scenario "passes an ID in either form: numbered in order, or named after its ticket"
 record
@@ -148,175 +148,175 @@ check
 expect_status 0
 expect_output "decision records ok: 4 rows in 1 records"
 
-scenario "refuses a malformed ID"
+scenario "rejects a malformed ID"
 for id in t1 T 4 T04 TT4 T-4 T62A T62ab Ta62 T62-a; do
   record
   rows setup "| $id | Decision. | Why. | Costs: none. | Other: no. | setup |"
   check
-  refuses "$id: ID is a capital letter and a number, with at most one small letter after it, like T4 or A69a"
+  rejects "$id: ID is a capital letter and a number, with at most one small letter after it, like T4 or A69a"
 done
 
-scenario "refuses an empty ID"
+scenario "rejects an empty ID"
 record
 rows setup "|  | Decision. | Why. | Costs: none. | Other: no. | setup |"
 check
-refuses "this row: ID is empty"
+rejects "this row: ID is empty"
 
-scenario "refuses a Source of free text"
+scenario "rejects a Source of free text"
 for source in "the owner, in a session" "ticket 47" "#47 and #53" "47" "setup, #20"; do
   record
   rows 20 "| T4 | Decision. | Why. | Costs: none. | Other: no. | $source |"
   check
-  refuses 'T4: Source is ticket numbers ("#47" or "#39, #47") or "setup"'
+  rejects 'T4: Source is ticket numbers ("#47" or "#39, #47") or "setup"'
 done
 
-scenario "refuses a row in the record's own file, saying where it goes"
+scenario "rejects a row in the record's own file, saying where it goes"
 record
 printf '%s\n' "$good" >> decisions.md
 check
-refuses "decisions.md:21: a row goes in the file of the ticket that adds it, decisions/<ticket>.md, and this file holds only the sections"
+rejects "decisions.md:21: a row goes in the file of the ticket that adds it, decisions/<ticket>.md, and this file holds only the sections"
 
-scenario "refuses a paragraph between two sections of the record"
+scenario "rejects a paragraph between two sections of the record"
 printf '# Decisions\n\n%s\n\n## T: Tickets\n\n%s\n\nIdeas raised and not acted on yet.\n\n## R: To revisit\n\n%s\n' "$header" "$columns" "$revisit" > decisions.md
 check
-refuses "decisions.md:17: only the header, headings and their tables belong in a record, and this is none of them: Ideas raised and not acted on yet."
+rejects "decisions.md:17: only the header, headings and their tables belong in a record, and this is none of them: Ideas raised and not acted on yet."
 
-scenario "refuses a paragraph, a list item or a heading in a ticket's file"
+scenario "rejects a paragraph, a list item or a heading in a ticket's file"
 record
 rows 20 "$good
 - see also the row above"
 check
-refuses "decisions/20.md:4: only tables of rows belong in a ticket's file, and this is none of them: - see also the row above"
+rejects "decisions/20.md:4: only tables of rows belong in a ticket's file, and this is none of them: - see also the row above"
 mkdir -p decisions
 printf '## Tickets\n\n%s\n%s\n' "$columns" "$good" > decisions/20.md
 check
-refuses "decisions/20.md:1: only tables of rows belong in a ticket's file, and this is none of them: ## Tickets"
+rejects "decisions/20.md:1: only tables of rows belong in a ticket's file, and this is none of them: ## Tickets"
 
-scenario "refuses a header that says something else"
+scenario "rejects a header that says something else"
 record
 sed -i.bak 's/25 words or fewer/40 words or fewer/' decisions.md
 check
-refuses "decisions.md:6: line 4 of the header must read: - **Decision:**"
+rejects "decisions.md:6: line 4 of the header must read: - **Decision:**"
 
-scenario "refuses a header with a line added"
+scenario "rejects a header with a line added"
 printf '# Decisions\n\n%s\n- One more rule of my own.\n\n## T: Tickets\n\n%s\n' "$header" "$columns" > decisions.md
 check
-refuses "this is none of them: - One more rule of my own."
+rejects "this is none of them: - One more rule of my own."
 
-scenario "refuses a record whose header stops short"
+scenario "rejects a record whose header stops short"
 printf '# Decisions\n\n%s\n\n## T: Tickets\n\n%s\n' "$(sed -n '1,4p' <<<"$header")" "$columns" > decisions.md
 check
-refuses "decisions.md:8: the header is missing its line 5: - **Tradeoffs:**"
+rejects "decisions.md:8: the header is missing its line 5: - **Tradeoffs:**"
 
-scenario "refuses a record with no header and no table"
+scenario "rejects a record with no header and no table"
 printf '# Decisions\n' > decisions.md
 check
-refuses "the header is missing its line 1"
+rejects "the header is missing its line 1"
 
-scenario "refuses an empty record and a record with no title"
+scenario "rejects an empty record and a record with no title"
 : > decisions.md
 check
-refuses "decisions.md: the record is empty"
+rejects "decisions.md: the record is empty"
 record
 sed -i.bak '1s/.*/Decisions/' decisions.md
 check
-refuses 'decisions.md:1: the first line is the title, "# ..."'
+rejects 'decisions.md:1: the first line is the title, "# ..."'
 
-scenario "refuses a section heading without its letter, or with a letter already taken"
+scenario "rejects a section heading without its letter, or with a letter already taken"
 printf '# Decisions\n\n%s\n\n## Tickets\n\n%s\n' "$header" "$columns" > decisions.md
 check
-refuses 'decisions.md:12: a section heading is its letter and its name, like "## T: Tickets and state"'
+rejects 'decisions.md:12: a section heading is its letter and its name, like "## T: Tickets and state"'
 printf '# Decisions\n\n%s\n\n## T: Tickets\n\n%s\n\n## T: Tests\n\n%s\n' "$header" "$columns" "$columns" > decisions.md
 check
-refuses 'decisions.md:17: the letter T already belongs to "## T: Tickets"'
+rejects 'decisions.md:17: the letter T already belongs to "## T: Tickets"'
 
-scenario "refuses a table with other columns, or with no line under them, in the record and in a ticket's file"
+scenario "rejects a table with other columns, or with no line under them, in the record and in a ticket's file"
 printf '# Decisions\n\n%s\n\n## T: Tickets\n\n| Decision | Why | Instead of |\n|---|---|---|\n' "$header" > decisions.md
 check
-refuses 'decisions.md:14: a table starts with "| ID | Decision | Why | Tradeoffs | Rejected | Source |"'
+rejects 'decisions.md:14: a table starts with "| ID | Decision | Why | Tradeoffs | Rejected | Source |"'
 record
 mkdir decisions
 printf '| Decision | Why | Instead of |\n|---|---|---|\n' > decisions/20.md
 check
-refuses 'decisions/20.md:1: a table starts with "| ID | Decision | Why | Tradeoffs | Rejected | Source |"'
+rejects 'decisions/20.md:1: a table starts with "| ID | Decision | Why | Tradeoffs | Rejected | Source |"'
 printf '| ID | Decision | Why | Tradeoffs | Rejected | Source |\n%s\n' "$good" > decisions/20.md
 check
-refuses "decisions/20.md:2: the line under a table's column names is"
+rejects "decisions/20.md:2: the line under a table's column names is"
 
-scenario "refuses a table with no heading above it in the record"
+scenario "rejects a table with no heading above it in the record"
 printf '# Decisions\n\n%s\n\n%s\n' "$header" "$columns" > decisions.md
 check
-refuses 'a table needs a "## " heading above it'
+rejects 'a table needs a "## " heading above it'
 
-scenario "refuses a row with a cell too many or too few"
+scenario "rejects a row with a cell too many or too few"
 record
 rows 20 "| T4 | Decision. | Why. | Costs: none. | #20 |"
 check
-refuses "decisions/20.md:3: a row has 6 cells, and this one has 5"
+rejects "decisions/20.md:3: a row has 6 cells, and this one has 5"
 rows 20 "| T4 | Decision with a | bar. | Why. | Costs: none. | Other: no. | #20 |"
 check
-refuses "a row has 6 cells, and this one has 7"
+rejects "a row has 6 cells, and this one has 7"
 
-scenario "refuses a row whose letter no section of the record has"
+scenario "rejects a row whose letter no section of the record has"
 record
 rows 20 "$good
 | A2 | Decision. | Why. | Costs: none. | Other: no. | #20 |"
 check
-refuses "decisions/20.md:4: A2: ID starts with the letter of its section, and decisions.md has no section with the letter A"
+rejects "decisions/20.md:4: A2: ID starts with the letter of its section, and decisions.md has no section with the letter A"
 
-scenario "refuses a row under the columns of the other kind of section"
+scenario "rejects a row under the columns of the other kind of section"
 record
 rows 20 "$good
 | R2 | An idea. | Parked. | Some day. | | #20 |"
 check
-refuses 'R2: rows of "## R: To revisit" go in a table that starts with "| ID | Idea | Parked because | Revisit when | Source |"'
+rejects 'R2: rows of "## R: To revisit" go in a table that starts with "| ID | Idea | Parked because | Revisit when | Source |"'
 
-scenario "refuses a file that is not named for a ticket, and anything that is no file"
+scenario "rejects a file that is not named for a ticket, and anything that is no file"
 record
 rows 20 "$good"
 mv decisions/20.md decisions/notes.md
 check
-refuses 'decisions/notes.md:1: a file here holds one ticket'"'"'s rows and is named for it, like "62.md", or "setup.md"'
+rejects 'decisions/notes.md:1: a file here holds one ticket'"'"'s rows and is named for it, like "62.md", or "setup.md"'
 for name in 020.md 20.txt twenty.md 20a.md; do
   record
   rm -rf decisions
   rows 20 "$good"
   mv decisions/20.md "decisions/$name"
   check
-  refuses "decisions/$name:1: a file here holds one ticket's rows"
+  rejects "decisions/$name:1: a file here holds one ticket's rows"
 done
 record
 rm -rf decisions
 mkdir -p decisions/old
 check
-refuses "decisions/old: only the files of tickets belong beside a record, and this is no file"
+rejects "decisions/old: only the files of tickets belong beside a record, and this is no file"
 
-scenario "refuses a ticket's file with no row in it"
+scenario "rejects a ticket's file with no row in it"
 record
 rows 20 "$good"
 printf '%s\n' "$columns" > decisions/21.md
 check
-refuses "decisions/21.md: a ticket's file holds at least one row"
+rejects "decisions/21.md: a ticket's file holds at least one row"
 : > decisions/21.md
 check
-refuses "decisions/21.md: a ticket's file holds at least one row"
+rejects "decisions/21.md: a ticket's file holds at least one row"
 
 # A row lives in the file of a ticket its Source names.
-scenario "refuses a row in the file of a ticket its Source does not name"
+scenario "rejects a row in the file of a ticket its Source does not name"
 record
 rows 21 "$good"
 check
-refuses "decisions/21.md:3: T1: 21.md holds the rows of ticket #21, and the Source of this one (#20) does not name it"
+rejects "decisions/21.md:3: T1: 21.md holds the rows of ticket #21, and the Source of this one (#20) does not name it"
 
-scenario "refuses a file whose number only starts or ends like the ticket in the Source"
+scenario "rejects a file whose number only starts or ends like the ticket in the Source"
 record
 rows 2 "$good"
 check
-refuses "T1: 2.md holds the rows of ticket #2"
+rejects "T1: 2.md holds the rows of ticket #2"
 rows 2 "| T1 | Decision. | Why. | Costs: none. | Other: no. | #20, #120 |"
 mv decisions/2.md decisions/12.md
 check
-refuses "T1: 12.md holds the rows of ticket #12"
+rejects "T1: 12.md holds the rows of ticket #12"
 
 scenario "passes a row in the file of any ticket its Source names, as one that rewrote it may move it"
 record
@@ -327,15 +327,15 @@ mv decisions/89.md decisions/71.md
 check
 expect_status 0
 
-scenario "refuses a setup row in a ticket's file, and a ticket's row in setup.md"
+scenario "rejects a setup row in a ticket's file, and a ticket's row in setup.md"
 record
 rows 20 "| T2 | Decision. | Why. | Costs: none. | Other: no. | setup |"
 check
-refuses 'decisions/20.md:3: T2: a row whose Source is "setup" goes in setup.md'
+rejects 'decisions/20.md:3: T2: a row whose Source is "setup" goes in setup.md'
 rm decisions/20.md
 rows setup "$good"
 check
-refuses 'decisions/setup.md:3: T1: setup.md holds the rows whose Source is "setup", and this one goes in the file of a ticket in its Source (#20)'
+rejects 'decisions/setup.md:3: T1: setup.md holds the rows whose Source is "setup", and this one goes in the file of a ticket in its Source (#20)'
 
 scenario "reports every problem, in every file and every record, in one run"
 record
@@ -353,9 +353,9 @@ expect_output "decisions/21.md:3: T5: Why is 31 words"
 expect_output "other/22.md:3: T6: Tradeoffs is empty"
 expect_no_output "decision records ok"
 
-scenario "refuses a record that is not there"
+scenario "rejects a record that is not there"
 run "$scripts/check-decisions.sh" missing.md
-refuses "missing.md: there is no such decision record"
+rejects "missing.md: there is no such decision record"
 
 scenario "checks every record, each with its own folder, when none is named"
 mkdir -p .tinyfactory product architecture
@@ -364,7 +364,7 @@ cp decisions.md .tinyfactory/decisions.md
 mkdir .tinyfactory/decisions
 printf '%s\n%s\n' "$columns" "$good" > .tinyfactory/decisions/20.md
 run "$scripts/check-decisions.sh"
-refuses "product/decisions.md: there is no such decision record"
+rejects "product/decisions.md: there is no such decision record"
 expect_output "architecture/decisions.md: there is no such decision record"
 cp decisions.md architecture/decisions.md
 mkdir architecture/decisions
@@ -373,7 +373,7 @@ cp decisions.md product/decisions.md
 mkdir product/decisions
 printf '%s\n| T4 | Decision. | Why. | | | #20 |\n' "$columns" > product/decisions/20.md
 run "$scripts/check-decisions.sh"
-refuses "product/decisions/20.md:3: T4: Tradeoffs is empty"
+rejects "product/decisions/20.md:3: T4: Tradeoffs is empty"
 expect_output "architecture/decisions/20.md:3: T4: Why is empty"
 rm -r product/decisions architecture/decisions
 run "$scripts/check-decisions.sh"
@@ -405,11 +405,11 @@ checkout_without_main() {
 }
 new_row_message='a new row is named after the ticket that adds it'
 
-scenario "refuses a new row numbered in order, naming the ID its file gives it"
+scenario "rejects a new row numbered in order, naming the ID its file gives it"
 on_main 20 "$good"
 rows 69 "| T30 | Decision. | Why. | Costs: none. | Other: no. | #69 |"
 check
-refuses "decisions/69.md:3: T30: a new row is named after the ticket that adds it (it is in 69.md, so T69, or T69a, T69b for several)"
+rejects "decisions/69.md:3: T30: a new row is named after the ticket that adds it (it is in 69.md, so T69, or T69a, T69b for several)"
 
 scenario "passes new rows named after their ticket, lettered or not, written and not yet committed"
 on_main 20 "$good"
@@ -450,26 +450,26 @@ check
 expect_status 0
 expect_output "decision records ok: 1 rows in 1 records"
 
-scenario "refuses a new row named after another ticket in its Source than its file's"
+scenario "rejects a new row named after another ticket in its Source than its file's"
 on_main 20 "$good"
 rows 71 "| T89 | Decision. | Why. | Costs: none. | Other: no. | #71, #89 |"
 check
-refuses "T89: $new_row_message (it is in 71.md, so T71, or T71a, T71b for several)"
+rejects "T89: $new_row_message (it is in 71.md, so T71, or T71a, T71b for several)"
 mv decisions/71.md decisions/89.md
 check
 expect_status 0
 
-scenario "refuses a new row whose number only starts with its ticket's"
+scenario "rejects a new row whose number only starts with its ticket's"
 on_main 20 "$good"
 rows 69 "| T690 | Decision. | Why. | Costs: none. | Other: no. | #69 |"
 check
-refuses "T690: $new_row_message"
+rejects "T690: $new_row_message"
 
-scenario "refuses a new row in setup.md"
+scenario "rejects a new row in setup.md"
 on_main 20 "$good"
 rows setup "| T2 | Decision. | Why. | Costs: none. | Other: no. | setup |"
 check
-refuses "decisions/setup.md:3: T2: a new row goes in the file of the ticket that adds it and is named after it, and setup.md takes no new row"
+rejects "decisions/setup.md:3: T2: a new row goes in the file of the ticket that adds it and is named after it, and setup.md takes no new row"
 
 scenario "takes every row of a record main does not hold as new"
 on_main 20 "$good"
@@ -478,7 +478,7 @@ cp decisions.md other.md
 printf '%s\n%s\n' "$columns" "$good" > other/21.md
 printf '%s\n| T69 | Decision. | Why. | Costs: none. | Other: no. | #69 |\n' "$columns" > other/69.md
 run "$scripts/check-decisions.sh" other.md
-refuses "other/21.md:3: T1: 21.md holds the rows of ticket #21"
+rejects "other/21.md:3: T1: 21.md holds the rows of ticket #21"
 expect_output "other/21.md:3: T1: $new_row_message"
 expect_no_output "T69:"
 
@@ -487,7 +487,7 @@ checkout_without_main 20 "$good"
 rows 69 "| T30 | Decision. | Why. | Costs: none. | Other: no. | #69 |
 | T69 | Decision. | Why. | Costs: none. | Other: no. | #69 |"
 check
-refuses "T30: $new_row_message"
+rejects "T30: $new_row_message"
 expect_no_output "T69:"
 expect_no_output "T1:"
 [ "$(git rev-parse --is-shallow-repository)" = true ] || fail "the fetch made the shallow checkout a full one"
@@ -498,7 +498,7 @@ git update-ref refs/remotes/origin/trunk HEAD
 git update-ref -d refs/remotes/origin/main
 rows 69 "| T30 | Decision. | Why. | Costs: none. | Other: no. | #69 |"
 GITHUB_BASE_REF=trunk run "$scripts/check-decisions.sh" decisions.md
-refuses "T30: $new_row_message"
+rejects "T30: $new_row_message"
 
 scenario "skips the rule, and says so, when main cannot be fetched, and still checks the rest"
 checkout_without_main 20 "$good"
@@ -510,11 +510,11 @@ expect_output "origin/main could not be read, so new rows were not checked for t
 expect_output "decision records ok: 2 rows in 1 records"
 rows 69 "| T30 | Decision. | Why. | | | #69 |"
 check
-refuses "T30: Tradeoffs is empty"
+rejects "T30: Tradeoffs is empty"
 expect_no_output "$new_row_message"
 rows 70 "| T31 | Decision. | Why. | Costs: none. | Other: no. | #69 |"
 check
-refuses "T31: 70.md holds the rows of ticket #70"
+rejects "T31: 70.md holds the rows of ticket #70"
 
 scenario "skips the rule, and says so, outside a git repository"
 record

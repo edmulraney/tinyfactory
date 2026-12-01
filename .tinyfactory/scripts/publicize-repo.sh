@@ -96,7 +96,7 @@ set_if() {
   local now="$1" wanted="$2" what="$3"
   shift 3
   [ "$now" != "$wanted" ] || return 0
-  "$@" >/dev/null || die "GitHub refused to set $what, so it and every setting after it were left as they were."
+  "$@" >/dev/null || die "GitHub failed to set $what, so it and every setting after it were left as they were."
   changed=$((changed + 1))
 }
 # A public repository keeps nothing that sends a job to the owner's machine: a stranger's pull request could run there.
@@ -109,7 +109,7 @@ found=$(runners) || die "The repository was left as it is: its self-hosted runne
 if [ -n "$found" ]; then
   for path in $found; do
     gh api -X DELETE "repos/{owner}/{repo}/actions/$path" >/dev/null \
-      || die "GitHub refused to delete actions/$path, so the visibility and every setting were left as they were."
+      || die "GitHub failed to delete actions/$path, so the visibility and every setting were left as they were."
     echo "deleted actions/$path"
   done
   left=$(runners) || die "The visibility was left as it is: whether a self-hosted runner is left could not be read from GitHub."

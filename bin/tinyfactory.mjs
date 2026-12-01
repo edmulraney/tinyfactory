@@ -20,7 +20,7 @@ if (!name || !/^[a-z0-9][a-z0-9-]*$/.test(name)) {
     'usage: npx tinyfactory <name>\n\n' +
       '<name> is the new project: its folder here, its GitHub repository and its Vercel project.\n' +
       'Use lower-case letters, digits and hyphens, for example: npx tinyfactory my-idea\n' +
-      'Run it again to carry on after a failure. Inside the project folder the name can be left out.',
+      'Rerun it to carry on after a failure. Inside the project folder the name can be left out.',
   );
   process.exit(2);
 }

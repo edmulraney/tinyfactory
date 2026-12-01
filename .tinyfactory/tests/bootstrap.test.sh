@@ -2,7 +2,7 @@
 # Tests for .claude/skills/bootstrap/scripts/bootstrap.sh: which steps a setup runs, and where it stops.
 . "$(dirname "$0")/helpers.sh"
 
-# setup: a copy of bootstrap.sh beside stand-ins for its steps. Each writes its name to $T/steps and the pager gh
+# setup: a copy of bootstrap.sh beside stubs for its steps. Each writes its name to $T/steps and the pager gh
 # would use to $T/pagers; the one named in $T/fails exits 1,
 # the one named in $T/asks leaves a click to the owner, and deploy gives the closing summary production's address.
 setup() {
@@ -46,7 +46,7 @@ expect_output "bootstrap complete: shop"
 
 scenario "skips the scaffold where the first commit holds the app and the factory's scripts"
 setup
-committed apps/web/package.json .tinyfactory/scripts/ship.sh
+committed apps/web/package.json .tinyfactory/scripts/merge-group.sh
 run "$T/setup/bootstrap.sh" shop
 expect_status 0
 did_not_run scaffold

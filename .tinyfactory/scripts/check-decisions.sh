@@ -48,7 +48,7 @@ for record in "$@"; do
   if [ -d "$folder" ]; then
     for file in "$folder"/*; do
       if [ -f "$file" ] && [ ! -s "$file" ]; then
-        # awk never opens an empty file, so it is refused here.
+        # awk never opens an empty file, so it is rejected here.
         echo "$file: a ticket's file holds at least one row"
         failed=1
       elif [ -f "$file" ]; then
@@ -146,7 +146,7 @@ for record in "$@"; do
       table = 2
       next
     }
-    # Two pull requests adding rows to one table change the same lines: GitHub refused the second, four times in ten
+    # Two pull requests adding rows to one table change the same lines: GitHub rejected the second, four times in ten
     # minutes, and its merge ignores `merge=union` (#130).
     FILENAME == record {
       problem("a row goes in the file of the ticket that adds it, " folder "/<ticket>.md, and this file holds only the sections")

@@ -64,7 +64,7 @@ done <<<"$checks"
 if [ -n "$pr" ]; then
   repo="${GITHUB_REPOSITORY:-}"
   [ -n "$repo" ] || repo='{owner}/{repo}'
-  # GitHub lists at most this many of a pull request's files, so a list this long may be cut short.
+  # GitHub lists at most this many of a pull request's files, so a list this long may be interrupted.
   max_files=3000
   # A renamed file is listed under both its names: one moved out of another folder changes that folder.
   listed=$(gh api "repos/$repo/pulls/$pr/files" --paginate --jq '.[] | [.status, .filename], (select(.previous_filename) | ["renamed", .previous_filename]) | @tsv') \

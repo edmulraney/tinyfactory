@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for file-proposal.sh: a proposal is filed, or noted on the open ticket that holds it; gh is the one stand-in.
+# Tests for file-proposal.sh: a proposal is filed, or noted on the open ticket that holds it; gh is the one stub.
 . "$(dirname "$0")/helpers.sh"
 
 # saved <jq filter>: the lesson of pull request #7, over the bar, changed by the filter. Issues #40 and #41 are open.
@@ -10,7 +10,7 @@ saved() {
   jq -n '{pr: 7, issue: 5, facts: {pr: 7, issue: 5, outcome: "needs-human", fix_rounds: 3},
     lesson: {summary: "three fix rounds", title: "Fail a build that pushes untyped code", cause: "check-missing",
       detail: "the story", evidence: ["https://github.com/o/r/pull/7"],
-      change: {kind: "check", target: ".tinyfactory/scripts/ship.sh", proposal: "Run the type check first.", removes: "nothing"},
+      change: {kind: "check", target: ".tinyfactory/scripts/merge-group.sh", proposal: "Run the type check first.", removes: "nothing"},
       cost: {amount: "3 fix rounds, $2.10 and 14 minutes", minutes: 14, kind: ["stopped"]},
       saves: "2 fix rounds, about $1.40", repeats: [], handling: [], retry: "not-applicable", propose: true, held_by: 0}}
     | '"$1" > "$T/lesson.json"
@@ -249,7 +249,7 @@ github
 printf 'workflow run\nissue edit 50 --remove-label ready\n' > "$T/fail"
 file
 expect_status 0
-expect_output "the ready label could not be taken off it: its build starts when a place next frees."
+expect_output "the ready label could not be taken off it: its build starts when a slot next frees."
 expect_no_output "started its build"
 
 scenario "a started proposal that cannot be told which rule started it is still reported as started"
@@ -269,7 +269,7 @@ file
 expect_status 0
 expect_call "gh issue create --title three fix rounds --label factory"
 
-scenario "files with needs-human when GitHub refuses the labels"
+scenario "files with needs-human when GitHub rejects the labels"
 saved .
 github
 echo "issue create --title Fail a build that pushes untyped code --label factory --label proposal" > "$T/fail"
@@ -330,14 +330,14 @@ session() {
 # ask: the first filing, with the session to ask. refile: the filing after the session was asked.
 ask() { run env GH_TOKEN=workflow-token GITHUB_OUTPUT="$T/outputs" "$scripts/file-proposal.sh" "$T/lesson.json" "$T/tickets.json" "$T/lessons" "$T/session.json"; }
 refile() { run env GH_TOKEN=workflow-token GITHUB_OUTPUT="$T/outputs" "$scripts/file-proposal.sh" "$T/lesson.json" "$T/tickets.json" "$T/lessons" --rewritten "$T/session.json"; }
-expect_refused_filing() {
+expect_rejected_filing() {
   expect_status 0
   expect_first_line "gh issue create --title $1 --label factory --label proposal --label retro --label needs-human --body" \
     "Edit this proposal to put right what is listed below, then add the \`ready\` label, or close it: nothing is built until then."
-  expect_call "The ticket template refuses it, and the retro's session $2:"
+  expect_call "The ticket template rejects it, and the retro's session $2:"
   expect_no_call "--add-label ready"
   expect_no_call "workflow run"
-  expect_output "It proposes a change to the factory, which the ticket template refuses and a person must edit before it is built: https://github.example/50"
+  expect_output "It proposes a change to the factory, which the ticket template rejects and a person must edit before it is built: https://github.example/50"
 }
 
 scenario "a proposal over the word limit asks its session to rewrite it, and files nothing"
@@ -350,8 +350,8 @@ expect_status 0
 grep -qx 'rewrite=true' "$T/outputs" || fail "expected the output rewrite=true"
 grep -qx 'session=abc-123' "$T/outputs" || fail "expected the output to name the session"
 [ "$(wc -l < "$T/outputs" | tr -d ' ')" = 3 ] || fail "expected three outputs, each on one line"
-grep -q '^prompt=The proposal your lesson files was refused.*Section "## Change" is 13[0-9] words long, and the limit is 120.*`change.proposal`' "$T/outputs" \
-  || fail "expected the prompt to say what was refused and which fields hold it"
+grep -q '^prompt=The proposal your lesson files was rejected.*Section "## Change" is 13[0-9] words long, and the limit is 120.*`change.proposal`' "$T/outputs" \
+  || fail "expected the prompt to say what was rejected and which fields hold it"
 [ -z "$(GH_TOKEN=workflow-token "$scripts/file-proposal.sh" "$T/lesson.json" "$T/tickets.json" "$T/lessons" "$T/session.json" 2>/dev/null)" ] \
   || fail "expected nothing said for the run's ticket yet"
 [ -z "$(ls -A "$TMPDIR")" ] || fail "expected no file left behind"
@@ -367,7 +367,7 @@ expect_no_call "needs-human"
 [ ! -s "$T/outputs" ] || fail "expected no output asking for a rewrite"
 expect_output "It proposes a change to the factory: https://github.example/50"
 
-scenario "a title the template refuses asks the session too"
+scenario "a title the template rejects asks the session too"
 saved '.lesson.title = "Fail a build that pushes untyped code before its checks begin"'
 session completed
 github
@@ -383,12 +383,12 @@ github
 refile
 expect_status 0
 expect_call "gh issue create --title Run the type check before a push --label factory --label proposal --label retro --body ## Change"
-expect_call "\`.tinyfactory/scripts/ship.sh\` (check)"
+expect_call "\`.tinyfactory/scripts/merge-group.sh\` (check)"
 expect_call "Run it first."
 expect_call "2 fix rounds, about \$1.40"
 expect_no_call "needs-human"
 expect_call "gh workflow run implement.yml -f issue=50"
-[ ! -s "$T/outputs" ] || fail "expected the session not to be asked again"
+[ ! -s "$T/outputs" ] || fail "expected the session not to be re-requested"
 
 scenario "a rewrite the action did not give is read from the session's saved result, and one it gave comes first"
 saved "$long"
@@ -401,49 +401,49 @@ run env GH_TOKEN=workflow-token OUTPUT="$(jq -c '.lesson | .change.proposal = "F
   "$scripts/file-proposal.sh" "$T/lesson.json" "$T/tickets.json" "$T/lessons" --rewritten "$T/session.json"
 expect_call "From the action."
 
-scenario "a rewrite still refused is filed with needs-human and the reason, and its build is not started"
+scenario "a rewrite still rejected is filed with needs-human and the reason, and its build is not started"
 saved "$long | $repeated"
 session completed '.change.proposal = ([range(125)] | map("again") | join(" "))'
 github
 refile
-expect_refused_filing "Fail a build that pushes untyped code" "was asked once to rewrite it"
+expect_rejected_filing "Fail a build that pushes untyped code" "was asked once to rewrite it"
 expect_call "- Section \"## Change\" is 129 words long, and the limit is 120."
 expect_call "again again"
 expect_no_call "word word"
-[ ! -s "$T/outputs" ] || fail "expected the session not to be asked again"
+[ ! -s "$T/outputs" ] || fail "expected the session not to be re-requested"
 
 scenario "a session that gave no rewrite, or half of one, has the first proposal filed with needs-human"
 saved "$long"
 github
 rm -f "$T/session.json"
 refile
-expect_refused_filing "Fail a build that pushes untyped code" "was asked once to rewrite it"
+expect_rejected_filing "Fail a build that pushes untyped code" "was asked once to rewrite it"
 expect_call "word word"
 session completed 'del(.change)'
 : > "$T/calls"
 refile
-expect_refused_filing "Fail a build that pushes untyped code" "was asked once to rewrite it"
+expect_rejected_filing "Fail a build that pushes untyped code" "was asked once to rewrite it"
 expect_call "word word"
 
-scenario "a refused proposal with no session to ask is filed with needs-human at once"
+scenario "a rejected proposal with no session to ask is filed with needs-human at once"
 saved "$long | $repeated"
 github
 file
-expect_refused_filing "Fail a build that pushes untyped code" "could not be asked to rewrite it"
+expect_rejected_filing "Fail a build that pushes untyped code" "could not be asked to rewrite it"
 for ending in max_turns usage_limit; do
   session "$ending"
   jq '.[-1].is_error = ($ending == "usage_limit") | .[-1].api_error = "usage_limit_reached"' --arg ending "$ending" "$T/session.json" > "$T/s" && mv "$T/s" "$T/session.json"
   : > "$T/calls"; : > "$T/outputs"
   ask
-  expect_refused_filing "Fail a build that pushes untyped code" "could not be asked to rewrite it"
+  expect_rejected_filing "Fail a build that pushes untyped code" "could not be asked to rewrite it"
   [ ! -s "$T/outputs" ] || fail "expected a session that ended $ending not to be asked"
 done
 printf 'not json\n' > "$T/session.json"
 : > "$T/calls"
 ask
-expect_refused_filing "Fail a build that pushes untyped code" "could not be asked to rewrite it"
+expect_rejected_filing "Fail a build that pushes untyped code" "could not be asked to rewrite it"
 
-scenario "a refused proposal GitHub refuses the labels of is filed with needs-human and the reason"
+scenario "a rejected proposal GitHub rejects the labels of is filed with needs-human and the reason"
 saved "$long"
 github
 echo "issue create --title Fail a build that pushes untyped code --label factory --label proposal" > "$T/fail"
@@ -453,7 +453,7 @@ expect_first_line "gh issue create --title Fail a build that pushes untyped code
   "Edit this proposal to put right what is listed below, then add the \`ready\` label, or close it: nothing is built until then."
 expect_no_call "Add the \`ready\` label to have this proposal built"
 
-scenario "a refused proposal an open ticket holds is noted there, and nobody is asked"
+scenario "a rejected proposal an open ticket holds is noted there, and nobody is asked"
 saved "$long | .lesson.held_by = 40"
 session completed
 github
@@ -507,10 +507,10 @@ scenario "the workflow may start the build of a proposal"
 job=$(sed -n '/^  retro:/,/^    steps:/p' "$workflow")
 grep -qE '^      actions: write( |$)' <<<"$job" || fail "expected the retro job to hold actions: write, which starts implement.yml"
 
-scenario "the workflow has the session that wrote the lesson rewrite a refused proposal, then files what it gave"
-step=$(sed -n '/^      - name: Rewrite a proposal the ticket template refuses$/,/^$/p' "$workflow")
+scenario "the workflow has the session that wrote the lesson rewrite a rejected proposal, then files what it gave"
+step=$(sed -n '/^      - name: Rewrite a proposal the ticket template rejects$/,/^$/p' "$workflow")
 grep -qF "if: steps.propose.outputs.rewrite == 'true'" <<<"$step" || fail "expected the rewrite only when the filing asks for it"
-grep -qF 'prompt: ${{ steps.propose.outputs.prompt }}' <<<"$step" || fail "expected the session told what the filing refused"
+grep -qF 'prompt: ${{ steps.propose.outputs.prompt }}' <<<"$step" || fail "expected the session told what the filing rejected"
 grep -qF -- '--resume ${{ steps.propose.outputs.session }}' <<<"$step" || fail "expected the session that wrote the lesson to be continued"
 grep -qF -- "--json-schema '\${{ env.LESSON_SCHEMA }}'" <<<"$step" || fail "expected the rewrite to be a lesson"
 grep -qF 'continue-on-error: true' <<<"$step" || fail "expected a failed rewrite not to stop the filing"

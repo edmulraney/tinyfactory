@@ -67,7 +67,7 @@ if [ -n "$file" ] && [ -s "$file" ]; then
   exit 0
 fi
 
-# The Claude action can skip itself and exit 0, so a round with no session fails and asks for a person.
+# The Claude action can skip itself and exit 0, so a round with no session fails and flags for a person.
 run_link=""
 [ -z "${GITHUB_RUN_ID:-}" ] || run_link=" The log says which: ${GITHUB_SERVER_URL:-https://github.com}/${GITHUB_REPOSITORY:-}/actions/runs/$GITHUB_RUN_ID"
 fix_page=$("$script_dir/workflow-page.sh" fix.yml pr="$pr")

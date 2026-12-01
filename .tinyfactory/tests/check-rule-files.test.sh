@@ -19,7 +19,7 @@ branch_off() {
   git update-ref refs/remotes/origin/main HEAD
 }
 check() { run "$scripts/check-rule-files.sh" "$@"; }
-refuses() {
+rejects() {
   expect_status 1
   expect_output "$1"
   expect_no_output "rule files ok"
@@ -35,7 +35,7 @@ scenario "fails on a ticket's number beside its state, with the file and the lin
 repo
 append_line .claude/skills/build/SKILL.md "Wait for the split of the record (#121, open)."
 check
-refuses '.claude/skills/build/SKILL.md:4: the state of a ticket beside its number: "#121, open"'
+rejects '.claude/skills/build/SKILL.md:4: the state of a ticket beside its number: "#121, open"'
 expect_output "A rule file holds what stays true until someone edits it"
 
 scenario "fails on the state however it stands beside the number"
@@ -45,7 +45,7 @@ append_line CLAUDE.md "Since #130 was deployed, rows are in files."
 append_line CLAUDE.md "See the closed issue #47."
 append_line CLAUDE.md "Ticket #64: in progress."
 check
-refuses 'CLAUDE.md:4: the state of a ticket beside its number: "#153 is merged"'
+rejects 'CLAUDE.md:4: the state of a ticket beside its number: "#153 is merged"'
 expect_output 'CLAUDE.md:5: the state of a ticket beside its number: "#130 was deployed"'
 expect_output 'CLAUDE.md:6: the state of a ticket beside its number: "closed issue #47"'
 expect_output 'CLAUDE.md:7: the state of a ticket beside its number: "#64: in progress"'
@@ -65,7 +65,7 @@ append_line CLAUDE.md "Found by comparing the records (2026-11-14)."
 append_line CLAUDE.md "Since November 2026 the record is split."
 append_line CLAUDE.md "It began on March 3rd."
 check
-refuses 'CLAUDE.md:4: a date: "16 November"'
+rejects 'CLAUDE.md:4: a date: "16 November"'
 expect_output 'CLAUDE.md:5: a date: "2026-11-14"'
 expect_output 'CLAUDE.md:6: a date: "November 2026"'
 expect_output 'CLAUDE.md:7: a date: "March 3"'
@@ -73,7 +73,7 @@ expect_output 'CLAUDE.md:7: a date: "March 3"'
 scenario "passes figures and words that are no date"
 repo
 append_line CLAUDE.md "A reviewer may fail it. A file is named research/YYYY-MM-DD-name.md."
-append_line CLAUDE.md "Wait 90 days. Version 10.32.1, run 2026111401, 3 may be in flight."
+append_line CLAUDE.md "Wait 90 days. Version 10.32.1, run 2026111401, 3 may be in progress."
 check
 expect_status 0
 
@@ -83,7 +83,7 @@ append_line CLAUDE.md "Currently the board has four tabs."
 append_line CLAUDE.md "The five retros so far cost little."
 append_line CLAUDE.md "The sweep is not yet built."
 check
-refuses 'CLAUDE.md:4: a phrase that is true only for now: "currently"'
+rejects 'CLAUDE.md:4: a phrase that is true only for now: "currently"'
 expect_output 'CLAUDE.md:5: a phrase that is true only for now: "so far"'
 expect_output 'CLAUDE.md:6: a phrase that is true only for now: "not yet"'
 
@@ -100,7 +100,7 @@ append_line .tinyfactory/scripts/one.sh 'echo "the build has not yet begun: #12 
 printf '#!/usr/bin/env bash\n# Not yet automated.\n' > .claude/skills/bootstrap/scripts/board.sh
 git add --all
 check
-refuses '.tinyfactory/scripts/one.sh:4: the state of a ticket beside its number: "#86, merged"'
+rejects '.tinyfactory/scripts/one.sh:4: the state of a ticket beside its number: "#86, merged"'
 expect_output '.tinyfactory/scripts/one.sh:4: a date: "14 November"'
 expect_output '.claude/skills/bootstrap/scripts/board.sh:2: a phrase that is true only for now: "not yet"'
 expect_no_output "one.sh:5"
@@ -113,7 +113,7 @@ printf '# Review\n' > .claude/skills/review/SKILL.md
 printf '#!/usr/bin/env bash\n# Not yet automated.\n' > .tinyfactory/scripts/ignored.sh
 echo '.tinyfactory/scripts/ignored.sh' > .gitignore
 check
-refuses '.tinyfactory/scripts/new.sh:2: a phrase that is true only for now: "not yet"'
+rejects '.tinyfactory/scripts/new.sh:2: a phrase that is true only for now: "not yet"'
 expect_output ".claude/skills/review/SKILL.md: .tinyfactory/rule-files.txt does not name it"
 expect_no_output "ignored.sh"
 
@@ -122,7 +122,7 @@ repo
 mkdir .tinyfactory/free-tier
 append_line .tinyfactory/decisions/172.md "| H172 | Lint fails a date. | Pull request #153, merged on 16 November, is so far the only case. | None yet. | #172 |"
 append_line .tinyfactory/free-tier/172.md "- **What happened:** on 14 November 2026 ticket #57 was not yet closed."
-append_line .tinyfactory/tests/one.test.sh "# tickets: #40 open, #41 closed. Currently the stand-in knows no others."
+append_line .tinyfactory/tests/one.test.sh "# tickets: #40 open, #41 closed. Currently the stub knows no others."
 git add --all
 check
 expect_status 0
@@ -134,7 +134,7 @@ printf '7 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-fil
 branch_off
 append_line CLAUDE.md "More."
 check
-refuses "CLAUDE.md: it holds 8 words and its budget is 7, and this change lengthened it from 7 words. Cut it to its budget"
+rejects "CLAUDE.md: it holds 8 words and its budget is 7, and this change lengthened it from 7 words. Cut it to its budget"
 expect_no_output "SKILL.md: it holds"
 
 scenario "fails a new rule file over its budget, as lengthened from nothing"
@@ -144,7 +144,7 @@ mkdir .claude/skills/review
 printf '# Review\n\nRead the diff of it.\n' > .claude/skills/review/SKILL.md
 append_line .tinyfactory/rule-files.txt "6 .claude/skills/review/SKILL.md"
 check
-refuses ".claude/skills/review/SKILL.md: it holds 7 words and its budget is 6, and this change lengthened it from 0 words."
+rejects ".claude/skills/review/SKILL.md: it holds 7 words and its budget is 6, and this change lengthened it from 0 words."
 
 scenario "passes a file over its budget that the change leaves as it was, or shortens, and prints the file, its words and its budget"
 repo
@@ -184,7 +184,7 @@ git clone --quiet --bare . "$T/origin.git"
 git remote add origin "$T/origin.git"
 append_line CLAUDE.md "More."
 check
-refuses "CLAUDE.md: it holds 8 words and its budget is 7, and this change lengthened it from 7 words."
+rejects "CLAUDE.md: it holds 8 words and its budget is 7, and this change lengthened it from 7 words."
 
 scenario "passes a file over its budget when main cannot be read, and says so"
 repo
@@ -223,7 +223,7 @@ repo
 append_line CLAUDE.md "Five more words are here."
 printf '9 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
 check
-refuses "CLAUDE.md: it holds 12 words and its budget is 9, and lint fails a file more than a fifth over its budget."
+rejects "CLAUDE.md: it holds 12 words and its budget is 9, and lint fails a file more than a fifth over its budget."
 expect_no_output "This fails nothing"
 printf '10 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
 check
@@ -252,7 +252,7 @@ mkdir .claude/skills/review
 printf '# Review\n' > .claude/skills/review/SKILL.md
 git add --all
 check
-refuses ".claude/skills/review/SKILL.md: .tinyfactory/rule-files.txt does not name it"
+rejects ".claude/skills/review/SKILL.md: .tinyfactory/rule-files.txt does not name it"
 expect_no_output "build/SKILL.md"
 
 scenario "fails a line of the list that names no file, or gives no budget, with its line"
@@ -260,7 +260,7 @@ repo
 append_line .tinyfactory/rule-files.txt "40 TASTE.md"
 append_line .tinyfactory/rule-files.txt "DESIGN.md"
 check
-refuses ".tinyfactory/rule-files.txt:5: TASTE.md is not a file"
+rejects ".tinyfactory/rule-files.txt:5: TASTE.md is not a file"
 expect_output '.tinyfactory/rule-files.txt:6: a line is "<words> <path>", and this is not: DESIGN.md'
 
 scenario "passes a project with no SECURITY.md, and still holds one that exists to its budget"
@@ -272,7 +272,7 @@ expect_output "rule files ok: 2 files"
 printf '# Security\n\nThe factory acts only for the team here.\n' > SECURITY.md
 git add --all
 check
-refuses "SECURITY.md: it holds 10 words and its budget is 5"
+rejects "SECURITY.md: it holds 10 words and its budget is 5"
 
 scenario "passes a project with no DESIGN.md, and still holds one that exists to its budget"
 repo
@@ -285,15 +285,15 @@ expect_status 0
 printf '# Design\n\nA button holds one verb and no icon.\n' > DESIGN.md
 git add --all
 check
-refuses "DESIGN.md: it holds 10 words and its budget is 5"
+rejects "DESIGN.md: it holds 10 words and its budget is 5"
 
 scenario "reports every problem in one run"
 repo
 printf '5 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
-append_line .claude/skills/build/SKILL.md "Currently three tickets are in flight."
+append_line .claude/skills/build/SKILL.md "Currently three tickets are in progress."
 append_line .tinyfactory/scripts/one.sh "# Written on 16 November."
 check
-refuses "CLAUDE.md: it holds 7 words and its budget is 5, and lint fails"
+rejects "CLAUDE.md: it holds 7 words and its budget is 5, and lint fails"
 expect_output 'SKILL.md:4: a phrase that is true only for now: "currently"'
 expect_output 'one.sh:4: a date: "16 November"'
 
@@ -303,20 +303,20 @@ append_line CLAUDE.md "The sweep is not yet"
 sed -i.bak 's/$/\r/' CLAUDE.md .tinyfactory/rule-files.txt
 rm CLAUDE.md.bak .tinyfactory/rule-files.txt.bak
 check
-refuses 'CLAUDE.md:4: a phrase that is true only for now: "not yet"'
+rejects 'CLAUDE.md:4: a phrase that is true only for now: "not yet"'
 expect_no_output "is not a file"
 
 scenario "stops with a message when there is no list"
 repo
 rm .tinyfactory/rule-files.txt
 check
-refuses ".tinyfactory/rule-files.txt: there is no such file, so no rule file was checked"
+rejects ".tinyfactory/rule-files.txt: there is no such file, so no rule file was checked"
 
 scenario "stops with a message when a listing fails, having checked nothing"
 repo
 rm -rf .git
 check
-refuses "check-rule-files.sh must be run inside a git repository: it could not list the skills with git ls-files, so nothing was checked."
+rejects "check-rule-files.sh must be run inside a git repository: it could not list the skills with git ls-files, so nothing was checked."
 
 scenario "the factory's own rule files pass"
 cd "$root" || exit 1

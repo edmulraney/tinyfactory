@@ -5,8 +5,8 @@
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
-# shellcheck source=.tinyfactory/scripts/shipping.sh
-. "$script_dir/shipping.sh"
+# shellcheck source=.tinyfactory/scripts/merge-common.sh
+. "$script_dir/merge-common.sh"
 die() { echo "$1" >&2; exit 1; }
 usage="Usage: minutes.sh <from> <to>   (two dates as yyyy-mm-dd, both included, UTC)"
 from="${1:-}"; to="${2:-}"

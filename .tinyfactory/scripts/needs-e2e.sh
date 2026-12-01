@@ -8,7 +8,7 @@ set -euo pipefail
 pr="${1:?Usage: needs-e2e.sh <pr-number>}"
 # What the app is built from; nothing is built from the workspace's other packages.
 app='^(apps/|packages/|package\.json$|pnpm-lock\.yaml$|pnpm-workspace\.yaml$)'
-# GitHub lists at most this many of a pull request's files, so a list this long may be cut short.
+# GitHub lists at most this many of a pull request's files, so a list this long may be interrupted.
 max_files=3000
 
 # The comment in ci.yml about skipped tests carries the reason.

@@ -53,7 +53,7 @@ import { readFile } from "node:fs/promises";
 import { chromium } from "@playwright/test";
 
 const [design, width, picture] = process.argv.slice(2);
-// A request that gets past the page's refusal goes to a port nothing listens on.
+// A request that gets past the page's rejection goes to a port nothing listens on.
 const browser = await chromium.launch({ channel: "chrome", proxy: { server: "http://127.0.0.1:9" } });
 try {
   const page = await browser.newPage({ viewport: { width: Number(width), height: 800 }, javaScriptEnabled: false });

@@ -96,7 +96,7 @@ expect_status 0
 expect_call "-f since=2026-11-16T09:00:00Z "
 [ "$(recorded | jq -c .opened)" = "[]" ] || fail "expected no ticket opened from it"
 
-scenario "a merge whose steps run again keeps one line for the ticket, the later one"
+scenario "a merge whose steps rerun keeps one line for the ticket, the later one"
 sessions_remote sessions; github
 already_recorded "$(its_line)" "$(a_line 73 58 "2026-11-17T09:00:00Z" 4 20 2 7200 1)"
 record <<<"$(a_line 72 57 "2026-11-16T09:00:00Z" 11.5 14 0 3600 0)"
@@ -105,7 +105,7 @@ expect_status 0
 
 scenario "tries again when the push loses a race, and then records"
 sessions_remote sessions; github
-refuses_pushes 1
+rejects_pushes 1
 record <<<"$(its_line)"
 expect_status 0
 expect_call "sleep"
@@ -113,7 +113,7 @@ expect_call "sleep"
 
 scenario "a line that cannot be written is said: stops, and leaves nothing behind"
 sessions_remote sessions; github
-refuses_pushes
+rejects_pushes
 record <<<"$(its_line)"
 expect_failure
 expect_output "The measures of ticket #57 could not be written to measures.jsonl on the sessions branch, so no table will hold them."
@@ -139,7 +139,7 @@ expect_output "Could not list the issues changed since 2026-11-16T08:00:00Z, so 
 [ -z "$(recorded)" ] || fail "expected no record on the branch"
 
 for given in "" "not json" '{"pr":72,"issue":null,"merged_at":"2026-11-16T09:00:00Z"}' '{"pr":72,"issue":57,"merged_at":null}'; do
-  scenario "refuses figures that are not a merged ticket's, with no call to GitHub: ${given:-nothing}"
+  scenario "rejects figures that are not a merged ticket's, with no call to GitHub: ${given:-nothing}"
   sessions_remote sessions; github
   record <<<"$given"
   expect_failure
@@ -148,7 +148,7 @@ for given in "" "not json" '{"pr":72,"issue":null,"merged_at":"2026-11-16T09:00:
   [ -z "$(recorded)" ] || fail "expected no record on the branch"
 done
 
-scenario "stops with a message before any call when it is not told which repository to write to"
+scenario "stops with a message before any call when it is not notified which repository to write to"
 sessions_remote sessions; github
 unset GITHUB_REPOSITORY
 record <<<"$(its_line)"
@@ -364,12 +364,12 @@ expect_status 0
 expect_output '- **Unusual session:** `fred` took 91 turns and $1.25, more than twice the median of 45 turns over its 4 recorded sessions'
 expect_call "gh api repos/{owner}/{repo}/contents/measures.jsonl?ref=sessions"
 
-scenario "unusual: a session cut short at its turn limit is named, whatever its turns"
+scenario "unusual: a session interrupted at its turn limit is named, whatever its turns"
 github; usual_turns
 unusual "$(its_line | with_agents fred:35:max_turns)"
 expect_status 0
 [ "$(grep -c . <<<"$out")" = 1 ] || fail "expected one session named, found: $out"
-expect_output '- **Unusual session:** `fred` was cut short at its turn limit, after 35 turns and $1.25'
+expect_output '- **Unusual session:** `fred` was interrupted at its turn limit, after 35 turns and $1.25'
 
 scenario "unusual: sessions within twice their agent's median, or of an agent with no recorded session, name nothing"
 github; usual_turns
@@ -408,7 +408,7 @@ expect_output "measures.jsonl holds a line that could not be read, so whether th
 expect_no_output "Unusual session"
 
 for given in "" "not json" "$(its_line)"; do
-  scenario "unusual: refuses figures that are not a merged ticket's with its sessions, with no call to GitHub: ${given:-nothing}"
+  scenario "unusual: rejects figures that are not a merged ticket's with its sessions, with no call to GitHub: ${given:-nothing}"
   github
   unusual "$given"
   expect_failure
@@ -477,7 +477,7 @@ expect_output "Each agent's sessions, turns and tokens are read from the transcr
 expect_no_output "| Agent |"
 
 for words in "" "--week" "--week 2026-47" "--week 2026-W54" "--month" "--month 2026-13" "--year 2026" "72"; do
-  scenario "refuses, with its usage and no call to GitHub: measures.sh $words"
+  scenario "rejects, with its usage and no call to GitHub: measures.sh $words"
   github
   # shellcheck disable=SC2086
   table $words

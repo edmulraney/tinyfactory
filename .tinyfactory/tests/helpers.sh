@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Stand-ins for outside commands and checks on what a script then did, sourced by every test here.
+# Stubs for outside commands and checks on what a script then did, sourced by every test here.
 # Usage: . "$(dirname "$0")/helpers.sh"
 #        scenario "merges exactly the commit that was checked"   # a fresh, empty directory
 #        stub gh 'case "$*" in "pr merge"*) exit 0 ;; *) exit 1 ;; esac'
-#        run "$scripts/ship.sh" 7 abc123                         # sets $out and $status
+#        run "$scripts/merge-group.sh" 7 abc123                         # sets $out and $status
 #        expect_status 0
 #        expect_call "gh pr merge 7 --squash --delete-branch --match-head-commit abc123"
 #        real pnpm node                                          # only for a scenario that needs the machine's own
@@ -57,10 +57,10 @@ trap '_code=$?; _close; cd /; rm -rf "$_base"; [ "$_code" -eq 0 ] || exit "$_cod
 # The only real commands a scenario reaches unasked: none opens a window, signs in or calls a
 # service when a script gives it no address.
 _tools=" awk basename bash cat chmod cmp comm cp cut date diff dirname echo env expr false find getconf git grep gzip head jq ln locale ls mkdir mktemp mv od paste perl printf python3 readlink rm rmdir sed seq sh sha256sum shasum shellcheck sleep sort tail tar tee touch tr true uname uniq wc xargs yes "
-mkdir "$_base/tools" "$_base/refused"
-# Any other command the machine has says that it was refused, where bash would say only that it was not found.
-printf '#!/bin/sh\necho "no stand-in was given for: ${0##*/} $*" >&2\nexit 97\n' > "$_base/refuse"
-chmod +x "$_base/refuse"
+mkdir "$_base/tools" "$_base/blocked"
+# Any other command the machine has says that it was blocked, where bash would say only that it was not found.
+printf '#!/bin/sh\necho "no stub was given for: ${0##*/} $*" >&2\nexit 97\n' > "$_base/block"
+chmod +x "$_base/block"
 # One process makes every link. The first of a name on the machine's PATH is the one a script would have run.
 python3 -c '
 import os, sys
@@ -73,12 +73,12 @@ for folder in os.environ["PATH"].split(":"):
     for name in names:
         file = os.path.join(folder or ".", name)
         if os.path.isfile(file) and os.access(file, os.X_OK):
-            link = os.path.join(base, "tools" if name in tools else "refused", name)
+            link = os.path.join(base, "tools" if name in tools else "blocked", name)
             if not os.path.lexists(link):
-                os.symlink(file if name in tools else os.path.join(base, "refuse"), link)
+                os.symlink(file if name in tools else os.path.join(base, "block"), link)
 ' "$_base" "$_tools" || { echo "helpers.sh could not list the machine's commands with python3, so no test was run."; exit 1; }
 
-# The stand-ins of gh, curl and npx refuse every call and record it, so that a test shows a call it gave no answer for.
+# The stubs of gh, curl and npx reject every call and record it, so that a test shows a call it gave no answer for.
 scenario() {
   _close
   _name="$1"; _problems=""; out=""; status=""
@@ -87,11 +87,11 @@ scenario() {
   mkdir -p "$T/bin" "$T/work" "$T/tmp" "$T/home"
   : > "$T/calls"
   # An empty HOME, so that no command reads a real login or key.
-  export T TMPDIR="$T/tmp" HOME="$T/home" PATH="$T/bin:$_base/tools:$_base/refused"
+  export T TMPDIR="$T/tmp" HOME="$T/home" PATH="$T/bin:$_base/tools:$_base/blocked"
   cd "$T/work" || exit 1
   local command
   for command in gh curl npx; do
-    stub "$command" "echo \"no stand-in was given for: $command \$*\" >&2; exit 97"
+    stub "$command" "echo \"no stub was given for: $command \$*\" >&2; exit 97"
   done
 }
 
@@ -122,12 +122,12 @@ EOF
     printf '%s\n' "$2"
   } > "$T/bin/$1"
   chmod +x "$T/bin/$1"
-  # A stand-in that does not parse fails every call, so a failure scenario would pass whatever the script does.
+  # A stub that does not parse fails every call, so a failure scenario would pass whatever the script does.
   local error
-  error=$(bash -n "$T/bin/$1" 2>&1) || fail "the stand-in for $1 does not parse: $error"
+  error=$(bash -n "$T/bin/$1" 2>&1) || fail "the stub for $1 does not parse: $error"
 }
 
-# sessions_on_github "$@": answers a gh stand-in's git/trees and git/blobs calls from the folders of $T/sessions.
+# sessions_on_github "$@": answers a gh stub's git/trees and git/blobs calls from the folders of $T/sessions.
 sessions_on_github() {
   local at="${2#*/git/}" entry entries=""
   case "$at" in
@@ -145,10 +145,10 @@ sessions_on_github() {
 }
 export -f sessions_on_github
 
-# hold_on_github: answers a gh stand-in's read of the hold usage-limit.sh keeps: from the sessions branch of the repo
+# limit_on_github: answers a gh stub's read of the hold usage-limit.sh keeps: from the sessions branch of the repo
 # sessions_remote made, which the script's own pushes reach, or else from $T/usage-limit. With no such file it
 # answers as GitHub does for one the branch does not hold.
-hold_on_github() {
+limit_on_github() {
   if [ -d "$T/remote.git" ]; then
     git --git-dir="$T/remote.git" show sessions:usage-limit 2>/dev/null && return 0
   elif [ -e "$T/usage-limit" ]; then
@@ -158,16 +158,16 @@ hold_on_github() {
   echo "gh: Not Found (HTTP 404)" >&2
   return 1
 }
-export -f hold_on_github
+export -f limit_on_github
 
-# waiting_on_github "$@": answers a gh stand-in's calls from start-waiting.sh, which a script that frees a place runs.
-# $T/ready holds the open issues labelled ready, $T/issues and $T/pulls what in-flight.sh reads: each `[]` when absent.
+# waiting_on_github "$@": answers a gh stub's calls from start-waiting.sh, which a script that frees a slot runs.
+# $T/ready holds the open issues labelled ready, $T/issues and $T/pulls what in-progress.sh reads: each `[]` when absent.
 # $T/usage-limit holds the hold of the Claude usage limit, and none holds when absent.
 # $T/open holds every open issue and pull request. A ticket with a lower number has carried ready longer.
 waiting_on_github() {
   local file n
   case "$*" in
-    "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) hold_on_github; return ;;
+    "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) limit_on_github; return ;;
     "api repos/{owner}/{repo}/issues?state=open&labels=ready&per_page=100 --paginate --jq "*) file=ready ;;
     "api repos/{owner}/{repo}/issues?state=open&per_page=100 --paginate --jq "*) file=open ;;
     "api repos/{owner}/{repo}/issues/"*"/comments?per_page=100 --paginate --jq "*) json '[]' "$@"; return ;;

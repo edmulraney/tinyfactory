@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for .tinyfactory/scripts/in-flight.sh: the tickets in flight, one per line.
+# Tests for .tinyfactory/scripts/in-progress.sh: the tickets in progress, one per line.
 . "$(dirname "$0")/helpers.sh"
 
 # $T/issues and $T/pulls hold what gh prints, and $T/ready the open issues labelled ready; $T/fail holds the start
@@ -31,7 +31,7 @@ expect_lines() {
   [ "$out" = "$1" ] || fail "expected exactly:"$'\n'"$1"
 }
 
-full() { run "$scripts/in-flight.sh" full <<<"$(printf '%s\n' "$@")"; }
+full() { run "$scripts/in-progress.sh" full <<<"$(printf '%s\n' "$@")"; }
 
 scenario "with three tickets being built or checked a fourth build may start: it prints nothing, and asks GitHub nothing"
 github
@@ -47,27 +47,27 @@ expect_status 0
 expect_lines ""
 expect_no_call "gh "
 
-scenario "with nothing in flight a further build may start"
+scenario "with nothing in progress a further build may start"
 github
 full ""
 expect_status 0
 expect_lines ""
 
-scenario "five being built or checked are the limit: it says so, what frees a place, and which five"
+scenario "five being built or checked are the limit: it says so, what frees a slot, and which five"
 github
 full "20 #20 (being built, in draft pull request #30)" "21 #21 (pull request #31)" \
   "22 #22 (pull request #32, waiting for a person)" "23 #23 (draft pull request #33, left unfinished)" \
   "24 #24 (being built)" "25 #25 (pull request #35)"
 expect_status 0
 expect_lines "5 tickets are being built or checked
-one of them has merged, been closed or been left for a person
+one of them has merged, been closed or been flagged for a person
 20 #20 (being built, in draft pull request #30)
 21 #21 (pull request #31)
 23 #23 (draft pull request #33, left unfinished)
 24 #24 (being built)
 25 #25 (pull request #35)"
 
-scenario "a pull request waiting for the owner is not being built: four of them beside four builds leave a place"
+scenario "a pull request waiting for the owner is not being built: four of them beside four builds leave a slot"
 github
 full "20 #20 (being built)" "21 #21 (pull request #31)" "26 #26 (being built)" "27 #27 (being built)" "22 #22 (pull request #32, waiting for a person)" \
   "23 #23 (pull request #33, waiting for a person)" "24 #24 (pull request #34, waiting for a person)" \
@@ -75,7 +75,7 @@ full "20 #20 (being built)" "21 #21 (pull request #31)" "26 #26 (being built)" "
 expect_status 0
 expect_lines ""
 
-scenario "five pull requests waiting for the owner are the limit: it says so, what frees a place, and which five"
+scenario "five pull requests waiting for the owner are the limit: it says so, what frees a slot, and which five"
 github
 full "20 #20 (being built)" "22 #22 (pull request #32, waiting for a person)" \
   "23 #23 (pull request #33, waiting for a person; pull request #36, waiting for a person)" \
@@ -116,7 +116,7 @@ full "22 #22 (pull request #32, waiting for a person)" "23 #23 (pull request #33
 expect_output "5 pull requests wait for the owner"
 expect_output "- pull request #120, which names no ticket, waiting for a person"
 
-scenario "a ticket cut short that waits with ready holds no place: beside four being built a further build may start"
+scenario "an interrupted ticket that waits with ready holds no slot: beside four being built a further build may start"
 github
 full "20 #20 (being built)" "21 #21 (pull request #31)" "24 #24 (being built)" "25 #25 (pull request #35)" \
   "23 #23 (waiting with ready; draft pull request #33, left unfinished)" \
@@ -124,52 +124,52 @@ full "20 #20 (being built)" "21 #21 (pull request #31)" "24 #24 (being built)" "
 expect_status 0
 expect_lines ""
 
-scenario "a ticket cut short that waits with ready is not named among the five that hold the places"
+scenario "an interrupted ticket that waits with ready is not named among the five that hold the slots"
 github
 full "20 #20 (being built)" "21 #21 (pull request #31)" "24 #24 (being built)" "25 #25 (pull request #35)" \
   "23 #23 (waiting with ready; draft pull request #33, left unfinished)" "27 #27 (being built, in draft pull request #37)"
 expect_status 0
 expect_lines "5 tickets are being built or checked
-one of them has merged, been closed or been left for a person
+one of them has merged, been closed or been flagged for a person
 20 #20 (being built)
 21 #21 (pull request #31)
 24 #24 (being built)
 25 #25 (pull request #35)
 27 #27 (being built, in draft pull request #37)"
 
-scenario "prints nothing when nothing is in flight"
+scenario "prints nothing when nothing is in progress"
 github
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines ""
 
 scenario "an issue labelled in-progress with no pull request yet is being built"
 github
 echo '[{"number":64}]' > "$T/issues"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines "64 #64 (being built)"
 
 scenario "a pull request labelled in-progress is not a ticket being built"
 github
 echo '[{"number":64},{"number":112,"pull_request":{}}]' > "$T/issues"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines "64 #64 (being built)"
 
 scenario "a ticket and the pull request from its branch are one line, not two"
 github
 echo '[{"number":64},{"number":70}]' > "$T/issues"
-pulls_are "$(pull 112 feat/64-three-tickets-in-flight)"
-run "$scripts/in-flight.sh"
+pulls_are "$(pull 112 feat/64-three-tickets-in-progress)"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines "64 #64 (pull request #112)
 70 #70 (being built)"
 
-scenario "a factory pull request waiting for the owner is in flight, though its ticket is not in-progress"
+scenario "a factory pull request waiting for the owner is in progress, though its ticket is not in-progress"
 github
 pulls_are "$(pull 111 fix/57-fits-main app/claude needs-human)"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines "57 #57 (pull request #111, waiting for a person)"
 
@@ -177,14 +177,14 @@ scenario "a draft whose ticket is in-progress is a build still running"
 github
 echo '[{"number":70}]' > "$T/issues"
 pulls_are "$(pull 130 feat/70-other-ticket app/claude "" true)"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines "70 #70 (being built, in draft pull request #130)"
 
-scenario "a draft whose ticket is not in-progress was left unfinished, and is still in flight"
+scenario "a draft whose ticket is not in-progress was left unfinished, and is still in progress"
 github
 pulls_are "$(pull 131 feat/71-other-ticket app/claude "" true)"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines "71 #71 (draft pull request #131, left unfinished)"
 
@@ -192,7 +192,7 @@ scenario "a draft left unfinished whose ticket waits with ready is listed as wai
 github
 echo '[{"number":71},{"number":73},{"number":131,"pull_request":{}}]' > "$T/ready"
 pulls_are "$(pull 131 feat/71-other-ticket app/claude "" true)" "$(pull 132 feat/72-third-ticket app/claude "" true)"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines "71 #71 (waiting with ready; draft pull request #131, left unfinished)
 72 #72 (draft pull request #132, left unfinished)"
@@ -201,34 +201,34 @@ scenario "ready on a ticket whose draft is being built, or whose pull request is
 github
 echo '[{"number":70},{"number":64}]' > "$T/issues"
 echo '[{"number":70},{"number":64}]' > "$T/ready"
-pulls_are "$(pull 130 feat/70-other-ticket app/claude "" true)" "$(pull 112 feat/64-three-tickets-in-flight)"
-run "$scripts/in-flight.sh"
+pulls_are "$(pull 130 feat/70-other-ticket app/claude "" true)" "$(pull 112 feat/64-three-tickets-in-progress)"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines "64 #64 (pull request #112)
 70 #70 (being built, in draft pull request #130)"
 expect_no_call "labels=ready"
 
-scenario "stops when the issues labelled ready cannot be read: a draft left unfinished is not said to hold a place"
+scenario "stops when the issues labelled ready cannot be read: a draft left unfinished is not said to hold a slot"
 github
 pulls_are "$(pull 131 feat/71-other-ticket app/claude "" true)"
 echo "api repos/{owner}/{repo}/issues?state=open&labels=ready" > "$T/fail"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 1
 expect_output "The issues labelled ready could not be read from GitHub"
 expect_no_output "#71"
 
-scenario "a person's pull request is not in flight, whatever its branch is called"
+scenario "a person's pull request is not in progress, whatever its branch is called"
 github
 pulls_are "$(pull 30 feat/12-export-forecast-csv ada)" "$(pull 31 my-idea ada)"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines ""
 
-scenario "a factory pull request whose branch names no ticket is in flight by itself"
+scenario "a factory pull request whose branch names no ticket is in progress by itself"
 github
 echo '[{"number":64}]' > "$T/issues"
 pulls_are "$(pull 120 chore/tidy-12-things)" "$(pull 121 12-no-type)"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines "64 #64 (being built)
 - pull request #120, which names no ticket
@@ -237,22 +237,22 @@ expect_lines "64 #64 (being built)
 scenario "a factory pull request whose branch names no ticket waits for the owner once it is ready for review and flagged"
 github
 pulls_are "$(pull 120 chore/tidy-12-things app/claude needs-human)" "$(pull 121 12-no-type app/claude needs-human true)"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 0
 expect_lines "- pull request #120, which names no ticket, waiting for a person
 - pull request #121, which names no ticket"
 
 scenario "only open issues and open pull requests are asked for"
 github
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_call "gh api repos/{owner}/{repo}/issues?state=open&labels=in-progress"
 expect_call "gh pr list --state open"
 
-scenario "stops when the issues cannot be read: that is not 'nothing in flight'"
+scenario "stops when the issues cannot be read: that is not 'nothing in progress'"
 github
 pulls_are "$(pull 111 fix/57-fits-main)"
 echo "api repos/{owner}/{repo}/issues?state=open&labels=in-progress" > "$T/fail"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 1
 expect_output "The issues labelled in-progress could not be read from GitHub"
 expect_no_output "#57"
@@ -261,7 +261,7 @@ scenario "stops when the pull requests cannot be read, and prints no line"
 github
 echo '[{"number":64}]' > "$T/issues"
 echo "pr list" > "$T/fail"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 1
 expect_output "The open pull requests could not be read from GitHub"
 expect_no_output "#64"
@@ -269,6 +269,6 @@ expect_no_output "#64"
 scenario "stops when GitHub answers with something that is not a list"
 github
 echo '{"message":"Server Error"}' > "$T/pulls"
-run "$scripts/in-flight.sh"
+run "$scripts/in-progress.sh"
 expect_status 1
-expect_output "could not be read, so it is not known what is in flight"
+expect_output "could not be read, so it is not known what is in progress"

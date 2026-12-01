@@ -7,7 +7,7 @@ saved() {
   jq -n '{pr: 7, issue: 5, facts: {pr: 7, issue: 5, outcome: "needs-human", fix_rounds: 3},
     lesson: {summary: "three fix rounds", title: "Fail a build that pushes untyped code", cause: "check-missing",
       detail: "the story", evidence: ["https://github.com/o/r/pull/7"],
-      change: {kind: "check", target: ".tinyfactory/scripts/ship.sh", proposal: "Run the type check first.", removes: "nothing"},
+      change: {kind: "check", target: ".tinyfactory/scripts/merge-group.sh", proposal: "Run the type check first.", removes: "nothing"},
       cost: {amount: "3 fix rounds, $2.10 and 14 minutes", minutes: 14, kind: ["stopped"]},
       saves: "2 fix rounds, about $1.40", repeats: [], handling: [], retry: "not-applicable", propose: true}}
     | '"$1" > "$T/lesson.json"

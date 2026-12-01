@@ -30,7 +30,7 @@ asked() {
 }
 
 # The owner's round: begin-fix-round.sh left what the owner asked for, here a seed folder and one file in another skill.
-sent_back() {
+changes_requested() {
   cat > "$T/owner-review.txt" <<'TEXT'
 ===== the owner asked for changes =====
 The repo's owner sent this pull request back with a "Request changes" review of the commit that is there now.
@@ -66,13 +66,13 @@ asked Edit "$file"
 expect_status 0
 [ "$out" = "$allow" ] || fail "expected the decision that allows the write"
 
-scenario "leaves refused a skill file the pull request does not change"
+scenario "leaves rejected a skill file the pull request does not change"
 a_fix_round
 asked Edit "$PWD/.claude/skills/retro/SKILL.md"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
-scenario "leaves refused a skill file that main changed and the pull request did not"
+scenario "leaves rejected a skill file that main changed and the pull request did not"
 a_fix_round
 echo "Changed on main." >> "$T/seed/.claude/skills/retro/SKILL.md"
 git -C "$T/seed" commit -q -am "docs: change the retro"
@@ -82,65 +82,65 @@ asked Edit "$PWD/.claude/skills/retro/SKILL.md"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
-scenario "leaves refused a file under .claude that is no skill, though the pull request changes it"
+scenario "leaves rejected a file under .claude that is no skill, though the pull request changes it"
 a_fix_round
 asked Edit "$PWD/.claude/settings.json"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
-scenario "leaves refused a path that climbs out of a changed skill's folder"
+scenario "leaves rejected a path that climbs out of a changed skill's folder"
 a_fix_round
 asked Write "$PWD/.claude/skills/implement/../../settings.json"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
-scenario "leaves refused a skill file of the same name in another checkout"
+scenario "leaves rejected a skill file of the same name in another checkout"
 a_fix_round
 asked Edit "$T/elsewhere/.claude/skills/implement/SKILL.md"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
 scenario "the owner's round: allows writing a new file under a folder the owner's review names"
-a_fix_round; sent_back
+a_fix_round; changes_requested
 asked Write "$PWD/.claude/skills/bootstrap/templates/apps/web/src/error-boundary.tsx"
 expect_status 0
 [ "$out" = "$allow" ] || fail "expected the decision that allows the write"
 
-scenario "a counted round is still refused that file: nothing says the owner asked for it"
+scenario "a counted round is still rejected that file: nothing says the owner asked for it"
 a_fix_round
 asked Write "$PWD/.claude/skills/bootstrap/templates/apps/web/src/error-boundary.tsx"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
 scenario "the owner's round: allows a skill file the review names at the end of a sentence, which the pull request does not change"
-a_fix_round; sent_back
+a_fix_round; changes_requested
 asked Edit "$PWD/.claude/skills/operate/SKILL.md"
 expect_status 0
 [ "$out" = "$allow" ] || fail "expected the decision that allows the write"
 
 scenario "the owner's round: still allows a skill file the pull request already changes"
-a_fix_round; sent_back
+a_fix_round; changes_requested
 asked Edit "$PWD/.claude/skills/implement/SKILL.md"
 expect_status 0
 [ "$out" = "$allow" ] || fail "expected the decision that allows the write"
 
-scenario "the owner's round: leaves refused a skill file the review does not name, in no folder it names"
-a_fix_round; sent_back
+scenario "the owner's round: leaves rejected a skill file the review does not name, in no folder it names"
+a_fix_round; changes_requested
 asked Edit "$PWD/.claude/skills/retro/SKILL.md"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 asked Write "$PWD/.claude/skills/bootstrap/scripts/scaffold.sh"
 [ -z "$out" ] || fail "expected no decision for a file beside the folder the review names"
 
-scenario "the owner's round: leaves refused a path that only begins as a named folder or file does"
-a_fix_round; sent_back
+scenario "the owner's round: leaves rejected a path that only begins as a named folder or file does"
+a_fix_round; changes_requested
 asked Write "$PWD/.claude/skills/bootstrap/templates-more/page.tsx"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 asked Write "$PWD/.claude/skills/operate/SKILL.md.bak"
 [ -z "$out" ] || fail "expected no decision for a file whose name a named file's begins"
 
-scenario "the owner's round: a named path cut short at a character no path here holds names nothing, not the folder above it"
+scenario "the owner's round: a named path interrupted at a character no path here holds names nothing, not the folder above it"
 a_fix_round
 echo "Fix .claude/skills/bootstrap/templates/apps/web/src/app/[id]/page.tsx, and (see .claude/skills/operate/SKILL.md)." > "$T/owner-review.txt"
 asked Write "$PWD/.claude/skills/bootstrap/templates/apps/web/src/app/layout.tsx"
@@ -149,20 +149,20 @@ expect_status 0
 asked Edit "$PWD/.claude/skills/operate/SKILL.md"
 [ "$out" = "$allow" ] || fail "expected the decision that allows the file named before a closing bracket"
 
-scenario "the owner's round: leaves refused a path that climbs out of a folder the review names"
-a_fix_round; sent_back
+scenario "the owner's round: leaves rejected a path that climbs out of a folder the review names"
+a_fix_round; changes_requested
 asked Write "$PWD/.claude/skills/bootstrap/templates/../../../settings.json"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
-scenario "the owner's round: leaves refused a file under .claude that is no skill, though the review names it"
-a_fix_round; sent_back
+scenario "the owner's round: leaves rejected a file under .claude that is no skill, though the review names it"
+a_fix_round; changes_requested
 asked Edit "$PWD/.claude/settings.json"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
-scenario "the owner's round: leaves refused a file under a named folder in another checkout"
-a_fix_round; sent_back
+scenario "the owner's round: leaves rejected a file under a named folder in another checkout"
+a_fix_round; changes_requested
 asked Write "$T/elsewhere/.claude/skills/bootstrap/templates/page.tsx"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
@@ -240,31 +240,31 @@ asked_in_build Write "$PWD/.claude/skills/operate/SKILL.md"
 expect_status 0
 [ "$out" = "$allow" ] || fail "expected the decision that allows the write"
 
-scenario "in a build, leaves refused a skill file the ticket does not name"
+scenario "in a build, leaves rejected a skill file the ticket does not name"
 a_build
 asked_in_build Edit "$PWD/.claude/skills/retro/SKILL.md"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
-scenario "in a build, leaves refused a file whose path only begins a path the ticket names"
+scenario "in a build, leaves rejected a file whose path only begins a path the ticket names"
 a_build
 asked_in_build Write "$PWD/.claude/skills/implement/SKILL"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
-scenario "in a build, leaves refused a file under .claude that is no skill, though the ticket names it"
+scenario "in a build, leaves rejected a file under .claude that is no skill, though the ticket names it"
 a_build
 asked_in_build Edit "$PWD/.claude/settings.json"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
-scenario "in a build, leaves refused a path the ticket names that climbs out of the skills"
+scenario "in a build, leaves rejected a path the ticket names that climbs out of the skills"
 a_build
 asked_in_build Write "$PWD/.claude/skills/implement/../../settings.json"
 expect_status 0
 [ -z "$out" ] || fail "expected no decision"
 
-scenario "in a build, leaves refused a skill file of the same name in another checkout"
+scenario "in a build, leaves rejected a skill file of the same name in another checkout"
 a_build
 asked_in_build Edit "$T/elsewhere/.claude/skills/implement/SKILL.md"
 expect_status 0
@@ -285,7 +285,7 @@ expect_status 1
 grep -q "Could not read the ticket's text" <<<"$out" || fail "expected it to say what it could not read"
 ! grep -q '"allow"' <<<"$out" || fail "expected no decision"
 
-scenario "in a build, leaves refused a skill file the branch already changes and the ticket does not name"
+scenario "in a build, leaves rejected a skill file the branch already changes and the ticket does not name"
 a_build
 git checkout -q docs/12-merge-main-once
 echo "# Ticket #12: Fix the scripts" > "$T/ticket-text.txt"

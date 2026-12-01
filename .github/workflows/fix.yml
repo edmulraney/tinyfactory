@@ -47,7 +47,7 @@ jobs:
     needs: choose-runner
     # With no status function a skipped or failed choose-runner would skip this job.
     if: ${{ !cancelled() }}
-    # The owner's runner while it runs, or when GitHub refused choose-runner, and never in a public repository, where a
+    # The owner's runner while it runs, or when GitHub rejected choose-runner, and never in a public repository, where a
     # stranger's pull request could run on it (decisions A755a, A789a).
     runs-on: ${{ needs.choose-runner.outputs.runner || (needs.choose-runner.result == 'failure' && github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
     timeout-minutes: 60
@@ -101,7 +101,7 @@ jobs:
           left=$(.tinyfactory/scripts/ticket-cost.sh --left pr "$PR")
           echo "left=$left" >> "$GITHUB_OUTPUT"
           [ -z "$left" ] || echo "limit=--max-budget-usd $left" >> "$GITHUB_OUTPUT"
-      # The branch by name: the engineer pushes to it, and keep-work.sh needs to be on it.
+      # The branch by name: the engineer pushes to it, and push-wip.sh needs to be on it.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: steps.round.outputs.go == 'true'
         with:
@@ -116,14 +116,14 @@ jobs:
         if: steps.round.outputs.go == 'true'
         with:
           playwright: "true"
-      - name: Refuse pushes to main from this checkout
+      - name: Block pushes to main from this checkout
         if: steps.round.outputs.go == 'true'
         run: |
           "$RUNNER_TEMP/factory-scripts/guard-main.sh"
       - name: The engineer fixes the pull request
         id: agent
         if: steps.round.outputs.go == 'true'
-        # A session cut short is continued below; the steps after it decide whether the job failed.
+        # An interrupted session is continued below; the steps after it decide whether the job failed.
         continue-on-error: true
         uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
@@ -143,8 +143,8 @@ jobs:
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.budget.outputs.limit }}
             --tools "${{ steps.round.outputs.available }}" --allowedTools "${{ steps.round.outputs.tools }}"
       # Nothing pushed: continued twice at most, with a wait first when the model's API failed.
-      - name: Was the session cut short? First look
-        id: cut1
+      - name: Check whether the session was interrupted (1 of 2)
+        id: continue1
         if: steps.round.outputs.go == 'true'
         continue-on-error: true
         env:
@@ -154,7 +154,7 @@ jobs:
           "$RUNNER_TEMP/factory-scripts/continue-session.sh" fix "${{ steps.agent.outputs.execution_file }}" 120 "${{ steps.round.outputs.role }}" "$PR" "${{ steps.round.outputs.head }}"
       - name: Continue the session
         id: resume1
-        if: steps.cut1.outputs.continue == 'true'
+        if: steps.continue1.outputs.continue == 'true'
         continue-on-error: true
         uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
@@ -164,15 +164,15 @@ jobs:
           allowed_bots: "*"                 # as for the step it continues
           restrict_untrusted_prs: "false"   # as for the step it continues
           settings: ${{ env.AGENT_SETTINGS }}
-          prompt: ${{ steps.cut1.outputs.prompt }}
+          prompt: ${{ steps.continue1.outputs.prompt }}
           claude_args: |
-            --resume ${{ steps.cut1.outputs.session }}
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.cut1.outputs.limit }}
+            --resume ${{ steps.continue1.outputs.session }}
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.continue1.outputs.limit }}
             --tools "${{ steps.round.outputs.available }}" --allowedTools "${{ steps.round.outputs.tools }}"
       # `again`: an engineer told once that nothing was pushed is not asked a second time.
-      - name: Was the session cut short again? Second and last look
-        id: cut2
-        if: steps.cut1.outputs.continue == 'true'
+      - name: Check whether the session was interrupted (2 of 2)
+        id: continue2
+        if: steps.continue1.outputs.continue == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -181,7 +181,7 @@ jobs:
           "$RUNNER_TEMP/factory-scripts/continue-session.sh" fix "${{ steps.resume1.outputs.execution_file || steps.agent.outputs.execution_file }}" 300 "${{ steps.round.outputs.role }}" "$PR" "${{ steps.round.outputs.head }}" again
       - name: Continue the session a second time
         id: resume2
-        if: steps.cut2.outputs.continue == 'true'
+        if: steps.continue2.outputs.continue == 'true'
         continue-on-error: true
         uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
@@ -191,10 +191,10 @@ jobs:
           allowed_bots: "*"                 # as for the step it continues
           restrict_untrusted_prs: "false"   # as for the step it continues
           settings: ${{ env.AGENT_SETTINGS }}
-          prompt: ${{ steps.cut2.outputs.prompt }}
+          prompt: ${{ steps.continue2.outputs.prompt }}
           claude_args: |
-            --resume ${{ steps.cut2.outputs.session }}
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.cut2.outputs.limit }}
+            --resume ${{ steps.continue2.outputs.session }}
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.continue2.outputs.limit }}
             --tools "${{ steps.round.outputs.available }}" --allowedTools "${{ steps.round.outputs.tools }}"
       # Every run of the action writes the same file, so only the last session that began names it: one the time
       # limit killed names none, and its session file is saved, not the earlier result again.
@@ -203,21 +203,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          "$RUNNER_TEMP/factory-scripts/save-session.sh" "${{ steps.round.outputs.role }}" "pr-$PR" "${{ steps.cut1.outputs.continue != 'true' && steps.agent.outputs.execution_file || steps.cut2.outputs.continue != 'true' && steps.resume1.outputs.execution_file || steps.resume2.outputs.execution_file }}"
+          "$RUNNER_TEMP/factory-scripts/save-session.sh" "${{ steps.round.outputs.role }}" "pr-$PR" "${{ steps.continue1.outputs.continue != 'true' && steps.agent.outputs.execution_file || steps.continue2.outputs.continue != 'true' && steps.resume1.outputs.execution_file || steps.resume2.outputs.execution_file }}"
       # An artifact is public on a public repository, and GitHub masks secrets only in logs (decisions A667a).
       - name: Scrub the tokens from the transcripts
         id: scrub
         if: always() && steps.agent.outputs.execution_file != ''
         run: |
-          "$RUNNER_TEMP/factory-scripts/scrub-tokens.sh" "${{ steps.agent.outputs.execution_file }}" "$RUNNER_TEMP/cut-short-sessions"
-      - name: Keep a second copy of the transcript on this run
+          "$RUNNER_TEMP/factory-scripts/scrub-tokens.sh" "${{ steps.agent.outputs.execution_file }}" "$RUNNER_TEMP/interrupted-sessions"
+      - name: Upload the transcript as an artifact
         if: always() && steps.agent.outputs.execution_file != '' && steps.scrub.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: session-${{ steps.round.outputs.role }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             ${{ steps.agent.outputs.execution_file }}
-            ${{ runner.temp }}/cut-short-sessions
+            ${{ runner.temp }}/interrupted-sessions
           retention-days: 90
       # Counted after the engineer, and only when a session ran.
       - name: Count the round, or fail if the engineer's session never began
@@ -229,7 +229,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/factory-scripts/record-fix-round.sh" "$PR" "$FILE" "${{ steps.round.outputs.counted }}" "${{ steps.round.outputs.head }}" "${{ steps.round.outputs.review }}"
       # A round that pushed nothing starts no checks, so nobody would be told.
-      - name: Keep the work and ask for a person if the round pushed nothing
+      - name: Push the WIP and flag for a person if the round pushed nothing
         if: always() && steps.record.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -239,7 +239,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/factory-scripts/flag-unfinished.sh" fix "$PR" "$FILE" "$BEFORE" "${{ steps.round.outputs.counted }}"
       # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
-      - name: Tell whether this job stopped at its time limit
+      - name: Check whether this job hit its time limit
         id: limit
         if: cancelled()
         env:

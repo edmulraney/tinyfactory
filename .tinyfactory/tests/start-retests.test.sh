@@ -166,7 +166,7 @@ expect_status 1
 expect_output "the round could not be started: #7. The next merge starts it."
 expect_no_output "started fix.yml"
 
-scenario "refuses to run without GITHUB_REPOSITORY, which names the owner"
+scenario "fails to run without GITHUB_REPOSITORY, which names the owner"
 github
 open 7 app/claude false
 run env -u GITHUB_REPOSITORY GH_TOKEN=workflow-token "$scripts/start-retests.sh"

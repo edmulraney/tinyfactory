@@ -42,12 +42,12 @@ done
 # any file: the installer installs each merge in order, so both changes install. Left out, #437 cost #438 a round.
 apply() {
   local settled code=0
-  settled=$("$script_dir/settle-conflict.sh" HEAD "$2") || code=$?
+  settled=$("$script_dir/union-merge.sh" HEAD "$2") || code=$?
   if [ "$code" -eq 1 ]; then
     detail="Git reports a conflict in:"$'\n'"$settled"
     return 1
   fi
-  # Git's own merge stops at a conflict in a marked list, so the tree settle-conflict.sh made is used as it is.
+  # Git's own merge stops at a conflict in a marked list, so the tree union-merge.sh made is used as it is.
   { [ "$code" -eq 0 ] && if [ -n "$settled" ]; then git read-tree --reset -u "$settled"; else git_as merge --squash "$2" >/dev/null 2>&1; fi; } \
     || die "Pull request #$1 could not be merged into the checkout, so the group was not tested."
   git_as commit --quiet --allow-empty --no-verify -m "pull request #$1 at $2" \

@@ -107,7 +107,7 @@ expect_status 1
 expect_nothing_accepted
 expect_output "could not read the links to Neon's terms from Vercel"
 
-scenario "creates no database when Vercel refuses to accept the terms"
+scenario "creates no database when Vercel fails to accept the terms"
 vercel_holds
 echo "accept-terms" > "$T/fail"
 run at_terminal y "$database" shop

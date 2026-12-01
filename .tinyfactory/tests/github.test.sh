@@ -4,7 +4,7 @@
 
 github="$root/.claude/skills/bootstrap/scripts/github.sh"
 
-# a_project: a folder with a first commit and a remote; GitHub has the repo only when $T/exists is there, and refuses
+# a_project: a folder with a first commit and a remote; GitHub has the repo only when $T/exists is there, and rejects
 # a ruleset unless $T/rulesets is there; $T/fail holds a word of the call to fail.
 a_project() {
   echo none > "$T/fail"
@@ -77,7 +77,7 @@ run "$github" myapp
 expect_failure
 expect_no_call "gh label create"
 
-scenario "says the factory's own guards apply where GitHub refuses the ruleset, and carries on"
+scenario "says the factory's own guards apply where GitHub rejects the ruleset, and carries on"
 a_project
 run "$github" myapp
 expect_status 0

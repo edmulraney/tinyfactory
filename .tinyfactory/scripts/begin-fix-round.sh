@@ -9,11 +9,11 @@ usage="Usage: begin-fix-round.sh <pr-number> <failures-file> [owner-login] [owne
 pr="${1:?$usage}"; failures="${2:?$usage}"; owner="${3:-}"; review_file="${4:-}"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 outputs="${GITHUB_OUTPUT:-/dev/null}"
-. "$script_dir/shipping.sh"
+. "$script_dir/merge-common.sh"
 
 skip() { echo "go=false" >> "$outputs"; echo "no fix round: $1"; exit 0; }
 die() { echo "go=false" >> "$outputs"; echo "$1" >&2; exit 1; }
-# not_begun <what GitHub did not do> <message>: the pull request was told a round began, so it is told that none did:
+# not_begun <what GitHub did not do> <message>: the pull request was told a round began, so it is notified that none did:
 # one failed label call once ended the owner's round after its announcement, and nothing said so (#407). A person starts
 # it again: fix.yml starting itself would start run after run in an outage.
 not_begun() {
@@ -38,9 +38,9 @@ read -r state author head branch marked draft <<<"$pull"
 # The engineer pushes to the branch and runs its code with the factory's credentials.
 [ "$author" = app/claude ] || skip "pull request #$pr was not opened by the factory, and is its author's to fix"
 
-# No fix round begins while the Claude usage limit holds every agent: usage-limit.sh reruns this run.
+# No fix round begins while the Claude usage limit is reached: usage-limit.sh reruns this run.
 limit=$("$script_dir/usage-limit.sh" wait "$pr" "a fix round") \
-  || die "Whether the Claude usage limit holds every agent is not known, so no fix round was begun for pull request #$pr."
+  || die "Whether the Claude usage limit is reached is not known, so no fix round was begun for pull request #$pr."
 [ -z "$limit" ] || skip "$limit"
 
 "$script_dir/collect-failures.sh" "$failures" "$pr" >&2 \
@@ -76,8 +76,8 @@ alarm=$("$script_dir/false-alarm.sh" "$pr" "$failures") \
 if [ "$alarm" = true ]; then
   # 120 seconds: the job that asked for this round is in that ci run, and has only to finish.
   "$script_dir/rerun-checks.sh" "$pr" 120 >&2 \
-    || die "No fix round was begun for pull request #$pr: its checks failed because the workflows on main had not settled, and could not be run again."
-  skip "the checks of pull request #$pr failed because the workflows on main had not settled after a merged change, which no engineer can fix: checks is running again"
+    || die "No fix round was begun for pull request #$pr: its checks failed because the workflows on main had not finished installing, and could not be rerun."
+  skip "the checks of pull request #$pr failed because the workflows on main had not finished installing after a merged change, which no engineer can fix: checks is rerunning"
 fi
 
 # Before the rounds are counted as well.
@@ -98,7 +98,7 @@ if [ -z "$requested" ] && [ "$retest" = false ] && [ -z "$workflow" ] && [ "$unc
   # A conflict, whether GitHub reports it or a merge found it, is not bounded by the three, so a pull request that has
   # used them still gets its round (#815). Checks that failed when a merge tested it with the base are.
   if [ "$conflict" = false ] || ! grep -q '^===== conflict with ' "$failures"; then
-    # After the check above: a pull request its third round got to green is not told it stopped.
+    # After the check above: a pull request its third round got to green is not notified it stopped.
     rounds=$("$script_dir/fix-rounds.sh" "$pr") \
       || die "The fix rounds of pull request #$pr could not be counted, so no fix round was begun."
     if [ "$rounds" -ge 3 ]; then
@@ -130,7 +130,7 @@ case "$type" in
   research)
     name=Rosa; role=rosa-fix; skill=.claude/skills/research/SKILL.md
     available="Read,Write,Edit,Glob,Grep,Bash,WebSearch,WebFetch"
-    tools="Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(git:*),Bash(gh:*),Bash(pnpm lint),Bash(.tinyfactory/scripts/thread.sh:*),Bash(.tinyfactory/scripts/check-research.sh:*),Bash(.tinyfactory/scripts/check-pr-conventions.sh:*),Bash(.tinyfactory/scripts/hand-over.sh:*)" ;;
+    tools="Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(git:*),Bash(gh:*),Bash(pnpm lint),Bash(.tinyfactory/scripts/thread.sh:*),Bash(.tinyfactory/scripts/check-research.sh:*),Bash(.tinyfactory/scripts/check-pr-conventions.sh:*),Bash(.tinyfactory/scripts/mark-ready.sh:*)" ;;
   *) name=Esme; role=esme-fix; skill=.claude/skills/implement/SKILL.md ;;
 esac
 
@@ -167,7 +167,7 @@ elif [ "$unchecked" = true ]; then
     echo "No ci run of ${head:0:7}, the last commit of this pull request, ran its jobs, as when GitHub starts one only while it takes the pull request for a draft."
     echo "Run: gh pr ready $pr --undo && gh pr ready $pr"
     echo "Marking it ready for review again starts the checks on that commit. Push nothing and change nothing else in this round."
-    echo "When you are told that nothing was pushed, answer: Nothing to do: the checks of this pull request are running."
+    echo "When you are notified that nothing was pushed, answer: Nothing to do: the checks of this pull request are running."
   } > "$failures"
 elif [ -n "$workflow" ]; then
   # The engineer pushes, with the Claude app's token: this script holds the workflow's own, whose push starts no run (#142).
@@ -193,7 +193,7 @@ retry gh pr comment "$pr" --body "$message$run_link" >/dev/null \
   || die "Could not say on pull request #$pr that a fix round has begun, so it was not begun."
 
 # Last, so that a pull request no round was begun for still waits for its owner.
-# It is worked on again, so it takes a place among the tickets being built.
+# It is worked on again, so it takes a slot among the tickets being built.
 # The label comes off with it: one retest for each time a pull request is labelled.
 unmark=""
 [ "$marked" != true ] || unmark=waits-for-main

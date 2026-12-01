@@ -1,10 +1,10 @@
-# Queues a pull request the owner approves, finishes or takes back one merged with the button, sends back one to change.
+# Queues a pull request the owner approves, finishes or reverts one merged with the button, sends back one to change.
 name: approve-merge
 
 on:
   pull_request_review:
     types: [submitted]
-  # GitHub's merge button. `_target` runs main's copy of this file; a merge by ship.sh starts no workflow.
+  # GitHub's merge button. `_target` runs main's copy of this file; a merge by merge-group.sh starts no workflow.
   # Without it #398, #400 and #415, merged with the button, got nothing that follows a merge.
   pull_request_target:
     types: [closed]
@@ -16,7 +16,7 @@ on:
 
 jobs:
   test-main:
-    # The button skips the test with main as it is now, and only the factory's own are taken back. #415, merged with
+    # The button skips the test with main as it is now, and only the factory's own are reverted. #415, merged with
     # it four minutes after #398 changed the same workflow, left `pnpm lint` failing on main.
     if: >-
       github.event_name == 'pull_request_target' && github.event.pull_request.merged == true &&
@@ -71,7 +71,7 @@ jobs:
         run: |
           set -o pipefail
           bash -c "$TEST" 2>&1 | tee "$RUNNER_TEMP/main.log"
-      - name: Keep the last lines the failed test printed, for the engineer
+      - name: Save the last lines the failed test printed, for the engineer
         id: failed
         if: steps.main.outcome == 'failure'
         run: |
@@ -103,7 +103,7 @@ jobs:
       issues: write
       actions: write   # to read the pull request's check runs, and to start merge-group.yml and a retro
       statuses: read   # to see that Vercel skipped a deployment
-      checks: read     # to read why a job never started, and run it again if for billing
+      checks: read     # to read why a job never started, and rerun it if for billing
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -123,7 +123,7 @@ jobs:
           PR: ${{ inputs.pr || github.event.pull_request.number }}
           OWNER: ${{ github.repository_owner }}
         run: .tinyfactory/scripts/approve-merge.sh "$PR" "$OWNER"
-      - name: Do what follows a merge with GitHub's merge button, or take back one that broke main
+      - name: Do what follows a merge with GitHub's merge button, or revert one that broke main
         if: github.event_name == 'pull_request_target'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -135,7 +135,7 @@ jobs:
           FAILED: ${{ needs.test-main.outputs.failed }}
         run: .tinyfactory/scripts/button-merge.sh finish "$PR" "$MAIN" "$BEFORE"
       # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
-      - name: Tell whether this job stopped at its time limit
+      - name: Check whether this job hit its time limit
         id: limit
         if: cancelled()
         env:
@@ -199,7 +199,7 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
           OWNER: ${{ github.repository_owner }}
         run: .tinyfactory/scripts/start-fix-round.sh "$PR" "$OWNER"
-      - name: Tell whether this job stopped at its time limit
+      - name: Check whether this job hit its time limit
         id: limit
         if: cancelled()
         env:

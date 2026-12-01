@@ -137,7 +137,7 @@ expect_status 0
 expect_no_call "actions/runs/7/jobs"
 expect_no_output "retro"
 
-scenario "a skipped run that was run again has its jobs read"
+scenario "a skipped run that was rerun has its jobs read"
 github
 a_run 7 ci feat/12-export-forecast-csv skipped 2
 a_job 7 checks 2026-11-17T09:11:00Z 2026-11-17T09:12:00Z
@@ -207,7 +207,7 @@ november
 expect_status 0
 expect_line "No run created from 2026-11-01 to 2026-11-18 (UTC) was billed a minute."
 
-scenario "a read that fails once is asked again"
+scenario "a read that fails once is re-requested"
 github; a_ticket
 echo "api --method GET repos/{owner}/{repo}/actions/runs/2/jobs" > "$T/fail-once"
 november
@@ -240,7 +240,7 @@ expect_status 1
 expect_output "Could not list the transcripts on the sessions branch, so which ticket a build or fix round ran for is not known."
 expect_no_output "| Workflow |"
 
-scenario "a list of transcripts GitHub cut short stops it"
+scenario "a list of transcripts GitHub interrupted stops it"
 github; a_ticket
 jq -c '.truncated = true' "$T/tree" > "$T/tree.new"; mv "$T/tree.new" "$T/tree"
 november
@@ -256,7 +256,7 @@ expect_status 1
 expect_output "Could not list the pull requests, so which ticket a review or fix round ran for is not known."
 expect_no_output "| Workflow |"
 
-scenario "a date that is no date, or a period that ends before it starts, is refused before anything is read"
+scenario "a date that is no date, or a period that ends before it starts, is rejected before anything is read"
 github
 run "$scripts/minutes.sh" 2026-11-01
 expect_status 1

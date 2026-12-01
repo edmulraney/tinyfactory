@@ -57,7 +57,7 @@ failed_and() {
   printf '%s\n' '{"databaseId":4390,"workflowName":"ci","headBranch":"feat/12-export-forecast-csv","displayTitle":"feat: export forecast as CSV"}' "$@" | jq -cs . > "$T/runs"
 }
 merge='jq -cn "{sha: \"fed9876abc\", commit: {message: \"feat: export forecast as CSV (#12)\"}}" > "$T/main"'
-expect_looks() {
+expect_polls() {
   local looks
   looks=$(grep -c '^gh api repos/{owner}/{repo}/commits/main' "$T/calls" || true)
   [ "$looks" = "$1" ] || fail "expected $1 looks at GitHub, got $looks"
@@ -105,7 +105,7 @@ run "$scripts/watch.sh"
 expect_status 0
 expect_output "failed run: 4390 ci on feat/12-export-forecast-csv: feat: export forecast as CSV"
 
-scenario "lists a failed run that was run again and failed after a newer run had passed"
+scenario "lists a failed run that was rerun and failed after a newer run had passed"
 github
 failed_and '{"databaseId":4395,"conclusion":"success","workflowName":"ci","headBranch":"feat/12-export-forecast-csv","displayTitle":"fix: the export"}'
 jq -c '.[0].startedAt = "2026-11-22T10:00:00Z"' "$T/runs" > "$T/again" && mv "$T/again" "$T/runs"
@@ -142,7 +142,7 @@ cp "$T/runs" "$T/failed"
 after 1 'jq -c ". + [{databaseId: 4395, conclusion: \"success\", workflowName: \"ci\", headBranch: \"feat/12-export-forecast-csv\", displayTitle: \"fix: the export\"}]" "$T/failed" > "$T/runs"'
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 2
+expect_polls 2
 expect_output "  gone: failed run: 4390 ci on feat/12-export-forecast-csv: feat: export forecast as CSV"
 
 scenario "asks once at each look for the last passing run of a workflow on a branch, however many of its runs failed"
@@ -158,7 +158,7 @@ github
 after 3 "$merge"
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 4
+expect_polls 4
 expect_call "sleep 60"
 
 scenario "waits the seconds it is given between looks"
@@ -174,7 +174,7 @@ github
 after 2 'echo "[{\"number\":148,\"title\":\"fix: remove the merge attribute switch\"}]" > "$T/pulls"'
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 3
+expect_polls 3
 expect_output "  new: waiting for the owner: pull request #148 fix: remove the merge attribute switch"
 
 scenario "exits when a pull request merges, and says what main was at and is at"
@@ -182,7 +182,7 @@ github
 after 1 "$merge"
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 2
+expect_polls 2
 expect_output "  new: last merge: fed9876 feat: export forecast as CSV (#12)"
 expect_output "  gone: last merge: abc1234 fix: wait out the install gap (#139)"
 
@@ -191,7 +191,7 @@ github
 after 1 'echo "[{\"databaseId\":4391,\"workflowName\":\"implement\",\"headBranch\":\"main\",\"displayTitle\":\"Export forecast as CSV\"}]" > "$T/runs"'
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 2
+expect_polls 2
 expect_output "  new: failed run: 4391 implement on main: Export forecast as CSV"
 
 for ended in timed_out startup_failure; do
@@ -200,7 +200,7 @@ for ended in timed_out startup_failure; do
   after 1 "echo '[{\"databaseId\":4392,\"conclusion\":\"$ended\",\"workflowName\":\"implement\",\"headBranch\":\"main\",\"displayTitle\":\"Export forecast as CSV\"}]' > \"\$T/runs\""
   run "$scripts/watch.sh"
   expect_status 0
-  expect_looks 2
+  expect_polls 2
   expect_output "  new: failed run: 4392 implement on main: Export forecast as CSV"
 done
 
@@ -210,7 +210,7 @@ after 1 'echo "[{\"databaseId\":4393,\"conclusion\":\"cancelled\",\"workflowName
 after 3 "$merge"
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 4
+expect_polls 4
 expect_no_output "4393"
 
 scenario "a run that two endings both list is printed once"
@@ -223,7 +223,7 @@ expect_status 0
 [ "$(grep -c 'failed run: 4394' <<<"$out")" = 2 ] || fail "expected run 4394 once at the first look and once at the last"
 
 # The 20 newest timed-out runs keep their own oldest: a rerun there lets an older one slide in beside newer failures.
-scenario "an older timed-out run that takes the place of one run again is not new"
+scenario "an older timed-out run that takes the place of one rerun is not new"
 github
 { seq 4400 4420 | jq -c '{databaseId: ., conclusion: "timed_out", workflowName: "ci", headBranch: "main", displayTitle: "a run"}'
   echo '{"databaseId":4500,"workflowName":"ci","headBranch":"main","displayTitle":"a failure"}'; } > "$T/all"
@@ -232,7 +232,7 @@ jq -cs 'map(select(.databaseId != 4410))' "$T/all" > "$T/after-runs"
 after 1 'cp "$T/after-runs" "$T/runs"'
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 2
+expect_polls 2
 expect_output "  gone: failed run: 4410 ci on main: a run"
 expect_no_output "new: failed run"
 expect_output "failed run: 4400 ci on main: a run"
@@ -241,55 +241,55 @@ scenario "an old run that fails again is new, though 20 newer runs timed out"
 github
 seq 4401 4420 | jq -c '{databaseId: ., conclusion: "timed_out", workflowName: "ci", headBranch: "main", displayTitle: "a run"}' > "$T/all"
 jq -cs . "$T/all" > "$T/runs"
-{ cat "$T/all"; echo '{"databaseId":4300,"workflowName":"ci","headBranch":"main","displayTitle":"run again"}'; } | jq -cs . > "$T/after-runs"
+{ cat "$T/all"; echo '{"databaseId":4300,"workflowName":"ci","headBranch":"main","displayTitle":"rerun"}'; } | jq -cs . > "$T/after-runs"
 after 1 'cp "$T/after-runs" "$T/runs"'
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 2
-expect_output "  new: failed run: 4300 ci on main: run again"
+expect_polls 2
+expect_output "  new: failed run: 4300 ci on main: rerun"
 
 # The 20 newest failed runs, as `gh run list --limit 20` gives them: 4320 down to 4300 without the one named.
 window_without() {
   seq 4300 4320 | grep -vx "$1" | jq -cn '[inputs | {databaseId: ., workflowName: "ci", headBranch: "main", displayTitle: "a run"}]'
 }
 
-scenario "a failed run that is run again is gone, and the older failure that takes its place is not new"
+scenario "a failed run that is rerun is gone, and the older failure that takes its place is not new"
 github
 window_without 4300 > "$T/runs"
 window_without 4310 > "$T/after-runs"
 after 1 'cp "$T/after-runs" "$T/runs"'
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 2
+expect_polls 2
 expect_output "  gone: failed run: 4310 ci on main: a run"
 expect_no_output "new: failed run"
 expect_output "failed run: 4300 ci on main: a run"
 
-scenario "a run that fails again after being run again is new, though newer runs have failed"
+scenario "a run that fails again after being rerun is new, though newer runs have failed"
 github
 window_without 4310 > "$T/runs"
 window_without 4300 > "$T/after-runs"
 after 1 'cp "$T/after-runs" "$T/runs"'
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 2
+expect_polls 2
 expect_output "  new: failed run: 4310 ci on main: a run"
 
 scenario "with fewer failed runs than it reads, a run older than them all that fails again is new"
 github
 echo '[{"databaseId":4390,"workflowName":"ci","headBranch":"main","displayTitle":"a run"}]' > "$T/runs"
-after 1 'echo "[{\"databaseId\":4390,\"workflowName\":\"ci\",\"headBranch\":\"main\",\"displayTitle\":\"a run\"},{\"databaseId\":4380,\"workflowName\":\"ci\",\"headBranch\":\"main\",\"displayTitle\":\"run again\"}]" > "$T/runs"'
+after 1 'echo "[{\"databaseId\":4390,\"workflowName\":\"ci\",\"headBranch\":\"main\",\"displayTitle\":\"a run\"},{\"databaseId\":4380,\"workflowName\":\"ci\",\"headBranch\":\"main\",\"displayTitle\":\"rerun\"}]" > "$T/runs"'
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 2
-expect_output "  new: failed run: 4380 ci on main: run again"
+expect_polls 2
+expect_output "  new: failed run: 4380 ci on main: rerun"
 
 scenario "exits when a ticket is flagged for a person"
 github
 after 1 'echo "[{\"number\":12,\"title\":\"Export forecast as CSV\"}]" > "$T/issues"'
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 2
+expect_polls 2
 expect_output "  new: flagged for a person: #12 Export forecast as CSV"
 
 scenario "exits when a pull request stops waiting for the owner"
@@ -298,7 +298,7 @@ echo '[{"number":148,"title":"fix: remove the merge attribute switch"}]' > "$T/p
 after 1 'echo "[]" > "$T/pulls"'
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 2
+expect_polls 2
 expect_output "  gone: waiting for the owner: pull request #148 fix: remove the merge attribute switch"
 
 scenario "prints the open proposals and proof tickets as to read when convenient"
@@ -324,7 +324,7 @@ for kind in "proposals|proposal|Stop a second fix round that changed nothing" "p
   after 3 "$merge"
   run "$scripts/watch.sh"
   expect_status 0
-  expect_looks 4
+  expect_polls 4
   expect_output "  new: last merge: fed9876"
   expect_no_output "new: to read when convenient"
   expect_no_output "flagged for a person: #135"
@@ -337,7 +337,7 @@ for kind in "proposals|proposal|Stop a second fix round that changed nothing" "p
   after 3 "$merge"
   run "$scripts/watch.sh"
   expect_status 0
-  expect_looks 4
+  expect_polls 4
   expect_no_output "gone: to read when convenient"
 done
 
@@ -346,7 +346,7 @@ github
 after 1 'echo "[{\"number\":135,\"title\":\"Factory: a second fix round changed nothing\"}]" > "$T/issues"'
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 2
+expect_polls 2
 expect_output "  new: flagged for a person: #135 Factory: a second fix round changed nothing"
 
 scenario "the same things in another order are not a change"
@@ -356,7 +356,7 @@ after 1 'echo "[{\"number\":14,\"title\":\"Show pace per mile\"},{\"number\":12,
 after 3 "$merge"
 run "$scripts/watch.sh"
 expect_status 0
-expect_looks 4
+expect_polls 4
 
 scenario "asks only for what is open and flagged, and for runs that failed"
 github
@@ -393,7 +393,7 @@ for read in "pr list|The pull requests waiting for the owner could not be read" 
   run "$scripts/watch.sh"
   expect_status 1
   expect_output "$message"
-  expect_output "Run it again."
+  expect_output "Rerun it."
   expect_no_output "watching:"
   expect_no_call "sleep"
 
@@ -405,7 +405,7 @@ for read in "pr list|The pull requests waiting for the owner could not be read" 
   after 2 "echo '$call' > \"\$T/fail\""
   run "$scripts/watch.sh"
   expect_status 1
-  expect_looks "$([ "$call" = "pr list" ] && echo 2 || echo 3)"
+  expect_polls "$([ "$call" = "pr list" ] && echo 2 || echo 3)"
   expect_output "$message"
   expect_no_output "changed:"
 done
@@ -424,7 +424,7 @@ run "$scripts/watch.sh"
 expect_status 1
 expect_no_output "changed:"
 
-scenario "refuses a wait that is not a number of seconds, and asks GitHub nothing"
+scenario "rejects a wait that is not a number of seconds, and asks GitHub nothing"
 github
 run "$scripts/watch.sh" soon
 expect_status 1

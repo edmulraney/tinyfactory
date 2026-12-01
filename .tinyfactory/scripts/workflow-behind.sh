@@ -16,7 +16,7 @@ case "$running" in
 esac
 branch="${GITHUB_BASE_REF:-main}"
 
-# When unsure it prints nothing: the caller then goes on as it would without this, and asks for a person.
+# When unsure it prints nothing: the caller then goes on as it would without this, and flags for a person.
 # The run's file is in the commit GitHub ran it from, its merge of the pull request with main as main was at the push:
 # the review job checks out the base, which has main's file (decisions A427e).
 # The review job's checkout keeps no token, so git asks for the caller's when GitHub wants one.

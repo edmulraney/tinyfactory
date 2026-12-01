@@ -193,7 +193,7 @@ while read -r workflow job; do
       "        if: always() && steps."*".outputs."*) ;;
       # A run started by number was started by an account that may write, and the next run asks again (decisions W469b).
       "        if: always() && inputs.then != ''") ;;
-      *) fail "expected the step \"$step\" not to run after the account was refused, and its condition is: ${runs_if#        }" ;;
+      *) fail "expected the step \"$step\" not to run after the account was rejected, and its condition is: ${runs_if#        }" ;;
     esac
   done < "$T/after-failure"
 done < <(each_job)

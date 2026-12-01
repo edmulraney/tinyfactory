@@ -37,8 +37,8 @@ a_ticket() {
   jq -sc --argjson number "$number" \
     '{number: $number, title: "Export the forecast", labels: {nodes: map(.label)}, timelineItems: {nodes: .}}' <<<"$events"
 }
-# taking_back <number> <title>: the ticket revert.sh files to take a pull request back.
-taking_back() { a_ticket "$1" | jq -c --arg title "$2" '.title = $title'; }
+# reverting <number> <title>: the ticket revert.sh files to take a pull request back.
+reverting() { a_ticket "$1" | jq -c --arg title "$2" '.title = $title'; }
 # merge <pr> <merged at> [<ticket>]...: squash-merges what $T/origin holds as that pull request, the next to merge.
 merge() {
   local pr="$1" at="$2"
@@ -121,7 +121,7 @@ merge 2 "2026-01-06T01:00:00Z" "$(a_ticket 11 ready "2026-01-06T00:00:00Z" deplo
 # A factory ticket deploys nothing, and one never labelled ready has no time to count from.
 merge 3 "2026-01-06T03:00:00Z" "$(a_ticket 12 factory "2026-01-06T00:00:00Z" ready "2026-01-06T00:00:00Z")"
 merge 4 "2026-01-06T04:00:00Z" "$(a_ticket 13 deployed "2026-01-06T05:00:00Z")"
-# Shipped, taken back and shipped again: each merge is counted to the label that followed it.
+# Shipped, reverted and shipped again: each merge is counted to the label that followed it.
 twice=$(a_ticket 14 ready "2026-01-12T00:00:00Z" deployed "2026-01-12T01:00:00Z" ready "2026-01-12T20:00:00Z" deployed "2026-01-13T00:00:00Z")
 merge 5 "2026-01-12T00:30:00Z" "$twice"; merge 6 "2026-01-12T23:00:00Z" "$twice"
 merge 7 "2026-01-19T00:00:00Z"
@@ -134,7 +134,7 @@ expect_in "Time from \`ready\` to deployed" "| 2026-W02 | 3.5 | 2 deployed ticke
 | 2026-W03 | 12.5 | 2 deployed tickets |"
 expect_not_in "Time from \`ready\` to deployed" "2026-W04"
 
-scenario "merges followed by a bug ticket or a revert: the share a later bug names, or a later pull request took back"
+scenario "merges followed by a bug ticket or a revert: the share a later bug names, or a later pull request reverted"
 github
 merge 1 "2026-01-05T00:00:00Z" "$(a_ticket 10)"
 merge 2 "2026-01-05T01:00:00Z"
@@ -142,8 +142,8 @@ merge 3 "2026-01-05T02:00:00Z" "$(a_ticket 12)"
 merge 4 "2026-01-05T03:00:00Z" "$(a_ticket 13)"
 merge 5 "2026-01-05T04:00:00Z" "$(a_ticket 14)"
 merge 6 "2026-01-05T05:00:00Z"
-merge 30 "2026-01-12T00:00:00Z" "$(taking_back 25 "Take back pull request #4")"
-merge 31 "2026-01-12T01:00:00Z" "$(taking_back 26 "Take back the button merge of pull request #6")"
+merge 30 "2026-01-12T00:00:00Z" "$(reverting 25 "Take back pull request #4")"
+merge 31 "2026-01-12T01:00:00Z" "$(reverting 26 "Take back the button merge of pull request #6")"
 a_bug 20 "Since #10 shipped the export is empty."
 a_bug 21 "Pull request #2 broke the totals."
 # An older ticket edited to name it, and a pull request that carries the label, are no bug that followed.
@@ -265,7 +265,7 @@ expect_in "Merges a day" "| 2026-W02 | 0.3 | 2 merges |"
 scenario "tries again when the push loses a race, and then writes the page"
 github
 merge 1 "2026-01-05T00:00:00Z"
-refuses_pushes 1
+rejects_pushes 1
 report
 expect_status 0
 expect_call "sleep"
@@ -274,7 +274,7 @@ expect_in "Merges a day" "| 2026-W02 | 0.1 | 1 merge |"
 scenario "a page that cannot be pushed is said: stops, and leaves nothing behind"
 github
 merge 1 "2026-01-05T00:00:00Z"
-refuses_pushes
+rejects_pushes
 report
 expect_status 1
 expect_output "metrics.md could not be written to the sessions branch, so the page there is the one written before."
@@ -284,7 +284,7 @@ expect_nothing_left
 
 scenario "usage: the page ends with each week's people and events from production's database, beside the tickets deployed"
 github
-# As review-notes.yml's query reads two events over two weeks from a stand-in for the database.
+# As review-notes.yml's query reads two events over two weeks from a stub for the database.
 printf '%s\t%s\t%s\t%s\n' 2026-W02 "" 3 2 2026-W02 "race added" 3 2 \
   2026-W03 "" 4 3 2026-W03 "race added" 1 1 2026-W03 "dashboard opened" 3 3 > "$T/usage.tsv"
 race=$(a_ticket 10 ready "2026-01-05T00:00:00Z" deployed "2026-01-05T01:00:00Z" | jq -c '.title = "Add a race"')
@@ -353,7 +353,7 @@ expect_status 1
 expect_output "Could not list the merged pull requests from GitHub, so no pull request's fix rounds or rework are known."
 expect_no_page
 
-scenario "stops with a message before any call when it is not told which repository to write to"
+scenario "stops with a message before any call when it is not notified which repository to write to"
 github
 merge 1 "2026-01-05T00:00:00Z"
 unset GITHUB_REPOSITORY

@@ -45,9 +45,9 @@ expect_status 0
 [ "$(cat "$T/key.txt")" = $'before\n[REDACTED PRIVATE KEY]\nafter' ] || fail "expected the key block replaced, found: $(cat "$T/key.txt")"
 
 scenario "scrubs every file in a folder, and skips a path that is not there"
-mkdir -p "$T/reviews/cut-short-sessions"
+mkdir -p "$T/reviews/interrupted-sessions"
 transcript "$T/reviews/adam.json"
-transcript "$T/reviews/cut-short-sessions/20261122T000000Z-ryan.json"
+transcript "$T/reviews/interrupted-sessions/20261122T000000Z-ryan.json"
 run "$scripts/scrub-tokens.sh" "$T/missing" "$T/reviews"
 expect_status 0
 expect_no_tokens "$T/reviews"

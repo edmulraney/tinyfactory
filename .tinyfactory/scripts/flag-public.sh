@@ -12,7 +12,7 @@ die() { echo "$1" >&2; exit 1; }
 open=$(gh api "repos/{owner}/{repo}/issues?state=open&per_page=100" --paginate \
   --jq ".[] | select(.pull_request == null and .user.login == \"github-actions[bot]\" and .user.type == \"Bot\"
       and .title == \"$title\") | .number") \
-  || die "The owner was not told that the repository is public: the open tickets could not be read from GitHub."
+  || die "The owner was not notified that the repository is public: the open tickets could not be read from GitHub."
 if [ -n "$open" ]; then
   echo "issue #$(sed -n 1p <<<"$open") already tells the owner that the repository is public: no ticket was filed"
   exit 0
@@ -41,7 +41,7 @@ This repository became public.
 
 Anyone with a GitHub account can also open an issue or a pull request, and comment on one.
 
-## What the factory still refuses
+## What the factory still blocks
 
 The factory acts only for an account with write access to this repository, and for its own two bots. An issue, a comment or a review from any other account starts no build, no agent and no merge, and no agent reads its text. GitHub gives a pull request from a fork no secret, so no agent runs on it.
 
@@ -49,11 +49,11 @@ The factory acts only for an account with write access to this repository, and f
 
 $steps"
 url=$(gh issue create --title "$title" --label needs-human --body "$body") \
-  || die "The owner was not told that the repository is public: the ticket that says so could not be filed."
+  || die "The owner was not notified that the repository is public: the ticket that says so could not be filed."
 # Two runs at once both find no ticket open. When close-duplicate.sh fails, it says so and the ticket stays.
 first=$("$(dirname "$0")/close-duplicate.sh" "${url##*/}") || first=""
 if [ -n "$first" ]; then
   echo "issue #$first already tells the owner that the repository is public: $url, filed at the same time, was closed"
   exit 0
 fi
-echo "told the owner that the repository is public: $url"
+echo "notified the owner that the repository is public: $url"

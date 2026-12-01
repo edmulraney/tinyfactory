@@ -23,7 +23,7 @@ jobs:
       - name: Run when no step before it failed or was stopped
         run: echo "a step with no condition ran after the time limit"
       # The step the factory's jobs hold, to the letter but for its limit; start-retro.test.sh compares them.
-      - name: Tell whether this job stopped at its time limit
+      - name: Check whether this job hit its time limit
         id: limit
         if: cancelled()
         env:
@@ -44,6 +44,6 @@ jobs:
       - name: Start a retro when this job failed
         if: failure() || (cancelled() && steps.limit.outputs.reached == 'true')
         run: echo "a job at its time limit would have asked for its retro here"
-      - name: Say how the job stands in a step that always runs
+      - name: Print the job's status in a step that always runs
         if: always()
         run: echo "job.status is ${{ job.status }}"

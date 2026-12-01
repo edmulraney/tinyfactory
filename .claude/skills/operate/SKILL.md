@@ -21,7 +21,7 @@ Comment only for what happened at one moment and stays true: a permission the ow
 
 ## Starting tickets
 
-1. **Start each ticket in the queue** with the `promote` skill as soon as this section's rules allow it. Tickets labelled `ready` wait for a place in flight and start highest in the board's Backlog column first. One waiting for the owner goes in the state issue.
+1. **Start each ticket in the queue** with the `promote` skill as soon as this section's rules allow it. Tickets labelled `ready` wait for a slot in progress and start highest in the board's Backlog column first. One waiting for the owner goes in the state issue.
 2. **Choose tickets that share no file:** read each for the scripts, skills and documents it names, and start the second of two that share one when the first has merged.
 3. **Start alone** a ticket that rewrites what every merge goes through (the merge scripts, the workflow that runs the checks).
 4. **A fix for something in "What breaks" goes first.**
@@ -71,7 +71,7 @@ Read whether a row's fix is on `main` from its ticket, never from this table. Do
 | Factory tests fail on a Mac and pass in `checks` | `pnpm test` on the Mac names the files | It blocks no merge; file a bug naming the files | #121 |
 | Every merge puts every other open pull request in conflict | The conflicts are all in one file each ticket adds a line to | File a ticket to split the file; until it merges start one such ticket at a time | #130, #132 |
 | A pull request stays in conflict after its round for a conflict | `mergeable` after that round | The owner chooses: close it and build the ticket again, or the hand merge below. On closing one, take `in-progress` off its ticket | #124, #155 |
-| Every new job fails before its first step | The run says "your spending limit needs to be increased": the Actions budget is reached | Start nothing, and tell the owner. Once jobs start again, the next merge or closed pull request reruns them, or `flag-idle.yml` does within six hours; sooner, run `.tinyfactory/scripts/rerun-refused.sh`. Rerun each refused run it leaves with `gh run rerun <id>`, except one whose refused job is `choose-runner` | #150, #220, #271 |
+| Every new job fails before its first step | The run says "your spending limit needs to be increased": the Actions budget is reached | Start nothing, and tell the owner. Once jobs start again, the next merge or closed pull request reruns them, or `flag-idle.yml` does within six hours; sooner, run `.tinyfactory/scripts/rerun-billing-blocked.sh`. Rerun each blocked run it leaves with `gh run rerun <id>`, except one whose blocked job is `choose-runner` | #150, #220, #271 |
 | No pull request gets a preview and end-to-end jobs fail | Vercel's status on the commit says the deployment was limited: the day's allowance is used | Start nothing and push nothing: each push is a deployment, and a fix round cannot fix it. Tell the owner, and when the deployments begin to age out | #151 |
 
 ## A hand step

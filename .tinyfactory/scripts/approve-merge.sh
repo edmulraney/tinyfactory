@@ -6,7 +6,7 @@ set -euo pipefail
 
 pr="$1"; owner="$2"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
-. "$script_dir/shipping.sh"
+. "$script_dir/merge-common.sh"
 
 view=$(retry gh pr view "$pr" --json state,headRefOid,reviews,isDraft,author) \
   || not_merged "GitHub did not return this pull request, so its approval could not be checked"
@@ -28,7 +28,7 @@ run=$(retry "$script_dir/ci-run.sh" "$head" databaseId,conclusion) \
   || not_merged "GitHub did not return the checks for ${head:0:7}, so nothing shows they passed"
 id="${run%% *}"; checks="${run#* }"
 
-# No ci run of the commit ran its jobs, so a second approval would find none either (#532). Running the skipped run again
+# No ci run of the commit ran its jobs, so a second approval would find none either (#532). Running the skipped rerun
 # skips again: it keeps the event that says draft.
 # A draft is still being built, and a fix round runs only for a pull request the factory opened.
 if [ -z "$run" ] && [ "$(jq -r '"\(.isDraft) \(.author.login)"' <<<"$view")" = "false app/claude" ]; then
@@ -41,7 +41,7 @@ if [ -z "$run" ] && [ "$(jq -r '"\(.isDraft) \(.author.login)"' <<<"$view")" = "
       "Convert this pull request to a draft, then mark it ready for review: that starts its checks, and it merges when they pass." || exit 1
     exit 0
   fi
-  # The record first, so that a start GitHub refuses is not retried at the next approval.
+  # The record first, so that a start GitHub rejects is not retried at the next approval.
   retry gh pr comment "$pr" --body "<!-- factory:checks-started $head -->Nothing to do: the factory is starting the checks for ${head:0:7}, and this pull request merges when they pass, with the approval it has.
 
 No ci run of ${head:0:7} ran its jobs. A fix round that is not one of the three marks this pull request ready for review again, which starts them." >/dev/null \

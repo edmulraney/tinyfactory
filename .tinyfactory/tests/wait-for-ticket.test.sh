@@ -104,7 +104,7 @@ expect_output "Issue #12 cannot wait for itself."
 [ ! -s "$T/calls" ] || fail "expected no call"
 
 for numbers in "12 twenty" "x 20"; do
-  scenario "refuses what is not a number: $numbers"
+  scenario "rejects what is not a number: $numbers"
   github
   # shellcheck disable=SC2086
   wait_for $numbers "a reason"

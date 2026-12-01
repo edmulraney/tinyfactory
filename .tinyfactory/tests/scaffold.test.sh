@@ -98,7 +98,7 @@ pnpm_version=${package_manager#pnpm@}
 pnpm_version=${pnpm_version%%+*}
 integrity="sha512-$(python3 -c 'import base64, sys; print(base64.b64encode(bytes.fromhex(sys.argv[1])).decode())' "${package_manager##*+sha512.}")"
 
-# create_next_app_titled: a pnpm of the factory's version whose create-next-app refuses a folder that holds files, as
+# create_next_app_titled: a pnpm of the factory's version whose create-next-app rejects a folder that holds files, as
 # the real one does, gives the packages the real one gives, and writes a layout that puts the page in its body, titled
 # with the text in $T/title; lint fails the import past the index. The npm registry answers with the checksum in $T/integrity, and fails when that file is missing.
 create_next_app_titled() {

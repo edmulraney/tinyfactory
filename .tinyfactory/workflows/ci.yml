@@ -10,7 +10,7 @@ concurrency:
   group: ci-${{ github.event.pull_request.number }}
   # A newer push cancels the run of the commit it replaces, so no tests or paid reviews are spent on that commit (#746). A draft's
   # run, which skips every job, cancels none: a push also marked ready starts two runs, and the draft's can start second (#205).
-  # A rerun cancels none either: usage-limit.sh and rerun-refused.sh may rerun an older commit's run beside the head's.
+  # A rerun cancels none either: usage-limit.sh and rerun-billing-blocked.sh may rerun an older commit's run beside the head's.
   cancel-in-progress: ${{ github.event.pull_request.draft == false && github.run_attempt == '1' }}
 
 env:
@@ -213,7 +213,7 @@ jobs:
           name: tested-with-main-${{ steps.main.outputs.sha }}
           path: ${{ runner.temp }}/tested-with-main
           retention-days: 90
-          overwrite: true   # a job run again with the same main records the same name
+          overwrite: true   # a job rerun with the same main records the same name
 
   e2e:
     # It needs no job, so that the reviews need not wait for `checks`; a draft skips it.
@@ -330,7 +330,7 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: .tinyfactory/scripts/needs-review.sh "$BASE" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
       # Saying so must not fail the job, which the reviews wait for.
-      - name: Say that the end-to-end tests were skipped
+      - name: Report that the end-to-end tests were skipped
         if: steps.needed.outputs.run == 'false'
         continue-on-error: true
         env:
@@ -392,7 +392,7 @@ jobs:
           .tinyfactory/scripts/e2e-comment.sh "$PASSED" "$HEAD_SHA" "$PREVIEW" "$PROOF" apps/web/test-results/results.json > "$RUNNER_TEMP/e2e-comment.md"
           gh pr comment "$PR" --body-file "$RUNNER_TEMP/e2e-comment.md"
       # A cancelled job skips the reviews, starts no fix round and posts no comment linking its tests.
-      - name: Say that the end-to-end tests were cancelled
+      - name: Report that the end-to-end tests were cancelled
         if: cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
@@ -509,7 +509,7 @@ jobs:
       issues: write   # post-verdict.sh keeps the review's notes in a ticket
       actions: read   # to read when the job started, once it is cancelled
     outputs:
-      cut-short: ${{ steps.limit.outputs.held || steps.verdicts.outputs.cut-short }}   # held, or a review ended with no verdict and none failed
+      incomplete: ${{ steps.limit.outputs.limited || steps.verdicts.outputs.incomplete }}   # held, or a review ended with no verdict and none failed
     steps:
       # No session reads what an earlier one left in the home folder (decisions A426c).
       - name: Give the job a home folder of its own on the owner's runner
@@ -528,7 +528,7 @@ jobs:
         continue-on-error: true
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          # The attempt `e2e` last ran in, which is an earlier one when this job alone is run again.
+          # The attempt `e2e` last ran in, which is an earlier one when this job alone is rerun.
           name: playwright-${{ github.event.pull_request.head.sha }}-${{ needs.e2e.outputs.attempt }}
           path: ${{ runner.temp }}/playwright
       - name: Show the acceptance tests' screenshots on the pull request
@@ -573,8 +573,8 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE: ${{ github.base_ref }}
         run: .tinyfactory/scripts/needs-ryan.sh "origin/$BASE" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
-      # No review starts while the Claude usage limit holds every agent; held, the job fails and is run again.
-      - name: Wait while the Claude usage limit holds every agent
+      # No review starts while the Claude usage limit is reached; limited, the job fails and is rerun.
+      - name: Wait while the Claude usage limit is reached
         id: limit
         if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'
         env:
@@ -583,15 +583,15 @@ jobs:
         run: |
           .tinyfactory/scripts/usage-limit.sh wait "$PR" "the review" failed
           .tinyfactory/scripts/usage-limit.sh start "$PR" "the review" || echo "#$PR: the review runs on the first model."
-      # Marked held, the failed job starts no fix round, and with no place kept nothing runs it again.
-      - name: Ask for a person when the reviews did not start and nothing starts them again
-        if: failure() && steps.limit.outcome == 'failure' && steps.limit.outputs.kept != 'true'
+      # Marked held, the failed job starts no fix round, and with the run not queued nothing runs it again.
+      - name: Flag for a person when the reviews did not start and nothing starts them again
+        if: failure() && steps.limit.outcome == 'failure' && steps.limit.outputs.queued != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh pr comment "$PR" --body "**Review not finished.** Run the failed job again in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID: each reviewer whose verdict is not on this pull request then reviews it.
 
-          Whether the Claude usage limit holds every agent could not be read, or this run's place could not be kept until the limit resets, so no review started, no fix round starts, and this pull request does not merge until it has been reviewed."
+          Whether the Claude usage limit is reached could not be read, or this run could not be queued until the limit resets, so no review started, no fix round starts, and this pull request does not merge until it has been reviewed."
           gh pr edit "$PR" --add-label needs-human >/dev/null
       # Each checks its earlier findings and the lines changed since; given nothing, the whole.
       - name: Find Adam's last verdict and what was pushed since
@@ -610,8 +610,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: .tinyfactory/scripts/review-scope.sh "Ryan (correctness)" "$PR" "$HEAD_SHA"
-      # review.sh starts the session with the CLI: it builds the prompt, gives no GitHub token, and continues a session cut short.
-      # If the install fails, each review ends with no verdict and asks for a person.
+      # review.sh starts the session with the CLI: it builds the prompt, gives no GitHub token, and continues an interrupted session.
+      # If the install fails, each review ends with no verdict and flags for a person.
       - name: Install Claude Code
         if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'
         continue-on-error: true
@@ -630,7 +630,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: .tinyfactory/scripts/review.sh context "$PR"
       # Given no GitHub token, which review.sh checks before it starts a session.
-      # The session is continued twice at most when cut short. One session for both has both reviews' turns (decisions A908).
+      # The session is continued twice at most when interrupted. One session for both has both reviews' turns (decisions A908).
       - name: Adam reviews architecture and taste and Ryan correctness, in one session when both review
         id: reviews
         if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'
@@ -638,7 +638,7 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           # A review's format: findings of that reviewer's kinds, and no prose (decisions A55d).
-          # A field's 300 characters refuse none of 40 words or fewer: the longest of 866 in past verdicts held 294.
+          # A field's 300 characters reject none of 40 words or fewer: the longest of 866 in past verdicts held 294.
           ADAM_SCHEMA: '{"type":"object","properties":{"findings":{"type":"array","description":"Each field is 40 words at most.","items":{"type":"object","properties":{"file":{"type":"string","maxLength":300},"line":{"type":"integer"},"kind":{"type":"string","enum":["design","out-of-scope"]},"problem":{"type":"string","maxLength":300},"fix":{"type":"string","maxLength":300}},"required":["file","kind","problem","fix"]}},"assumptions":{"type":"array","maxItems":3,"description":"The costliest failure first. Each field is 40 words at most.","items":{"type":"object","properties":{"assumes":{"type":"string","maxLength":300},"if_wrong":{"type":"string","maxLength":300}},"required":["assumes","if_wrong"]}}},"required":["findings","assumptions"]}'
           RYAN_SCHEMA: '{"type":"object","properties":{"findings":{"type":"array","description":"Each field is 40 words at most.","items":{"type":"object","properties":{"file":{"type":"string","maxLength":300},"line":{"type":"integer"},"kind":{"type":"string","enum":["bug","out-of-scope"]},"problem":{"type":"string","maxLength":300},"fix":{"type":"string","maxLength":300}},"required":["file","kind","problem","fix"]}},"assumptions":{"type":"array","maxItems":3,"description":"The costliest failure first. Each field is 40 words at most.","items":{"type":"object","properties":{"assumes":{"type":"string","maxLength":300},"if_wrong":{"type":"string","maxLength":300}},"required":["assumes","if_wrong"]}}},"required":["findings","assumptions"]}'
           # `format`, so that a count of 0 is never taken for no count.
@@ -675,16 +675,16 @@ jobs:
         id: scrub
         if: always()
         run: .tinyfactory/scripts/scrub-tokens.sh "$RUNNER_TEMP/reviews"
-      - name: Keep a second copy of the transcripts on this run
+      - name: Upload the transcripts as an artifact
         if: always() && steps.scrub.outcome == 'success'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: session-review-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/reviews
           retention-days: 90
-          if-no-files-found: ignore   # no session ran: each reviewer needed had a pass that stands, or the usage limit held the reviews
+          if-no-files-found: ignore   # no session ran: each reviewer needed had a pass that stands, or the usage limit queued the reviews
       # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
-      - name: Tell whether this job stopped at its time limit
+      - name: Check whether this job hit its time limit
         id: time-limit
         if: cancelled()
         env:
@@ -703,14 +703,14 @@ jobs:
           echo "this job ran into minute $minutes of $LIMIT_MINUTES"
           [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"
       # A cancelled job starts no fix round and lets nothing merge, and review.sh was stopped before it said why.
-      - name: Ask for a person when the reviews were stopped at the time limit
+      - name: Flag for a person when the reviews were stopped at the time limit
         if: cancelled() && steps.time-limit.outputs.reached == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           # A newer push cancels a run in its last minute too, and that push's run reviews it. A head that cannot be read
-          # asks for a person.
+          # flags for a person.
           if head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha) && [ "$head" != "$HEAD_SHA" ]; then
             echo "${head:0:7} was pushed after ${HEAD_SHA:0:7} and cancelled this run, whose review its own run does"
             exit 0
@@ -764,7 +764,7 @@ jobs:
     if: >-
       !cancelled() && github.event.pull_request.user.login == 'claude[bot]' &&
       (needs.checks.result == 'failure' || needs.e2e.result == 'failure' ||
-      (needs.review.result == 'failure' && needs.review.outputs.cut-short != 'true'))
+      (needs.review.result == 'failure' && needs.review.outputs.incomplete != 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

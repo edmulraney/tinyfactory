@@ -131,7 +131,7 @@ post
 expect_status 0
 [ "$(on_github show "sessions:$folder/1.png")" = "last-try at mobile" ] || fail "expected the last try's screenshot"
 
-scenario "run again for the same commit, it replaces the images and leaves none the new comment does not show"
+scenario "rerun for the same commit, it replaces the images and leaves none the new comment does not show"
 github sessions
 closes "Closes #12"
 took acceptance/12-not-found-page.spec.ts "AC1: an unknown path shows the heading" page first
@@ -148,7 +148,7 @@ expect_status 0
 $folder/2.png" ] || fail "expected only 1.png and 2.png, found: $(pushed_files)"
 expect_comment "$folder/2.png"
 
-scenario "run again with the same images, it pushes nothing new and still posts the comment"
+scenario "rerun with the same images, it pushes nothing new and still posts the comment"
 github sessions
 closes "Closes #12"
 took acceptance/12-not-found-page.spec.ts "AC1: an unknown path shows the heading" page first
@@ -283,7 +283,7 @@ github sessions
 closes "Closes #12"
 took acceptance/12-not-found-page.spec.ts "AC1: an unknown path shows the heading" page first
 report
-refuses_pushes 1
+rejects_pushes 1
 post
 expect_status 0
 expect_call "sleep"
@@ -296,7 +296,7 @@ github sessions
 closes "Closes #12"
 took acceptance/12-not-found-page.spec.ts "AC1: an unknown path shows the heading" page first
 report
-refuses_pushes
+rejects_pushes
 post
 expect_status 1
 expect_output "Could not push the screenshots to the sessions branch (six tries), so no comment was posted."
@@ -322,7 +322,7 @@ closes "Closes #12"
 took acceptance/12-not-found-page.spec.ts "AC1: an unknown path shows the heading" page first
 report
 export GITHUB_REPOSITORY=owner/other
-# The real git would go to the network for an address the test did not map; it is refused instead.
+# The real git would go to the network for an address the test did not map; it is rejected instead.
 printf '[url "file://%s/nowhere.git"]\n  insteadOf = https://\n' "$T" >> "$T/gitconfig"
 post
 expect_status 1
@@ -350,7 +350,7 @@ fetched=$(name_after review download-artifact)
 # shellcheck disable=SC2016
 [ "$uploaded" = 'playwright-${{ github.event.pull_request.head.sha }}-${{ github.run_attempt }}' ] \
   || fail "expected the artifact's name to hold the attempt that uploads it, got \"$uploaded\""
-# The attempt as `e2e` hands it on: a review run again alone is in a later attempt than the tests it follows.
+# The attempt as `e2e` hands it on: a review rerun alone is in a later attempt than the tests it follows.
 attempt=$(job e2e | sed -n '/^    outputs:$/,/^    steps:$/p' | sed -n 's/^      attempt: \(\${{ [a-z._]* }}\).*/\1/p')
 [ -n "$attempt" ] || fail "expected the e2e job to hand on the attempt it ran in"
 # shellcheck disable=SC2016

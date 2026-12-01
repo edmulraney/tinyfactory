@@ -165,13 +165,13 @@ expect_status 1
 expect_output "GitHub still lists variables/AGENT_RUNNER under actions/"
 expect_no_call "visibility=public"
 
-scenario "GitHub refuses to delete a runner: the repository is not made public"
+scenario "GitHub fails to delete a runner: the repository is not made public"
 repo; github
 echo '[{"id":11,"name":"mac-1"}]' > "$T/runners"
 echo "-X DELETE repos/{owner}/{repo}/actions/runners/11" > "$T/fail"
 run "$scripts/publicize-repo.sh"
 expect_status 1
-expect_output "GitHub refused to delete actions/runners/11, so the visibility and every setting were left as they were."
+expect_output "GitHub failed to delete actions/runners/11, so the visibility and every setting were left as they were."
 expect_no_call "visibility=public"
 
 scenario "the runners cannot be read: it stops before changing anything"
@@ -195,7 +195,7 @@ expect_call "approval_policy=all_external_contributors"
 expect_call "sha_pinning_required=true"
 expect_output "3 settings changed"
 
-scenario "a repo with an unpinned third-party action is refused, and nothing is asked of GitHub"
+scenario "a repo with an unpinned third-party action is rejected, and nothing is asked of GitHub"
 repo; github
 printf '      - uses: anthropics/claude-code-action@v1\n' >> .github/workflows/ci.yml
 run "$scripts/publicize-repo.sh"
@@ -204,7 +204,7 @@ expect_output "The repository was left as it is."
 expect_output ".github/workflows/ci.yml:12: anthropics/claude-code-action@v1"
 expect_no_call " -X "
 
-scenario "an action of GitHub's own on a tag is refused too, as GitHub's pinning rule would fail its runs"
+scenario "an action of GitHub's own on a tag is rejected too, as GitHub's pinning rule would fail its runs"
 repo; github
 printf 'runs:\n  steps:\n    - uses: actions/setup-node@v4\n' > .github/actions/setup/action.yml
 run "$scripts/publicize-repo.sh"
@@ -213,7 +213,7 @@ expect_output ".github/actions/setup/action.yml:3: actions/setup-node@v4"
 expect_output "fails a run of one on a tag"
 expect_no_call " -X "
 
-scenario "a workflow that uploads a transcript without the token scrub is refused"
+scenario "a workflow that uploads a transcript without the token scrub is rejected"
 repo; github
 printf 'jobs:\n  agent:\n    steps:\n      - uses: actions/upload-artifact@%s\n        with:\n          name: session-claude-1\n' "$pin" \
   > .github/workflows/claude.yml
@@ -223,7 +223,7 @@ expect_output ".github/workflows/claude.yml uploads a transcript without running
 expect_no_output "ci.yml uploads"
 expect_no_call " -X "
 
-scenario "a save-session.sh that pushes a transcript without the token scrub is refused"
+scenario "a save-session.sh that pushes a transcript without the token scrub is rejected"
 repo; github
 printf 'git push origin sessions\n' > .tinyfactory/scripts/save-session.sh
 run "$scripts/publicize-repo.sh"
@@ -231,7 +231,7 @@ expect_status 1
 expect_output "save-session.sh pushes a transcript without running scrub-tokens.sh"
 expect_no_call " -X "
 
-scenario "a repo without scrub-tokens.sh is refused"
+scenario "a repo without scrub-tokens.sh is rejected"
 repo; github
 rm .tinyfactory/scripts/scrub-tokens.sh
 run "$scripts/publicize-repo.sh"
@@ -248,12 +248,12 @@ expect_output "The repository was left as it is: its settings could not be read 
 expect_no_call "-X PATCH"
 expect_no_call "-X PUT"
 
-scenario "GitHub refuses one setting: it stops there, says which, and sets none after it"
+scenario "GitHub rejects one setting: it stops there, says which, and sets none after it"
 repo; github
 echo "fork-pr-contributor-approval -f" > "$T/fail"
 run "$scripts/publicize-repo.sh"
 expect_status 1
-expect_output "GitHub refused to set approval before an outside contributor's workflow run"
+expect_output "GitHub failed to set approval before an outside contributor's workflow run"
 expect_call "visibility=public"
 expect_no_call "-X PUT repos/{owner}/{repo}/private-vulnerability-reporting"
 expect_no_call "sha_pinning_required=true"
@@ -269,14 +269,14 @@ expect_output "expected enabled"
 expect_output "a setting above reads back otherwise"
 expect_no_output "public and protected"
 
-scenario "the settings cannot be read back: it says what was changed and to run it again"
+scenario "the settings cannot be read back: it says what was changed and to rerun it"
 repo; github
 touch "$T/reads-fail-after-write"
 run "$scripts/publicize-repo.sh"
 expect_status 1
 expect_output "6 settings were changed, but they could not be read back from GitHub: run this again to check them."
 
-scenario "a token in the sessions branch's history is refused, though a later commit removed it"
+scenario "a token in the sessions branch's history is rejected, though a later commit removed it"
 repo; github
 sessions "{\"text\":\"$token\"}" '{"text":"clean"}' '{"text":"later"}'
 run "$scripts/publicize-repo.sh"
@@ -292,7 +292,7 @@ run "$scripts/publicize-repo.sh"
 expect_status 0
 expect_output "the repository is public and protected"
 
-scenario "a transcript artifact made by a run on a commit before the scrub is refused, whenever it was uploaded"
+scenario "a transcript artifact made by a run on a commit before the scrub is rejected, whenever it was uploaded"
 repo; github
 scrub=$(git rev-parse HEAD)
 before=$(git commit-tree -m before "$scrub^{tree}")

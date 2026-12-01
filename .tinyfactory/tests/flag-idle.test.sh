@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Tests for flag-idle.sh: a ticket in flight that nothing works on is flagged once.
+# Tests for flag-idle.sh: a ticket in progress that nothing works on is flagged once.
 . "$(dirname "$0")/helpers.sh"
 . "$(dirname "$0")/sessions-remote.sh"
 export GITHUB_REPOSITORY=owner/repo
 
-# $T/issues and $T/pulls are what in-flight.sh reads; $T/issue-<n> and $T/pull-<n> answer for each one;
+# $T/issues and $T/pulls are what in-progress.sh reads; $T/issue-<n> and $T/pull-<n> answer for each one;
 # $T/runs-<state> holds the runs in that state; $T/fail holds the start of each call that should fail.
 # $T/comments-<ticket> holds the comments of a ticket, the record of a fix round's start among them.
 # A flagged ticket leaves $T/issues, as the label's removal has it leave flight; $T/ready is as waiting_on_github says.
@@ -60,12 +60,12 @@ flags() { grep -c '^gh issue edit' "$T/calls" || true; }
 scenario "flags a ticket idle past the hour, once, and says what was found"
 github
 ticket 64 300
-pull 112 feat/64-three-in-flight 200
+pull 112 feat/64-three-in-progress 200
 run "$scripts/flag-idle.sh"
 expect_status 0
 expect_call "gh issue edit 64 --add-label needs-human --remove-label in-progress"
-expect_first_line "gh issue comment 64 --body" "Open the checks of pull request #112 and run again the job they show stopped: the pull request merges once its checks and reviews pass."
-expect_call "Nothing is working on this ticket. It is in flight (pull request #112), no run is going or queued for it, and nothing has happened on it since "
+expect_first_line "gh issue comment 64 --body" "Open the checks of pull request #112 and rerun the job they show stopped: the pull request merges once its checks and reviews pass."
+expect_call "Nothing is working on this ticket. It is in progress (pull request #112), no run is going or queued for it, and nothing has happened on it since "
 expect_call ", 200 minutes ago. Pull request #112 is ready for review"
 expect_output "flagged: #64 (pull request #112), last touched 200 minutes ago"
 [ "$(flags)" = 1 ] || fail "expected one flag, got $(flags)"
@@ -79,7 +79,7 @@ expect_output "left: #64 waits for a person"
 expect_no_call "gh issue edit"
 expect_no_call "gh issue comment"
 
-scenario "a flagged ticket with no pull request gives its place to the ticket that waits with ready"
+scenario "a flagged ticket with no pull request gives its slot to the ticket that waits with ready"
 github
 ticket 64 300
 ticket 72 10
@@ -96,12 +96,12 @@ expect_output "started the build of issue #80, which waited with ready"
 [ "$(grep -n 'workflow run' "$T/calls" | cut -d: -f1)" -gt "$(grep -n 'issue comment 64' "$T/calls" | cut -d: -f1)" ] \
   || fail "expected the waiting ticket to be started after the idle one was flagged and told"
 
-scenario "a flagged ticket whose pull request is open still holds its place: the ticket that waits is not started"
+scenario "a flagged ticket whose pull request is open still holds its slot: the ticket that waits is not started"
 github
 ticket 64 300
 ticket 72 10
 ticket 73 10
-pull 111 feat/64-five-in-flight 200
+pull 111 feat/64-five-in-progress 200
 pull 112 feat/70-other 10
 pull 113 feat/71-another 10
 echo '[{"number":80}]' > "$T/ready"
@@ -120,7 +120,7 @@ expect_status 0
 expect_no_call "labels=ready"
 expect_no_call "gh workflow run"
 
-scenario "a ticket that could not be flagged gave no place back: the tickets that wait are not looked for"
+scenario "a ticket that could not be flagged gave no slot back: the tickets that wait are not looked for"
 github
 ticket 64 300
 echo '[{"number":80}]' > "$T/ready"
@@ -130,7 +130,7 @@ expect_status 1
 expect_no_call "labels=ready"
 expect_no_call "gh workflow run"
 
-scenario "a flagged ticket that could not be told why still gives its place to the one that waits"
+scenario "a flagged ticket that could not be told why still gives its slot to the one that waits"
 github
 ticket 64 300
 echo '[{"number":80}]' > "$T/ready"
@@ -160,8 +160,8 @@ CALLS
 scenario "leaves a ticket whose pull request has a ci run going"
 github
 ticket 64 300
-pull 112 feat/64-three-in-flight 200
-a_run in_progress ci feat/64-three-in-flight
+pull 112 feat/64-three-in-progress 200
+a_run in_progress ci feat/64-three-in-progress
 run "$scripts/flag-idle.sh"
 expect_status 0
 expect_output "left: #64 has a run going or queued (ci)"
@@ -171,10 +171,10 @@ expect_no_call "gh issue comment"
 scenario "leaves a ticket whose run is queued, and flags the one beside it that has none"
 github
 ticket 64 300
-pull 112 feat/64-three-in-flight 200
+pull 112 feat/64-three-in-progress 200
 ticket 70 300
 pull 113 fix/70-other 200
-a_run queued ci feat/64-three-in-flight
+a_run queued ci feat/64-three-in-progress
 a_run in_progress retro main
 a_run in_progress flag-idle main
 run "$scripts/flag-idle.sh"
@@ -221,7 +221,7 @@ expect_no_call "gh issue edit"
 scenario "leaves a ticket flagged for a person whose pull request carries no flag"
 github
 ticket 64 5000 needs-human
-pull 112 feat/64-three-in-flight 5000
+pull 112 feat/64-three-in-progress 5000
 run "$scripts/flag-idle.sh"
 expect_status 0
 expect_output "left: #64 waits for a person"
@@ -238,7 +238,7 @@ expect_no_call "gh issue edit"
 scenario "leaves a ticket whose pull request was touched inside the hour, however old the issue"
 github
 ticket 64 5000
-pull 112 feat/64-three-in-flight 10
+pull 112 feat/64-three-in-progress 10
 run "$scripts/flag-idle.sh"
 expect_status 0
 expect_output "left: #64 was touched 10 minutes ago"
@@ -249,26 +249,26 @@ github
 ticket 64 61
 run "$scripts/flag-idle.sh"
 expect_status 0
-expect_first_line "gh issue comment 64 --body" "Add the \`ready\` label again: a build starts when a place is free."
-expect_call "Nothing is working on this ticket. It is in flight (being built), no run"
+expect_first_line "gh issue comment 64 --body" "Add the \`ready\` label again: a build starts when a slot is free."
+expect_call "Nothing is working on this ticket. It is in progress (being built), no run"
 expect_call "No build of it is going."
 
 scenario "flags a ticket whose build left a draft, and says how to start its build"
 github
 ticket 64 300
-pull 130 feat/64-three-in-flight 200 MERGEABLE true
+pull 130 feat/64-three-in-progress 200 MERGEABLE true
 run "$scripts/flag-idle.sh"
 expect_status 0
-expect_call "It is in flight (being built, in draft pull request #130)"
-expect_first_line "gh issue comment 64 --body" "Add the \`ready\` label again: a build starts when a place is free."
+expect_call "It is in progress (being built, in draft pull request #130)"
+expect_first_line "gh issue comment 64 --body" "Add the \`ready\` label again: a build starts when a slot is free."
 
-scenario "a ticket cut short that waits with ready for a place is not idle: start-waiting.sh starts it"
+scenario "an interrupted ticket that waits with ready for a slot is not idle: start-waiting.sh starts it"
 github
 echo '[{"number":64}]' > "$T/ready"
-pull 130 feat/64-three-in-flight 200 MERGEABLE true
+pull 130 feat/64-three-in-progress 200 MERGEABLE true
 run "$scripts/flag-idle.sh"
 expect_status 0
-expect_output "left: #64 waits with ready for a place"
+expect_output "left: #64 waits with ready for a slot"
 expect_no_call "gh issue edit"
 expect_no_call "gh issue comment"
 
@@ -276,7 +276,7 @@ head=5555555555555555555555555555555555555555
 scenario "starts the fix round of a conflict nothing works on, having recorded the start on the ticket, and flags nothing"
 github
 ticket 64 300
-pull 112 feat/64-three-in-flight 200 CONFLICTING
+pull 112 feat/64-three-in-progress 200 CONFLICTING
 run "$scripts/flag-idle.sh"
 expect_status 0
 expect_first_line "gh api repos/{owner}/{repo}/issues/64/comments -f body=<!-- factory:conflict-started $head -->Nothing" "to do: the factory is starting a fix round of pull request #112, which fits its branch to \`main\`."
@@ -291,7 +291,7 @@ expect_no_call "gh issue comment"
 scenario "a conflict left after the round the factory started for that commit is flagged, with the review that starts the owner's round, and no second start"
 github
 ticket 64 300
-pull 112 feat/64-three-in-flight 200 CONFLICTING
+pull 112 feat/64-three-in-progress 200 CONFLICTING
 run "$scripts/flag-idle.sh"
 run "$scripts/flag-idle.sh"
 expect_status 0
@@ -300,10 +300,10 @@ expect_call "gh issue edit 64 --add-label needs-human --remove-label in-progress
 expect_first_line "gh issue comment 64 --body" "Submit a \"Request changes\" review on pull request #112 saying how to fit it to \`main\`: that starts a fix round that is not one of the three."
 expect_call "Pull request #112 conflicts with \`main\`, and the fix round the factory started for this commit left it so."
 
-scenario "a start GitHub refuses is asked once, and the ticket is flagged with the page that starts the round"
+scenario "a start GitHub rejects is asked once, and the ticket is flagged with the page that starts the round"
 github
 ticket 64 300
-pull 112 feat/64-three-in-flight 200 CONFLICTING
+pull 112 feat/64-three-in-progress 200 CONFLICTING
 echo "workflow run fix.yml" > "$T/fail"
 run "$scripts/flag-idle.sh"
 expect_status 0
@@ -317,7 +317,7 @@ expect_calls 1 "gh workflow run fix.yml -f pr=112"
 scenario "a start that cannot be recorded starts no round, flags nothing and fails"
 github
 ticket 64 300
-pull 112 feat/64-three-in-flight 200 CONFLICTING
+pull 112 feat/64-three-in-progress 200 CONFLICTING
 echo "api repos/{owner}/{repo}/issues/64/comments -f" > "$T/fail"
 run "$scripts/flag-idle.sh"
 expect_status 1
@@ -328,7 +328,7 @@ expect_no_call "gh issue edit"
 scenario "stops, with nothing started or flagged, when the earlier starts for a conflict cannot be read"
 github
 ticket 64 300
-pull 112 feat/64-three-in-flight 200 CONFLICTING
+pull 112 feat/64-three-in-progress 200 CONFLICTING
 echo "api repos/{owner}/{repo}/issues/64/comments?per_page" > "$T/fail"
 run "$scripts/flag-idle.sh"
 expect_status 1
@@ -352,11 +352,11 @@ expect_output "left: pull request #120, which names no ticket"
 expect_no_call "gh issue edit"
 expect_output "nothing to flag"
 
-scenario "says so when nothing is in flight"
+scenario "says so when nothing is in progress"
 github
 run "$scripts/flag-idle.sh"
 expect_status 0
-expect_output "Nothing is in flight: nothing to flag."
+expect_output "Nothing is in progress: nothing to flag."
 expect_no_call "actions/runs"
 
 # A failed read flags nothing, not even the idle ticket read before it.
@@ -416,10 +416,10 @@ expect_call "gh issue edit 64 --add-label needs-human --remove-label in-progress
 expect_output "Ticket #64 was flagged needs-human, with nothing working on it, but it could not be told why."
 
 workflow="$root/.tinyfactory/workflows/flag-idle.yml"
-scenario "the workflow runs rerun-refused.sh first, then missed-reviews.sh and flag-idle.sh, each even when a step before it failed"
+scenario "the workflow runs rerun-billing-blocked.sh first, then missed-reviews.sh and flag-idle.sh, each even when a step before it failed"
 steps=$(grep -n 'run: .tinyfactory/scripts/' "$workflow" | sed 's/.*run: //' | tr '\n' ';')
-[ "$steps" = ".tinyfactory/scripts/rerun-refused.sh;.tinyfactory/scripts/missed-reviews.sh;.tinyfactory/scripts/flag-idle.sh;" ] \
-  || fail "expected rerun-refused.sh, missed-reviews.sh, then flag-idle.sh, got: $steps"
+[ "$steps" = ".tinyfactory/scripts/rerun-billing-blocked.sh;.tinyfactory/scripts/missed-reviews.sh;.tinyfactory/scripts/flag-idle.sh;" ] \
+  || fail "expected rerun-billing-blocked.sh, missed-reviews.sh, then flag-idle.sh, got: $steps"
 for script in missed-reviews flag-idle; do
   grep -B4 "run: .tinyfactory/scripts/$script.sh" "$workflow" | grep -qF 'if: ${{ !cancelled() }}' \
     || fail "expected the $script.sh step to run after a failed step"
@@ -430,26 +430,26 @@ for permission in "issues: write" "pull-requests: read" "actions: write" "checks
   grep -qF "      $permission" "$workflow" || fail "expected the permission: $permission"
 done
 
-scenario "while the Claude usage limit holds every agent an idle ticket is not flagged: nothing works on it until the limit resets"
+scenario "while the Claude usage limit is reached an idle ticket is not flagged: nothing works on it until the limit resets"
 github
 ticket 12 600
 echo 99999999999 > "$T/usage-limit"
 run "$scripts/flag-idle.sh"
 expect_status 0
-expect_output "The Claude usage limit holds every agent until 5138-11-16 09:46 UTC: nothing was started again."
-expect_output "Nothing was flagged: what the usage limit held is not idle."
+expect_output "The Claude usage limit is reached until 5138-11-16 09:46 UTC: nothing was started again."
+expect_output "Nothing was flagged: what the usage limit queued is not idle."
 expect_no_call "gh issue edit"
 expect_no_call "labels=in-progress"
 
 scenario "the first look after the limit resets starts again what it held, and flags nothing: the runs it started are not yet listed"
 sessions_remote sessions
 github
-hold_is 1000000000 "run 44" "failed 45"
+limit_is 1000000000 "run 44" "failed 45"
 ticket 12 600
 echo '[{"number":30}]' > "$T/ready"
 run "$scripts/flag-idle.sh"
 expect_status 0
-[ -z "$(the_hold)" ] || fail "expected the hold to be gone from the sessions branch, got: $(the_hold)"
+[ -z "$(the_limit)" ] || fail "expected the hold to be gone from the sessions branch, got: $(the_limit)"
 expect_call "gh run rerun 44"
 expect_call "gh run rerun 45 --failed"
 expect_call "gh workflow run implement.yml -f issue=30"
@@ -462,13 +462,13 @@ GITHUB_RUN_ID=9 GITHUB_SERVER_URL=https://github.com GITHUB_REPOSITORY=owner/rep
 expect_status 0
 expect_call "gh issue edit 12 --add-label needs-human --remove-label in-progress"
 
-scenario "flags nothing, and fails, when what the usage limit held could not all be started again"
+scenario "flags nothing, and fails, when what the usage limit queued could not all be started again"
 sessions_remote sessions
 github
-hold_is 1000000000 "run 44"
+limit_is 1000000000 "run 44"
 ticket 12 600
 echo "run rerun 44" > "$T/fail"
 run "$scripts/flag-idle.sh"
 expect_status 1
-expect_output "What the Claude usage limit held could not all be started again, so nothing was flagged."
+expect_output "What the Claude usage limit queued could not all be started again, so nothing was flagged."
 expect_no_call "gh issue edit"

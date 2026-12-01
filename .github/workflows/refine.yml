@@ -17,7 +17,7 @@ env:
 jobs:
   refine:
     # Peta reads the idea's text, so only an idea a trusted account opened, on its label, on `ready` and on a comment.
-    # Only the owner's comment or `ready` takes a place in the queue below, so nobody else's replaces an answer that waits; start-refine.sh checks it again (decisions A353f).
+    # Only the owner's comment or `ready` takes a slot in the queue below, so nobody else's replaces an answer that waits; start-refine.sh checks it again (decisions A353f).
     # A comment that holds @claude is the mention agent's to answer: both agents once ran for one, and Peta took the
     # mention agent's reply for her own comment.
     if: >-
@@ -50,7 +50,7 @@ jobs:
           SENDER: ${{ github.event.sender.login }}
         run: .tinyfactory/scripts/trusted.sh "$SENDER"
 
-      # Every step from here runs only for an idea Peta may act on: a refused run ends green.
+      # Every step from here runs only for an idea Peta may act on: a blocked run ends green.
       - name: Decide whether Peta runs, and write what she reads
         id: start
         env:
@@ -117,8 +117,8 @@ jobs:
         run: |
           "$RUNNER_TEMP/factory-scripts/save-session.sh" peta "issue-$ISSUE" "${{ steps.agent.outputs.execution_file }}"
 
-      # A run the usage limit ended is run again after the reset, and the idea is told so.
-      - name: Keep the run's place if the usage limit ended Peta's session
+      # A run the usage limit ended is rerun after the reset, and the idea is notified.
+      - name: Queue the run for a rerun if the usage limit ended Peta's session
         id: limit
         if: always() && steps.start.outputs.start == 'true'
         env:
@@ -148,7 +148,7 @@ jobs:
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 60 --permission-mode default
             --tools "Read,Write,Edit,Glob,Grep,Bash" --allowedTools "Read,Edit(.design/**),Glob,Grep,Bash(.tinyfactory/scripts/post-designs.sh ${{ env.ISSUE }})"
 
-      # A session can end well with every design refused, and the idea would hear nothing.
+      # A session can end well with every design rejected, and the idea would hear nothing.
       - name: Fail the run if Dara showed no design
         if: steps.dara.outcome == 'success'
         run: |
@@ -162,10 +162,10 @@ jobs:
           "$RUNNER_TEMP/factory-scripts/save-session.sh" dara "issue-$ISSUE" "${{ steps.dara.outputs.execution_file }}"
 
       # The owner waits for a comment that will not come, so the idea says so.
-      # `kept`, not `held`: a run whose place could not be kept is run again by nothing, so the idea is told it failed.
+      # `kept`, not `held`: a run that could not be queued is rerun by nothing, so the idea is told it failed.
       # Nothing is written to it in a run an account that is not trusted started.
-      - name: Tell the idea that the run failed
-        if: steps.trusted.outcome != 'failure' && (failure() || cancelled()) && steps.limit.outputs.kept != 'true'
+      - name: Comment on the idea that the run failed
+        if: steps.trusted.outcome != 'failure' && (failure() || cancelled()) && steps.limit.outputs.queued != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}

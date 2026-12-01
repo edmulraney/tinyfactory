@@ -117,14 +117,14 @@ expect_no_call "gh pr view"
 [ "$(grep -c '^gh pr list' "$T/calls")" = 1 ] || fail "expected GitHub to be asked once"
 expect_silence
 
-scenario "a draft in conflict gets no fix round: it is not handed over"
+scenario "a draft in conflict gets no fix round: it is not marked ready"
 ended completed
 echo '[{"number":9,"headRefName":"feat/12-export-forecast-csv","isDraft":true,"mergeable":"CONFLICTING"}]' > "$T/pulls.json"
 run "$scripts/flag-unfinished.sh" build 12 "$T/session.json"
 expect_status 1
 expect_no_call "gh workflow run"
 
-scenario "a mergeable GitHub has not worked out yet is asked again, and the conflict it then reports gets a fix round"
+scenario "a mergeable GitHub has not worked out yet is re-requested, and the conflict it then reports gets a fix round"
 ended completed
 echo '[{"number":9,"headRefName":"feat/12-export-forecast-csv","mergeable":"UNKNOWN"}]' > "$T/pulls.json"
 echo '[{"number":9,"headRefName":"feat/12-export-forecast-csv","mergeable":"CONFLICTING"}]' > "$T/pulls.later.json"
@@ -183,7 +183,7 @@ expect_call "gh issue edit 12 --remove-label in-progress"
 [ ! -s "$T/posted" ] || fail "expected no comment"
 [ -z "$(on_github branch --list 'feat/*')" ] || fail "expected nothing to be pushed"
 
-scenario "an engineer who left the ticket to wait for another is not spoken over: no comment, no flag, and the place goes to a ticket that waits"
+scenario "an engineer who left the ticket to wait for another is not spoken over: no comment, no flag, and the slot goes to a ticket that waits"
 ended completed
 echo '{"labels":[{"name":"factory"},{"name":"ready"}]}' > "$T/labels.json"
 echo '[{"number":20},{"number":21},{"number":28},{"number":29}]' > "$T/issues"
@@ -197,7 +197,7 @@ expect_no_call "gh issue edit 12"
 expect_call "gh workflow run implement.yml -f issue=30"
 [ -z "$(on_github branch --list 'feat/*')" ] || fail "expected nothing to be pushed"
 
-scenario "ready added while the build ran is no stop on purpose: the build that ended unfinished asks for a person"
+scenario "ready added while the build ran is no stop on purpose: the build that ended unfinished flags for a person"
 ended completed
 echo '{"labels":[{"name":"in-progress"},{"name":"ready"}]}' > "$T/labels.json"
 run "$scripts/flag-unfinished.sh" build 12 "$T/session.json"
@@ -216,9 +216,9 @@ expect_call "gh workflow run implement.yml -f issue=30"
 expect_no_call "issue=31"
 expect_output "started the build of issue #30, which waited with ready"
 [ "$(grep -n 'workflow run' "$T/calls" | cut -d: -f1)" -gt "$(grep -n 'issue edit 12' "$T/calls" | cut -d: -f1)" ] \
-  || fail "expected the waiting ticket to be started after the place was given back"
+  || fail "expected the waiting ticket to be started after the slot was released"
 
-scenario "an engineer who stopped on purpose gives the place to the ticket that waits with ready"
+scenario "an engineer who stopped on purpose gives the slot to the ticket that waits with ready"
 ended completed
 echo '{"labels":[{"name":"in-progress"},{"name":"needs-human"}]}' > "$T/labels.json"
 echo '[{"number":20},{"number":21},{"number":28},{"number":29}]' > "$T/issues"
@@ -228,9 +228,9 @@ expect_status 0
 expect_call "gh issue edit 12 --remove-label in-progress"
 expect_call "gh workflow run implement.yml -f issue=30"
 [ "$(grep -n 'workflow run' "$T/calls" | cut -d: -f1)" -gt "$(grep -n 'issue edit 12' "$T/calls" | cut -d: -f1)" ] \
-  || fail "expected the waiting ticket to be started after the place was given back"
+  || fail "expected the waiting ticket to be started after the slot was released"
 
-scenario "a build that ended at a draft still holds its place: the ticket that waits is not started"
+scenario "a build that ended at a draft still holds its slot: the ticket that waits is not started"
 ended completed
 echo '[{"number":20},{"number":21},{"number":28},{"number":29}]' > "$T/issues"
 echo '[{"number":40,"headRefName":"feat/12-export-forecast-csv","author":{"login":"app/claude"},"labels":[],"isDraft":true}]' > "$T/pulls"
@@ -240,14 +240,14 @@ expect_status 1
 expect_output "5 tickets are being built or checked, so no waiting ticket was started"
 expect_no_call "gh workflow run"
 
-scenario "a build that used all its turns gives the place to the ticket that waits"
+scenario "a build that used all its turns gives the slot to the ticket that waits"
 ended max-turns
 echo '[{"number":30}]' > "$T/ready"
 run "$scripts/flag-unfinished.sh" build 12 "$T/session.json"
 expect_status 1
 expect_call "gh workflow run implement.yml -f issue=30"
 
-scenario "a build stopped at its budget keeps the work, asks the owner whether to spend more, and gives the place to the ticket that waits"
+scenario "a build stopped at its budget keeps the work, asks the owner whether to spend more, and gives the slot to the ticket that waits"
 ended over-budget
 echo "export" > export.ts
 echo '[{"number":30}]' > "$T/ready"
@@ -271,7 +271,7 @@ for how in api-error rate-limit none; do
   expect_no_call "gh workflow run"
 done
 
-scenario "a build that handed over frees no place, and starts no waiting ticket"
+scenario "a build that marked ready frees no slot, and starts no waiting ticket"
 ended completed
 echo '[{"number":30}]' > "$T/ready"
 echo '[{"number":9,"headRefName":"feat/12-export-forecast-csv","mergeable":"MERGEABLE"}]' > "$T/pulls.json"
@@ -280,7 +280,7 @@ expect_status 0
 expect_no_call "labels=ready"
 expect_no_call "gh workflow run"
 
-scenario "the owner's round that pushed nothing flags a ticket whose pull request holds its place: no waiting ticket is started"
+scenario "the owner's round that pushed nothing flags a ticket whose pull request holds its slot: no waiting ticket is started"
 fix_ended completed
 echo '[{"number":30}]' > "$T/ready"
 run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before" false
@@ -297,11 +297,11 @@ while IFS='|' read -r words message; do
   run "$scripts/flag-unfinished.sh" build 12 "$T/session.json"
   expect_status 1
   expect_output "$message"
-  expect_output "Issue #12 gave its place back, and the tickets that wait with ready were not all started"
+  expect_output "Issue #12 released its slot, and the tickets that wait with ready were not all started"
   expect_call "gh issue edit 12 --add-label needs-human --remove-label in-progress"
   expect_posted "The build ended with no pull request ready for review"
 
-  scenario "an engineer who stopped on purpose: stops with a message, the place given back, when this fails: gh $words"
+  scenario "an engineer who stopped on purpose: stops with a message, the slot released, when this fails: gh $words"
   ended completed
   echo '{"labels":[{"name":"in-progress"},{"name":"needs-human"}]}' > "$T/labels.json"
   echo '[{"number":30}]' > "$T/ready"
@@ -309,16 +309,16 @@ while IFS='|' read -r words message; do
   run "$scripts/flag-unfinished.sh" build 12 "$T/session.json"
   expect_status 1
   expect_output "$message"
-  expect_output "Issue #12 gave its place back, and the tickets that wait with ready were not all started"
+  expect_output "Issue #12 released its slot, and the tickets that wait with ready were not all started"
   expect_call "gh issue edit 12 --remove-label in-progress"
 done <<'CALLS'
 api repos/{owner}/{repo}/issues?state=open&labels=ready|the tickets labelled ready could not be read from GitHub
-api repos/{owner}/{repo}/issues?state=open&labels=in-progress|what is in flight could not be read from GitHub
+api repos/{owner}/{repo}/issues?state=open&labels=in-progress|what is in progress could not be read from GitHub
 api repos/{owner}/{repo}/issues/30/events|when issue #30 was labelled ready could not be read from GitHub
 workflow run implement.yml|the build of these waiting tickets could not be started: #30
 CALLS
 
-scenario "a build cut short has its work pushed, and the ticket is told the cause and the branch"
+scenario "an interrupted build has its work pushed, and the ticket is told the cause and the branch"
 ended api-error
 echo "export" > export.ts
 run "$scripts/flag-unfinished.sh" build 12 "$T/session.json"
@@ -330,7 +330,7 @@ expect_posted "What the engineer had is on the branch \`$branch\`, unfinished an
 expect_posted "See https://github.com/owner/repo/actions/runs/900"
 expect_call "gh issue edit 12 --add-label needs-human --remove-label in-progress"
 
-scenario "a build cut short with its pull request still a draft is kept and flagged: a draft is not handed over"
+scenario "a build interrupted with its pull request still a draft is kept and flagged: a draft is not marked ready"
 ended api-error
 echo '[{"headRefName":"feat/12-export-forecast-csv","isDraft":true}]' > "$T/pulls.json"
 echo "export" > export.ts
@@ -340,7 +340,7 @@ expect_status 1
 expect_posted "The build ended with no pull request ready for review: the model's API was overloaded (error 529)."
 expect_call "gh issue edit 12 --add-label needs-human --remove-label in-progress"
 
-scenario "a rebuild cut short is kept and flagged when the ticket's only pull request was closed without merging"
+scenario "a rebuild interrupted is kept and flagged when the ticket's only pull request was closed without merging"
 ended api-error
 echo '[{"headRefName":"feat/12-export-forecast-csv","state":"CLOSED"}]' > "$T/pulls.json"
 echo "export" > export.ts
@@ -358,9 +358,9 @@ git add -A && git commit -q -m "feat: export forecast as CSV"
 git push -q origin "$branch"
 run "$scripts/flag-unfinished.sh" build 12 "$T/session.json"
 expect_status 1
-expect_posted "the agent ended its session before the work was handed over. What the engineer had is on the branch \`$branch\`"
+expect_posted "the agent ended its session before the work was marked ready. What the engineer had is on the branch \`$branch\`"
 
-scenario "a build the usage limit ended keeps the work, holds every agent until the reset time and waits with ready, and the job passes"
+scenario "a build the usage limit ended keeps the work, is reached until the reset time and waits with ready, and the job passes"
 ended usage-limit
 echo "export" > export.ts
 echo '[{"number":30}]' > "$T/ready"
@@ -376,7 +376,7 @@ expect_no_call "--add-label needs-human"
 expect_output "no waiting ticket was started: its build could end the same way"
 expect_no_call "gh workflow run"
 
-scenario "a build the usage limit ended, whose reset time and work cannot be pushed, asks for a person and fails the job"
+scenario "a build the usage limit ended, whose reset time and work cannot be pushed, flags for a person and fails the job"
 ended usage-limit
 echo "export" > export.ts
 no_pushing
@@ -387,7 +387,7 @@ expect_first_line "gh issue comment 12 --body" "Add the \`ready\` label again: t
 expect_posted "could not be pushed, and is lost with the runner."
 expect_call "gh issue edit 12 --add-label needs-human --remove-label in-progress"
 
-scenario "a build cut short by anything else holds no agent"
+scenario "a build interrupted by anything else holds no agent"
 ended api-error
 run "$scripts/flag-unfinished.sh" build 12 "$T/session.json"
 expect_status 1
@@ -395,7 +395,7 @@ expect_call "gh issue edit 12 --add-label needs-human --remove-label in-progress
 ! on_github show sessions:usage-limit >/dev/null 2>&1 || fail "expected no hold on the sessions branch"
 
 # 99999999999 is a reset time that stays ahead: a round waits only while the limit holds.
-scenario "a fix round the usage limit ended keeps its place and asks for no person, and the job passes"
+scenario "a fix round the usage limit ended is queued and asks for no person, and the job passes"
 resets_at=99999999999 fix_ended usage-limit
 run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before"
 expect_status 0
@@ -412,14 +412,14 @@ expect_status 0
 expect_no_call "needs-human"
 expect_no_call "gh pr view 7 --json body"
 
-scenario "a fix round the usage limit ended, which cannot be told that it waits, stops with what a person must run"
+scenario "a fix round the usage limit ended, which cannot be notified that it waits, stops with what a person must run"
 resets_at=99999999999 fix_ended usage-limit
 echo "issue comment 7" > "$T/fail"
 run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before"
 expect_status 1
-expect_output "its place could not be kept: after 5138-11-16 09:46 UTC, start a new fix round on the [\`fix\` workflow's page](https://github.com/owner/repo/actions/workflows/fix.yml), where \"Run workflow\" starts it with \`pr\` set to \`7\`."
+expect_output "it could not be queued: after 5138-11-16 09:46 UTC, start a new fix round on the [\`fix\` workflow's page](https://github.com/owner/repo/actions/workflows/fix.yml), where \"Run workflow\" starts it with \`pr\` set to \`7\`."
 
-scenario "a fix round ended by a usage limit that has already reset asks for a person as before"
+scenario "a fix round ended by a usage limit that has already reset flags for a person as before"
 resets_at=1000000000 fix_ended usage-limit
 run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before"
 expect_status 0
@@ -462,7 +462,7 @@ echo '[{"number":12}]' > "$T/ready"
 echo "export" > export.ts
 run "$scripts/flag-unfinished.sh" build 12 "" true
 [ "$(on_github show "$branch:export.ts" 2>&1)" = export ] || fail "expected the work on GitHub"
-expect_first_line "gh issue comment 12 --body" "Nothing to do: the factory builds this ticket again when a place is free, and the next build starts from the branch \`$branch\`."
+expect_first_line "gh issue comment 12 --body" "Nothing to do: the factory builds this ticket again when a slot is free, and the next build starts from the branch \`$branch\`."
 expect_posted "The build ended with no pull request ready for review: the job reached its time limit."
 expect_not_posted "no result that could be read"
 expect_call "gh issue edit 12 --add-label ready --remove-label in-progress"
@@ -501,7 +501,7 @@ for login in stranger github-actions; do
   jq -n --arg body "$at_limit" --arg login "$login" '[{event: "labeled", label: {name: "in-progress"}}, {event: "commented", user: {login: $login}, body: $body}, {event: "labeled", label: {name: "in-progress"}}]' > "$T/timeline.json"
   echo '[{"number":12}]' > "$T/ready"
   run "$scripts/flag-unfinished.sh" build 12 "" true
-  expect_first_line "gh issue comment 12 --body" "Nothing to do: the factory builds this ticket again when a place is free, and the build starts again from the beginning."
+  expect_first_line "gh issue comment 12 --body" "Nothing to do: the factory builds this ticket again when a slot is free, and the build starts again from the beginning."
   expect_call "gh issue edit 12 --add-label ready --remove-label in-progress"
   expect_no_call "--add-label needs-human"
 done
@@ -511,7 +511,7 @@ ended none
 jq -n --arg body "$at_limit" '[{event: "labeled", label: {name: "in-progress"}}, {event: "commented", user: {login: "github-actions[bot]"}, body: $body}, {event: "labeled", label: {name: "in-progress"}}, {event: "commented", user: {login: "github-actions[bot]"}, body: "Add the `ready` label again.\n\nThe build ended with no pull request ready for review: the model'"'"'s API was overloaded (error 529)."}, {event: "labeled", label: {name: "in-progress"}}]' > "$T/timeline.json"
 echo '[{"number":12}]' > "$T/ready"
 run "$scripts/flag-unfinished.sh" build 12 "" true
-expect_first_line "gh issue comment 12 --body" "Nothing to do: the factory builds this ticket again when a place is free, and the build starts again from the beginning."
+expect_first_line "gh issue comment 12 --body" "Nothing to do: the factory builds this ticket again when a slot is free, and the build starts again from the beginning."
 expect_call "gh issue edit 12 --add-label ready --remove-label in-progress"
 expect_call "gh workflow run implement.yml -f issue=12"
 
@@ -520,10 +520,10 @@ ended none
 jq -n --arg body "$at_limit" '[{event: "labeled", label: {name: "in-progress"}}, {event: "commented", user: {login: "github-actions[bot]"}, body: $body}, {event: "labeled", label: {name: "in-progress"}}, {event: "commented", user: {login: "github-actions[bot]"}, body: "This ticket cannot be built as written."}, {event: "labeled", label: {name: "in-progress"}}]' > "$T/timeline.json"
 echo '[{"number":12}]' > "$T/ready"
 run "$scripts/flag-unfinished.sh" build 12 "" true
-expect_first_line "gh issue comment 12 --body" "Nothing to do: the factory builds this ticket again when a place is free, and the build starts again from the beginning."
+expect_first_line "gh issue comment 12 --body" "Nothing to do: the factory builds this ticket again when a slot is free, and the build starts again from the beginning."
 expect_call "gh issue edit 12 --add-label ready --remove-label in-progress"
 
-scenario "a build stopped at its time limit whose draft holds its place starts again beside four others in flight"
+scenario "a build stopped at its time limit whose draft holds its slot starts again beside four others in progress"
 ended none
 echo '[{"number":20},{"number":21},{"number":28},{"number":29}]' > "$T/issues"
 echo '[{"number":40,"headRefName":"feat/12-export-forecast-csv","author":{"login":"app/claude"},"labels":[],"isDraft":true}]' > "$T/pulls"
@@ -539,9 +539,9 @@ echo "workflow run implement.yml" > "$T/fail"
 run "$scripts/flag-unfinished.sh" build 12 "" true
 expect_status 1
 expect_call "gh issue edit 12 --add-label ready --remove-label in-progress"
-expect_output "the tickets that wait with ready were not all started; each is started when a place next frees"
+expect_output "the tickets that wait with ready were not all started; each is started when a slot next frees"
 
-scenario "a build stopped before its time limit, with no result, asks for a person as before"
+scenario "a build stopped before its time limit, with no result, flags for a person as before"
 ended none
 echo '[{"number":12}]' > "$T/ready"
 run "$scripts/flag-unfinished.sh" build 12 "" ""
@@ -575,7 +575,7 @@ workflow="$root/.tinyfactory/workflows/implement.yml"
 # shellcheck disable=SC2016
 grep -qF '/flag-unfinished.sh" build "$ISSUE" "$FILE" "${{ steps.limit.outputs.reached }}"' "$workflow" \
   || fail "expected the job to pass what its time-limit step found to flag-unfinished.sh"
-[ "$(grep -n -E '^      - name: (Tell whether this job stopped at its time limit|Keep the work and flag the ticket)' "$workflow" | head -n 1 | grep -c 'Tell whether')" = 1 ] \
+[ "$(grep -n -E '^      - name: (Check whether this job hit its time limit|Push the WIP and flag the ticket)' "$workflow" | head -n 1 | grep -c 'Check whether')" = 1 ] \
   || fail "expected the time-limit step to come before the step that flags the ticket"
 
 scenario "stops when the pull requests cannot be read: that is not 'none was opened'"
@@ -624,7 +624,7 @@ fix_ended completed
 echo '[{"databaseId":902,"conclusion":""},{"databaseId":901,"conclusion":"skipped"}]' > "$T/runs.json"
 run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before" start-checks
 expect_status 0
-expect_output "handed over: the checks of pull request #7 were started"
+expect_output "marked ready: the checks of pull request #7 were started"
 expect_silence
 expect_no_call "retro.yml"
 
@@ -639,7 +639,7 @@ expect_posted "The fix round to start the checks started none: no ci run of ${be
 expect_not_posted "the checks of this pull request are running"
 expect_call "gh pr edit 7 --add-label needs-human"
 
-scenario "any other round that pushed nothing is not taken for handed over by a ci run of the head"
+scenario "any other round that pushed nothing is not taken for marked ready by a ci run of the head"
 fix_ended completed
 echo '[{"databaseId":902,"conclusion":"failure"}]' > "$T/runs.json"
 run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before" true
@@ -655,7 +655,7 @@ expect_status 1
 expect_output "The ci runs for ${before:0:7}, the head of pull request #7, could not be listed, so it is not known whether its checks were started."
 expect_silence
 
-scenario "a fix round that changed nothing on purpose is not reported as unverified work or as cut short"
+scenario "a fix round that changed nothing on purpose is not reported as unverified work or as interrupted"
 fix_ended completed
 run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before"
 expect_status 0
@@ -664,7 +664,7 @@ expect_first_line "gh pr comment 7 --body" "Read the engineer's comment above, t
 expect_posted "the reasons are in the comments above. See https://github.com/owner/repo/actions/runs/900"
 expect_not_posted "unverified"
 expect_not_posted "is on the branch"
-expect_not_posted "before the work was handed over"
+expect_not_posted "before the work was marked ready"
 expect_call "gh pr edit 7 --add-label needs-human"
 expect_no_call "gh issue edit"
 [ "$(on_github rev-parse "$branch")" = "$before" ] || fail "expected the branch on GitHub to be left alone"
@@ -705,7 +705,7 @@ expect_call "gh pr edit 7 --add-label needs-human"
 expect_no_call "gh issue edit"
 expect_no_call "gh workflow run retro.yml"
 
-scenario "a labelled pull request whose fix round was cut short is told the cause, and that it needs a person"
+scenario "a labelled pull request whose fix round was interrupted is told the cause, and that it needs a person"
 fix_ended api-error
 echo '[{"name":"waits-for-main"}]' > "$T/pr-labels.json"
 run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before"
@@ -750,7 +750,7 @@ pr view 7 --json body|The ticket pull request #7 closes could not be read, so it
 issue edit 12|Could not add needs-human to issue #12, which pull request #7 closes.
 CALLS
 
-scenario "a fix round cut short with nothing changed says the cause, reports no work, and fails the job"
+scenario "a fix round interrupted with nothing changed says the cause, reports no work, and fails the job"
 fix_ended api-error
 run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before"
 expect_status 1
@@ -777,14 +777,14 @@ expect_status 1
 expect_first_line "gh pr comment 7 --body" "Decide whether this pull request is worth more than the budget \`.tinyfactory/budget.txt\` sets for its ticket's type, and if it is, raise that budget. Submit a \"Request changes\" review saying what is left to do: the engineer carries on from the branch in a fix round that is not one of the three."
 expect_call "gh pr edit 7 --add-label needs-human"
 
-scenario "a fix round cut short with uncommitted work has it pushed, and says it is unverified"
+scenario "a fix round interrupted with uncommitted work has it pushed, and says it is unverified"
 fix_ended api-error
 echo "more" >> export.ts
 run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before"
 expect_status 1
-[ "$(on_github log -1 --format=%s "$branch")" = "chore: keep the unfinished work on pull request #7" ] || fail "expected the work on GitHub"
+[ "$(on_github log -1 --format=%s "$branch")" = "chore: save unfinished work on pull request #7" ] || fail "expected the work on GitHub"
 expect_first_line "gh pr comment 7 --body" "Submit a \"Request changes\" review saying what is left to do: the engineer carries on from the branch in a fix round that is not one of the three."
-expect_posted "The fix round ended without handing over a fix: the model's API was overloaded (error 529). What the engineer had is on the branch \`$branch\`, unfinished and unverified; no checks ran on it."
+expect_posted "The fix round ended without pushing a fix: the model's API was overloaded (error 529). What the engineer had is on the branch \`$branch\`, unfinished and unverified; no checks ran on it."
 
 scenario "a fix round the usage limit ended with work kept asks for the review after the reset time: its head has no failed check to begin from"
 fix_ended usage-limit
@@ -843,7 +843,7 @@ run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before"
 expect_status 1
 expect_output "Could not add needs-human to pull request #7"
 
-scenario "a kind it does not know is refused"
+scenario "a kind it does not know is rejected"
 ended completed
 run "$scripts/flag-unfinished.sh" retro 7 "$T/session.json"
 expect_status 2

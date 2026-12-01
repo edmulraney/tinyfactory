@@ -79,7 +79,7 @@ expect_output "returned 0"
 
 scenario "tries again from a fresh clone when a push loses a race"
 sessions_remote sessions
-refuses_pushes 2
+rejects_pushes 2
 pushing
 expect_status 0
 expect_output "returned 0"
@@ -87,13 +87,13 @@ expect_output "returned 0"
 [ "$(count sleep)" = 2 ] || fail "expected two waits, got $(count sleep)"
 [ "$(wc -l < "$T/staged" | tr -d ' ')" = 3 ] || fail "expected the files staged in three clones"
 [ "$(on_github show sessions:notes/note.txt)" = note ] || fail "expected the file on the branch after the third try"
-[ "$(on_github rev-list --count sessions)" = 2 ] || fail "expected one commit added, and none from the refused tries"
+[ "$(on_github rev-list --count sessions)" = 2 ] || fail "expected one commit added, and none from the rejected tries"
 expect_nothing_left
 
 scenario "returns non-zero after six failed pushes, having said nothing and left nothing"
 sessions_remote sessions
 tip=$(on_github rev-parse sessions)
-refuses_pushes
+rejects_pushes
 pushing
 expect_status 0
 expect_output "returned 1"
@@ -124,7 +124,7 @@ scenario "pushes to this repo only: another repo's address leads nowhere"
 sessions_remote sessions
 tip=$(on_github rev-parse sessions)
 export GITHUB_REPOSITORY=owner/other
-# The real git would go to the network for an address the test did not map; it is refused instead.
+# The real git would go to the network for an address the test did not map; it is rejected instead.
 printf '[url "file://%s/nowhere.git"]\n  insteadOf = https://\n' "$T" >> "$T/gitconfig"
 pushing
 expect_output "returned 1"
@@ -132,6 +132,6 @@ expect_output "returned 1"
 
 scenario "never shows the token, even when every push fails"
 sessions_remote sessions
-refuses_pushes
+rejects_pushes
 pushing
 expect_no_output "secret"

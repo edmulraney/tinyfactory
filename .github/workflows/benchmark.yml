@@ -50,7 +50,7 @@ jobs:
           folder=.tinyfactory/benchmark
           [ "$SET" != seeded ] || folder="$folder/seeded"
           count=$(find "$folder" -maxdepth 1 -name '*.json' 2>/dev/null | wc -l)
-          # benchmark.sh refuses a number that is not one.
+          # benchmark.sh rejects a number that is not one.
           [[ ! "$CASES" =~ ^[1-9][0-9]*$ ]] || [ "$CASES" -ge "$count" ] || count="$CASES"
           echo "minutes=$(( count * 7 + 10 ))" >> "$GITHUB_OUTPUT"
       - name: Install Claude Code
@@ -72,7 +72,7 @@ jobs:
           .tinyfactory/scripts/benchmark.sh "$MODEL" "$EFFORT" "$VARIANT" "$REVIEWER" "$SET" "${CASES:-all}" "$RUNNER_TEMP/line" | tee -a "$GITHUB_STEP_SUMMARY"
       # A file, not a job output: the line holds the findings' text, and the record step could not start with an
       # environment variable over Linux's 131072 bytes.
-      - name: Keep the run's line for the record job
+      - name: Save the run's line for the record job
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           # A run's attempts share its artifacts, so the name holds the attempt.
@@ -90,7 +90,7 @@ jobs:
       - name: Fetch the run's line
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          # The attempt `benchmark` last ran in, which is an earlier one when this job alone is run again.
+          # The attempt `benchmark` last ran in, which is an earlier one when this job alone is rerun.
           name: benchmark-line-${{ needs.benchmark.outputs.attempt }}
           path: ${{ runner.temp }}/benchmark
       - name: Add the run's line to benchmark.jsonl on the sessions branch

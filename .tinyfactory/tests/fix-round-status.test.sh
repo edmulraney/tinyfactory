@@ -52,7 +52,7 @@ expect_status 1
 expect_output "Could not set the status \"fix round 2 of 3: Fred is working\" on 5555555, so the pull request's checks do not show it."
 expect_no_output "set the status on"
 
-scenario "refuses a call that names no engineer for a round that begins, or no state at all"
+scenario "rejects a call that names no engineer for a round that begins, or no state at all"
 github
 status "fix round 2 of 3" working
 expect_failure

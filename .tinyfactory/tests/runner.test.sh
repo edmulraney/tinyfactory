@@ -6,12 +6,12 @@
 # With $T/signal-again, the script is sent a second signal while it stops. Calls that fail: every call once $T/offline
 # is there, the reads of whether it is private that $T/unread lists by their order, the first request for a token with
 # $T/no-token-once, every write of the heartbeat with $T/no-heartbeat, and the removal of each runner whose id
-# $T/refused lists. With $T/runners-once-docker-ends, Docker ends once the heartbeat is first written, and GitHub then
+# $T/rejected lists. With $T/runners-once-docker-ends, Docker ends once the heartbeat is first written, and GitHub then
 # lists the runners that file holds.
 github() {
   echo true > "$T/private"
   echo '[]' > "$T/runners"
-  : > "$T/unread"; : > "$T/refused"
+  : > "$T/unread"; : > "$T/rejected"
   stub gh '
     [ ! -e "$T/offline" ] || { echo "error connecting to api.github.com" >&2; exit 1; }
     case "$*" in
@@ -31,7 +31,7 @@ github() {
       "variable delete AGENT_RUNNER --repo owner/myapp") [ ! -e "$T/signal-again" ] || kill -TERM "$PPID" ;;
       "api repos/owner/myapp/actions/runners --paginate --jq "*) json "{\"runners\":$(cat "$T/runners")}" "$@" ;;
       "api --method DELETE repos/owner/myapp/actions/runners/"*)
-        ! grep -qxF "${4##*/}" "$T/refused" || { echo "gh: HTTP 422" >&2; exit 1; } ;;
+        ! grep -qxF "${4##*/}" "$T/rejected" || { echo "gh: HTTP 422" >&2; exit 1; } ;;
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;
     esac'
 }
@@ -75,7 +75,7 @@ machine() {
     kill -TERM "$PPID"'
 }
 
-scenario "a public repository is refused: no runner is registered, no container starts and the variable is not set"
+scenario "a public repository is rejected: no runner is registered, no container starts and the variable is not set"
 github; machine 2
 echo false > "$T/private"
 run "$scripts/runner.sh"
@@ -85,7 +85,7 @@ expect_no_call "docker"
 expect_no_call "registration-token"
 expect_no_call "gh variable"
 
-scenario "whether the repository is private cannot be read: it is refused as a public one is"
+scenario "whether the repository is private cannot be read: it is rejected as a public one is"
 github; machine 2
 stub gh 'case "$*" in "repo view "*) echo owner/myapp ;; *) echo "gh: HTTP 502" >&2; exit 1 ;; esac'
 run "$scripts/runner.sh"
@@ -106,7 +106,7 @@ expect_no_call "docker run"
 expect_no_call "registration-token"
 expect_no_call "gh variable"
 
-scenario "a count that is not a whole number above zero is refused before GitHub is asked anything"
+scenario "a count that is not a whole number above zero is rejected before GitHub is asked anything"
 github; machine 2
 for count in 0 two 1.5 -1; do
   run "$scripts/runner.sh" "$count"
@@ -175,7 +175,7 @@ expect_no_output "heartbeat could not be written"
 expect_call "gh variable delete AGENT_RUNNER_SEEN --repo owner/myapp"
 expect_call "gh variable delete AGENT_RUNNER --repo owner/myapp"
 
-scenario "a heartbeat GitHub refuses to take neither stops the runners nor the next heartbeat"
+scenario "a heartbeat GitHub fails to take neither stops the runners nor the next heartbeat"
 github; machine 1 2
 echo "[$(a_runner 11 mac-1 online)]" > "$T/runners"
 touch "$T/no-heartbeat"
@@ -243,10 +243,10 @@ expect_status 0
 expect_call "docker kill container-mac-1"
 expect_output "AGENT_RUNNER could not be deleted: agent jobs go to GitHub's runner once this machine's last heartbeat is 3 minutes old."
 
-scenario "a runner GitHub refuses to remove does not keep the next from being removed"
+scenario "a runner GitHub fails to remove does not keep the next from being removed"
 github; machine 2
 echo "[$(a_runner 11 mac-1 offline),$(a_runner 12 mac-2 offline)]" > "$T/runners"
-echo 11 > "$T/refused"
+echo 11 > "$T/rejected"
 run "$scripts/runner.sh"
 expect_status 0
 expect_output "gh: HTTP 422"
@@ -271,7 +271,7 @@ context() {
       vars: {AGENT_RUNNER: "mac-mini"}}'
 }
 
-scenario "an agent job goes to the owner's runner only as a step on GitHub's runner chose it or was refused, and only in a private repository"
+scenario "an agent job goes to the owner's runner only as a step on GitHub's runner chose it or was rejected, and only in a private repository"
 private='github.event.repository.private && vars.AGENT_RUNNER'
 # shellcheck disable=SC2016
 label='AGENT_RUNNER: ${{ vars.AGENT_RUNNER }}'
@@ -325,7 +325,7 @@ $run_agent"
 success,mac-mini,true,mac-mini,choose-runner chose the owner's runner
 success,,true,ubuntu-latest,choose-runner found the heartbeat stale
 skipped,,false,ubuntu-latest,choose-runner was skipped in a public repository
-failure,,true,mac-mini,GitHub refused choose-runner in a private repository
+failure,,true,mac-mini,GitHub rejected choose-runner in a private repository
 failure,,false,ubuntu-latest,choose-runner failed in a public repository
 EOF
   fi

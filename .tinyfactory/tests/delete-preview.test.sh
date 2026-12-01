@@ -11,7 +11,7 @@ scheduled="Delete the preview database branches of pull requests that are closed
 api=https://console.neon.tech/api/v2/projects/proj/branches
 deleted() { echo "curl -fsS -X DELETE -H Authorization: Bearer key $api/$1"; }
 
-# A call holding the text in $T/broken fails, in either stand-in.
+# A call holding the text in $T/broken fails, in either stub.
 broken() { printf '%s' "$1" > "$T/broken"; }
 fails='[ ! -s "$T/broken" ] || [[ "$*" != *"$(cat "$T/broken")"* ]] || exit 1'
 # neon: production, this pull request's preview, a closed pull request's, and another open one's, made in that order but
@@ -200,7 +200,7 @@ scenario "ci.yml deletes the branch once e2e passed, whether its tests ran or we
 deleting=$(job ci.yml delete-preview)
 [ "$(sed -n 's/^    needs: //p' <<<"$deleting")" = e2e ] || fail "expected delete-preview to need e2e"
 condition=$(sed -n 's/^    if: //p' <<<"$deleting")
-# With a status function it would run after a failed, refused or skipped e2e, whose fix round needs the database.
+# With a status function it would run after a failed, rejected or skipped e2e, whose fix round needs the database.
 ! grep -qE 'always\(|cancelled\(|failure\(' <<<"$condition" \
   || fail "expected delete-preview to run only after a passed e2e, got: $condition"
 # e2e's `run` output is `false` when it skipped the tests.

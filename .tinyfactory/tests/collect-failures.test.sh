@@ -28,7 +28,7 @@ expect_not_in_file "line 50"
 expect_not_in_file "2026-11-16T"
 expect_not_in_file "##[group]"
 
-scenario "reads a log that holds terminal escape sequences, which gh refuses unless asked, and strips them"
+scenario "reads a log that holds terminal escape sequences, which gh rejects unless asked, and strips them"
 checks_failed
 printf '2026-11-17T14:36:21.3610161Z \033[36;1mpnpm lint\033[0m\n2026-11-17T14:36:22.0000000Z \033[31msrc/page.tsx: unused variable\033[0m\n' > "$T/log-30"
 collect 7
@@ -194,7 +194,7 @@ api repos/{owner}/{repo}/actions/workflows/ci.yml/runs|Could not list the ci run
 api repos/owner/myapp/actions/runs/900/jobs|Could not list the jobs of workflow run 900, so which of them failed is not known.
 CALLS
 
-scenario "without a pull request number, is refused with its usage, and asks GitHub nothing"
+scenario "without a pull request number, is rejected with its usage, and asks GitHub nothing"
 checks_failed
 run env GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp GITHUB_RUN_ID=900 "$scripts/collect-failures.sh" "$T/failed.txt"
 expect_status 1

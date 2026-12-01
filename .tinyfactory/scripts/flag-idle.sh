@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Flags for a person each ticket in flight that no run is working on and nothing has touched for an hour.
+# Flags for a person each ticket in progress that no run is working on and nothing has touched for an hour.
 # Usage: flag-idle.sh   (by flag-idle.yml, on its schedule)
-#        First it restarts what the Claude usage limit held, once the limit has reset, and then flags nothing.
+#        First it restarts what the Claude usage limit queued, once the limit has reset, and then flags nothing.
 #        An idle pull request in conflict is given a fix round, once for a commit, before its ticket is flagged.
 #        Needs GH_TOKEN (actions and contents: write; pull-requests: read; issues: write) and GITHUB_REPOSITORY.
 set -euo pipefail
@@ -9,11 +9,11 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1, so nothing was flagged." >&2; exit 1; }
 
-# While the usage limit holds every agent, nothing works on a ticket, and what this run restarts has no run yet.
-limit=$("$script_dir/usage-limit.sh" resume) || die "What the Claude usage limit held could not all be started again"
+# While the usage limit is reached, nothing works on a ticket, and what this run restarts has no run yet.
+limit=$("$script_dir/usage-limit.sh" resume) || die "What the Claude usage limit queued could not all be started again"
 if [ -n "$limit" ]; then
   echo "$limit"
-  echo "Nothing was flagged: what the usage limit held is not idle."
+  echo "Nothing was flagged: what the usage limit queued is not idle."
   exit 0
 fi
 
@@ -21,9 +21,9 @@ fi
 idle_minutes=60
 
 # Each answer is read on a line of its own (decisions H7).
-in_flight=$("$script_dir/in-flight.sh") || die "The tickets in flight could not be listed"
-if [ -z "$in_flight" ]; then
-  echo "Nothing is in flight: nothing to flag."
+in_progress=$("$script_dir/in-progress.sh") || die "The tickets in progress could not be listed"
+if [ -z "$in_progress" ]; then
+  echo "Nothing is in progress: nothing to flag."
   exit 0
 fi
 
@@ -47,9 +47,9 @@ while IFS= read -r line; do
     echo "left: $what"
     continue
   fi
-  # A ticket that waits with ready for a place is started by start-waiting.sh.
+  # A ticket that waits with ready for a slot is started by start-waiting.sh.
   if [[ "$what" == "#$ticket (waiting with ready; "* ]]; then
-    echo "left: #$ticket waits with ready for a place"
+    echo "left: #$ticket waits with ready for a slot"
     continue
   fi
   about=${what#*(}
@@ -106,17 +106,17 @@ while IFS= read -r line; do
       next="Pull request #$pr conflicts with \`main\`, and the fix round the factory started for this commit left it so."
     fi
   elif [ -n "$ready" ]; then
-    todo="Open the checks of pull request #$ready and run again the job they show stopped: the pull request merges once its checks and reviews pass."
+    todo="Open the checks of pull request #$ready and rerun the job they show stopped: the pull request merges once its checks and reviews pass."
     next="Pull request #$ready is ready for review, and no check, review, fix round or merge is going for it."
   else
-    todo="Add the \`ready\` label again: a build starts when a place is free."
+    todo="Add the \`ready\` label again: a build starts when a slot is free."
     next="No build of it is going."
   fi
   to_flag+="$ticket $minutes $touched $about"$'\t'"$next"$'\t'"$todo"$'\t'"$start"$'\n'
-done <<<"$in_flight"
+done <<<"$in_progress"
 
 if [ -z "$to_flag" ]; then
-  echo "Every ticket in flight has a run going or queued, waits for a person, or was touched in the last $idle_minutes minutes: nothing to flag."
+  echo "Every ticket in progress has a run going or queued, waits for a person, or was touched in the last $idle_minutes minutes: nothing to flag."
   exit 0
 fi
 
@@ -129,7 +129,7 @@ while IFS=$'\t' read -r found next todo start; do
   read -r ticket minutes touched about <<<"$found"
   if [ "$start" != - ]; then
     pr=${start% *}
-    # The record first, so that a start GitHub refuses is not retried at the next run, and on the ticket,
+    # The record first, so that a start GitHub rejects is not retried at the next run, and on the ticket,
     # where this token may write.
     if ! gh api "repos/{owner}/{repo}/issues/$ticket/comments" -f body="<!-- factory:conflict-started ${start#* } -->Nothing to do: the factory is starting a fix round of pull request #$pr, which fits its branch to \`main\`.
 
@@ -154,16 +154,16 @@ Pull request #$pr conflicts with \`main\`, and nothing had happened on this tick
   # The first line says what a person must do.
   if gh issue comment "$ticket" --body "$todo
 
-Nothing is working on this ticket. It is in flight ($about), no run is going or queued for it, and nothing has happened on it since $touched, $minutes minutes ago. $next$run_link" >/dev/null; then
+Nothing is working on this ticket. It is in progress ($about), no run is going or queued for it, and nothing has happened on it since $touched, $minutes minutes ago. $next$run_link" >/dev/null; then
     echo "flagged: #$ticket ($about), last touched $minutes minutes ago"
   else
     echo "Ticket #$ticket was flagged needs-human, with nothing working on it, but it could not be told why." >&2
     status=1
   fi
 done <<<"$to_flag"
-# A ticket flagged with no pull request gave its place back, and it goes to a ticket that waits.
+# A ticket flagged with no pull request released its slot, and it goes to a ticket that waits.
 if [ -n "$flagged" ] && ! "$script_dir/start-waiting.sh"; then
-  echo "Tickets were flagged, and the tickets that wait with ready were not all started; each is started when a place next frees." >&2
+  echo "Tickets were flagged, and the tickets that wait with ready were not all started; each is started when a slot next frees." >&2
   status=1
 fi
 exit "$status"

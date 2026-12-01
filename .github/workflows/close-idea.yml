@@ -1,8 +1,8 @@
-# Closes an idea when a person closes its last open slice; ship.sh does the same for a ticket it closes.
+# Closes an idea when a person closes its last open slice; merge-group.sh does the same for a ticket it closes.
 name: close-idea
 
 on:
-  # A ticket ship.sh closes starts no workflow, so ship.sh runs the script itself.
+  # A ticket merge-group.sh closes starts no workflow, so merge-group.sh runs the script itself.
   issues:
     types: [closed]
 

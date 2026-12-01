@@ -42,7 +42,7 @@ run "$scripts/unfinished-work.sh" 12
 expect_status 0
 [ "$out" = feat/12-export-forecast-csv ] || fail "expected exactly: feat/12-export-forecast-csv"
 
-scenario "prints nothing when the branch's pull request is ready for review: that work was handed over"
+scenario "prints nothing when the branch's pull request is ready for review: that work was marked ready"
 github_holds main feat/12-export-forecast-csv
 echo '[{"state":"OPEN","isDraft":false}]' > "$T/pulls"
 run "$scripts/unfinished-work.sh" 12

@@ -9,10 +9,10 @@ set -euo pipefail
 
 # shellcheck disable=SC2016
 exec awk '
-  function hold(kind, what,    key) {
+  function flag(kind, what,    key) {
     key = kind ": " what
     if (!(key in seen)) { seen[key] = 1; print key }
-    held = 1
+    found = 1
   }
   function unread(why) { print "owner-decides.sh: line " NR " of the diff " why > "/dev/stderr"; bad = 1; exit }
   function workflow(path) { return path ~ "^(\\.tinyfactory|\\.github)/workflows/" }
@@ -23,43 +23,43 @@ exec awk '
     # a workflow it changes there with every secret of the repository.
     if (path ~ "^\\.tinyfactory/scripts/(owner-decides|protected-paths|merge-gate|needs-ryan|approve-merge|only-merged-main)\\.sh$" ||
         path ~ "^\\.tinyfactory/workflows/(install-workflows|approve-merge)\\.yml$" || path ~ "^\\.github/workflows/")
-      hold("this rule", path)
+      flag("this rule", path)
     # The scripts that make or store a credential, that a merge runs with one (apply-setup.sh), or that grant a session a write.
     if (path ~ "^\\.claude/skills/bootstrap/scripts/([a-z-]+-(token|key)|workflow-app|preview-access|vercel|board)\\.sh$" ||
         path == ".tinyfactory/scripts/apply-setup.sh" || path ~ "^\\.claude/settings[^/]*\\.json$" ||
         path == ".tinyfactory/scripts/allow-skill-write.sh")
-      hold("secrets or permissions", path)
+      flag("secrets or permissions", path)
     # These wait for the owner whoever changes them, on any type of ticket (decisions M272e).
     # TASTE.md imports the write skill (decisions H330a).
     if (path ~ "^(TASTE|DESIGN)\\.md$" || path == ".claude/skills/write/SKILL.md" ||
         path ~ "(^|/)(eslint\\.config\\.[a-z]+|tsconfig[^/]*\\.json|vitest\\.config\\.[a-z]+|playwright\\.config\\.[a-z]+|globals\\.css|components\\.json|e2e/test\\.ts)$")
-      hold("the product\047s bar", path)
+      flag("the product\047s bar", path)
     # What a pull request may cost.
-    if (path == ".tinyfactory/budget.txt") hold("spend or limits", path)
-    if (path == "CLAUDE.md") hold("the agents\047 instructions", path)
+    if (path == ".tinyfactory/budget.txt") flag("spend or limits", path)
+    if (path == "CLAUDE.md") flag("the agents\047 instructions", path)
     # What a repository tells strangers about whom the factory acts for (decisions M563y).
-    if (path == "SECURITY.md") hold("secrets or permissions", path)
+    if (path == "SECURITY.md") flag("secrets or permissions", path)
   }
-  function changed(text,    low, said) {
+  function changed(text,    low, entry) {
     low = tolower(text)
     gsub(/^[ \t]+|[ \t]+$/, "", text)
-    said = file ": " text
+    entry = file ": " text
     if (workflow(file)) {
       # The machine that runs a job is billed, or is one the owner keeps (decisions M426).
-      if (low ~ /model|effort|max-turns|timeout|runs-on/) hold("spend or limits", said)
+      if (low ~ /model|effort|max-turns|timeout|runs-on/) flag("spend or limits", entry)
       # A permission is also a line of its own under `permissions:`, which a hunk may not show.
       if (low ~ /permission|secrets|private-key|client-id|allowed|tools|bots|mcp|settings/ ||
           low ~ /^[ \t]*[a-z-]+:[ \t]*(read|write|none)[ \t]*(#.*)?$/)
-        hold("secrets or permissions", said)
+        flag("secrets or permissions", entry)
       # Whose rules a job runs (`ref:`), who the owner is, the scripts that decide, and the jobs and the author
       # a job waits for: the `merge` job waits for the reviews there.
       if (low ~ /(^|[^a-z_])ref:|owner|merge-gate|approve-merge|install-workflows/ ||
           low ~ /^[ \t]*needs:|needs\.[a-z0-9_-]+\.result|user\.login/)
-        hold("this rule", said)
+        flag("this rule", entry)
     }
-    if (file == ".tinyfactory/scripts/in-flight.sh" && low ~ /limit/) hold("spend or limits", said)
+    if (file == ".tinyfactory/scripts/in-progress.sh" && low ~ /limit/) flag("spend or limits", entry)
     # fix.yml hands its agent the tools this script prints.
-    if (file == ".tinyfactory/scripts/begin-fix-round.sh" && low ~ /tools/) hold("secrets or permissions", said)
+    if (file == ".tinyfactory/scripts/begin-fix-round.sh" && low ~ /tools/) flag("secrets or permissions", entry)
   }
 
   # Lines are counted through each hunk, so a changed line that looks like a header is never read as one.
@@ -84,14 +84,14 @@ exec awk '
     path = $0; sub(/^(rename|copy) (from|to) /, "", path)
     whole(path)
     # A workflow under a new name runs with every permission and secret of the old one.
-    if (workflow(path)) hold("secrets or permissions", path)
+    if (workflow(path)) flag("secrets or permissions", path)
     if ($2 == "to") file = path
     next
   }
   # Git prints no line of a file it takes for binary (a NUL byte, or `-diff` in .gitattributes), so one whose
   # lines a rule reads would pass unread.
   /^Binary files .* differ$/ {
-    if (workflow(file) || file ~ "^\\.tinyfactory/scripts/(in-flight|begin-fix-round)\\.sh$")
+    if (workflow(file) || file ~ "^\\.tinyfactory/scripts/(in-progress|begin-fix-round)\\.sh$")
       unread("stands for the changed lines of " file ", which git shows as binary")
     next
   }
@@ -110,6 +110,6 @@ exec awk '
   END {
     if (bad) exit 2
     if (old > 0 || new > 0) { print "owner-decides.sh: the diff ends inside a hunk" > "/dev/stderr"; exit 2 }
-    exit held ? 1 : 0
+    exit found ? 1 : 0
   }
 '

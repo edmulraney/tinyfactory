@@ -19,7 +19,7 @@ pass_ruleset() {
   if ! rulesets=$(gh api "repos/$repo/rulesets" 2>&1); then
     # GitHub answers 403 where the plan has no rulesets, so main has none (free-tier entry 7).
     grep -q 'HTTP 403' <<<"$rulesets" && return 0
-    echo "cannot read the rulesets of $repo, so the app may be refused on main; re-run: $rulesets"; exit 1
+    echo "cannot read the rulesets of $repo, so the app may be rejected on main; re-run: $rulesets"; exit 1
   fi
   id=$(jq -r '[.[] | select(.name == "main is merge-only")][0].id // empty' <<<"$rulesets")
   [ -n "$id" ] || return 0
@@ -30,8 +30,8 @@ pass_ruleset() {
   fi
   jq --argjson app "$app" '{bypass_actors: ((.bypass_actors // []) + [{actor_id: $app, actor_type: "Integration", bypass_mode: "always"}])}' <<<"$ruleset" \
     | gh api -X PUT "repos/$repo/rulesets/$id" --input - >/dev/null \
-    || { echo "cannot put the app '$1' on the bypass list of the ruleset on main of $repo, so its push would be refused; re-run"; exit 1; }
-  echo "the ruleset on main lets '$1' push: the installer's commit is not refused"
+    || { echo "cannot put the app '$1' on the bypass list of the ruleset on main of $repo, so its push would be rejected; re-run"; exit 1; }
+  echo "the ruleset on main lets '$1' push: the installer's commit is not rejected"
 }
 
 # Read on their own lines so that a login that cannot read them stops here, before an app is made.
@@ -115,7 +115,7 @@ slug=$(jq -r '.slug // empty' <<<"$created")
 client_id=$(jq -r '.client_id // empty' <<<"$created")
 pem=$(jq -r '.pem // empty' <<<"$created")
 unset created
-[ -n "$slug" ] && [ -n "$client_id" ] && [ -n "$pem" ] || { echo "GitHub's answer had no name, client id or key for the app"; exit 1; }
+[ -n "$slug" ] && [ -n "$client_id" ] && [ -n "$pem" ] || { echo "GitHub's response had no name, client id or key for the app"; exit 1; }
 
 # An app authenticates with a JWT, valid for ten minutes and signed by its key, which can find where the app is
 # installed and get an installation's token. Signing it here also proves the key works.
@@ -146,11 +146,11 @@ installation=''
 warned=''
 deadline=$(( $(date +%s) + 600 ))
 while [ "$(date +%s)" -lt "$deadline" ]; do
-  answer=$(as_app "$api/repos/$repo/installation") || answer='{}'
-  id=$(jq -r '.id // empty' <<<"$answer")
+  response=$(as_app "$api/repos/$repo/installation") || response='{}'
+  id=$(jq -r '.id // empty' <<<"$response")
   if [ -n "$id" ]; then
     reach=''
-    if [ "$(jq -r .repository_selection <<<"$answer")" = selected ]; then
+    if [ "$(jq -r .repository_selection <<<"$response")" = selected ]; then
       token=$(as_app -f -X POST "$api/app/installations/$id/access_tokens" | jq -r '.token // empty') || token=''
       [ -n "$token" ] || { echo "the new app could not get a token for $repo"; exit 1; }
       # Names are compared in lower case: GitHub ignores case in a repo's name, and the name
@@ -174,8 +174,8 @@ STEPS
   perl -e 'select(undef, undef, undef, 5)'
 done
 [ -n "$installation" ] || { echo "the app was not installed on $repo alone within 10 minutes"; exit 1; }
-[ "$(jq -r '[.permissions.contents, .permissions.workflows] | join(",")' <<<"$answer")" = "write,write" ] \
-  || { echo "the app was installed without permission to write contents and workflows: $(jq -c .permissions <<<"$answer")"; exit 1; }
+[ "$(jq -r '[.permissions.contents, .permissions.workflows] | join(",")' <<<"$response")" = "write,write" ] \
+  || { echo "the app was installed without permission to write contents and workflows: $(jq -c .permissions <<<"$response")"; exit 1; }
 
 gh variable set WORKFLOW_APP_CLIENT_ID -R "$repo" --body "$client_id"
 gh variable set WORKFLOW_APP_SLUG -R "$repo" --body "$slug"

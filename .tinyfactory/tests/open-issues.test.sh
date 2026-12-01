@@ -106,7 +106,7 @@ for failing in "issues?state=open" "--jq .full_name" "search/issues"; do
   expect_output "Could not"
 done
 
-scenario "a label that would change the address, or a search with no words, is refused before GitHub is asked"
+scenario "a label that would change the address, or a search with no words, is rejected before GitHub is asked"
 github
 run "$scripts/open-issues.sh" 'factory&state=closed'
 expect_status 1

@@ -207,11 +207,11 @@ expect_result 8 conflict
 [[ "$(jq -r '.pulls[1].detail' "$T/result.json")" == *".tinyfactory/list.md"* ]] || fail "expected the detail to name the list"
 [ "$(git show "$(tree):.tinyfactory/list.md" | tail -n 1)" = "The end, as seven has it." ] || fail "expected the tested tree to end with the line as #7 has it"
 
-scenario "fails, and writes no result, when settle-conflict.sh cannot say whether a pull request conflicts"
+scenario "fails, and writes no result, when union-merge.sh cannot say whether a pull request conflicts"
 github_repo
 pull 7 apps/web/seven.txt
 cp -R "$scripts" "$T/scripts"
-printf '#!/usr/bin/env bash\necho "git could not merge them" >&2\nexit 2\n' > "$T/scripts/settle-conflict.sh"
+printf '#!/usr/bin/env bash\necho "git could not merge them" >&2\nexit 2\n' > "$T/scripts/union-merge.sh"
 run "$T/scripts/test-group.sh" "$T/result.json" "7:$(head_of 7)"
 expect_failure
 expect_output "Pull request #7 could not be merged into the checkout, so the group was not tested."

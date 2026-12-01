@@ -1,7 +1,7 @@
 ### 14. A fix round is a workflow of its own, started by a job of one minute
 
 - **Set:** the `fix` job left `ci.yml` for a workflow of its own, `fix.yml`. A `ci` run in which something failed starts it from a job, `start-fix`, that only runs `start-fix-round.sh` (ticket #89).
-- **Protects:** Claude usage and the owner's time, at the price of Actions minutes. As a job of `ci.yml`, a fix round in a run that was re-run, or was in flight when `ci.yml` changed on `main`, got no token for its engineer: on 16 November 2026 pull requests #86 and #87 each had rounds that ran five seconds, fixed nothing and were counted, and three conflicts were resolved by hand in an hour.
+- **Protects:** Claude usage and the owner's time, at the price of Actions minutes. As a job of `ci.yml`, a fix round in a run that was re-run, or was in progress when `ci.yml` changed on `main`, got no token for its engineer: on 16 November 2026 pull requests #86 and #87 each had rounds that ran five seconds, fixed nothing and were counted, and three conflicts were resolved by hand in an hour.
 - **Numbers:**
   - A fix round after a failed check or review: 1 minute more than before, the `start-fix` job, which checks out `main` and makes two calls to GitHub. A round goes from about 6 billed minutes to about 7. Not measured yet: no round has run this way.
   - A fix round for a pull request a merge left in conflict: 1 minute less than before ([entry 10](entry-10.md)).

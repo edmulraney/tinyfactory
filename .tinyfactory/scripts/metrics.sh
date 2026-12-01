@@ -78,7 +78,7 @@ page='
      what: "The mean time from the first `ready` label on a ticket to the `deployed` label its merge led to. A ticket that deployed nothing is left out.",
      rows: ($merged[0] | each(map(.lead[]) | select(length > 0) | {value: (mean(.) / 3600 | tenth), over: (length | plural("deployed ticket"))}))},
     {title: "Merges followed by a bug ticket or a revert", unit: "Percent of merges",
-     what: "The share of the merges of the week that a later ticket labelled `bug` names, by the number of the pull request or of its ticket, or that a later pull request took back.",
+     what: "The share of the merges of the week that a later ticket labelled `bug` names, by the number of the pull request or of its ticket, or that a later pull request reverted.",
      rows: ($merged[0] | each((map(select(.failed)) | length) as $failed
        | {value: ($failed * 100 / length | round), over: "\($failed) of \(length | plural("merge"))"}))},
     {title: "Rework", unit: "Percent of added lines",

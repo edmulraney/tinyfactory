@@ -89,7 +89,7 @@ for sha in "" 0123456789012345678901234567890123456789; do
   expect_no_output "this run uses the workflow from before the install"
 done
 
-scenario "when the base cannot be read it prints no sentence, says why, and does not fail: its caller asks for a person"
+scenario "when the base cannot be read it prints no sentence, says why, and does not fail: its caller flags for a person"
 a_run; on_main ci.yml "name: ci, changed"
 git clone --quiet "$T/origin" "$T/work"
 git config remote.origin.fetch "+refs/heads/gone:refs/remotes/origin/gone"

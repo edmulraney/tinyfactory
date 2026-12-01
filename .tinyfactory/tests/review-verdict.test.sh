@@ -57,12 +57,12 @@ OUTPUT="" verdict_only "$T/session.json"
 expect_verdict ""
 
 scenario "a session out of turns has no saved verdict"
-# Not marked as an error, and holding a verdict, so that the subtype alone is what refuses it.
+# Not marked as an error, and holding a verdict, so that the subtype alone is what rejects it.
 session "{\"type\":\"result\",\"subtype\":\"error_max_turns\",\"is_error\":false,\"terminal_reason\":\"max_turns\",\"num_turns\":40,\"structured_output\":$pass}"
 OUTPUT="" run "$scripts/review-verdict.sh" "$T/session.json"
 expect_verdict ""
 
-scenario "a session the model's API cut short has no saved verdict, whatever its result holds"
+scenario "a session the model's API interrupted has no saved verdict, whatever its result holds"
 session "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":true,\"terminal_reason\":\"api_error\",\"api_error_status\":529,\"structured_output\":$pass}"
 OUTPUT="" run "$scripts/review-verdict.sh" "$T/session.json"
 expect_verdict ""

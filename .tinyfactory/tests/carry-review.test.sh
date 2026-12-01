@@ -103,7 +103,7 @@ expect_carried
 [[ "$(last_comment)" != *"review of $between"* ]] || fail "expected it not to name the merge in between"
 [ "$(last_comment | grep -c "^<!-- factory:reviewed $passed -->$")" = 1 ] || fail "expected it to keep the line naming the reviewed commit"
 
-scenario "the job run again for the commit that passed carries too"
+scenario "the job rerun for the commit that passed carries too"
 a_pull_request
 verdict "$ryan" "$passed" "$pass"
 carry

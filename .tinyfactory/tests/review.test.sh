@@ -3,7 +3,7 @@
 . "$(dirname "$0")/helpers.sh"
 
 # reviews: pull request #7, whose commit $head changes main's instructions, settings and a script, adds a server and a
-# hook, and is not what is checked out: main is. A stand-in for claude prints $T/<reviewer>.<n> for that reviewer's nth
+# hook, and is not what is checked out: main is. A stub for claude prints $T/<reviewer>.<n> for that reviewer's nth
 # session, and $T/review.<n> for the nth of one session for both. $T/fail lists the gh calls, by their first words, that fail; $T/posted keeps what was posted. What a
 # reviewer reads from GitHub is there already, as `review.sh context` leaves it.
 reviews() {
@@ -109,8 +109,8 @@ review() {
 expect_posted() {
   [[ "$(cat "$T/posted")" == *"$1"* ]] || fail "expected a comment to hold: $1"$'\n'"posted: $(cat "$T/posted")"
 }
-expect_cut_short() { grep -qx 'cut-short=true' "$T/outputs" || fail "expected the job to be marked cut short, so that no fix round starts"; }
-expect_not_cut_short() { ! grep -q cut-short "$T/outputs" || fail "expected the job not to be marked cut short: that would keep the fix round from starting"; }
+expect_incomplete() { grep -qx 'incomplete=true' "$T/outputs" || fail "expected the job to be marked incomplete, so that no fix round starts"; }
+expect_complete() { ! grep -q incomplete "$T/outputs" || fail "expected the job not to be marked incomplete: that would keep the fix round from starting"; }
 expect_saved() {
   [ "$(grep -c "^$1: saved $1 session as pr-7/" <<<"$out")" = "$2" ] || fail "expected $2 of $1's transcripts saved, got: $out"
 }
@@ -143,7 +143,7 @@ expect_posted "**Ryan (correctness): PASS**"
 expect_saved review 1
 expect_saved adam 0
 expect_saved ryan 0
-expect_not_cut_short
+expect_complete
 [ "$(jq -r '"\(type) \(length) \(.[0].subtype) \(.[-1].session_id)"' "$T/runner/reviews/review.json")" = "array 2 init review-session" ] \
   || fail "expected the transcript kept as an array of its two messages"
 [ ! -e "$T/runner/reviews/adam.json" ] && [ ! -e "$T/runner/reviews/ryan.json" ] || fail "expected no copy of the transcript for each reviewer, which would be uploaded twice"
@@ -166,9 +166,9 @@ expect_output "review.sh: the reviewers' skills or formats could not be joined f
 expect_no_call "claude"
 expect_posted "**Adam (architecture and taste): review not finished.**"
 expect_posted "**Ryan (correctness): review not finished.**"
-expect_cut_short
+expect_incomplete
 
-scenario "Adam alone: with every file in the prompt he has no tools and is told so, and his own skill, format and turns"
+scenario "Adam alone: with every file in the prompt he has no tools and is notified, and his own skill, format and turns"
 reviews; says adam 1 pass
 review adam
 expect_status 0
@@ -212,7 +212,7 @@ verdicts adam ryan
 expect_status 1
 expect_posted "**Adam (architecture and taste): review not finished.**"
 expect_posted "**Ryan (correctness): review not finished.**"
-expect_cut_short
+expect_incomplete
 
 scenario "the checkout's git config holds a token, as actions/checkout leaves it: no session starts, and the step fails saying so"
 reviews; says ryan 1 pass
@@ -226,7 +226,7 @@ sessions ryan
 expect_status 0
 expect_calls 1 "claude -p"
 
-# context: `review.sh context 7` beside a stand-in for thread.sh, which prints one line for the number it is asked for,
+# context: `review.sh context 7` beside a stub for thread.sh, which prints one line for the number it is asked for,
 # and fails for the number $T/unread holds. $T/closes holds the tickets the pull request closes, as GitHub lists them.
 context() {
   rm -rf "$T/scripts"
@@ -283,7 +283,7 @@ expect_status 1
 expect_output "review.sh: $T/runner/github holds no pull-request.md, which \`review.sh context\` writes, so a reviewer could not read the pull request, and no review ran."
 expect_no_call "claude"
 expect_posted "**Ryan (correctness): review not finished.**"
-expect_cut_short
+expect_incomplete
 
 scenario "a session starts in main's files, with no file of the pull request in its directory, and the pull request's are beside it"
 reviews; says ryan 1 pass
@@ -447,7 +447,7 @@ expect_status 1
 expect_output "review.sh: could not make a number with od to mark where each file in the prompt ends, so no review ran."
 expect_no_call "claude"
 expect_posted "**Ryan (correctness): review not finished.**"
-expect_cut_short
+expect_incomplete
 
 scenario "the diff cannot be printed: the prompt says to run the command, Adam keeps his tools to run it, and the review still runs"
 reviews; says adam 1 pass
@@ -469,21 +469,21 @@ expect_output "adam: review.sh: this checkout holds no .claude/skills/review-arc
 expect_calls 1 "claude -p You are Ryan."
 expect_posted "**Adam (architecture and taste): review not finished.**"
 expect_posted "**Ryan (correctness): PASS**"
-expect_cut_short
+expect_incomplete
 
-scenario "a session the model's API cut short is continued by its id, after the wait; the transcript cut short and the last one are saved, and its pass is posted"
+scenario "a session the model's API interrupted is continued by its id, after the wait; the interrupted transcript and the last one are saved, and its pass is posted"
 reviews; says review 1 api-error; says review 2 pass pass
 review adam ryan
 expect_status 0
 expect_call "sleep 120"
 expect_call "--resume review-session --append-system-prompt-file $T/"
 expect_call " --model some-model --max-turns 40 --tools Read,Bash --allowedTools Read,Bash(git diff:*) --json-schema {\"type\":\"object\",\"properties\":{\"adam\":{\"for\":\"adam\"}"
-expect_call "claude -p Your session ended before your work was handed over: the model's API was overloaded (error 529). You have not given your result."
+expect_call "claude -p Your session ended before your work was marked ready: the model's API was overloaded (error 529). You have not given your result."
 expect_calls 2 "claude -p"
 expect_posted "**Adam (architecture and taste): PASS**"
 expect_posted "**Ryan (correctness): PASS**"
 expect_saved review 2
-[ "$(jq -r '.[-1].terminal_reason' "$T/runner/reviews/cut-short-sessions/"*-review.json)" = api_error ] || fail "expected a copy of the transcript cut short kept under reviews/cut-short-sessions"
+[ "$(jq -r '.[-1].terminal_reason' "$T/runner/reviews/interrupted-sessions/"*-review.json)" = api_error ] || fail "expected a copy of the interrupted transcript kept under reviews/interrupted-sessions"
 [ "$(jq -r '.[-1].terminal_reason' "$T/runner/reviews/review.json")" = completed ] || fail "expected the last transcript to be the one that gave the verdict"
 
 for whole in false ""; do
@@ -497,14 +497,14 @@ for whole in false ""; do
   prompt_holds adam 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there."
 done
 
-scenario "Adam's session with no tools, cut short and continued, still has no tools"
+scenario "Adam's session with no tools, interrupted and continued, still has no tools"
 reviews; says adam 1 api-error; says adam 2 pass
 review adam
 expect_status 0
 expect_call "--resume adam-session --append-system-prompt-file .claude/skills/review-architecture/SKILL.md --model some-model --max-turns 40 --allowedTools Read,Bash(git diff:*) --tools  --json-schema {\"for\":\"adam\"}"
 expect_posted "**Adam (architecture and taste): PASS**"
 
-scenario "a session cut short three times is continued twice and no more: a person is asked for each reviewer, and no fix round starts"
+scenario "an interrupted session three times is continued twice and no more: a person is asked for each reviewer, and no fix round starts"
 reviews; says review 1 api-error; says review 2 api-error; says review 3 api-error; says review 4 pass pass
 review adam ryan
 expect_status 1
@@ -513,7 +513,7 @@ expect_call "sleep 300"
 expect_posted "**Adam (architecture and taste): review not finished.** Run the failed jobs again"
 expect_posted "**Ryan (correctness): review not finished.** Run the failed jobs again"
 expect_call "gh pr edit 7 --add-label needs-human"
-expect_cut_short
+expect_incomplete
 
 scenario "a verdict with a field over 40 words is posted from its first session, and a fix round starts"
 reviews; says review 1 pass long
@@ -522,17 +522,17 @@ expect_status 1
 expect_no_call "--resume review-session"
 expect_posted "**Adam (architecture and taste): PASS**"
 expect_posted "**Ryan (correctness): FAIL**"
-expect_not_cut_short
+expect_complete
 expect_no_call "needs-human"
 
-scenario "one passes and the other fails: both are posted, the job fails, and it is not marked cut short, so a fix round starts"
+scenario "one passes and the other fails: both are posted, the job fails, and it is not marked incomplete, so a fix round starts"
 reviews; says review 1 pass fail
 review adam ryan
 expect_status 1
 expect_posted "**Adam (architecture and taste): PASS**"
 expect_posted "**Ryan (correctness): FAIL**"
 expect_posted '1. **Bug:** `ryan.sh:3`: Found by ryan.'
-expect_not_cut_short
+expect_complete
 expect_no_call "needs-human"
 
 scenario "Adam fails and Ryan passes: both are posted, each with its own part of the answer, and a fix round starts"
@@ -542,7 +542,7 @@ expect_status 1
 expect_posted "**Adam (architecture and taste): FAIL**"
 expect_posted '1. **Design:** `adam.sh:3`: Found by adam.'
 expect_posted "**Ryan (correctness): PASS**"
-expect_not_cut_short
+expect_complete
 
 scenario "both fail: each verdict holds its own findings"
 reviews; says review 1 fail fail
@@ -551,15 +551,15 @@ expect_status 1
 expect_posted '1. **Design:** `adam.sh:3`: Found by adam.'
 expect_posted '1. **Bug:** `ryan.sh:3`: Found by ryan.'
 [ "$(grep -c 'Found by' "$T/posted")" = 2 ] || fail "expected each finding posted once"
-expect_not_cut_short
+expect_complete
 
-scenario "one fails and the other's verdict was refused: the fail still starts a fix round"
+scenario "one fails and the other's verdict was rejected: the fail still starts a fix round"
 reviews; says review 1 fail unkind
 review adam ryan
 expect_status 1
 expect_posted "**Adam (architecture and taste): FAIL**"
 expect_posted "**Ryan (correctness): review not finished.**"
-expect_not_cut_short
+expect_complete
 
 scenario "a continued session that prints nothing leaves the transcript before it, which is looked at again"
 reviews; says review 1 api-error; says review 3 pass pass
@@ -579,7 +579,7 @@ expect_calls 1 "claude -p"
 expect_posted "**Adam (architecture and taste): review not finished.**"
 expect_posted "**Ryan (correctness): review not finished.**"
 expect_posted "the agent left no result that could be read"
-expect_cut_short
+expect_incomplete
 
 scenario "claude fails after printing its verdict: the verdict is in what it printed"
 reviews; says review 1 pass pass
@@ -599,7 +599,7 @@ expect_posted "**Ryan (correctness): PASS**"
 [ "$(grep -c 'PASS' "$T/posted")" = 1 ] || fail "expected one verdict"
 expect_no_output "saved adam session"
 
-# This git also answers what stale-documents.sh asks, which the stand-in of `reviews` leaves empty.
+# This git also answers what stale-documents.sh asks, which the stub of `reviews` leaves empty.
 reads_history='rev-parse|worktree|config|merge-base|diff|ls-tree|grep|show|cat-file'
 scenario "each reviewer is told where the lines of documents that name what the pull request changes are, and the file holds them"
 reviews; says ryan 1 pass
@@ -637,7 +637,7 @@ expect_output "review.sh: the pull request's commit $head is not in this checkou
 expect_no_call "claude"
 expect_posted "**Adam (architecture and taste): review not finished.**"
 expect_posted "**Ryan (correctness): review not finished.**"
-expect_cut_short
+expect_incomplete
 
 scenario "the pull request's files cannot be put beside the checkout: no session starts in them, and the review is said to be unfinished"
 reviews
@@ -647,7 +647,7 @@ expect_status 1
 expect_output "review.sh: the files of the pull request's commit $head could not be put in $T/runner/pull-request, so no review ran."
 expect_no_call "claude"
 expect_posted "**Ryan (correctness): review not finished.**"
-expect_cut_short
+expect_incomplete
 
 scenario "a second review in a checkout that outlived the first, whose folder of the pull request's files is gone, still runs"
 reviews; says ryan 1 pass; says ryan 2 pass
@@ -661,7 +661,7 @@ expect_posted "**Ryan (correctness): PASS**"
 [ "$(cat "$T/ryan.there")" = "the pull request's rules"$'\n'"the pull request's script"$'\n''{"mcpServers":{}}' ] \
   || fail "expected the second session to read the pull request's files, got: $(cat "$T/ryan.there")"
 
-scenario "GitHub refuses a verdict's comment: the job fails, not marked cut short, and the other verdict is still posted"
+scenario "GitHub rejects a verdict's comment: the job fails, not marked incomplete, and the other verdict is still posted"
 reviews; says review 1 pass pass
 stub gh '
   case "$*" in
@@ -671,7 +671,7 @@ stub gh '
 review ryan adam
 expect_status 1
 expect_posted "**Adam (architecture and taste): PASS**"
-expect_not_cut_short
+expect_complete
 
 scenario "a transcript that cannot be saved fails no review"
 reviews; says review 1 pass pass
@@ -690,7 +690,7 @@ expect_status 2
 expect_output "review.sh: could not make a folder to work in with mktemp, so no review ran and no verdict was posted."
 expect_no_call "claude -p"
 expect_no_call "gh pr comment"
-expect_cut_short
+expect_incomplete
 
 scenario "no part or one it does not know, no reviewer or one it does not know, no commit, no arguments for the sessions, or a reviewer with no prompt or format: stops before anything"
 reviews
@@ -713,7 +713,7 @@ expect_status 2
 expect_output "review.sh: ryan was given no prompt or no format, so it has nothing to review with."
 expect_no_call "claude"
 expect_no_call "gh"
-expect_not_cut_short
+expect_complete
 
 scenario "given a token as an earlier ci.yml gave it, in a run whose ci.yml main no longer holds: both parts say the run is behind and fail, so that a fresh run reviews"
 reviews
@@ -734,7 +734,7 @@ run "${behind[@]}" "$scripts/review.sh" verdicts 7 adam ryan
 expect_status 1
 expect_output "adam: Adam (architecture and taste): not reviewed. .github/workflows/ci.yml on main has changed since this run began: this run uses the workflow from before the install."
 expect_no_call "needs-human"
-expect_not_cut_short
+expect_complete
 
 scenario "given a token as an earlier ci.yml gave it, after the change merged and before its ci.yml is installed: says the run is behind, as it is about to be"
 reviews
@@ -806,7 +806,7 @@ scenario "ci.yml posts from the review job, in a step after the sessions that al
 [ -z "$(job verdicts)" ] || fail "expected no job after the reviews that is billed a minute to post what they found"
 posts=$(step_named "Post each verdict and save each transcript")
 grep -qxF "        run: .tinyfactory/scripts/review.sh verdicts \"\$PR\" $carried" <<<"$posts" || fail "expected the step to give a verdict to each reviewer whose pass does not stand"
-grep -qxF '        id: verdicts' <<<"$posts" || fail "expected the step to be the one the job's cut-short output reads"
+grep -qxF '        id: verdicts' <<<"$posts" || fail "expected the step to be the one the job's incomplete output reads"
 grep -qxF "        if: \${{ !cancelled() && steps.reviews.outcome != 'skipped' }}" <<<"$posts" \
   || fail "expected the verdicts posted after a sessions' step that failed, and not when it never ran or the job was cancelled"
 grep -qxF '          GH_TOKEN: ${{ github.token }}' <<<"$posts" || fail "expected the step to be given the token that posts each verdict"
@@ -814,17 +814,17 @@ grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' <<<"$p
 [ "$(job review | grep -n -xF '        id: reviews' | cut -d: -f1)" -lt "$(job review | grep -n -xF '        id: verdicts' | cut -d: -f1)" ] \
   || fail "expected the verdicts posted after the sessions"
 
-scenario "ci.yml starts no session while the usage limit holds every agent, and keeps the run's place"
+scenario "ci.yml starts no session while the usage limit is reached, and queues the run"
 limit=$(job review | grep -B2 -A8 -xF '        id: limit')
-grep -qxF '          .tinyfactory/scripts/usage-limit.sh wait "$PR" "the review" failed' <<<"$limit" || fail "expected the job to wait for the usage limit, failing so that it is run again"
+grep -qxF '          .tinyfactory/scripts/usage-limit.sh wait "$PR" "the review" failed' <<<"$limit" || fail "expected the job to wait for the usage limit, failing so that it is rerun"
 grep -qxF "$unless_no_session" <<<"$limit" || fail "expected no wait when no reviewer's session starts"
 [ "$(job review | grep -n -xF '        id: limit' | cut -d: -f1)" -lt "$(job review | grep -n -xF '        id: reviews' | cut -d: -f1)" ] \
   || fail "expected the wait before the sessions"
 
-scenario "ci.yml asks for a person when the wait for the usage limit failed and did not keep the run's place"
-asks=$(job review | awk -v name="      - name: Ask for a person when the reviews did not start and nothing starts them again" '$0 == name { on = 1; print; next } on && /^      (- |#)/ { exit } on')
-grep -qxF "        if: failure() && steps.limit.outcome == 'failure' && steps.limit.outputs.kept != 'true'" <<<"$asks" \
-  || fail "expected a person to be asked only when the wait failed with the run's place not kept"
+scenario "ci.yml flags for a person when the wait for the usage limit failed and did not queue the run"
+asks=$(job review | awk -v name="      - name: Flag for a person when the reviews did not start and nothing starts them again" '$0 == name { on = 1; print; next } on && /^      (- |#)/ { exit } on')
+grep -qxF "        if: failure() && steps.limit.outcome == 'failure' && steps.limit.outputs.queued != 'true'" <<<"$asks" \
+  || fail "expected a person to be asked only when the wait failed with the run not queued"
 reviews
 # As GitHub runs a step: the first command that fails stops it.
 run env PR=7 bash -eo pipefail -c "$(sed -n '/^        run: |$/,$p' <<<"$asks" | sed -e 1d -e 's/^          //')"
@@ -833,26 +833,26 @@ expect_posted "**Review not finished.** Run the failed job again in https://gith
 expect_posted "so no review started, no fix round starts, and this pull request does not merge until it has been reviewed."
 expect_call "gh pr edit 7 --add-label needs-human"
 
-scenario "ci.yml starts a fix round for a review that failed the pull request, and none for reviews only held or cut short"
-job review | grep -qF 'cut-short: ${{ steps.limit.outputs.held || steps.verdicts.outputs.cut-short }}' \
-  || fail "expected the job to pass on that a review was held or cut short"
-job start-fix | grep -qF "(needs.review.result == 'failure' && needs.review.outputs.cut-short != 'true')" \
-  || fail "expected start-fix to start a round for a failed review, and none for reviews that were only cut short"
+scenario "ci.yml starts a fix round for a review that failed the pull request, and none for reviews only held or interrupted"
+job review | grep -qF 'incomplete: ${{ steps.limit.outputs.limited || steps.verdicts.outputs.incomplete }}' \
+  || fail "expected the job to pass on that a review was held or interrupted"
+job start-fix | grep -qF "(needs.review.result == 'failure' && needs.review.outputs.incomplete != 'true')" \
+  || fail "expected start-fix to start a round for a failed review, and none for reviews that were only interrupted"
 
 scenario "ci.yml keeps a second copy of the transcripts, also when the review failed its job"
 kept=$(job review | grep -B2 -A6 -F 'uses: actions/upload-artifact@')
 grep -qxF "        if: always() && steps.scrub.outcome == 'success'" <<<"$kept" || fail "expected the transcripts kept when a review failed its job, once their tokens were scrubbed"
 grep -qxF '          path: ${{ runner.temp }}/reviews' <<<"$kept" || fail "expected the folder review.sh keeps the transcripts in"
-grep -qxF '          name: session-review-${{ github.run_id }}-${{ github.run_attempt }}' <<<"$kept" || fail "expected a name of its own for each attempt, so that a job run again keeps both"
+grep -qxF '          name: session-review-${{ github.run_id }}-${{ github.run_attempt }}' <<<"$kept" || fail "expected a name of its own for each attempt, so that a job rerun keeps both"
 
-scenario "ci.yml asks for a person when the review job was stopped at its time limit, and not when a person stopped it"
-told=$(step_named "Tell whether this job stopped at its time limit")
+scenario "ci.yml flags for a person when the review job was stopped at its time limit, and not when a person stopped it"
+told=$(step_named "Check whether this job hit its time limit")
 grep -qx '        if: cancelled()' <<<"$told" || fail "expected the step to run only when the job was cancelled"
 limit=$(sed -n 's/^          LIMIT_MINUTES: \([0-9]*\) .*/\1/p' <<<"$told")
 job review | grep -qx "    timeout-minutes: $limit" || fail "expected the step's limit to be the job's timeout-minutes"
-[ "$(commands "$told")" = "$(awk '/name: Tell whether this job stopped at its time limit/ { on = 1 } on && /^        run: \|$/ { run = 1; next } run && /^      (- |#)/ { exit } run' "$root/.tinyfactory/workflows/fix.yml" | sed 's/^          //')" ] \
+[ "$(commands "$told")" = "$(awk '/name: Check whether this job hit its time limit/ { on = 1 } on && /^        run: \|$/ { run = 1; next } run && /^      (- |#)/ { exit } run' "$root/.tinyfactory/workflows/fix.yml" | sed 's/^          //')" ] \
   || fail "expected the step to tell it as fix.yml's does"
-asks=$(step_named "Ask for a person when the reviews were stopped at the time limit")
+asks=$(step_named "Flag for a person when the reviews were stopped at the time limit")
 grep -qxF "        if: cancelled() && steps.time-limit.outputs.reached == 'true'" <<<"$asks" || fail "expected a person to be asked only for a job that ran its whole limit"
 grep -qx '        id: time-limit' <<<"$told" || fail "expected the step to be the one that condition reads"
 reviews
@@ -867,7 +867,7 @@ expect_failure
 expect_no_call "needs-human"
 
 scenario "ci.yml asks for no person when a newer push cancelled the review in its last minute"
-asks=$(step_named "Ask for a person when the reviews were stopped at the time limit")
+asks=$(step_named "Flag for a person when the reviews were stopped at the time limit")
 grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' <<<"$asks" || fail "expected the step to be given the commit under review"
 reviews
 echo 6666666666666666666666666666666666666666 > "$T/pr-head"
@@ -877,7 +877,7 @@ expect_output "6666666 was pushed after ${HEAD_SHA:0:7} and cancelled this run"
 [ ! -s "$T/posted" ] || fail "expected no comment, got: $(cat "$T/posted")"
 expect_no_call "needs-human"
 
-scenario "ci.yml asks for a person when the review was stopped at its time limit and the pull request's head cannot be read"
+scenario "ci.yml flags for a person when the review was stopped at its time limit and the pull request's head cannot be read"
 reviews
 echo "api repos/owner/repo/pulls/7" > "$T/fail"
 run env PR=7 bash -eo pipefail -c "$(commands "$asks")"

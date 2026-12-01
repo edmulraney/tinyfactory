@@ -172,7 +172,7 @@ changed() {
   local script path
   git init -q -b main .
   mkdir -p .tinyfactory/tests .tinyfactory/scripts .tinyfactory/workflows .tinyfactory/decisions .claude/skills/retro "$T/ran"
-  echo "# the stand-ins" > .tinyfactory/tests/helpers.sh
+  echo "# the stubs" > .tinyfactory/tests/helpers.sh
   echo "on: push" > .tinyfactory/workflows/ci.yml
   echo "# Retro" > .claude/skills/retro/SKILL.md
   echo 'echo shipping' > .tinyfactory/scripts/shipping.sh

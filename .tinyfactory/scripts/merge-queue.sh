@@ -10,13 +10,13 @@
 #                                                                  then the comment that removed it; or nothing
 #        Needs GH_TOKEN (pull-requests: read; to add or remove, write; to add, actions: write) and, to list,
 #        GITHUB_REPOSITORY, whose owner is the repo's.
-#        A call to GitHub that fails stops it with a message and exit 1; `add` then tells the pull request too.
+#        A call to GitHub that fails stops it with a message and exit 1; `add` then comments on the pull request too.
 set -euo pipefail
 
 usage="Usage: merge-queue.sh add <pr> <head> | list | remove <pr> <head> conflict|failed <comment> | removed <pr> <head>"
 action="${1:?$usage}"; pr="${2:-}"; head="${3:-}"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
-. "$script_dir/shipping.sh"
+. "$script_dir/merge-common.sh"
 
 die() { echo "$1" >&2; exit 1; }
 
@@ -52,20 +52,20 @@ case "$action" in
       retry gh pr comment "$pr" --body "Review this pull request, then enable the workflow on $group_page.
 
 \`merge-group.yml\` is disabled, and the factory does not enable it. This pull request waits to merge, and that run tests and merges it." >/dev/null \
-        || die "merge-group.yml is disabled, and pull request #$pr could not be told that a person must enable and start it."
+        || die "merge-group.yml is disabled, and pull request #$pr could not be notified that a person must enable and start it."
       retry gh pr edit "$pr" --add-label needs-human >/dev/null \
-        || die "merge-group.yml is disabled, and needs-human could not be added to pull request #$pr, which was told so."
+        || die "merge-group.yml is disabled, and needs-human could not be added to pull request #$pr, which was notified."
       echo "pull request #$pr waits to merge at ${head:0:7}. merge-group.yml is disabled, and a person was asked to enable and start it"
       exit 0
     fi
     if [ "$started" -ne 0 ]; then
       group_page=$("$script_dir/workflow-page.sh" merge-group.yml)
-      # It keeps its place. The first line says what a person must do.
+      # It stays in the merge queue. The first line says what a person must do.
       body="Start the test of this pull request's group on $group_page. This pull request waits to merge, and that run tests and merges it.
 
 \`merge-group.yml\` could not be started.$(run_log)"
       echo "$body" >&2
-      retry gh pr comment "$pr" --body "$body" >/dev/null || echo "and the pull request could not be told so" >&2
+      retry gh pr comment "$pr" --body "$body" >/dev/null || echo "and the pull request could not be notified" >&2
       retry gh pr edit "$pr" --add-label needs-human >/dev/null || echo "and needs-human could not be added to it" >&2
       exit 1
     fi

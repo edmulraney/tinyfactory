@@ -51,17 +51,17 @@ scenario "fails the scenario when the old text is not there, and leaves the text
 replace_first "$text" '## Not here' 'anything'
 [ "$replaced" = "$text" ] || fail "the text was changed: $replaced"
 [[ "$_problems" == "replace_first found nothing to replace: ## Not here"* ]] || fail "the scenario was not failed"
-# That failure was the point of this scenario, so it is taken back; any other stays.
+# That failure was the point of this scenario, so it is reverted; any other stays.
 _problems=${_problems#"replace_first found nothing to replace: ## Not here"$'\n'}
 
-scenario "fails the scenario when a stand-in does not parse, and passes one that does"
+scenario "fails the scenario when a stub does not parse, and passes one that does"
 stub gh 'case "$*" in "pr view"*) exit 0 ;; esac'
-[ -z "$_problems" ] || fail "a stand-in that parses failed the scenario"
-# That failure is the point of this scenario, so it is taken back before the check.
+[ -z "$_problems" ] || fail "a stub that parses failed the scenario"
+# That failure is the point of this scenario, so it is reverted before the check.
 stub gh 'case "$*" in "pr view"*) exit 0 ;;'
-refused=$_problems
+rejected=$_problems
 _problems=""
-[[ "$refused" == "the stand-in for gh does not parse: "* ]] || fail "the scenario was not failed: $refused"
+[[ "$rejected" == "the stub for gh does not parse: "* ]] || fail "the scenario was not failed: $rejected"
 
 # test_file <bash>: runs the bash as a test file of its own, which sources helpers.sh.
 test_file() {
@@ -108,7 +108,7 @@ on_a_machine_with_claude() {
   PATH="$T/machine:$PATH" run bash "$T/inside.test.sh"
 }
 
-scenario "a script that calls a command the machine has, and that has no stand-in, fails saying so and runs nothing"
+scenario "a script that calls a command the machine has, and that has no stub, fails saying so and runs nothing"
 # shellcheck disable=SC2016
 on_a_machine_with_claude 'printf "#!/usr/bin/env bash\nset -e\nclaude setup-token\nopen https://example.com\n" > script.sh
 run bash script.sh
@@ -116,22 +116,22 @@ echo "the script exited $status and printed: $out"
 run open https://example.com
 echo "open exited $status and printed: $out"'
 expect_status 0
-expect_output "the script exited 97 and printed: no stand-in was given for: claude setup-token"
-expect_output "open exited 97 and printed: no stand-in was given for: open https://example.com"
+expect_output "the script exited 97 and printed: no stub was given for: claude setup-token"
+expect_output "open exited 97 and printed: no stub was given for: open https://example.com"
 [ ! -e "$T/really-ran" ] || fail "expected neither command of the machine to run"
 
-scenario "a stand-in is called before the machine's command, and \`real\` lets a scenario run the machine's own"
+scenario "a stub is called before the machine's command, and \`real\` lets a scenario run the machine's own"
 # shellcheck disable=SC2016
-on_a_machine_with_claude 'stub claude "echo the stand-in ran"
+on_a_machine_with_claude 'stub claude "echo the stub ran"
 run claude setup-token
-echo "with a stand-in: $out"
+echo "with a stub: $out"
 real open
 run open a-file
 echo "with real, exit $status: $out"
 real no-such-command
 echo "$_problems"; _problems=""'
 expect_status 0
-expect_output "with a stand-in: the stand-in ran"
+expect_output "with a stub: the stub ran"
 expect_output "with real, exit 0: the real open ran: a-file"
 expect_output "real found no no-such-command on this machine"
 expect_output "ok - 1 scenarios passed"

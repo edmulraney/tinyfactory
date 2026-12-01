@@ -2,7 +2,7 @@
 # Tests for .tinyfactory/scripts/review-notes.sh, which keeps the reviewers' notes in one ticket and starts its build.
 . "$(dirname "$0")/helpers.sh"
 
-# $T/issues is what GitHub lists; $T/building and $T/pulls are what in-flight.sh reads; $T/fail holds words of the call to fail.
+# $T/issues is what GitHub lists; $T/building and $T/pulls are what in-progress.sh reads; $T/fail holds words of the call to fail.
 github() {
   echo '[]' > "$T/issues"
   echo '[]' > "$T/building"
@@ -98,7 +98,7 @@ keep
 expect_call "gh issue comment 50 --body"
 expect_no_call "issue comment 40"
 
-scenario "a ticket whose build was cut short at a draft is built again from the ticket, so it still takes notes"
+scenario "a ticket whose build was interrupted at a draft is built again from the ticket, so it still takes notes"
 github
 echo "[$(ticket 40 6)]" > "$T/issues"
 echo "[$(pull 60 40 true)]" > "$T/pulls"
@@ -169,7 +169,7 @@ expect_output "were not kept"
 expect_no_call "issue create"
 expect_no_call "issue comment"
 
-scenario "when what is in flight cannot be read, it stops: the notes might go to a ticket already built"
+scenario "when what is in progress cannot be read, it stops: the notes might go to a ticket already built"
 github
 echo "[$(ticket 40 6)]" > "$T/issues"
 echo "pr list" > "$T/fail"
@@ -292,7 +292,7 @@ echo "workflow run" > "$T/fail"
 run "$scripts/review-notes.sh" start
 expect_status 1
 expect_output "The build of issue #40 could not be started."
-[ "$(head -n 1 "$T/kept")" = 'Add the `ready` label: the build of this ticket starts when a place is free.' ] \
+[ "$(head -n 1 "$T/kept")" = 'Add the `ready` label: the build of this ticket starts when a slot is free.' ] \
   || fail "expected the comment's first line to say how to start it, got: $(head -n 1 "$T/kept")"
 expect_call "gh issue edit 40 --remove-label ready --add-label needs-human"
 
@@ -317,7 +317,7 @@ stub gh '
   esac'
 run "$scripts/review-notes.sh" start
 expect_status 1
-expect_output "Issue #40 could not be told so, or flagged for a person."
+expect_output "Issue #40 could not be notified, or flagged for a person."
 
 scenario "with no command, or one it does not know, it says how it is used"
 github
@@ -336,7 +336,7 @@ grep -qF 'ISSUE: ${{ github.event.issue.number || inputs.issue }}' "$workflow" |
 awk '$0 == "  implement:" { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$workflow" | grep -A1 -xF '    if: >-' \
   | grep -qF "      !cancelled() && (github.event_name == 'workflow_dispatch' || (github.event.label.name == 'ready' &&" \
   || fail "implement.yml's job does not run when it is started with an issue"
-# review-notes.sh starts the build with the workflow's own token, and the action refuses a bot it was not told to allow.
+# review-notes.sh starts the build with the workflow's own token, and the action rejects a bot it was not notified to allow.
 steps=$(grep -cF 'uses: anthropics/claude-code-action@' "$workflow")
 allowed=$(grep -cF "allowed_bots: \${{ github.event_name == 'workflow_dispatch' && '*' || '' }}" "$workflow")
 [ "$steps" -gt 0 ] && [ "$steps" = "$allowed" ] \

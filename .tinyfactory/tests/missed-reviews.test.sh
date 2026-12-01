@@ -182,7 +182,7 @@ expect_status 1
 expect_no_call "gh workflow run"
 expect_output "the comment that records review 42 could not be posted, so its merge was not started"
 
-scenario "a start GitHub refused is not asked again: the pull request is told the command, and the script fails"
+scenario "a start GitHub rejected is not re-requested: the pull request is told the command, and the script fails"
 github
 open 753 app/claude false CONFLICTING
 reviewed 753 42 repo-owner APPROVED

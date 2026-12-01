@@ -29,12 +29,12 @@ expect_result() {
 }
 
 scenario "a change to the factory alone runs the factory's tests and none of the app's checks"
-changes .tinyfactory/scripts/ship.sh
+changes .tinyfactory/scripts/merge-group.sh
 decide
 expect_status 0
 expect_result false true
 expect_output "changes nothing the app is built from"
-expect_output "changes the factory (.tinyfactory/scripts/ship.sh)"
+expect_output "changes the factory (.tinyfactory/scripts/merge-group.sh)"
 
 scenario "a skill or a file under .github is the factory's too"
 for path in .claude/skills/implement/SKILL.md .github/PULL_REQUEST_TEMPLATE.md; do
@@ -75,7 +75,7 @@ decide
 expect_result false true
 
 scenario "a change to both runs everything"
-changes .tinyfactory/scripts/ship.sh apps/web/src/app/page.tsx CLAUDE.md
+changes .tinyfactory/scripts/merge-group.sh apps/web/src/app/page.tsx CLAUDE.md
 decide
 expect_status 0
 expect_result true true
@@ -118,7 +118,7 @@ decide
 expect_result false true
 
 scenario "everything runs when the commit of main is not in the checkout, and it says why"
-changes .tinyfactory/scripts/ship.sh
+changes .tinyfactory/scripts/merge-group.sh
 decide 1234567890123456789012345678901234567890
 expect_status 0
 expect_result true true

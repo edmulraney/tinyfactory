@@ -52,19 +52,19 @@ expect_not_written() {
 }
 expect_saved() {
   expect_call "commit --quiet -m session: $1"
-  [ -n "$(ls "$T/runner/cut-short-sessions" 2>/dev/null)" ] || fail "expected a copy of the transcript in cut-short-sessions"
+  [ -n "$(ls "$T/runner/interrupted-sessions" 2>/dev/null)" ] || fail "expected a copy of the transcript in interrupted-sessions"
 }
 # A review's job holds no token that writes: its transcript is kept for the job that saves it.
 expect_kept_unsaved() {
   expect_no_call "git "
-  [ -n "$(ls "$T/runner/cut-short-sessions" 2>/dev/null)" ] || fail "expected a copy of the transcript in cut-short-sessions"
+  [ -n "$(ls "$T/runner/interrupted-sessions" 2>/dev/null)" ] || fail "expected a copy of the transcript in interrupted-sessions"
 }
 expect_nothing_saved() {
   expect_no_call "git "
-  [ ! -e "$T/runner/cut-short-sessions" ] || fail "expected no copy of the transcript"
+  [ ! -e "$T/runner/interrupted-sessions" ] || fail "expected no copy of the transcript"
 }
 
-scenario "a build cut short by an API error is continued, after the wait, in the same session"
+scenario "a build interrupted by an API error is continued, after the wait, in the same session"
 ended api-error
 run "$scripts/continue-session.sh" build "$T/session.json" 120 fred 12
 expect_status 0
@@ -112,7 +112,7 @@ expect_output "a pull request is ready for review for issue #12"
 expect_no_call "sleep"
 expect_nothing_saved
 
-scenario "a build whose pull request is still a draft is continued: a draft is not handed over"
+scenario "a build whose pull request is still a draft is continued: a draft is not marked ready"
 ended completed
 echo '[{"headRefName":"feat/12-export-forecast-csv","isDraft":true}]' > "$T/pulls.json"
 run "$scripts/continue-session.sh" build "$T/session.json" 120 fred 12
@@ -193,7 +193,7 @@ expect_status 0
 expect_written "continue=true"
 expect_written "limit=--max-budget-usd 6.78"
 
-scenario "a continued session whose budget is spent is given one cent, as Claude Code refuses 0"
+scenario "a continued session whose budget is spent is given one cent, as Claude Code rejects 0"
 ended api-error
 BUDGET=3.2 run "$scripts/continue-session.sh" fix "$T/session.json" 120 fred-fix 7 "$before"
 expect_status 0
@@ -246,7 +246,7 @@ run "$scripts/continue-session.sh" fix "$T/session.json" 120 fred-fix 7 "$before
 expect_status 0
 expect_written "continue=false"
 : > "$T/outputs"
-OUTPUT="" run "$scripts/continue-session.sh" answer "$T/session.json" 120 adam 7
+OUTPUT="" run "$scripts/continue-session.sh" review "$T/session.json" 120 adam 7
 expect_status 0
 expect_written "continue=false"
 expect_not_written "continue=true"
@@ -319,7 +319,7 @@ for words in "Nothing has been pushed to pull request #7." "Do not end your turn
   [[ "$prompt" == *"$words"* ]] || fail "expected the prompt to hold: $words"
 done
 
-scenario "a fix round cut short by an API error waits, then is continued"
+scenario "a fix round interrupted by an API error waits, then is continued"
 ended api-error
 run "$scripts/continue-session.sh" fix "$T/session.json" 300 fred-fix 7 "$before"
 expect_status 0
@@ -345,7 +345,7 @@ expect_not_written "session="
 expect_output "not continued: the engineer was told nothing had been pushed, and ended the session again without pushing"
 expect_nothing_saved
 
-scenario "a fix round continued once and then cut short by an API error is continued a second time"
+scenario "a fix round continued once and then interrupted by an API error is continued a second time"
 ended api-error
 run "$scripts/continue-session.sh" fix "$T/session.json" 300 esme-fix 7 "$before" again
 expect_status 0
@@ -376,9 +376,9 @@ expect_not_written "continue=true"
 expect_output "pull request #7 could not be read from GitHub"
 expect_nothing_saved
 
-scenario "a review cut short by an API error, with no verdict, waits, then is continued"
+scenario "a review interrupted by an API error, with no verdict, waits, then is continued"
 ended api-error
-OUTPUT="" run "$scripts/continue-session.sh" answer "$T/session.json" 120 adam 7
+OUTPUT="" run "$scripts/continue-session.sh" review "$T/session.json" 120 adam 7
 expect_status 0
 expect_written "continue=true"
 expect_written "session=c22ab626"
@@ -390,7 +390,7 @@ prompt=$(sed -n 's/^prompt=//p' "$T/outputs")
 
 scenario "a review that gave its verdict is not continued"
 ended completed
-OUTPUT='{"verdict":"pass","findings":[]}' run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
+OUTPUT='{"verdict":"pass","findings":[]}' run "$scripts/continue-session.sh" review "$T/session.json" 120 ryan 7
 expect_status 0
 expect_written "continue=false"
 expect_not_written "continue=true"
@@ -401,7 +401,7 @@ a_fail() { printf '{"verdict":"fail","findings":[{"file":"a.ts","problem":"Wrong
 
 scenario "a review whose verdict has a field over 40 words is not continued: the schema's 300 characters are its one limit"
 ended completed
-OUTPUT=$(a_fail 42) run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
+OUTPUT=$(a_fail 42) run "$scripts/continue-session.sh" review "$T/session.json" 120 ryan 7
 expect_status 0
 expect_written "continue=false"
 expect_output "the agent returned its result"
@@ -415,7 +415,7 @@ past_limit() {
 
 scenario "a review that ended with a verdict after more turns than the limit, which the action did not give, is not continued"
 past_limit '{"findings":[],"assumptions":[]}'
-OUTPUT="" run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
+OUTPUT="" run "$scripts/continue-session.sh" review "$T/session.json" 120 ryan 7
 expect_status 0
 expect_written "continue=false"
 expect_not_written "continue=true"
@@ -424,24 +424,24 @@ expect_nothing_saved
 
 scenario "such a review whose saved verdict has a field over 40 words is not continued"
 past_limit "$(a_fail 42)"
-OUTPUT="" run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
+OUTPUT="" run "$scripts/continue-session.sh" review "$T/session.json" 120 ryan 7
 expect_status 0
 expect_written "continue=false"
 expect_output "the agent returned its result"
 
 scenario "a review past the limit that ended with no verdict is continued as before"
 past_limit null
-OUTPUT="" run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
+OUTPUT="" run "$scripts/continue-session.sh" review "$T/session.json" 120 ryan 7
 expect_status 0
 expect_written "continue=true"
 expect_written "session=c22ab626"
 [[ "$(sed -n 's/^prompt=//p' "$T/outputs")" == *"You have not given your result."* ]] || fail "expected the prompt to say the result is missing"
 
-scenario "a kind it does not know is refused"
+scenario "a kind it does not know is rejected"
 ended completed
-run "$scripts/continue-session.sh" review "$T/session.json" 120 adam 7
+run "$scripts/continue-session.sh" chat "$T/session.json" 120 adam 7
 expect_status 2
-expect_output "usage: continue-session.sh build|fix|answer"
+expect_output "usage: continue-session.sh build|fix|review"
 expect_not_written "continue=true"
 
 # Each run of the action gets a token of its own, so a continued session must ask for the same read.
@@ -451,7 +451,7 @@ for workflow in implement.yml fix.yml retro.yml; do
   reads=$(grep -A1 -E '^          additional_permissions: \|( +#.*)?$' "$root/.tinyfactory/workflows/$workflow" | grep -cxF '            actions: read')
   [ "$steps" -gt 0 ] && [ "$steps" = "$reads" ] \
     || fail "$workflow has $steps agent steps and $reads that ask for actions: read"
-  # The action warns, and the read is refused, when the job's own token may not read Actions.
+  # The action warns, and the read is rejected, when the job's own token may not read Actions.
   grep -qE '^      actions: write( +#.*)?$' "$root/.tinyfactory/workflows/$workflow" || fail "$workflow's job may not read Actions itself"
 done
 
@@ -468,12 +468,12 @@ step() {
 scenario "each build and fix session is given what the budget has left: the first from the budget step, each continued one from the look before it"
 for workflow in implement.yml fix.yml; do
   # shellcheck disable=SC2016
-  for pair in 'agent ${{ steps.budget.outputs.limit }}' 'resume1 ${{ steps.cut1.outputs.limit }}' 'resume2 ${{ steps.cut2.outputs.limit }}'; do
+  for pair in 'agent ${{ steps.budget.outputs.limit }}' 'resume1 ${{ steps.continue1.outputs.limit }}' 'resume2 ${{ steps.continue2.outputs.limit }}'; do
     id=${pair%% *}
     grep -qF -- "--max-turns 200 ${pair#* }" <<<"$(step "$workflow" "$id")" \
       || fail "expected the step $id of $workflow to be given ${pair#* }"
   done
-  for id in cut1 cut2; do
+  for id in continue1 continue2; do
     # shellcheck disable=SC2016
     grep -qxF '          BUDGET: ${{ steps.budget.outputs.left }}' <<<"$(step "$workflow" "$id")" \
       || fail "expected the step $id of $workflow to be given the budget the first session began with"

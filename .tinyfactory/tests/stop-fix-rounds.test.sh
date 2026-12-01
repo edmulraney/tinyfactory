@@ -51,8 +51,8 @@ done <<'CALLS'
 pr edit 7|Pull request #7 has used its three fix rounds, and needs-human could not be added to it.
 pr view 7 --json body|Pull request #7 has used its three fix rounds, and the ticket it closes could not be flagged.
 issue edit 12|Pull request #7 has used its three fix rounds, and the ticket it closes could not be flagged.
-pr comment 7|Pull request #7 has used its three fix rounds, and could not be told so.
-workflow run retro.yml|Pull request #7 has used its three fix rounds and was told so, but the retro could not be started.
+pr comment 7|Pull request #7 has used its three fix rounds, and could not be notified.
+workflow run retro.yml|Pull request #7 has used its three fix rounds and was notified, but the retro could not be started.
 CALLS
 
 scenario "leaves nothing behind"

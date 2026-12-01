@@ -121,8 +121,8 @@ expect_status 1
 expect_output "The fix round for a conflict of pull request #7 could not be started: GitHub did not start fix.yml."
 expect_no_call "--add-label needs-human"
 
-scenario "three rounds used, and checks failed because the workflows on main had not settled: starts fix.yml, and does not stop it"
-used 3; not_settled
+scenario "three rounds used, and checks failed because the workflows on main had not finished installing: starts fix.yml, and does not stop it"
+used 3; not_installed
 start
 expect_status 0
 expect_call "gh workflow run fix.yml -f pr=7"
@@ -132,7 +132,7 @@ expect_no_call "gh pr comment"
 expect_no_call "retro.yml"
 
 scenario "three rounds used: stops it when checks failed that way a second time, in a later attempt of the run"
-used 3; not_settled
+used 3; not_installed
 echo '[{"databaseId":900,"attempt":2}]' > "$T/runs"
 start
 expect_status 0
@@ -141,7 +141,7 @@ expect_call "gh pr edit 7 --add-label needs-human"
 expect_call "gh workflow run retro.yml -f pr=7"
 
 scenario "three rounds used, and checks failed only because the run is an install behind: neither stopped nor left waiting, a fresh run is asked for"
-used 3; not_settled "$stale_run"
+used 3; not_installed "$stale_run"
 start
 expect_status 0
 expect_call "gh workflow run fix.yml -f pr=7"
@@ -159,7 +159,7 @@ expect_no_call "--add-label needs-human"
 expect_no_call "retro.yml"
 
 scenario "three rounds used: stops it when the run is an install behind again after its round for a fresh run"
-used 3; not_settled "$stale_run"
+used 3; not_installed "$stale_run"
 echo "[$round,$round,$round,$(fresh_run_round)]" > "$T/comments.json"
 start
 expect_status 0
@@ -169,7 +169,7 @@ expect_call "gh workflow run retro.yml -f pr=7"
 
 while IFS='|' read -r words message; do
   scenario "three rounds used, and the run an install behind: neither stops it nor starts anything when this fails: gh $words"
-  used 3; not_settled "$stale_run"
+  used 3; not_installed "$stale_run"
   echo "$words" > "$T/fail"
   start
   expect_status 1
@@ -185,7 +185,7 @@ CALLS
 
 while IFS='|' read -r words message; do
   scenario "three rounds used: neither stops it nor starts anything when this fails: gh $words"
-  used 3; not_settled
+  used 3; not_installed
   echo "$words" > "$T/fail"
   start
   expect_status 1
@@ -197,7 +197,7 @@ while IFS='|' read -r words message; do
 done <<'CALLS'
 api repos/owner/myapp/actions/runs/900/jobs|what failed on it could not be read, so it was neither stopped nor checked again.
 pr view 7 --json headRefOid |whether an engineer can fix what failed is not known, so it was neither stopped nor checked again.
-workflow run fix.yml|The checks of pull request #7 could not be run again: GitHub did not start fix.yml.
+workflow run fix.yml|The checks of pull request #7 could not be rerun: GitHub did not start fix.yml.
 CALLS
 
 scenario "stops with a message, and starts nothing, when the rounds cannot be counted: that is not a pull request with none"
@@ -234,7 +234,7 @@ owner_start() { run env GH_TOKEN=workflow-token "$scripts/start-fix-round.sh" 7 
 three_used() { checks_failed; echo "[$round,$round,$round]" > "$T/comments.json"; }
 
 scenario "the owner's round: starts fix.yml for a pull request the owner sent back, though it has used three rounds"
-three_used; sent_back
+three_used; changes_requested
 owner_start
 expect_status 0
 expect_call "gh workflow run fix.yml -f pr=7"
@@ -255,7 +255,7 @@ expect_no_call "gh pr edit"
 expect_no_call "gh pr comment"
 
 scenario "the owner's round: starts nothing for a draft the owner sent back, whose engineer is still building it"
-three_used; sent_back
+three_used; changes_requested
 echo true > "$T/draft"
 owner_start
 expect_status 0
@@ -264,7 +264,7 @@ expect_no_call "gh workflow run"
 expect_no_call "pulls/7/reviews"
 
 scenario "without the owner, a review that asks for changes does not get a pull request past its three rounds"
-three_used; sent_back
+three_used; changes_requested
 start
 expect_status 0
 expect_no_call "fix.yml"
@@ -272,7 +272,7 @@ expect_call "gh workflow run retro.yml -f pr=7"
 
 for words in "pr view 7 --json headRefOid" "api repos/{owner}/{repo}/pulls/7/reviews"; do
   scenario "the owner's round: stops with a message, and starts nothing, when this fails: gh $words"
-  three_used; sent_back
+  three_used; changes_requested
   echo "$words" > "$T/fail"
   owner_start
   expect_status 1
@@ -281,7 +281,7 @@ for words in "pr view 7 --json headRefOid" "api repos/{owner}/{repo}/pulls/7/rev
 done
 
 scenario "the owner's round: stops with a message when fix.yml could not be started, and does not try again"
-three_used; sent_back
+three_used; changes_requested
 echo "workflow run fix.yml" > "$T/fail"
 owner_start
 expect_status 1
@@ -289,7 +289,7 @@ expect_output "The fix round for pull request #7 could not be started"
 expect_no_output "was started for pull request #7"
 [ "$(grep -c '^gh workflow run fix.yml' "$T/calls")" = 1 ] || fail "expected the workflow to be started once, and not again"
 
-scenario "starts no round for a pull request labelled waits-for-main, flags it so that it holds no place, and says the next merge tests it"
+scenario "starts no round for a pull request labelled waits-for-main, flags it so that it holds no slot, and says the next merge tests it"
 used 0; waits_for_main
 start
 expect_status 0
@@ -306,7 +306,7 @@ expect_status 0
 expect_no_call "gh workflow run"
 expect_no_call "Three fix rounds"
 
-scenario "fails, and says it still holds a place, when a labelled pull request could not be flagged"
+scenario "fails, and says it still holds a slot, when a labelled pull request could not be flagged"
 used 0; waits_for_main
 echo "pr edit 7 --add-label" > "$T/fail"
 start
@@ -315,7 +315,7 @@ expect_no_call "gh workflow run"
 expect_output "Pull request #7 is labelled waits-for-main, and needs-human could not be added to it"
 
 scenario "the owner's round is started for a labelled pull request the owner sent back"
-used 0; waits_for_main; sent_back
+used 0; waits_for_main; changes_requested
 owner_start
 expect_status 0
 expect_call "gh workflow run fix.yml -f pr=7"

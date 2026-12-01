@@ -55,7 +55,7 @@ expect_status 0
 expect_call "gh api --method POST repos/{owner}/{repo}/issues/7/sub_issues -F sub_issue_id=4100"
 [ "$(wc -l < "$T/calls")" -eq 5 ] || fail "expected five calls to GitHub and no other"
 
-scenario "a slice GitHub refuses to add as a sub-issue is still filed, and the idea is told what to do"
+scenario "a slice GitHub fails to add as a sub-issue is still filed, and the idea is told what to do"
 slice
 for call in "sub_issues" "issues/41 --jq .id"; do
   : > "$T/calls"
@@ -68,7 +68,7 @@ for call in "sub_issues" "issues/41 --jq .id"; do
   expect_call "gh issue comment 7 --body Add #41 to this idea by hand, under \"Sub-issues\", with \"Add existing issue\": GitHub did not add it when it was filed."
 done
 
-scenario "stops when the idea cannot be told that a slice is not its sub-issue, and says not to file it again"
+scenario "stops when the idea cannot be notified that a slice is not its sub-issue, and says not to file it again"
 slice
 stub gh 'case "$*" in
   "api repos/{owner}/{repo}/issues/7/comments"*) json "$(cat "$T/comments")" "$@" ;;
@@ -80,21 +80,21 @@ run "$scripts/file-slice.sh" 7 tweak "$title" slice.md
 expect_status 1
 expect_output "Filed #41, but could not say on idea #7 that it is not one of its sub-issues. Do not file \"$title\" again."
 
-scenario "refuses an idea that is not a number, and files nothing"
+scenario "rejects an idea that is not a number, and files nothing"
 slice
 run "$scripts/file-slice.sh" "7 --repo other/repo" tweak "$title" slice.md
 expect_status 1
 expect_output "is not an idea's number."
 expect_no_call "gh"
 
-scenario "refuses ready as the type, and files nothing"
+scenario "rejects ready as the type, and files nothing"
 slice
 run "$scripts/file-slice.sh" 7 ready "$title" slice.md
 expect_status 1
 expect_output "No ticket type"
 expect_no_call "gh issue create"
 
-scenario "refuses a type that would add a second label, and files nothing"
+scenario "rejects a type that would add a second label, and files nothing"
 slice
 for type in "tweak,ready" "tweak ready" "tweak --label ready"; do
   run "$scripts/file-slice.sh" 7 "$type" "$title" slice.md
@@ -103,7 +103,7 @@ for type in "tweak,ready" "tweak ready" "tweak --label ready"; do
 done
 expect_no_call "gh"
 
-scenario "does not file a slice its template refuses, and says what is wrong"
+scenario "does not file a slice its template rejects, and says what is wrong"
 slice
 printf '## Change\nA runner picks a race.\n' > slice.md
 run "$scripts/file-slice.sh" 7 tweak "$title" slice.md
@@ -112,7 +112,7 @@ expect_output "Not filed, because the ticket does not follow its template"
 expect_output "No numbered acceptance criteria"
 expect_no_call "gh issue create"
 
-scenario "refuses a slice whose States hold a row the proposal's map does not, and files nothing"
+scenario "rejects a slice whose States hold a row the proposal's map does not, and files nothing"
 slice
 states "- Home page, signed out: I see the race's date (AC1)" "- Home page, signed in with a race: unchanged"
 run "$scripts/file-slice.sh" 7 tweak "$title" slice.md
@@ -142,7 +142,7 @@ states "- Start page, signed out: I see the race's date (AC1)"
 run "$scripts/file-slice.sh" 7 tweak "$title" slice.md
 expect_status 0
 
-scenario "refuses a slice with a screen when the map is in a comment Peta did not write, and files nothing"
+scenario "rejects a slice with a screen when the map is in a comment Peta did not write, and files nothing"
 slice
 jq '.[0].user = {login: "owner", type: "User"}' "$T/comments" > "$T/comments.new" && mv "$T/comments.new" "$T/comments"
 run "$scripts/file-slice.sh" 7 tweak "$title" slice.md
@@ -150,7 +150,7 @@ expect_status 1
 expect_output "Not filed, because no proposal on idea #7 holds the journey's map, and this slice changes a screen. Propose again"
 expect_no_call "gh issue create"
 
-scenario "refuses a slice with a screen that does not list the journey's file under Docs to update, and files nothing"
+scenario "rejects a slice with a screen that does not list the journey's file under Docs to update, and files nothing"
 slice
 sed 's/^- `product.*/None./' slice.md > slice.new && mv slice.new slice.md
 run "$scripts/file-slice.sh" 7 tweak "$title" slice.md

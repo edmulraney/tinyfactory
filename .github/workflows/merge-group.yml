@@ -2,7 +2,7 @@
 name: merge-group
 
 on:
-  # merge-queue.sh starts it for each pull request it adds, and ship.sh to test a group again (decisions M455a).
+  # merge-queue.sh starts it for each pull request it adds, and merge-group.sh to test a group again (decisions M455a).
   workflow_dispatch:
     inputs:
       try:
@@ -38,7 +38,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: .tinyfactory/scripts/begin-group.sh "$RUNNER_TEMP/group.json" >> "$GITHUB_OUTPUT"
-      - name: Keep the result of a group that needs no test
+      - name: Upload the result of a group that needs no test
         if: steps.group.outputs.group != '' && steps.group.outputs.test == 'false'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
@@ -47,7 +47,7 @@ jobs:
           retention-days: 7
           overwrite: true   # a run started again records the same name
       # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
-      - name: Tell whether this job stopped at its time limit
+      - name: Check whether this job hit its time limit
         id: limit
         if: cancelled()
         env:
@@ -102,7 +102,7 @@ jobs:
           cp -R .tinyfactory/scripts "$RUNNER_TEMP/scripts"
           # shellcheck disable=SC2086
           "$RUNNER_TEMP/scripts/test-group.sh" "$RUNNER_TEMP/group.json" $GROUP
-      - name: Keep the result
+      - name: Upload the result
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: group-result
@@ -113,7 +113,7 @@ jobs:
   merge:
     needs: [begin, test]
     # A status function, or a test that was skipped or failed would skip this job, which tells the group.
-    # A begin job that failed began no group: this job starts the run again, or asks a person.
+    # A begin job that failed began no group: this job starts the rerun, or asks a person.
     if: ${{ !cancelled() && (needs.begin.result != 'success' || needs.begin.outputs.group != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -123,13 +123,13 @@ jobs:
       issues: write
       actions: write   # to start a fix round, the installer, a retro and the next group
       statuses: read   # to see that Vercel skipped a deployment
-      checks: read     # to read why a job never started, and run it again if for billing
+      checks: read     # to read why a job never started, and rerun it if for billing
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           # main's copy of the scripts: this job runs nothing of a pull request's.
           ref: ${{ github.event.repository.default_branch }}
-      # No result is not a pass: ship.sh then merges nothing, and starts the test of the group again.
+      # No result is not a pass: merge-group.sh then merges nothing, and starts the test of the group again.
       - name: Fetch what the test found
         continue-on-error: true
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
@@ -143,8 +143,8 @@ jobs:
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
           GROUP: ${{ needs.begin.outputs.group }}
           TRY: ${{ inputs.try }}   # a fault that stays for three tries reaches a person
-        run: .tinyfactory/scripts/ship.sh ${{ needs.begin.result == 'success' && '"$RUNNER_TEMP/group.json" $GROUP' || '--not-begun' }}
-      - name: Tell whether this job stopped at its time limit
+        run: .tinyfactory/scripts/merge-group.sh ${{ needs.begin.result == 'success' && '"$RUNNER_TEMP/group.json" $GROUP' || '--not-begun' }}
+      - name: Check whether this job hit its time limit
         id: limit
         if: cancelled()
         env:

@@ -20,13 +20,13 @@
 #          a token in the checkout's git config, it starts no session and exits 1, with
 #          workflow-behind.sh's sentence in a run whose ci.yml main no longer holds or is about to replace, which
 #          gives it a token as an earlier ci.yml did. Keeps the transcripts in
-#          $RUNNER_TEMP/reviews: the last as <adam|ryan>.json, or review.json for both, one cut short under cut-short-sessions/.
+#          $RUNNER_TEMP/reviews: the last as <adam|ryan>.json, or review.json for both, one interrupted under interrupted-sessions/.
 #          When no session could start it says why, and keeps none.
 #        review.sh verdicts <pr-number> <adam|ryan>...
 #          Posts the verdict of each reviewer's transcript in $RUNNER_TEMP/reviews, or its part of review.json's, and saves
 #          each transcript there once; a reviewer with neither is said to be unfinished.
 #          Needs GH_TOKEN, GITHUB_REPOSITORY and HEAD_SHA as post-verdict.sh and save-session.sh do.
-#          Exits 1 when a review failed or was not finished, and writes cut-short=true to GITHUB_OUTPUT when one
+#          Exits 1 when a review failed or was not finished, and writes incomplete=true to GITHUB_OUTPUT when one
 #          was not finished and none failed: no fix round starts then.
 #        Wrong arguments stop it before anything, with exit 2.
 set -uo pipefail
@@ -69,10 +69,10 @@ else
 fi
 
 temp="${RUNNER_TEMP:-${TMPDIR:-/tmp}}"
-kept="$temp/reviews"
+reviews_dir="$temp/reviews"
 # No reviewer failed the pull request, so no fix round starts.
 work=$(mktemp -d) || {
-  echo "cut-short=true" >> "${GITHUB_OUTPUT:-/dev/null}"
+  echo "incomplete=true" >> "${GITHUB_OUTPUT:-/dev/null}"
   die "review.sh: could not make a folder to work in with mktemp, so no review ran and no verdict was posted."
 }
 trap 'rm -rf "$work"' EXIT
@@ -203,13 +203,13 @@ session() {
     < /dev/null > "$work/$role/messages" || true
   # A session that printed nothing leaves the transcript before it, as the action's missing output did.
   if jq -es 'length > 0' "$work/$role/messages" > /dev/null 2>&1; then
-    jq -s . "$work/$role/messages" > "$kept/$role.json"
+    jq -s . "$work/$role/messages" > "$reviews_dir/$role.json"
   fi
 }
 
 # review <role>: the session, continued twice at most.
 review() {
-  local role="$1" file="$kept/$1.json" wait tools=() where
+  local role="$1" file="$reviews_dir/$1.json" wait tools=() where
   mkdir -p "$work/$role"
   where="This directory is a checkout of the branch the pull request merges into. The pull request's files, as its commit $head has them, are in $files: read them there. \`git diff\` and \`git log\` know that commit from this directory.
 
@@ -230,8 +230,8 @@ $(cat "$work/given-files")"
   # The waits before continuing after an API error.
   for wait in 120 300; do
     : > "$work/$role/outputs"
-    # It keeps a transcript cut short beside the others, for the step that saves them.
-    GITHUB_OUTPUT="$work/$role/outputs" RUNNER_TEMP="$kept" "$script_dir/continue-session.sh" answer "$file" "$wait" "$role" "$pr" || true
+    # It keeps a transcript interrupted beside the others, for the step that saves them.
+    GITHUB_OUTPUT="$work/$role/outputs" RUNNER_TEMP="$reviews_dir" "$script_dir/continue-session.sh" review "$file" "$wait" "$role" "$pr" || true
     grep -qx 'continue=true' "$work/$role/outputs" || break
     session "$role" "$(sed -n 's/^prompt=//p' "$work/$role/outputs")" --resume "$(sed -n 's/^session=//p' "$work/$role/outputs")"
   done
@@ -239,22 +239,22 @@ $(cat "$work/given-files")"
 
 # verdict <role>: its verdict posted; its outcome is left in a file.
 verdict() {
-  local role="$1" name file="$kept/$1.json" status=0
+  local role="$1" name file="$reviews_dir/$1.json" status=0
   case "$role" in
     adam) name="Adam (architecture and taste)" ;;
     ryan) name="Ryan (correctness)" ;;
   esac
   mkdir -p "$work/$role"
   : > "$work/$role/outputs"
-  if [ ! -f "$file" ] && [ -f "$kept/review.json" ]; then
+  if [ ! -f "$file" ] && [ -f "$reviews_dir/review.json" ]; then
     file="$work/$role/review.json"
     # The transcript as post-verdict.sh reads one reviewer's: the answer is the part under that reviewer's name.
     jq --arg role "$role" 'if (.[-1].structured_output | type) == "object" then .[-1].structured_output |= .[$role] else . end' \
-      "$kept/review.json" > "$file" || rm -f "$file"
+      "$reviews_dir/review.json" > "$file" || rm -f "$file"
   fi
   GITHUB_OUTPUT="$work/$role/outputs" "$script_dir/post-verdict.sh" "$name" "$pr" "$file" || status=$?
   if [ "$status" -eq 0 ]; then echo pass
-  elif grep -qx 'cut-short=true' "$work/$role/outputs"; then echo cut-short
+  elif grep -qx 'incomplete=true' "$work/$role/outputs"; then echo incomplete
   else echo fail
   fi > "$work/$role/outcome"
 }
@@ -278,7 +278,7 @@ sessions() {
     echo "review.sh: $github holds no pull-request.md, which \`review.sh context\` writes, so a reviewer could not read the pull request, and no review ran." >&2
     return
   }
-  mkdir -p "$kept" || { echo "review.sh: could not make $kept, so no review ran." >&2; return; }
+  mkdir -p "$reviews_dir" || { echo "review.sh: could not make $reviews_dir, so no review ran." >&2; return; }
   # A reviewer cannot run a script, and reads why a list was not made where the list would be.
   "$script_dir/stale-documents.sh" HEAD "$head" > "$documents" 2>&1 || cat "$documents" >&2
   # Made new each run, so that no text in a file can end that file's part of the prompt early and read as the prompt.
@@ -289,7 +289,7 @@ sessions() {
   }
   named=""
   given_files > "$work/given-files"
-  rm -f "$kept/adam.json" "$kept/ryan.json" "$kept/review.json"
+  rm -f "$reviews_dir/adam.json" "$reviews_dir/ryan.json" "$reviews_dir/review.json"
   for role in "${roles[@]}"; do
     if [ -f "$(skill "$role")" ]; then runs+=("$role")
     else echo "$role: review.sh: this checkout holds no $(skill "$role"), so $role has no skill to review with, and did not review." >&2
@@ -314,21 +314,21 @@ if [ "$mode" = sessions ]; then
   exit 0
 fi
 
-failed=""; cut_short=""
+failed=""; incomplete=""
 for role in "${roles[@]}"; do
   verdict "$role" 2>&1 | while IFS= read -r line; do printf '%s: %s\n' "$role" "$line"; done
   case "$(cat "$work/$role/outcome" 2>/dev/null)" in
     pass) ;;
-    cut-short) cut_short=yes ;;
+    incomplete) incomplete=yes ;;
     # A verdict that left no outcome counts as failed, as a failed step of its job did.
     *) failed=yes ;;
   esac
 done
 # Each transcript once: two copies of the one session's would count its cost twice.
 for role in review "${roles[@]}"; do
-  for file in "$kept"/cut-short-sessions/*-"$role".json "$kept/$role.json"; do
+  for file in "$reviews_dir"/interrupted-sessions/*-"$role".json "$reviews_dir/$role.json"; do
     [ ! -f "$file" ] || "$script_dir/save-session.sh" "$role" "pr-$pr" "$file" 2>&1 | while IFS= read -r line; do printf '%s: %s\n' "$role" "$line"; done
   done
 done
-[ -n "$failed" ] || [ -z "$cut_short" ] || echo "cut-short=true" >> "${GITHUB_OUTPUT:-/dev/null}"
-[ -z "$failed$cut_short" ]
+[ -n "$failed" ] || [ -z "$incomplete" ] || echo "incomplete=true" >> "${GITHUB_OUTPUT:-/dev/null}"
+[ -z "$failed$incomplete" ]

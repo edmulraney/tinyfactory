@@ -70,7 +70,7 @@ jobs:
       # A defect's retros run one at a time: the second must find the lesson of the first.
       # On the job, so a skipped run cancels none that waits.
       group: retro-${{ github.event.issue.number && format('defect-{0}', github.event.issue.number) || inputs.pr || 'run' }}-${{ inputs.run }}
-    # The owner's runner while it runs, or when GitHub refused choose-runner, and never in a public repository, where a
+    # The owner's runner while it runs, or when GitHub rejected choose-runner, and never in a public repository, where a
     # stranger's pull request could run on it (decisions A755a, A789a).
     runs-on: ${{ needs.choose-runner.outputs.runner || (needs.choose-runner.result == 'failure' && github.event.repository.private && vars.AGENT_RUNNER) || 'ubuntu-latest' }}
     # Three tries of the agent, and the fifteen minutes between them.
@@ -109,7 +109,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # No retro starts while the Claude usage limit holds every agent: this run is run again.
+          # No retro starts while the Claude usage limit is reached: this run is rerun.
           limit=$(.tinyfactory/scripts/usage-limit.sh wait "" "the retro")
           if [ -n "$limit" ]; then
             echo "no retro: $limit"
@@ -135,7 +135,7 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           elif [ -n "$RUN" ]; then
             .tinyfactory/scripts/run-facts.sh --run "$RUN" .sessions > .sessions/facts.json
-            # A failed check, or a ticket refused at validation, ended as designed.
+            # A failed check, or a ticket rejected at validation, ended as designed.
             go=$(jq -r .factory_failure .sessions/facts.json)
             [ "$go" = true ] || echo "run $RUN is not a failure of the factory: no retro"
             {
@@ -197,7 +197,7 @@ jobs:
             --tools "Read,Glob,Grep,Bash" --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
             --json-schema '${{ env.LESSON_SCHEMA }}'
 
-      - name: Wait five minutes if the retro was cut short from outside
+      - name: Wait five minutes if the retro was cancelled
         id: wait1
         if: steps.first.outcome == 'failure'
         run: |
@@ -222,7 +222,7 @@ jobs:
             --tools "Read,Glob,Grep,Bash" --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
             --json-schema '${{ env.LESSON_SCHEMA }}'
 
-      - name: Wait ten minutes if it was cut short again
+      - name: Wait ten minutes if it was cancelled again
         id: wait2
         if: steps.second.outcome == 'failure'
         run: |
@@ -248,8 +248,8 @@ jobs:
             --tools "Read,Glob,Grep,Bash" --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
             --json-schema '${{ env.LESSON_SCHEMA }}'
 
-      # A retro the usage limit ended gave no lesson: it is run again after the reset.
-      - name: Keep the retro's place if the usage limit ended it
+      # A retro the usage limit ended gave no lesson: it is rerun after the reset.
+      - name: Queue the retro for a rerun if the usage limit ended it
         id: limit
         if: steps.facts.outputs.go == 'true'
         env:
@@ -258,7 +258,7 @@ jobs:
         run: .tinyfactory/scripts/usage-limit.sh ended "$TRANSCRIPT" "" "the retro"
 
       - name: Save the lesson beside the transcripts
-        if: steps.facts.outputs.go == 'true' && steps.limit.outputs.held != 'true'
+        if: steps.facts.outputs.go == 'true' && steps.limit.outputs.limited != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           # Whichever try gave a lesson; one finished past the limit is read from the transcript.
@@ -277,7 +277,7 @@ jobs:
 
       - name: Propose a change to the factory
         id: propose
-        if: steps.facts.outputs.go == 'true' && steps.limit.outputs.held != 'true'
+        if: steps.facts.outputs.go == 'true' && steps.limit.outputs.limited != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           TRANSCRIPT: ${{ steps.third.outputs.execution_file || steps.second.outputs.execution_file || steps.first.outputs.execution_file }}
@@ -288,8 +288,8 @@ jobs:
           echo "$message"
           echo "message=$message" >> "$GITHUB_OUTPUT"
 
-      # The session rewrites a proposal the ticket template refuses, once.
-      - name: Rewrite a proposal the ticket template refuses
+      # The session rewrites a proposal the ticket template rejects, once.
+      - name: Rewrite a proposal the ticket template rejects
         id: rewrite
         if: steps.propose.outputs.rewrite == 'true'
         # Its failure is not the job's: the next step files the proposal for a person.
@@ -324,8 +324,8 @@ jobs:
           echo "message=$message" >> "$GITHUB_OUTPUT"
 
       # A failed run's owner looks on its ticket, as a defect's does; a first run's, on its pull request.
-      - name: Say on the run's ticket what the retro found
-        if: steps.facts.outputs.go == 'true' && steps.limit.outputs.held != 'true' && (env.PR == '' || env.RUN != '') && env.COMMENT == ''   # a request for help has its answer there already
+      - name: Comment on the run's ticket with what the retro found
+        if: steps.facts.outputs.go == 'true' && steps.limit.outputs.limited != 'true' && (env.PR == '' || env.RUN != '') && env.COMMENT == ''   # a request for help has its answer there already
         env:
           GH_TOKEN: ${{ github.token }}
           PROPOSAL: ${{ steps.rewritten.outputs.message || steps.propose.outputs.message }}

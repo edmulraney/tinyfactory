@@ -54,14 +54,14 @@ new=2222222222222222222222222222222222222222
 scenario "skips a commit whose app the newest passed commit's tests ran on, and says which"
 commented "github-actions[bot]" "End-to-end tests passed for $old against https://a.vercel.app. Screenshots and report - x" \
   "End-to-end tests passed for $new against https://b.vercel.app. Screenshots and report - y"
-compared ahead .tinyfactory/scripts/ship.sh
+compared ahead .tinyfactory/scripts/merge-group.sh
 changes apps/web/src/app/page.tsx
 HEAD_SHA=head456 decide
 expect_status 0
 expect_result "run=false" "Pull request #7's end-to-end tests passed for 2222222, and no app file has changed since, so they passed on the app this commit holds."
 expect_call "gh api repos/owner/repo/compare/$new...head456"
 
-scenario "skips the very commit that passed, run again"
+scenario "skips the very commit that passed, rerun"
 commented "github-actions[bot]" "End-to-end tests passed for $new against https://b.vercel.app. Screenshots and report - y"
 compared identical
 changes apps/web/src/app/page.tsx
@@ -70,14 +70,14 @@ expect_result "run=false"
 
 scenario "runs when an app file changed since the commit that passed"
 commented "github-actions[bot]" "End-to-end tests passed for $new against https://b.vercel.app. Screenshots and report - y"
-compared ahead .tinyfactory/scripts/ship.sh apps/web/src/app/page.tsx
+compared ahead .tinyfactory/scripts/merge-group.sh apps/web/src/app/page.tsx
 changes apps/web/src/app/page.tsx
 HEAD_SHA=head456 decide
 expect_result "run=true" "Pull request #7 changes app code (apps/web/src/app/page.tsx), so its end-to-end tests run."
 
 scenario "runs when the commit that passed is not an ancestor of the one to test"
 commented "github-actions[bot]" "End-to-end tests passed for $new against https://b.vercel.app. Screenshots and report - y"
-compared diverged .tinyfactory/scripts/ship.sh
+compared diverged .tinyfactory/scripts/merge-group.sh
 changes apps/web/src/app/page.tsx
 HEAD_SHA=head456 decide
 expect_result "run=true"
@@ -105,7 +105,7 @@ for broken in comments compare; do
   scenario "runs when the $broken read fails"
   commented "github-actions[bot]" "End-to-end tests passed for $new against https://b.vercel.app. Screenshots and report - y"
   changes apps/web/src/app/page.tsx
-  # With no comparison written, the stand-in fails that read.
+  # With no comparison written, the stub fails that read.
   [ "$broken" = compare ] || echo 'not json' > "$T/comments.json"
   HEAD_SHA=head456 decide
   expect_status 0
@@ -116,20 +116,20 @@ scenario "asks for no passed commit with no commit to test, nor for a pull reque
 changes apps/web/src/app/page.tsx
 decide
 expect_result "run=true"
-changes .tinyfactory/scripts/ship.sh
+changes .tinyfactory/scripts/merge-group.sh
 HEAD_SHA=head456 decide
 expect_result "run=false" "Pull request #7 changes no app code, so the app in its preview is the app on main."
 expect_no_call "comments"
 
 scenario "skips for a change to a factory script alone"
-changes .tinyfactory/scripts/ship.sh
+changes .tinyfactory/scripts/merge-group.sh
 decide
 expect_status 0
 expect_result "run=false" "Pull request #7 changes no app code, so the app in its preview is the app on main."
 expect_output "changes no app code"
 
 scenario "skips for factory files, skills, workflows and documents together"
-changes .tinyfactory/scripts/ship.sh .tinyfactory/workflows/ci.yml .claude/skills/implement/SKILL.md \
+changes .tinyfactory/scripts/merge-group.sh .tinyfactory/workflows/ci.yml .claude/skills/implement/SKILL.md \
   .github/PULL_REQUEST_TEMPLATE.md CLAUDE.md product/decisions.md
 decide
 expect_status 0
@@ -164,7 +164,7 @@ decide
 expect_result "run=true"
 
 scenario "runs for a mix of factory files and app code"
-changes .tinyfactory/scripts/ship.sh CLAUDE.md apps/web/src/app/page.tsx .tinyfactory/README.md
+changes .tinyfactory/scripts/merge-group.sh CLAUDE.md apps/web/src/app/page.tsx .tinyfactory/README.md
 decide
 expect_status 0
 expect_result "run=true"
@@ -198,12 +198,12 @@ expect_output "Could not read the files pull request #7 changes"
 
 scenario "runs when the read fails part-way, whatever it had listed by then"
 export GITHUB_REPOSITORY=owner/repo
-stub gh 'echo .tinyfactory/scripts/ship.sh; echo "gh: HTTP 502" >&2; exit 1'
+stub gh 'echo .tinyfactory/scripts/merge-group.sh; echo "gh: HTTP 502" >&2; exit 1'
 decide
 expect_status 0
 expect_result "run=true"
 
-scenario "runs when the list is as long as GitHub lets one be, so may be cut short"
+scenario "runs when the list is as long as GitHub lets one be, so may be interrupted"
 # shellcheck disable=SC2046
 changes $(seq -f '.tinyfactory/tests/%g.test.sh' 1 3000)
 decide
@@ -218,7 +218,7 @@ decide
 expect_result "run=false"
 
 scenario "asks about the pull request it was given, in this repo, with every page of its files"
-changes .tinyfactory/scripts/ship.sh
+changes .tinyfactory/scripts/merge-group.sh
 decide
 expect_call "gh api repos/owner/repo/pulls/7/files --paginate"
 [ "$(wc -l < "$T/calls")" -eq 2 ] || fail "expected one call to gh for each of the two runs, and no other"
@@ -229,7 +229,7 @@ expect_failure
 expect_output "Usage: needs-e2e.sh <pr-number>"
 expect_no_call "gh"
 
-# no_app: a copy of the script in a repository that holds no apps folder, where a stand-in for gh refuses every call.
+# no_app: a copy of the script in a repository that holds no apps folder, where a stub for gh rejects every call.
 no_app() {
   mkdir -p "$T/repo/.tinyfactory/scripts"
   cp "$scripts/needs-e2e.sh" "$T/repo/.tinyfactory/scripts/"
@@ -272,7 +272,7 @@ scenario "ci.yml asks it in the e2e job, which waits for no job and runs no test
 job e2e | grep -qF 'run: .tinyfactory/scripts/needs-e2e.sh "$PR" >> "$GITHUB_OUTPUT"' || fail "the e2e job of ci.yml does not write its answer to the step's outputs"
 [ -z "$(needs e2e)" ] || fail "expected e2e to need no job, got: $(needs e2e)"
 job e2e | grep -qF 'run: ${{ steps.needed.outputs.run }}' || fail "the e2e job does not pass the answer on to the jobs that need it"
-job e2e | grep -A1 -F -- '- name: Say that the end-to-end tests were skipped' | grep -qxF "        if: steps.needed.outputs.run == 'false'" \
+job e2e | grep -A1 -F -- '- name: Report that the end-to-end tests were skipped' | grep -qxF "        if: steps.needed.outputs.run == 'false'" \
   || fail "expected the e2e job to say, on a plain false only, that its tests were skipped"
 job e2e | grep -qxF '          REASON: ${{ steps.needed.outputs.reason }}   # the sentence needs-e2e.sh printed' \
   && job e2e | grep -F 'gh pr comment "$PR"' | grep -qF 'were skipped for $HEAD_SHA. $REASON .tinyfactory/scripts/needs-e2e.sh decides this."' \

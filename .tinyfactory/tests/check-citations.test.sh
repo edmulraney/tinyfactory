@@ -181,7 +181,7 @@ mv product/decisions/7.md product/decisions/12.md
 check
 expect_status 0
 
-scenario "refuses an ID that both records hold, which a citation could not tell apart"
+scenario "rejects an ID that both records hold, which a citation could not tell apart"
 repo
 printf '%s\n' '| ID | Decision | Why | Tradeoffs | Rejected | Source |' '|---|---|---|---|---|---|' \
   '| M9 | The product stores no token. | It could leak. | Costs: none. | Storing one: it could leak. | #9 |' > product/decisions/9.md
@@ -190,7 +190,7 @@ expect_status 1
 expect_output "product/decisions/9.md:3: M9 is also a row in .tinyfactory/decisions/setup.md"
 expect_no_output "citations ok"
 
-scenario "links a row of the architecture record, and refuses its ID in the product record too"
+scenario "links a row of the architecture record, and rejects its ID in the product record too"
 repo
 mkdir -p architecture/decisions
 printf '%s\n' '| ID | Decision | Why | Tradeoffs | Rejected | Source |' '|---|---|---|---|---|---|' \

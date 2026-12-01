@@ -71,7 +71,7 @@ jq '.agents[0].turns = 85 | .agents += [{role: "fred", file: "issue-57/20261201T
   .sessions/facts.json > facts && mv facts .sessions/facts.json
 prompt
 expect_status 0
-expect_output "No session took more than twice its agent's median turns or was cut short at its turn limit."
+expect_output "No session took more than twice its agent's median turns or was interrupted at its turn limit."
 expect_no_output "Unusual session"
 
 scenario "the retro goes on, its prompt saying the unusual sessions are not known, when the record cannot be downloaded"

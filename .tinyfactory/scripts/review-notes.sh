@@ -13,16 +13,16 @@ die() { echo "$1" >&2; exit 1; }
 # The tickets a note may still join, oldest first. Listed: a search would miss one seconds old.
 # collecting unflagged: only those not labelled needs-human, which wait for the owner.
 collecting() {
-  local tickets in_flight held flagged=""
+  local tickets in_progress held flagged=""
   [ "${1:-}" != unflagged ] || flagged=' and ([.labels[].name] | index("needs-human") == null)'
   # Only one the workflows' own token opened, as `keep` does: anyone can open a ticket with this title.
   tickets=$(gh api "repos/{owner}/{repo}/issues?state=open&labels=factory&per_page=100" --paginate \
     --jq ".[] | select(.pull_request == null and .user.login == \"github-actions[bot]\" and .user.type == \"Bot\"
         and (.title | startswith(\"$titled\"))$flagged) | .number") || return 1
   [ -n "$tickets" ] || return 0
-  in_flight=$("$script_dir/in-flight.sh") || return 1
-  # A build cut short at a draft starts again from its ticket.
-  held=$(grep -v 'left unfinished)$' <<<"$in_flight" | cut -d' ' -f1)
+  in_progress=$("$script_dir/in-progress.sh") || return 1
+  # A build interrupted at a draft starts again from its ticket.
+  held=$(grep -v 'left unfinished)$' <<<"$in_progress" | cut -d' ' -f1)
   grep -vxF -e "$held" <<<"$tickets" | sort -n || true
 }
 
@@ -78,11 +78,11 @@ $notes"
       exit 0
     fi
     echo "The build of issue #$ticket could not be started." >&2
-    gh issue comment "$ticket" --body "Add the \`ready\` label: the build of this ticket starts when a place is free.
+    gh issue comment "$ticket" --body "Add the \`ready\` label: the build of this ticket starts when a slot is free.
 
 This week's build of this ticket could not be started by itself." >/dev/null \
       && gh issue edit "$ticket" --remove-label ready --add-label needs-human >/dev/null \
-      || echo "Issue #$ticket could not be told so, or flagged for a person." >&2
+      || echo "Issue #$ticket could not be notified, or flagged for a person." >&2
     exit 1
     ;;
   *) die "Usage: review-notes.sh keep \"<reviewer name>\" <pr-number> < notes | review-notes.sh start" ;;

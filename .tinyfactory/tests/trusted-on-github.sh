@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Stands in for GitHub in the tests of the scripts that ask trusted.sh whether an account may write to the repo.
 # Usage: . "$(dirname "$0")/trusted-on-github.sh"   (after helpers.sh)
-#        In a gh stand-in: "api repos/{owner}/{repo}/collaborators/"*) permission_on_github "$@" ;;
+#        In a gh stub: "api repos/{owner}/{repo}/collaborators/"*) permission_on_github "$@" ;;
 
 # permission_on_github "$@": an account listed in $T/writers may write, any other may only read, as on a public repo.
 # With $T/permission-fails present, GitHub does not answer.
