@@ -114,7 +114,7 @@ a_pull_request
 verdict "$ryan" "$passed" "$pass"
 on_main "feat: ten in capitals" 'sed "s/^10$/TEN/" app.txt > app.new && mv app.new app.txt'
 git merge -q --no-edit main >/dev/null 2>&1 || true
-sed -e '/^<<<<<<<\|^=======\|^>>>>>>>/d' -e '/^TEN$/d' app.txt > app.new && mv app.new app.txt
+sed -E -e '/^(<<<<<<<|=======|>>>>>>>)/d' -e '/^TEN$/d' app.txt > app.new && mv app.new app.txt
 git commit -q -am "Merge main"
 grep -qx ten app.txt || fail "the scenario did not resolve the conflict in favour of the branch"
 carry

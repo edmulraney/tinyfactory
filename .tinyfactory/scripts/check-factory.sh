@@ -28,9 +28,15 @@ for script in $scripts; do
   fi
 done
 # A Mac's bash 3.2 expands this brace list and bash 5 does not: 27 tests once failed on a Mac (#121). D is an open double quote, P an open $( .
+# A line ending in a backslash is read with the next: a list on the second line of a substitution got past (#862).
 for script in $scripts; do
   found=$(awk '{
-    line = $0
+    if (joined == "") start = FNR
+    joined = joined $0
+    if (match($0, /\\+$/) && RLENGTH % 2 == 1) { joined = substr(joined, 1, length(joined) - 1); next }
+    whole = joined
+    joined = ""
+    line = whole
     gsub(/\\./, "", line)
     open = ""
     for (i = 1; i <= length(line); i++) {
@@ -43,7 +49,7 @@ for script in $scripts; do
       else if (c == "$" && next_c == "{") i++
       else if (c == ")" && top == "P") open = substr(open, 1, length(open) - 1)
       else if (c == "{" && open ~ /D.*D$/ && substr(line, i) ~ /^[{][^"]*(,|[.][.])[^"]*[}]/) {
-        print FNR ":" $0
+        print start ":" whole
         break
       }
     }
@@ -66,6 +72,14 @@ done
 for script in $scripts; do
   if found=$(grep -nE '(^|[;&|({!]|then|do|else|if|while|until)[[:space:]]*((command|exec|[A-Za-z_][A-Za-z_0-9]*=[^[:space:]]*)[[:space:]]+)*(xargs([[:space:]]+(-[^[:space:]]+|[0-9]+))*[[:space:]]+)?grep([[:space:]]+(-[^[:space:]]+|[0-9]+|'"'"'[^'"'"']*'"'"'|"[^"]*"))*[[:space:]]+(-[A-Za-z]*P[A-Za-z]*|--perl-regexp)([[:space:]]|$)' "$script"); then
     echo "$script: a grep called with \`-P\` or \`--perl-regexp\`, which the BSD grep of a Mac lacks and GNU grep runs. Where the pattern looks ahead, use \`grep -E\` with the following character inside the match, and strip that character with sed:"
+    sed 's/^/  /' <<<"$found"
+    failed=1
+  fi
+done
+# checks runs GNU sed, and five scenarios of a test failed on a Mac, whose BSD sed does not read \| in a basic regex as "or" (#862).
+for script in $scripts; do
+  if found=$(grep -nE '(^|[^[:alnum:]_.-])sed([[:space:]]+-[A-DF-Za-qs-z]+)*[[:space:]]+'"'"'[^'"'"']*\\\|' "$script"); then
+    echo "$script: a sed basic regex with \`\\|\`, which GNU sed reads as \"or\" and the BSD sed of a Mac does not. Use \`sed -E\` and write \`|\`:"
     sed 's/^/  /' <<<"$found"
     failed=1
   fi
