@@ -465,7 +465,6 @@ jobs:
           ref: ${{ github.base_ref }}
           fetch-depth: 0
           persist-credentials: false   # a session reads the checkout's files, so no token is left in them
-      - run: '[ -e .tinyfactory ] || ln -s factory .tinyfactory'   # until main has .tinyfactory/ (#734)
       # In this job and not in `e2e`, which runs the pull request's code beside no token that writes the repository.
       # Not a job of its own, which would bill a minute on every push. Neither step may fail the job.
       - name: Fetch the screenshots the end-to-end tests took

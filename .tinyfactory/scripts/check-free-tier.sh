@@ -10,7 +10,8 @@ if [ ! -f "$file" ]; then
 fi
 folder="${file%.md}"
 
-# main says which numbered entries are new. When main cannot be read, that one rule is skipped with a note.
+# main says which numbered entries are new; it is fetched, as a pull request's `checks` job holds none. When main cannot be
+# read, as in a new project before its first push, that one rule is skipped with a note, so scaffold.sh's lint passes (#105).
 branch="${GITHUB_BASE_REF:-main}"
 tip=""
 if git rev-parse --git-dir >/dev/null 2>&1 \
@@ -24,7 +25,6 @@ fi
 held=""
 if [ -n "$tip" ]; then
   held=$(git grep -h -o -E '^### [1-9][0-9]*\. ' "$tip" -- "$file" "$folder" 2>/dev/null | tr -cd '0-9\n' || true)
-  held+=$'\n'$(git grep -h -o -E '^### [1-9][0-9]*\. ' "$tip" -- "${file#.tiny}" "${folder#.tiny}" 2>/dev/null | tr -cd '0-9\n' || true)   # until main has .tinyfactory/ (#734)
 else
   echo "origin/$branch could not be read, so the numbered entries were not checked for a new one"
 fi

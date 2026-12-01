@@ -67,7 +67,8 @@ limit=$("$script_dir/usage-limit.sh" wait "$issue" "Peta's run on this idea") \
 [ -z "$limit" ] || refuse "$limit"
 
 # Her own comments, and each `Filed #<n>` file-slice.sh writes in her session, are the Claude app's.
-# Anyone else's is left out, so she cannot act on it, as is the owner's that holds @claude.
+# Anyone else's is left out, so she cannot act on it, as is the owner's that holds @claude: both agents once ran for
+# one, and Peta took the mention agent's reply, which github-actions[bot] posts, for her own (#372).
 comments=$(gh api "repos/{owner}/{repo}/issues/$issue/comments?per_page=100" --paginate \
     --jq ".[] | select((.user.login == \"$owner\" and ((.body // \"\") | ascii_downcase | contains(\"@claude\") | not))
         or (.user.login == \"claude[bot]\" and .user.type == \"Bot\"))

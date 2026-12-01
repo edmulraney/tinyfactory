@@ -13,7 +13,9 @@ outputs="${GITHUB_OUTPUT:-/dev/null}"
 
 skip() { echo "go=false" >> "$outputs"; echo "no fix round: $1"; exit 0; }
 die() { echo "go=false" >> "$outputs"; echo "$1" >&2; exit 1; }
-# not_begun <what GitHub did not do> <message>: the pull request was told a round began, so it is told that none did.
+# not_begun <what GitHub did not do> <message>: the pull request was told a round began, so it is told that none did:
+# one failed label call once ended the owner's round after its announcement, and nothing said so (#407). A person starts
+# it again: fix.yml starting itself would start run after run in an outage.
 not_begun() {
   # The first line says what a person must do.
   retry gh pr comment "$pr" --body "Start the fix round again on $fix_page.
@@ -161,9 +163,12 @@ elif [ "$unchecked" = true ]; then
     echo "When you are told that nothing was pushed, answer: Nothing to do: the checks of this pull request are running."
   } > "$failures"
 elif [ -n "$workflow" ]; then
+  # The engineer pushes, with the Claude app's token: this script holds the workflow's own, whose push starts no run (#142).
   counted="fresh-run:$workflow"; label="fix round for a fresh run"
   message="A fix round for a fresh run: $name is merging the base into the branch. Its checks ran with a workflow the base no longer holds, and only a push starts a run with the one it holds now. Nothing else failed, so it is not one of the three fix rounds."
 elif [ "$conflict" = true ]; then
+  # Not one of the three, and no retro: every merge can put the others in conflict, and #115, #118 and #129 each lost two
+  # rounds so (#124).
   counted=conflict; label="fix round for a conflict"
   message="A fix round for a conflict: $name is fitting the branch to its base. Nothing else failed, so it is not one of the three fix rounds."
 else
