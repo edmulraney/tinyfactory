@@ -171,12 +171,59 @@ expect_output "| Ryan | 1 | 2 |"
 expect_output "| Adam | \$1.00 | 60 s | 9 | \$2.00 |"
 expect_output "| Ryan | \$0.75 | 70 s | 9 | \$1.50 |"
 
+scenario "unmatched: a finding that matches no known problem of its own case is counted for its reviewer, and one that matches is not"
+repo
+a_case 7 '{"problem": "An unused export", "files": ["src/out.ts"], "pattern": "export"}' \
+  '{"problem": "A relative address throws", "files": ["src/out.ts"], "pattern": "relative"}'
+pull_request 12
+a_case 12 '{"problem": "The route has no test", "files": ["src/route.ts"], "pattern": "test"}'
+stub claude '
+  case "$*" in
+    *"You are Adam."*"pull request #7 "*) cat "$T/adam" ;;
+    *"You are Ryan."*"pull request #7 "*) cat "$T/ryan" ;;
+    *"You are Adam."*) cat "$T/adam12" ;;
+    *) cat "$T/ryan12" ;;
+  esac'
+answer adam 1.00 60000 "$(finding src/out.ts "A relative address throws.")" "$(finding src/out.ts "The name is unclear.")"
+answer ryan 0.50 80000 "$(finding src/out.ts "LIMIT is exported and nothing imports it.")"
+cp "$T/adam" "$T/adam12"
+answer ryan12 0.50 80000 "$(finding src/out.ts "LIMIT is exported and nothing imports it.")" "$(finding src/route.ts "The route has no test.")"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both all "$T/line"
+expect_status 0
+expect_output "| Adam | 1 | 2 | 3 |"
+expect_output "| Ryan | 2 | 1 | 1 |"
+[ "$(jq -c '.reviewers | map([.reviewer, .unmatched])' "$T/line")" = '[["Adam",3],["Ryan",1]]' ] \
+  || fail "expected Adam's three unmatched findings and Ryan's one, found: $(cat "$T/line")"
+[ "$(jq -c '.unmatched_findings | map([.pr, .reviewer, .file, .problem, .fix])' "$T/line")" = '[[7,"Adam","src/out.ts","The name is unclear.","Change it."],[12,"Adam","src/out.ts","A relative address throws.","Change it."],[12,"Adam","src/out.ts","The name is unclear.","Change it."],[12,"Ryan","src/out.ts","LIMIT is exported and nothing imports it.","Change it."]]' ] \
+  || fail "expected the four unmatched findings with their pull request and reviewer, found: $(jq -c .unmatched_findings "$T/line")"
+expect_nothing_left
+
+scenario "unmatched: no finding matches no known problem: each reviewer's count is 0, and the line holds no finding"
+repo
+answer ryan 0.50 80000 "$(finding src/health.ts "The query has no time limit.")"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both all "$T/line"
+expect_status 0
+expect_output "| Adam | 0 | 1 | 0 |"
+expect_output "| Ryan | 1 | 0 | 0 |"
+[ "$(jq -c '[(.reviewers | map(.unmatched)), .unmatched_findings]' "$T/line")" = '[[0,0],[]]' ] \
+  || fail "expected no unmatched finding, found: $(cat "$T/line")"
+
+scenario "unmatched in one session for both reviewers: each finding counts for the reviewer it was given as"
+repo
+both 2.00 90000 "[$(finding src/health.ts "The query has no time limit.")]" "[$(finding src/health.ts "The query is not parameterised.")]"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium one-session both all "$T/line"
+expect_status 0
+expect_output "| Adam | 1 | 0 | 0 |"
+expect_output "| Ryan | 0 | 1 | 1 |"
+[ "$(jq -c '.unmatched_findings | map([.pr, .reviewer, .problem])' "$T/line")" = '[[7,"Ryan","The query is not parameterised."]]' ] \
+  || fail "expected Ryan's finding alone, found: $(jq -c .unmatched_findings "$T/line")"
+
 scenario "the cost, time and turns: each session's mean and total, and the cost of every session"
 repo
 jq -c '.num_turns = 1' "$T/ryan" > "$T/answer" && mv "$T/answer" "$T/ryan"
 benchmark claude-opus-5-5 high
 expect_output "claude-opus-5-5, effort high, two-sessions, 1 case: 0 of 1 known problems found by either reviewer, \$1.50 in all."
-expect_output "| Reviewer | Found | Missed |"
+expect_output "| Reviewer | Found | Missed | Matching no known problem |"
 expect_output "| Adam | 0 | 1 |"
 expect_output "| Session | Cost a session | Time a session | Turns a session | Cost in all |"
 expect_output "| Adam | \$1.00 | 60 s | 9 | \$1.00 |"
@@ -552,8 +599,10 @@ expect_status 0
 expect_output "| Ryan | 1 | 1 |"
 expected=$(jq -nc --arg date "$(date -u +%F)" --arg commit "$(git rev-parse HEAD)" '{date: $date, run: 46643595226,
   commit: $commit, claude_code: "2.1.330", model: "claude-opus-5-5", effort: "high", variant: "two-sessions", cases: 2,
-  left_out: 0, reviewers: [{reviewer: "Adam", found: 0, missed: 2}, {reviewer: "Ryan", found: 1, missed: 1}],
-  sessions: [{session: "Adam", cost: 2, turns: 18}, {session: "Ryan", cost: 1.01, turns: 18}]}')
+  left_out: 0, reviewers: [{reviewer: "Adam", found: 0, missed: 2, unmatched: 0}, {reviewer: "Ryan", found: 1, missed: 1, unmatched: 1}],
+  sessions: [{session: "Adam", cost: 2, turns: 18}, {session: "Ryan", cost: 1.01, turns: 18}],
+  unmatched_findings: [{pr: 9, file: "src/health.ts", line: 9, kind: "bug", problem: "The query has no time limit, so the check never ends.",
+    fix: "Change it.", reviewer: "Ryan"}]}')
 [ "$(cat "$T/line")" = "$expected" ] || fail "expected the line $expected, found: $(cat "$T/line")"
 expect_nothing_left
 
@@ -580,7 +629,7 @@ expect_status 0
 rm .tinyfactory/benchmark/7.json
 run "$scripts/benchmark.sh" claude-fable-5-2 medium no-tools both all "$T/line"
 expect_status 0
-[ "$(jq -c '[.cases, .left_out, .reviewers, .sessions]' "$T/line")" = '[0,1,[{"reviewer":"Adam","found":0,"missed":0},{"reviewer":"Ryan","found":0,"missed":0}],[]]' ] \
+[ "$(jq -c '[.cases, .left_out, .reviewers, .sessions]' "$T/line")" = '[0,1,[{"reviewer":"Adam","found":0,"missed":0,"unmatched":0},{"reviewer":"Ryan","found":0,"missed":0,"unmatched":0}],[]]' ] \
   || fail "expected no case reviewed and no session, found: $(cat "$T/line")"
 
 scenario "the run's line of one reviewer: that reviewer's found and missed, and its session alone"
@@ -588,7 +637,7 @@ repo
 answer ryan 0.50 80000 "$(finding src/health.ts "The query has no time limit.")"
 run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions ryan all "$T/line"
 expect_status 0
-[ "$(jq -c '[.reviewers, .sessions]' "$T/line")" = '[[{"reviewer":"Ryan","found":1,"missed":0}],[{"session":"Ryan","cost":0.5,"turns":9}]]' ] \
+[ "$(jq -c '[.reviewers, .sessions]' "$T/line")" = '[[{"reviewer":"Ryan","found":1,"missed":0,"unmatched":0}],[{"session":"Ryan","cost":0.5,"turns":9}]]' ] \
   || fail "expected Ryan's totals alone, found: $(cat "$T/line")"
 
 scenario "claude --version prints no version: stops before any review, as the line could not say what ran it"
@@ -608,12 +657,17 @@ expect_output "| Adam | 0 | 1 |"
 expect_output "The run's line could not be written to $T/missing/line, so it will not be recorded"
 expect_nothing_left
 
-# a_run <id>: a run's line as benchmark.sh writes it.
+# a_run <id> [unmatched finding]...: a run's line as benchmark.sh writes it.
 a_run() {
-  jq -nc --argjson run "$1" '{date: "2026-12-01", run: $run, commit: "8090f092e48f6af6d7d8a08736bb1e5cdc326d09",
+  local run="$1"
+  shift
+  printf '%s\n' "$@" | jq -sc --argjson run "$run" '{date: "2026-12-01", run: $run, commit: "8090f092e48f6af6d7d8a08736bb1e5cdc326d09",
     claude_code: "2.1.330", model: "claude-opus-5-5", effort: "high", variant: "two-sessions", cases: 10, left_out: 0,
-    reviewers: [{reviewer: "Adam", found: 7, missed: 6}], sessions: [{session: "Adam", cost: 6.51, turns: 105}]}'
+    reviewers: [{reviewer: "Adam", found: 7, missed: 6, unmatched: length}], sessions: [{session: "Adam", cost: 6.51, turns: 105}],
+    unmatched_findings: .}'
 }
+# recorded <id>: the line of a_run <id> as benchmark.jsonl holds it.
+recorded() { a_run "$1" | jq -c 'del(.unmatched_findings)'; }
 benchmarks() { on_github show sessions:benchmark.jsonl 2>/dev/null; }
 record() { run "$scripts/benchmark.sh" record; }
 
@@ -622,16 +676,34 @@ sessions_remote sessions
 record <<<"$(a_run 1)"
 record <<<"$(a_run 2)"
 expect_status 0
-expect_output "recorded benchmark run 2 in benchmark.jsonl on the sessions branch"
-[ "$(benchmarks)" = "$(a_run 1)"$'\n'"$(a_run 2)" ] || fail "expected the two lines in order, found: $(benchmarks)"
+expect_output "recorded benchmark run 2 in benchmark.jsonl, and its unmatched findings in benchmark/2.jsonl, on the sessions branch"
+[ "$(benchmarks)" = "$(recorded 1)"$'\n'"$(recorded 2)" ] || fail "expected the two lines in order, found: $(benchmarks)"
 [ "$(on_github log -1 --format=%s sessions)" = "benchmark: run 2" ] || fail "expected the commit to name the run"
 pushed_files | grep -qx pr-7/adam.json || fail "expected the transcript already there to stay"
+
+scenario "record: saves the run's unmatched findings beside benchmark.jsonl, one a line, and leaves them out of its line"
+sessions_remote sessions
+first=$(jq -nc '{pr: 7, file: "a.sh", line: 3, kind: "bug", problem: "It fails on a space.", fix: "Quote it.", reviewer: "Ryan"}')
+second=$(jq -nc '{pr: 12, file: "b.sh", kind: "design", problem: "A wrapper that only forwards.", fix: "Inline it.", reviewer: "Adam"}')
+line=$(a_run 46643595226 "$first" "$second")
+record <<<"$line"
+expect_status 0
+[ "$(on_github show sessions:benchmark/46643595226.jsonl)" = "$first"$'\n'"$second" ] \
+  || fail "expected the two findings, found: $(on_github show sessions:benchmark/46643595226.jsonl)"
+[ "$(benchmarks)" = "$(jq -c 'del(.unmatched_findings)' <<<"$line")" ] || fail "expected the line without its findings, found: $(benchmarks)"
+record <<<"$(a_run 46643595226 "$first")"
+expect_status 0
+[ "$(on_github show sessions:benchmark/46643595226.jsonl)" = "$first"$'\n'"$second"$'\n'"$first" ] \
+  || fail "expected a second attempt of the run to add its finding after the first's, found: $(on_github show sessions:benchmark/46643595226.jsonl)"
+record <<<"$(a_run 2)"
+expect_status 0
+[ -z "$(on_github show sessions:benchmark/2.jsonl)" ] || fail "expected an empty file for a run with no unmatched finding"
 
 scenario "record: makes the sessions branch when there is none"
 sessions_remote
 record <<<"$(a_run 1)"
 expect_status 0
-[ "$(benchmarks)" = "$(a_run 1)" ] || fail "expected the line on a new sessions branch, found: $(pushed_files)"
+[ "$(benchmarks)" = "$(recorded 1)" ] || fail "expected the line on a new sessions branch, found: $(pushed_files)"
 
 scenario "record: every push is refused: fails, saying the result is only in the run's summary"
 sessions_remote sessions
@@ -644,7 +716,7 @@ expect_nothing_left
 
 scenario "record: a line with no run, or no line: records nothing"
 sessions_remote sessions
-for line in "$(a_run null)" "" "not json"; do
+for line in "$(a_run null)" "$(a_run 1 | jq -c 'del(.unmatched_findings)')" "" "not json"; do
   record <<<"$line"
   expect_failure
   expect_output "The line on stdin is not a benchmark run's"

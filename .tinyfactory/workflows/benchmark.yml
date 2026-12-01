@@ -32,7 +32,7 @@ jobs:
   benchmark:
     runs-on: ubuntu-latest
     outputs:
-      line: ${{ steps.review.outputs.line }}
+      attempt: ${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Give the benchmark seven minutes a case and ten to start
@@ -61,7 +61,14 @@ jobs:
         run: |
           set -euo pipefail
           .tinyfactory/scripts/benchmark.sh "$MODEL" "$EFFORT" "$VARIANT" "$REVIEWER" "${CASES:-all}" "$RUNNER_TEMP/line" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "line=$(cat "$RUNNER_TEMP/line")" >> "$GITHUB_OUTPUT"
+      # A file, not a job output: the line holds the findings' text, and the record step could not start with an
+      # environment variable over Linux's 131072 bytes.
+      - name: Keep the run's line for the record job
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          # A run's attempts share its artifacts, so the name holds the attempt.
+          name: benchmark-line-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/line
 
   # A job of its own, so that the reviewers' sessions run with a token that cannot write.
   record:
@@ -71,8 +78,13 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Fetch the run's line
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          # The attempt `benchmark` last ran in, which is an earlier one when this job alone is run again.
+          name: benchmark-line-${{ needs.benchmark.outputs.attempt }}
+          path: ${{ runner.temp }}/benchmark
       - name: Add the run's line to benchmark.jsonl on the sessions branch
         env:
           GH_TOKEN: ${{ github.token }}
-          LINE: ${{ needs.benchmark.outputs.line }}
-        run: .tinyfactory/scripts/benchmark.sh record <<<"$LINE"
+        run: .tinyfactory/scripts/benchmark.sh record < "$RUNNER_TEMP/benchmark/line"
