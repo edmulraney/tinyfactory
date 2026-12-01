@@ -341,6 +341,66 @@ expect_failure
 expect_output "measures.jsonl holds a line that could not be read, so the measures of 2026-W47 are not known."
 expect_no_output "| Measure"
 
+# a_transcript <folder> <agent> <run> <session> <request>...: a transcript saved in that folder of the record, each request
+# "<id>:<tokens read>" printed twice, as Claude Code prints a message for each block of one reply.
+a_transcript() {
+  local folder="$T/record/$1" agent="$2" run="$3" session="$4"; shift 4
+  mkdir -p "$folder"
+  printf '%s\n' "$@" | jq -Rn --arg session "$session" '
+    [{type: "system", subtype: "init", session_id: $session}]
+    + [inputs | split(":") | {type: "assistant", message: {id: .[0], usage: {input_tokens: 2, cache_creation_input_tokens: 100,
+        cache_read_input_tokens: ((.[1] | tonumber) - 102), output_tokens: 50}}} | (., .)]
+    + [{type: "result", num_turns: 1}]' > "$folder/20261116T090000Z-$agent-run$run.json"
+}
+# The transcripts of the three tickets merged in week 47, and of one merged before it and one after.
+transcripts() {
+  a_transcript issue-57 fred 1 s1 a:1000 b:3000
+  a_transcript pr-72 adam 2 s2 c:500
+  a_transcript pr-72 ryan 2 s3 d:2000 e:2000 f:2000
+  a_transcript pr-73 adam 3 s4 g:1500 h:2500
+  a_transcript issue-58 fred 4 s5 i:10000
+  # A fix round that continues the build's session, and prints its last request again.
+  a_transcript pr-73 fred 5 s5 i:10000 j:20000
+  a_transcript pr-60 adam 6 s6 k:900000
+  a_transcript pr-80 ryan 7 s7 l:900000
+}
+
+scenario "a week: each agent's sessions, turns a session and tokens a turn read, from the transcripts of its tickets, the costliest first"
+github; three_tickets; transcripts
+table --week 2026-W47 "$T/record"
+expect_status 0
+expect_output "What drove each agent's cost in 2026-W47: its sessions, the turns of a session and the tokens a turn read, from the transcripts of the tickets merged in it. A turn is one request to the model, a subagent's included, so it is not Claude Code's \`num_turns\`:
+
+| Agent | Sessions | Turns a session | Tokens a turn read |
+|---|---|---|---|
+| fred | 2 | 2 | 8500 |
+| ryan | 1 | 3 | 2000 |
+| adam | 2 | 1.5 | 1500 |"
+
+scenario "a transcript that cannot be read is left out, and said"
+github; three_tickets; transcripts
+mkdir -p "$T/record/pr-74"
+echo "not json" > "$T/record/pr-74/20261116T090000Z-ryan-run8.json"
+: > "$T/record/pr-74/20261116T090000Z-adam-run8.json"
+table --week 2026-W47 "$T/record"
+expect_status 0
+expect_output "so it is not Claude Code's \`num_turns\`; 2 transcripts could not be read and are left out:"
+expect_output "| ryan | 1 | 3 | 2000 |"
+
+scenario "a period whose tickets left no transcript: says so"
+github; three_tickets
+table --week 2026-W47 "$T/record"
+expect_status 0
+expect_output "No transcript of a ticket merged in 2026-W47 is saved in $T/record, so what drove each agent's cost is not known."
+expect_no_output "| Agent |"
+
+scenario "with no sessions folder: says the agents' figures need one"
+github; three_tickets; transcripts
+table --week 2026-W47
+expect_status 0
+expect_output "Each agent's sessions, turns and tokens are read from the transcripts: give a checkout of the sessions branch to see them."
+expect_no_output "| Agent |"
+
 for words in "" "--week" "--week 2026-47" "--week 2026-W54" "--month" "--month 2026-13" "--year 2026" "72"; do
   scenario "refuses, with its usage and no call to GitHub: measures.sh $words"
   github
