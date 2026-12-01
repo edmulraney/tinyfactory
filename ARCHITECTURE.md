@@ -48,7 +48,7 @@ So a change to a file in the manifest changes every project set up afterwards. `
 
 ## Reference feature
 
-A new project starts with one feature, a waitlist on its home page, shaped as its own `ARCHITECTURE.md` says. These are its files in this repository. `pnpm lint` fails when a path here names no file.
+A new project starts with one feature, a waitlist on its home page, shaped as its own `ARCHITECTURE.md` says. These are its files in this repository.
 
 - **A page that only shows.** `.claude/skills/bootstrap/templates/apps/web/src/app/page.tsx`
 - **A component that shows a state.** `.claude/skills/bootstrap/templates/apps/web/src/app/_components/waitlist-form.tsx`

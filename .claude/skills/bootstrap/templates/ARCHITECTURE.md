@@ -58,7 +58,7 @@ A module of `src/domain` is a deep module (`TASTE.md`).
 
 ## Reference feature
 
-Read these files before building a feature, and shape the new one the same way. `pnpm lint` fails a path here that names no file. When the product no longer has a waitlist, this section names another feature's files.
+Read these files before building a feature, and shape the new one the same way. When the product no longer has a waitlist, this section names another feature's files.
 
 The waitlist on the home page is the example of a feature.
 

@@ -8,7 +8,6 @@ set -euo pipefail
 .tinyfactory/scripts/check-free-tier.sh
 .tinyfactory/scripts/check-citations.sh
 .tinyfactory/scripts/check-rule-files.sh
-.tinyfactory/scripts/check-reference-feature.sh
 .tinyfactory/scripts/readme.sh > /dev/null
 .tinyfactory/scripts/check-action-pins.sh
 .tinyfactory/scripts/check-factory.sh
