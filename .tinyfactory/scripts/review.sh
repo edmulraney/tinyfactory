@@ -160,9 +160,15 @@ given_files() {
 
 # session <role> <prompt> [--resume <id>]: one session, its messages kept as the array the Claude action saved.
 session() {
-  local role="$1" prompt="$2"
+  local role="$1" prompt="$2" given=() next skip=""
   shift 2
-  claude -p "$prompt" "$@" --append-system-prompt-file "$(skill "$role")" "${session_args[@]}" ${tools[@]+"${tools[@]}"} --json-schema "$(given "$role" SCHEMA)" --output-format stream-json --verbose \
+  for next in "${session_args[@]}"; do
+    if [ -n "$skip" ]; then skip=""; continue; fi
+    # Claude Code joins every --tools it is given, so ci.yml's would give Adam back the tools this session takes away.
+    if [ "$next" = --tools ] && [ -n "${tools[0]+set}" ]; then skip=yes; continue; fi
+    given+=("$next")
+  done
+  claude -p "$prompt" "$@" --append-system-prompt-file "$(skill "$role")" ${given[@]+"${given[@]}"} ${tools[@]+"${tools[@]}"} --json-schema "$(given "$role" SCHEMA)" --output-format stream-json --verbose \
     < /dev/null > "$work/$role/messages" || true
   # A session that printed nothing leaves the transcript before it, as the action's missing output did.
   if jq -es 'length > 0' "$work/$role/messages" > /dev/null 2>&1; then

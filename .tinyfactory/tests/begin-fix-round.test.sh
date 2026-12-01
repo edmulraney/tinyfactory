@@ -46,6 +46,7 @@ expect_written "role=fred-fix"
 expect_written "skill=.claude/skills/factory-engineer/SKILL.md"
 expect_call "gh pr comment 7 --body Fix round 1 of 3: Fred is addressing what failed."
 expect_written "tools=Read,Write,Edit,Glob,Grep,Bash"
+expect_written "available=Read,Write,Edit,Glob,Grep,Bash"
 
 scenario "Rosa for a research ticket, with the web to read and only her own commands to run"
 checks_failed
@@ -59,6 +60,9 @@ grep -qE '^tools=.*WebSearch,WebFetch' "$T/outputs" || fail "expected her tools 
 # Her build's list is a second copy, in implement.yml, and the two must not drift.
 grep -qF "$(sed 's/^tools=/tools="/; s/$/"/' <(grep '^tools=' "$T/outputs"))" "$root/.tinyfactory/workflows/implement.yml" \
   || fail "expected implement.yml to give Rosa the same tools for a build"
+expect_written "available=Read,Write,Edit,Glob,Grep,Bash,WebSearch,WebFetch"
+grep -qF "$(sed 's/^available=/available="/; s/$/"/' <(grep '^available=' "$T/outputs"))" "$root/.tinyfactory/workflows/implement.yml" \
+  || fail "expected implement.yml to give Rosa the same tools to hold for a build"
 expect_call "gh pr comment 7 --body Fix round 1 of 3: Rosa is addressing what failed."
 
 scenario "Esme for any other ticket, and for a pull request that closes none"
@@ -69,6 +73,7 @@ expect_written "name=Esme"
 expect_written "role=esme-fix"
 expect_written "skill=.claude/skills/implement/SKILL.md"
 expect_written "tools=Read,Write,Edit,Glob,Grep,Bash"
+expect_written "available=Read,Write,Edit,Glob,Grep,Bash"
 echo "No ticket." > "$T/body"
 begin
 expect_status 0

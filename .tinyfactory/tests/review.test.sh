@@ -84,7 +84,7 @@ says() {
 }
 # sessions: the step given no GitHub token; verdicts: the step after it, which is given one; review: both, as the job
 # runs them, with what both printed and the exit of the second, which is the job's.
-sessions() { run env -u GH_TOKEN "$scripts/review.sh" sessions 7 "$head" "$@" -- --model some-model --max-turns 40 --allowedTools "Read,Bash(git diff:*)"; }
+sessions() { run env -u GH_TOKEN "$scripts/review.sh" sessions 7 "$head" "$@" -- --model some-model --max-turns 40 --tools "Read,Bash" --allowedTools "Read,Bash(git diff:*)"; }
 verdicts() { run "$scripts/review.sh" verdicts 7 "$@"; }
 review() {
   local said
@@ -123,7 +123,7 @@ prompt_holds adam 1 "that he has no tools" "You have no tools: this prompt holds
 ! grep -q "read them there" "$T/adam.prompt.1" || fail "expected Adam, who has no tools, not told to read the pull request's files"
 expect_call "----- --append-system-prompt-file .claude/skills/review-architecture/SKILL.md --model some-model --max-turns 40 --allowedTools Read,Bash(git diff:*) --tools  --json-schema {\"for\":\"adam\"} --output-format stream-json --verbose"
 expect_call "claude -p You are Ryan. Review pull request #7."
-expect_call "--append-system-prompt-file .claude/skills/review-code/SKILL.md --model some-model --max-turns 40 --allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"ryan\"} --output-format stream-json --verbose"
+expect_call "--append-system-prompt-file .claude/skills/review-code/SKILL.md --model some-model --max-turns 40 --tools Read,Bash --allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"ryan\"} --output-format stream-json --verbose"
 expect_calls 2 "claude -p"
 expect_posted "**Adam (architecture and taste): PASS**"
 expect_posted "**Ryan (correctness): PASS**"
@@ -277,7 +277,7 @@ review adam ryan
 expect_status 0
 expect_call "--allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"adam\"}"
 expect_call "--allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"ryan\"}"
-expect_no_call "--tools "
+expect_no_call "--tools  "
 prompt_holds adam 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there."
 prompt_holds adam 1 "where to read the ticket" "Ticket #12, which the pull request closes, is too long for this prompt: read it in $T/runner/github/ticket-12.md."
 prompt_holds ryan 1 "where to read the ticket" "Ticket #12, which the pull request closes, is too long for this prompt: read it in $T/runner/github/ticket-12.md."
@@ -331,7 +331,7 @@ stub git 'case "$1" in rev-parse|worktree|config) exec "$real_git" "$@" ;; esac
 review adam ryan
 expect_status 0
 expect_call "--allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"adam\"}"
-expect_no_call "--tools "
+expect_no_call "--tools  "
 prompt_holds adam 1 "why the diff is not there" "The pull request's diff could not be printed here: run \`git diff HEAD...$head\`."
 prompt_holds ryan 1 "why the diff is not there" "The pull request's diff could not be printed here: run \`git diff HEAD...$head\`."
 expect_posted "**Ryan (correctness): PASS**"
@@ -352,7 +352,7 @@ reviews; says adam 1 pass; says ryan 1 api-error; says ryan 2 pass
 review adam ryan
 expect_status 0
 expect_call "sleep 120"
-expect_call "--resume ryan-session --append-system-prompt-file .claude/skills/review-code/SKILL.md --model some-model --max-turns 40 --allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"ryan\"} --output-format stream-json --verbose"
+expect_call "--resume ryan-session --append-system-prompt-file .claude/skills/review-code/SKILL.md --model some-model --max-turns 40 --tools Read,Bash --allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"ryan\"} --output-format stream-json --verbose"
 expect_call "claude -p Your session ended before your work was handed over: the model's API was overloaded (error 529). You have not given your result."
 expect_calls 3 "claude -p"
 expect_no_call "--resume adam-session"
@@ -369,7 +369,7 @@ for whole in false ""; do
   review adam
   expect_status 0
   expect_call "--allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"adam\"}"
-  expect_no_call "--tools "
+  expect_no_call "--tools  "
   prompt_holds adam 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there."
 done
 

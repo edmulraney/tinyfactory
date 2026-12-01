@@ -122,11 +122,14 @@ if [ -n "$issue" ]; then
   type=$(retry gh issue view "$issue" --json labels --jq '[.labels[].name] | map(select(. == "factory" or . == "research")) | first // ""') \
     || die "Issue #$issue could not be read from GitHub, so who built pull request #$pr is not known."
 fi
+# `available`: the tools the session holds at all; `tools`: those it may use unasked (decisions A901b).
+available="Read,Write,Edit,Glob,Grep,Bash"
 tools="Read,Write,Edit,Glob,Grep,Bash"
 case "$type" in
   factory) name=Fred; role=fred-fix; skill=.claude/skills/factory-engineer/SKILL.md ;;
   research)
     name=Rosa; role=rosa-fix; skill=.claude/skills/research/SKILL.md
+    available="Read,Write,Edit,Glob,Grep,Bash,WebSearch,WebFetch"
     tools="Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(git:*),Bash(gh:*),Bash(pnpm lint),Bash(.tinyfactory/scripts/thread.sh:*),Bash(.tinyfactory/scripts/check-research.sh:*),Bash(.tinyfactory/scripts/check-pr-conventions.sh:*),Bash(.tinyfactory/scripts/hand-over.sh:*)" ;;
   *) name=Esme; role=esme-fix; skill=.claude/skills/implement/SKILL.md ;;
 esac
@@ -215,5 +218,6 @@ fi
   echo "role=$role"
   echo "skill=$skill"
   echo "tools=$tools"
+  echo "available=$available"
 } >> "$outputs"
 echo "$label for pull request #$pr: $name fixes ${branch} at ${head:0:7}"

@@ -96,8 +96,8 @@ jobs:
         uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # No background commands in a session with nobody in it.
-          settings: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'
+          # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.
+          settings: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1","CLAUDE_CODE_DISABLE_AUTO_MEMORY":"1"}}'
           # `format`, so that a count of 0 is never taken for no count.
           prompt: |
             You are Peta. Read .claude/skills/refine/SKILL.md and follow it for idea #${{ env.ISSUE }} in this repository.
@@ -107,7 +107,7 @@ jobs:
           # The mode denies what the list does not cover: the action's own default lets a review pass it (decisions A353e).
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 60 --permission-mode default
-            --allowedTools "Read,Edit(.refine/**),Glob,Grep,Bash(.tinyfactory/scripts/file-slice.sh ${{ env.ISSUE }}:*),Bash(.tinyfactory/scripts/propose.sh ${{ env.ISSUE }}:*)"
+            --tools "Read,Write,Edit,Glob,Grep,Bash" --allowedTools "Read,Edit(.refine/**),Glob,Grep,Bash(.tinyfactory/scripts/file-slice.sh ${{ env.ISSUE }}:*),Bash(.tinyfactory/scripts/propose.sh ${{ env.ISSUE }}:*)"
 
       # Before Dara's session, which writes its result to the same file.
       - name: Save the session transcript
@@ -138,15 +138,15 @@ jobs:
         uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # No background commands in a session with nobody in it.
-          settings: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'
+          # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.
+          settings: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1","CLAUDE_CODE_DISABLE_AUTO_MEMORY":"1"}}'
           prompt: |
             You are Dara. Read .claude/skills/design/SKILL.md and follow it for idea #${{ env.ISSUE }} in this repository.
             The slices to design are in .refine/screens.md. Write your own files in .design/.
           # She writes only in .design/, and her one command shows her designs on this idea alone (decisions A571b).
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 60 --permission-mode default
-            --allowedTools "Read,Edit(.design/**),Glob,Grep,Bash(.tinyfactory/scripts/post-designs.sh ${{ env.ISSUE }})"
+            --tools "Read,Write,Edit,Glob,Grep,Bash" --allowedTools "Read,Edit(.design/**),Glob,Grep,Bash(.tinyfactory/scripts/post-designs.sh ${{ env.ISSUE }})"
 
       # A session can end well with every design refused, and the idea would hear nothing.
       - name: Fail the run if Dara showed no design

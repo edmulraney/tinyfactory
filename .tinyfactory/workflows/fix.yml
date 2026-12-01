@@ -19,8 +19,8 @@ env:
   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
   PR: ${{ inputs.pr }}
   OWNER: ${{ github.repository_owner }}
-  # No background commands in a session with nobody in it. The hook answers a write to a skill file (decisions A475b).
-  AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"},"hooks":{"PermissionRequest":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\" --owner-review \"$RUNNER_TEMP/owner-review.txt\""}]}]}}'
+  # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends. The hook answers a write to a skill file (decisions A475b).
+  AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1","CLAUDE_CODE_DISABLE_AUTO_MEMORY":"1"},"hooks":{"PermissionRequest":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\" --owner-review \"$RUNNER_TEMP/owner-review.txt\""}]}]}}'
 
 jobs:
   # Runs as `fix` does, and only in a private repository with AGENT_RUNNER set, so a project with no runner pays no
@@ -141,7 +141,7 @@ jobs:
             What there is to fix is in ${{ runner.temp }}/failed-checks.txt: the tails of the failed job logs, a conflict with main if there is one, and what the repo's owner asked for if they sent the pull request back. Review findings are in the pull request's comments.
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.budget.outputs.limit }}
-            --allowedTools "${{ steps.round.outputs.tools }}"
+            --tools "${{ steps.round.outputs.available }}" --allowedTools "${{ steps.round.outputs.tools }}"
       # Nothing pushed: continued twice at most, with a wait first when the model's API failed.
       - name: Was the session cut short? First look
         id: cut1
@@ -168,7 +168,7 @@ jobs:
           claude_args: |
             --resume ${{ steps.cut1.outputs.session }}
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.cut1.outputs.limit }}
-            --allowedTools "${{ steps.round.outputs.tools }}"
+            --tools "${{ steps.round.outputs.available }}" --allowedTools "${{ steps.round.outputs.tools }}"
       # `again`: an engineer told once that nothing was pushed is not asked a second time.
       - name: Was the session cut short again? Second and last look
         id: cut2
@@ -195,7 +195,7 @@ jobs:
           claude_args: |
             --resume ${{ steps.cut2.outputs.session }}
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.cut2.outputs.limit }}
-            --allowedTools "${{ steps.round.outputs.tools }}"
+            --tools "${{ steps.round.outputs.available }}" --allowedTools "${{ steps.round.outputs.tools }}"
       # Every run of the action writes the same file, so only the last session that began names it: one the time
       # limit killed names none, and its session file is saved, not the earlier result again.
       - name: Save the session transcript

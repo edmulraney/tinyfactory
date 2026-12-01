@@ -34,6 +34,7 @@ jobs:
         run: |
           .tinyfactory/scripts/review.sh "$PR" adam ryan -- \
             --model claude-fable-5-2 --effort medium --max-turns 40 \
+            --tools "Read,Glob,Bash" \
             --allowedTools "Read,Glob,Bash(gh pr view:*),Bash(gh issue view:*),Bash(git diff:*),Bash(git log:*)"
 CI
   git add . && git commit -q -m "main"
@@ -254,7 +255,7 @@ expect_status 0
 expect_call "claude -p You are Adam. Follow the review-architecture skill in your system prompt to review pull request #7 in this repository."
 expect_call "claude -p You are Ryan. Follow the review-code skill in your system prompt to review pull request #7 in this repository."
 expect_call '--max-turns 40 --tools  --append-system-prompt-file .claude/skills/review-architecture/SKILL.md'
-expect_call '--max-turns 40 --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-code/SKILL.md'
+expect_call '--max-turns 40 --tools Read,Glob,Bash --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-code/SKILL.md'
 expect_call '--json-schema {"kinds":["design"]} --output-format json'
 expect_call '--json-schema {"kinds":["bug"]} --output-format json'
 expect_no_call "nobody"
@@ -275,8 +276,8 @@ benchmark
 expect_status 0
 expect_call "The diff is too long for this prompt: run \`git diff $base HEAD\`."
 expect_no_call "begin diff"
-expect_call '--allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-architecture/SKILL.md'
-expect_no_call "--tools "
+expect_call '--tools Read,Glob,Bash --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-architecture/SKILL.md'
+expect_no_call "--tools  "
 
 scenario "no-tools and a diff that does not fit in the prompt: the case is left out of the counts, and no session reviews it"
 repo
@@ -325,7 +326,7 @@ repo
 benchmark claude-fable-5-2 medium two-sessions
 expect_status 0
 expect_calls 2 "claude -p"
-expect_calls 1 "--max-turns 40 --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-code/SKILL.md"
+expect_calls 1 "--max-turns 40 --tools Read,Glob,Bash --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-code/SKILL.md"
 expect_calls 1 "--max-turns 40 --tools  --append-system-prompt-file .claude/skills/review-architecture/SKILL.md"
 
 scenario "no-tools: a session for each reviewer, with no tools, and its cost and turns"
@@ -354,7 +355,7 @@ You are Adam. Follow the review-architecture skill in your system prompt to revi
 You are Ryan. Follow the review-code skill in your system prompt to review pull request #7 in this repository.
 
 This pull request is a replay"
-expect_call "--max-turns 80 --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file"
+expect_call "--max-turns 80 --tools Read,Glob,Bash --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file"
 [ "$(cat "$T/system")" = "Adam's skill."$'\n\n'"Ryan's skill." ] || fail "expected the system prompt to hold both skills, not: $(cat "$T/system")"
 expect_call '--json-schema {"type":"object","properties":{"adam":{"kinds":["design"]},"ryan":{"kinds":["bug"]}},"required":["adam","ryan"],"additionalProperties":false}'
 expect_output "one-session, 1 past case: 1 of 1 known problems found by either reviewer, \$2.00 in all."
@@ -570,7 +571,7 @@ expect_no_call "claude"
 scenario "ci.yml lacks a reviewer's format, prompt, turn limit or tools: stops before any review"
 repo
 cp .tinyfactory/workflows/ci.yml "$T/ci"
-for lacking in '"bug"' 'You are Ryan' 'max-turns 40' 'allowedTools "Read,Glob'; do
+for lacking in '"bug"' 'You are Ryan' 'max-turns 40' '--tools "Read' 'allowedTools "Read,Glob'; do
   grep -v -- "$lacking" "$T/ci" > .tinyfactory/workflows/ci.yml
   benchmark
   expect_failure

@@ -19,8 +19,8 @@ env:
   AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}
   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
   PR: ${{ github.event.pull_request.number }}
-  # No background commands in a session with nobody in it.
-  AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'
+  # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.
+  AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1","CLAUDE_CODE_DISABLE_AUTO_MEMORY":"1"}}'
   # Deletes the people a preview's database branch copied from production's: every table of the app, as waitlist rows
   # carry no account, and of Neon Auth only the tables of people, so sign-in still works.
   DELETE_PEOPLE: |
@@ -625,6 +625,7 @@ jobs:
         run: |
           .tinyfactory/scripts/review.sh sessions "$PR" "$HEAD_SHA" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }} -- \
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_REVIEW || vars.AGENT_EFFORT || 'medium' }} --max-turns 40 \
+            --tools "Read,Glob,Grep,Bash,WebSearch,WebFetch" \
             --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Bash(git diff:*),Bash(git log:*)" \
             --settings "$AGENT_SETTINGS"
       # Also after a sessions' step that failed: each review is then said to be unfinished. No verdict is not a
