@@ -1,0 +1,59 @@
+{
+  "pr": 890,
+  "issue": 889,
+  "facts": {
+    "pr": 890,
+    "issue": 889,
+    "title": "feat: Match seeded benchmark findings by the planted lines",
+    "branch": "feat/889-match-planted-lines",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T16:54:57Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 3.02,
+    "turns": 59
+  },
+  "lesson": {
+    "summary": "Nothing needs changing. Ryan's 27 turns on #890 were mostly the check the change called for: he read each of the eight seeded cases to confirm its new `lines` range matched where its patch plants the problem. About five turns went on tool calls that were refused because the pull request's checkout sits outside the session's allowed directory, and he switched to Read and Grep each time.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#890 merged with 0 fix rounds and $3.02 spent, against a $12.00 budget. It used 35 of 75 Actions minutes. The cost comment flagged one unusual session: `ryan` took 27 turns and $0.76, against a median of 9 turns over 15 sessions. The change gave all eight seeded cases a `lines: [first, last]` range, so a review that works has to open each case and compare its range with its patch. Ryan did that in eight Read calls. He also checked that the reviewer schemas in ci.yml carry `line`, and that no test still builds a seeded case without `lines`. Five early calls were refused: a Bash `for` loop (\"a variable can't be checked\"), a `cd` chained with `jq`, `jq` on files under /home/runner/work/_temp/pull-request (outside the allowed directory), `git ls-tree`, and a chained `grep -o`. After each refusal he used Glob, Read or Grep with no further trouble. The refusals cost about 5 of 27 turns, roughly $0.14 and 16 s. No earlier lesson has the same cause, and no outcome suffered, so the refusals do not justify a change. Loosening Ryan's tool permissions is also the owner's decision.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/890",
+      "https://github.com/edmulraney/tinyfactory/issues/889",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46696312749"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing to change. Most of the extra turns were the review the change needed: eight line ranges checked against eight patches. The five refused calls were recovered at once and cost about $0.14. A Bash allowlist covers this kind of refusal, but tool permissions are the owner's decision, and a single cheap occurrence does not justify one.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "About $0.14 and 16 s: roughly 5 of Ryan's 27 turns ($0.76, 87 s) were refused tool calls. The rest of the session was review work the change needed.",
+      "minutes": 0.3,
+      "kind": []
+    },
+    "saves": "Nothing is proposed. At most, an allowlist would have saved about $0.14 and 16 s of Ryan's session.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
