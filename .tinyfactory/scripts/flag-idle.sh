@@ -4,7 +4,8 @@
 #        First it restarts what the Claude usage limit held, once the limit has reset, and then flags nothing.
 #        An idle pull request in conflict is given a fix round, once for a commit, before its ticket is flagged.
 #        A build, fix round or review that has waited 10 minutes for the owner's runner, with its heartbeat stale, has
-#        its run cancelled and run again in full, once for its ticket; a second such wait flags the ticket.
+#        its run cancelled and run again in full, once for its ticket; a second such wait flags the ticket. A ci run
+#        with a newer run of its branch waiting is cancelled and not run again.
 #        Needs GH_TOKEN (actions and contents: write; pull-requests: read; issues: write) and GITHUB_REPOSITORY,
 #        and AGENT_RUNNER and AGENT_RUNNER_SEEN as agent-runner.sh reads them.
 set -euo pipefail
@@ -82,15 +83,21 @@ if [ "$("$script_dir/agent-runner.sh")" = ubuntu-latest ]; then
     fi
     reruns=$("$script_dir/fix-rounds.sh" "$ticket" runner-rerun) \
       || die "Whether a run of ticket #$ticket was run again before for the owner's runner could not be read"
-    stranded+="$ticket $id $reruns $minutes $job $url"$'\n'
+    # A push while a ci run waits leaves its newer run pending behind it, in the same concurrency group: cancelling
+    # the old run starts the newer one, and running the old one again would check and review a commit replaced.
+    newer=""
+    [ "$name" != ci ] || newer=$(awk -v branch="$branch" -v id="$id" '$1 == "ci" && $2 == branch && $3 > id { print $4; exit }' <<<"$running")
+    stranded+="$ticket $id $reruns $minutes $job $url $newer"$'\n'
   done <<<"$running"
 fi
 
-while read -r ticket id reruns minutes job url; do
+while read -r ticket id reruns minutes job url newer; do
   [ -n "$ticket" ] || continue
   if [ "$reruns" -eq 0 ]; then
+    done_by="cancelled run $url and is running it again in full, so that it chooses its runner again"
+    [ -z "$newer" ] || done_by="cancelled run $url, so that the newer run $newer of its pull request starts in its place"
     # The record first: a run whose cancel or rerun then fails is left to a person at the next look.
-    if ! gh api "repos/{owner}/{repo}/issues/$ticket/comments" -f body="<!-- factory:runner-rerun -->Nothing to do: the factory cancelled run $url and is running it again in full, so that it chooses its runner again.
+    if ! gh api "repos/{owner}/{repo}/issues/$ticket/comments" -f body="<!-- factory:runner-rerun -->Nothing to do: the factory $done_by.
 
 Its \`$job\` job waited $minutes minutes for the owner's runner, whose heartbeat is stale. A second such wait for this ticket is left for a person.$run_link" >/dev/null; then
       echo "Run $url waits for the owner's runner, and the comment that records running it again could not be posted on ticket #$ticket, so it was left." >&2
@@ -100,6 +107,10 @@ Its \`$job\` job waited $minutes minutes for the owner's runner, whose heartbeat
     if ! gh run cancel "$id" >/dev/null; then
       echo "Run $url waits for the owner's runner, and GitHub did not cancel it, so it was not run again." >&2
       status=1
+      continue
+    fi
+    if [ -n "$newer" ]; then
+      echo "cancelled: run $url of ticket #$ticket, whose $job job waited $minutes minutes for the owner's runner, so that its newer run $newer starts"
       continue
     fi
     # GitHub runs a run again only once it has ended, and a cancelled job that never started ends in seconds.

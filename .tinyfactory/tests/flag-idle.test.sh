@@ -473,6 +473,25 @@ expect_first_line "gh issue comment 64 --body" "Start \`pnpm runner\` on the own
 expect_call "A run of this ticket waited so once before, and the factory ran that one again in full."
 expect_output "flagged: #64, whose run https://github.com/owner/repo/actions/runs/900 waits for the owner's runner a second time"
 
+scenario "cancels, and does not run again, a ci run whose branch has a newer run waiting behind it"
+stranded
+a_run pending ci feat/64-three-in-flight 905
+a_run pending ci feat/70-other 906
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_call "gh api repos/{owner}/{repo}/issues/64/comments -f body=<!-- factory:runner-rerun -->Nothing to do: the factory cancelled run https://github.com/owner/repo/actions/runs/900, so that the newer run https://github.com/owner/repo/actions/runs/905 of its pull request starts in its place."
+expect_call "gh run cancel 900"
+expect_no_call "gh run rerun"
+expect_no_call "--jq .status"
+expect_output "cancelled: run https://github.com/owner/repo/actions/runs/900 of ticket #64, whose review job waited 30 minutes for the owner's runner, so that its newer run https://github.com/owner/repo/actions/runs/905 starts"
+
+scenario "runs again a ci run whose branch has only an older run listed"
+stranded
+a_run pending ci feat/64-three-in-flight 899
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_call "gh run rerun 900"
+
 scenario "runs again a run waiting for a runner that was stopped with Ctrl-C, which deleted both variables"
 stranded
 unset AGENT_RUNNER AGENT_RUNNER_SEEN
