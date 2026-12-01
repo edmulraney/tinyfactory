@@ -1,0 +1,82 @@
+{
+  "pr": null,
+  "issue": 908,
+  "facts": {
+    "run": 46732881072,
+    "workflow": "implement",
+    "event": "issues",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46732881072",
+    "conclusion": "success",
+    "pr": null,
+    "issue": 908,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 5.08,
+    "turns": 48,
+    "changed_by": {
+      "pr": 906,
+      "issue": 901,
+      "title": "feat: Measure the fixed block every agent turn reads",
+      "assumptions": {
+        "adam": [
+          {
+            "assumes": "Under `--tools \"...,Agent,SendMessage,ToolSearch\"`, Claude Code keeps SendMessage as a deferred tool that ToolSearch can load, as decision A901b and implement.yml say.",
+            "if_wrong": "Fred's and Esme's builds can't message their reviewer subagents. A build could then spend up to 200 turns of model cost waiting or retrying, with nothing reporting why."
+          }
+        ],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "implement",
+        "step": "Choose the engineer",
+        "conclusion": "success"
+      },
+      {
+        "job": "implement",
+        "step": "Continue the session",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "implement",
+        "step": "Continue the session a second time",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "implement",
+        "step": "The engineer builds the ticket",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Nothing needs doing: implement run 46732881072 did what #906 claimed. Fred's session started with only Task, Bash, Edit, Glob, Grep, Read, SendMessage, ToolSearch and Write, loaded SendMessage through ToolSearch, sent both reviewer subagents their re-review, and left PR #911 ready for review.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #906 changed the \"Choose the engineer\" step so that it passes `--tools` with Agent, SendMessage and ToolSearch on top of the six file and shell tools. It also turned auto memory off through AGENT_SETTINGS. Adam's one assumption was that SendMessage stays a deferred tool that ToolSearch can load. Fred's init event lists exactly the nine tools, with Agent shown as Task. After his fix commit 67dccc0, he called ToolSearch with `select:SendMessage` and then sent one SendMessage to each reviewer subagent, a3fb57ca105dea609 (Adam) and a07a125da66886fc0 (Ryan). Both re-reviews started. The session ended `completed` after 48 turns, $5.08 and 1,387 s, within its $12.00 budget. continue-session.sh found the pull request ready for review, so the two continuation steps were rightly skipped. Adam's assumption held.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46732881072",
+      "https://github.com/edmulraney/tinyfactory/pull/906",
+      "https://github.com/edmulraney/tinyfactory/pull/911"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. The changed steps did what #906 claimed. Fred held only the nine tools the workflow names, auto memory was off, ToolSearch loaded SendMessage, and both reviewer subagents got their one re-review.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Nothing from #906's change. Fred's one session ($5.08, 48 turns, 1,387 s) bought a pull request ready for review, and no continuation ran.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the run lost no work, money or time to the change.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
