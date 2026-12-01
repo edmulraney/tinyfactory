@@ -68,7 +68,7 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ github.token }}
-          # No background commands in a session with nobody in it, and no memory kept outside the repo (decisions A901a).
+          # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.
           settings: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1","CLAUDE_CODE_DISABLE_AUTO_MEMORY":"1"}}'
           # A prompt, not the action's mention mode, which runs only without one and holds tools that edit and commit.
           prompt: |

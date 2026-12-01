@@ -19,7 +19,7 @@ env:
   AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}
   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
   PR: ${{ github.event.pull_request.number }}
-  # No background commands in a session with nobody in it, and no memory kept outside the repo (decisions A901a).
+  # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.
   AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1","CLAUDE_CODE_DISABLE_AUTO_MEMORY":"1"}}'
   # Deletes the people a preview's database branch copied from production's: every table of the app, as waitlist rows
   # carry no account, and of Neon Auth only the tables of people, so sign-in still works.

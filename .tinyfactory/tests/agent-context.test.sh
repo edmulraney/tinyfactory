@@ -10,6 +10,7 @@ steps() {
     END { if (step ~ launch) print step }' launch='uses: anthropics/claude-code-action@|  (claude -p|[.]tinyfactory/scripts/review[.]sh sessions) '
 }
 
+# An agent given every tool reads up to 8,000 more tokens a turn of tools and skills (decisions A901b).
 scenario "every agent a workflow runs is given the tools it may hold at all"
 count=0
 for file in "$root"/.tinyfactory/workflows/*.yml; do
@@ -20,6 +21,7 @@ for file in "$root"/.tinyfactory/workflows/*.yml; do
 done
 [ "$count" -gt 0 ] || fail "expected the workflows to run at least one agent"
 
+# Auto memory adds 700 tokens to every turn, measured in #901, and a runner loses the memory when its job ends.
 scenario "every agent a workflow runs starts with auto memory off"
 for file in "$root"/.tinyfactory/workflows/*.yml; do
   shared=$(grep -E '^  AGENT_SETTINGS: ' "$file" || true)

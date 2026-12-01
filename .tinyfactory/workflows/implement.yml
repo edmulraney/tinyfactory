@@ -20,7 +20,7 @@ env:
   AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}
   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
   ISSUE: ${{ github.event.issue.number || inputs.issue }}
-  # No background commands in a session with nobody in it, and no memory kept outside the repo (decisions A901a). The hook answers a write to a skill file.
+  # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends. The hook answers a write to a skill file.
   AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1","CLAUDE_CODE_DISABLE_AUTO_MEMORY":"1"},"hooks":{"PermissionRequest":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\" \"$RUNNER_TEMP/ticket-text.txt\""}]}]}}'
 
 jobs:
