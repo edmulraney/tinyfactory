@@ -4,7 +4,7 @@
 #        fix-round-status.sh <commit> <round's name> <how the job stands>
 #        The round's name is the `label` begin-fix-round.sh wrote.
 #        Needs GH_TOKEN (statuses: write) and GITHUB_REPOSITORY. Links the run when GITHUB_RUN_ID is set.
-#        A call to GitHub that fails stops it with a message and exit 1.
+#        A failed call to GitHub exits 1 with a message.
 set -euo pipefail
 
 usage="Usage: fix-round-status.sh <commit> <round's name> working <engineer> | <how the job stands>"

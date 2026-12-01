@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Flags for a person each ticket in flight that no run is working on and nothing has touched for an hour.
 # Usage: flag-idle.sh   (by flag-idle.yml, on its schedule)
-#        First it starts again what the Claude usage limit held, once the limit has reset, and then flags nothing.
+#        First it restarts what the Claude usage limit held, once the limit has reset, and then flags nothing.
 #        An idle pull request in conflict is given a fix round, once for a commit, before its ticket is flagged.
 #        Needs GH_TOKEN (actions and contents: write; pull-requests: read; issues: write) and GITHUB_REPOSITORY.
 set -euo pipefail
@@ -9,7 +9,7 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1, so nothing was flagged." >&2; exit 1; }
 
-# While the usage limit holds every agent nothing works on a ticket, and what this look starts again has no run yet.
+# While the usage limit holds every agent, nothing works on a ticket, and what this run restarts has no run yet.
 limit=$("$script_dir/usage-limit.sh" resume) || die "What the Claude usage limit held could not all be started again"
 if [ -n "$limit" ]; then
   echo "$limit"
@@ -129,7 +129,7 @@ while IFS=$'\t' read -r found next todo start; do
   read -r ticket minutes touched about <<<"$found"
   if [ "$start" != - ]; then
     pr=${start% *}
-    # The record first, so that a start GitHub refuses is not made again at the next look, and on the ticket,
+    # The record first, so that a start GitHub refuses is not retried at the next run, and on the ticket,
     # where this token may write.
     if ! gh api "repos/{owner}/{repo}/issues/$ticket/comments" -f body="<!-- factory:conflict-started ${start#* } -->Nothing to do: the factory is starting a fix round of pull request #$pr, which fits its branch to \`main\`.
 
@@ -138,13 +138,13 @@ Pull request #$pr conflicts with \`main\`, and nothing had happened on this tick
       status=1
       continue
     fi
-    # Never asked twice: a start that failed may have happened.
+    # Never retried: a start that failed may still have happened.
     if gh workflow run fix.yml -f pr="$pr" >/dev/null; then
       echo "started: a fix round for pull request #$pr of ticket #$ticket, which conflicts with main"
       continue
     fi
   fi
-  # The label first: it is what keeps the next look from flagging the ticket again.
+  # The label first: it keeps the next run from flagging the ticket again.
   if ! gh issue edit "$ticket" --add-label needs-human --remove-label in-progress >/dev/null; then
     echo "Nothing is working on ticket #$ticket, and needs-human could not be added to it: it was not flagged." >&2
     status=1

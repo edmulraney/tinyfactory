@@ -24,7 +24,7 @@ die() { echo "$1" >&2; exit 1; }
 if ! grep -qE "^($types): .+" <<<"$title"; then
   problem "PR title \"$title\" must look like \"<type>: <summary>\" with type one of: ${types//|/, }."
 fi
-# It becomes the commit on main, and 72 is where git's summary line ends.
+# A squash merge makes the title the commit on main, and 72 characters is where git's summary line ends.
 if [ "${#title}" -gt 72 ]; then
   problem "PR title \"$title\" is ${#title} characters long, and the limit is 72. Name the change in one clause; the reason belongs in the description."
 fi
@@ -65,7 +65,7 @@ if [ -f "$what" ] && [[ "$branch" =~ ^[a-z]+/([0-9]+)- ]]; then
     ! echo "$ticket $edited" 2>/dev/null >> "$reported" || ok=1
   fi
 fi
-# Tags each line H, for what GitHub shows as a heading, or T, with <!-- comments --> removed. U: one was never closed.
+# Tags each line H, for what GitHub shows as a heading, or T for text, with <!-- comments --> removed. A last line U means a comment was never closed.
 tagged=$(tr -d '\r' <<<"$body" | awk '
   # The line with its inline code spans blanked out, the same length, so that what is quoted
   # in backticks (a "<!--", an "<h2>") is not read as the thing itself.

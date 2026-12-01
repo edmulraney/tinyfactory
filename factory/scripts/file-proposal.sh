@@ -12,8 +12,8 @@
 #        A filed proposal whose lesson counts minutes of cost and cites an earlier lesson, one the folder holds from
 #        another pull request, ticket and run, is labelled `ready` and its build started; one that cites neither, or
 #        whose build cannot be started, waits for a person.
-#        Needs GH_TOKEN (issues: write; to start a build, actions: write). A call to GitHub that fails stops it with a
-#        message and exit 1, but for a build that cannot be started: the proposal is filed, and the message says it waits.
+#        Needs GH_TOKEN (issues: write; to start a build, actions: write). A failed call to GitHub exits 1 with a
+#        message, except a failed build start: the proposal is filed, and the message says it waits.
 set -euo pipefail
 
 usage="Usage: file-proposal.sh <lesson-file> <open-tickets-file> <lessons-folder> [[--rewritten] <execution-file>]"
@@ -80,7 +80,7 @@ while IFS= read -r name; do
 done <<<"$cited"
 [ "$seen_before" = true ] || accepted=false
 
-# Only an empty title is replaced, so no finding is lost; GitHub refuses one over 256.
+# Only an empty title is replaced, so no finding is lost; GitHub refuses one over 256 characters.
 title=$(jq -r '.lesson.title // "" | split("\n")[0] // "" | gsub("^\\s+|\\s+$"; "")' "$lesson" | cut -c1-256)
 [ -n "$title" ] || title=$(jq -r '.lesson.summary | split("\n")[0]' "$lesson" | cut -c1-60)
 # A proposal the template refuses would have its build refused, so it is checked as the gate checks it (#394).
@@ -119,7 +119,7 @@ elif [ "$check" -ne 0 ]; then
   die "The proposal of the lesson in $saved could not be checked against the ticket template, so nothing is filed. The lesson is saved."
 fi
 
-# `retro` stays for good. Until setup has made the labels GitHub refuses them.
+# `retro` stays for good. GitHub refuses the labels until setup has made them.
 labels=(--label factory --label proposal --label retro)
 # A ticket flagged for a person says first what they must do, and no build of it is started here.
 flagged="Add the \`ready\` label to have this proposal built, or close it: nothing is built until then.

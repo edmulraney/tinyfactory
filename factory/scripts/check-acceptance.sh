@@ -14,7 +14,6 @@ criteria=$(tr -d '\r' <<<"$body" \
 
 [ -n "$criteria" ] || { echo "Issue #$issue has no acceptance criteria to check."; exit 0; }
 
-# A criterion with no test is not proven.
 specs=$(find "$dir" -maxdepth 1 -name "$issue-*.spec.ts" | sort)
 [ -n "$specs" ] || { echo "Missing $dir/$issue-<slug>.spec.ts: issue #$issue has acceptance criteria but no acceptance tests."; exit 1; }
 files=()
@@ -42,7 +41,6 @@ for ac in $criteria; do
   fi
   missing=1
 done
-# Nothing in a file is skipped, whatever its title.
 for spec in "${files[@]}"; do
   if skipped=$(grep -nE '\.(skip|fixme)\(' "$spec"); then
     echo "$spec must not skip anything: a skipped test never runs, so it proves no criterion. Remove:"

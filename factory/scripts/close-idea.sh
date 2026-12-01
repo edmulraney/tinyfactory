@@ -2,7 +2,7 @@
 # Closes the idea a closed ticket is a slice of, once no other slice of that idea is open.
 # Usage: close-idea.sh <closed-issue-number>
 #        Does nothing for a ticket that is a sub-issue of no open issue labelled `idea`.
-#        Needs GH_TOKEN (issues: write). A call to GitHub that fails stops it with a message and exit 1.
+#        Needs GH_TOKEN (issues: write). A failed call to GitHub exits 1 with a message.
 set -euo pipefail
 
 slice="${1:?Usage: close-idea.sh <closed-issue-number>}"

@@ -3,10 +3,10 @@
 # Usage: flag-unfinished.sh build <issue-number> <execution-file> [at-limit]
 #        flag-unfinished.sh fix   <pr-number>    <execution-file> <head-before> [counted]
 #        The execution file is the last session's saved result, read for the cause.
-#        `at-limit` is `true` for a job stopped at its time limit: the build starts again, or the second in a row asks.
+#        `at-limit` is `true` for a job stopped at its time limit: the build restarts, or the second in a row asks a person.
 #        `counted` is what begin-fix-round.sh wrote: `false` says the round is the owner's, `start-checks` that it pushes nothing.
 #        Needs GH_TOKEN (issues, pull requests, contents and actions: write) and GITHUB_REPOSITORY.
-#        A GitHub call that fails stops it with a message and exit 1; work already pushed stays pushed.
+#        A failed GitHub call exits 1 with a message; work already pushed stays pushed.
 set -euo pipefail
 
 kind="$1"; number="$2"; file="${3:-}"
@@ -19,7 +19,7 @@ case "$kind" in
     what="issue #$number"; at_limit="${4:-}"
     # Open and no draft, which is still being built; one closed before a rebuild is not this build's.
     tries=0
-    # GitHub answers UNKNOWN for `mergeable` until some time after a push, so it is asked a few times.
+    # GitHub answers UNKNOWN for `mergeable` until some time after a push, so the read is retried a few times.
     while :; do
       ready=$(gh pr list --state open --json number,headRefName,isDraft,mergeable --jq ".[] | select(.isDraft | not) | select(.headRefName | test(\"^[a-z]+/$number-\")) | \"\(.number) \(.mergeable)\"") \
         || die "The pull requests could not be read from GitHub, so it is not known whether one is ready for review for issue #$number."
@@ -103,10 +103,10 @@ until=""
 
 # Each comment's first line says what a person must do.
 if [ "$kind" = build ]; then
-  # With ready the ticket waits as one refused a place does, and usage-limit.sh starts it.
+  # With ready, the ticket waits as one refused a place does, and usage-limit.sh starts it.
   again="Add the \`ready\` label again:"; label=needs-human
   [ -z "$until" ] || { again="Nothing to do: after the Claude usage limit resets on $until,"; label=ready; }
-  # A build stopped at its time limit starts again with nobody asked; the second in a row asks to split the ticket.
+  # A build stopped at its time limit restarts without asking anyone; the second in a row asks to split the ticket.
   marker=""; split=""
   if [ "$at_limit" = true ] && [ -z "$until" ]; then
     cause="the job reached its time limit"; marker="<!-- factory:time-limit -->"
@@ -141,7 +141,7 @@ The build ended with no pull request ready for review: $cause. $message$run_link
     || die "Could not add $label to issue #$number."
   echo "the build ended with no pull request ready for review: $cause"
   # The place goes to a ticket that waits, when the ending was this ticket's own.
-  # A build that starts again is started here, as any ticket that waits with ready is.
+  # A build that restarts is started here, as any ticket that waits with ready is.
   [ -z "$marker" ] || ended=time_limit
   case "$ended" in
     completed|max_turns|time_limit)
