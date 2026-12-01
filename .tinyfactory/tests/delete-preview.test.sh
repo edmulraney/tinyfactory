@@ -74,15 +74,16 @@ for broken in 'gh:pulls/7' 'curl:/projects/proj/branches' 'curl:-X DELETE'; do
   expect_no_output "deleted preview/"
 done
 
-scenario "ci.yml deletes the branch only once e2e ran the tests and passed, in a job with no checkout"
+scenario "ci.yml deletes the branch once e2e passed, whether its tests ran or were skipped, in a job with no checkout"
 deleting=$(job ci.yml delete-preview)
 [ "$(sed -n 's/^    needs: //p' <<<"$deleting")" = e2e ] || fail "expected delete-preview to need e2e"
 condition=$(sed -n 's/^    if: //p' <<<"$deleting")
 # With a status function it would run after a failed, refused or skipped e2e, whose fix round needs the database.
 ! grep -qE 'always\(|cancelled\(|failure\(' <<<"$condition" \
   || fail "expected delete-preview to run only after a passed e2e, got: $condition"
-grep -qF -- "needs.e2e.outputs.run == 'true'" <<<"$condition" \
-  || fail "expected delete-preview to run only when the tests ran, got: $condition"
+# e2e's `run` output is `false` when it skipped the tests.
+! grep -qF -- "needs.e2e.outputs" <<<"$condition" \
+  || fail "expected delete-preview to run whether or not e2e ran the tests, got: $condition"
 ! grep -qE 'uses: actions/checkout|\.tinyfactory/scripts/' <<<"$deleting" \
   || fail "expected delete-preview to check out nothing and run no script, which an agent can change (decisions M15)"
 
