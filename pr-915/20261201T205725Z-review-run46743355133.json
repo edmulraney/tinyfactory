@@ -1,0 +1,640 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "589e4a08-6ed2-4a84-a91f-1680ed3a2e72",
+    "tools": [
+      "Bash",
+      "Glob",
+      "Grep",
+      "Read",
+      "StructuredOutput",
+      "WebFetch",
+      "WebSearch"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "0bcaf502-4fbe-4820-bee8-fee80e658f7e",
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/2905.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbg6i2gt7NU4pchJsQmf",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSpQUKEAgUGAI4AUIIdGhpbmtpbmcSDMl7O/DOSoos+l4K7xoMcjVWD3MANKtLeyr+IjA6keRqOf/4q1pWBsWtE6f7pTzbOT3SYFbQouuEILUrSgAp7ppIIvvkGwi2IbZvlRcqwgRgKlBVfKt4V5+Tt1IPo96zkYFUFN4Cc2rIEjJCJRrD6FU1PBIZ8WfiYltWxqbEvhYBLVXqfpQ//bYQ1T2XAU5QLYrRKHsBx1DYXExght+QJFbOxjOtwU11dUqP3mJEGsNRoSrfMI9A1xkObpSPbH1cfz7e/2T0aXruqq9aj6lqn84JVAGK1pIKmDh2ugtMlWLZVRam9c0/iCZP1wA9r2cE9jW+4pEN9eFC5CAPgIygAK/hN99gWVnXYztLS4wwHVqdlaPzN95Vh90hyW2Gu2sPO9ys7PIC6l6QlJitrFTALvCS3IwN2w7CuN/hz9RlMsRRBbmYKqWDm7Y3RFIvDhb5D0PO/0mCvzoiGB0TXUw0GbP08rDmXhgonwtsTw/NEL6TUPvOvVUvt7wG0zPK3BwHPO3oovE3eSULoATQ/HfrUUDRKv+syPKpfD9R63nXkKHn5E0yVxurN+RXodmVs6VdVFmqRm+UvUnlD9OGkvZqavdPU5X83qvhj1JPmpxrjMGMWsFp2SpbUJHMrHtquUGW2e/eIhtYPssPXRdri/JpDJBXFzm63UW5B1AvQmOwsYFQ/fKyOzBWa2trHNgMuWhbI/FemuQXYtDdNubmNRUPVXXg73e/RkjnFDqzC/ghIsI/XCbm4OFxavrZpnE47jy4erYqbcZcIIJB9LygmRue0BFrhqP+VjPQX7YAhsu86853asN0Gb4UhMteDwB8jm8NsnjSz48XkGfmXg2OzqXaoEqEieJ2kwJW/MG0sRCN7idUoBgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 23876,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 23876
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "589e4a08-6ed2-4a84-a91f-1680ed3a2e72",
+    "uuid": "263ac6b4-173c-47bc-8b40-3cdd5509b1aa",
+    "timestamp": "2026-12-01T20:57:17.932Z",
+    "request_id": "req_011Chbg6hrXMnaaqGgHVT9pT",
+    "thinking_duration_ms": 510,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbg6i2gt7NU4pchJsQmf",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01QHVXTqJFJ2ASaFBin8bfmi",
+          "name": "Bash",
+          "input": {
+            "command": "git diff ca2398522ead056e3ec489a18f0971db91e38c5a 8ac36fe16172a6b8f7146afcb1d51fc37e751387",
+            "description": "Show what was pushed since the last review"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 23876,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 23876
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "589e4a08-6ed2-4a84-a91f-1680ed3a2e72",
+    "uuid": "e72fcb98-35f4-46a9-92b1-c7e67ef82ff7",
+    "timestamp": "2026-12-01T20:57:19.188Z",
+    "request_id": "req_011Chbg6hrXMnaaqGgHVT9pT",
+    "wire_tool_inputs": {
+      "toolu_01QHVXTqJFJ2ASaFBin8bfmi": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && git diff ca2398522ead056e3ec489a18f0971db91e38c5a 8ac36fe16172a6b8f7146afcb1d51fc37e751387",
+        "description": "Show what was pushed since the last review"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01QHVXTqJFJ2ASaFBin8bfmi": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed_warning",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.57,
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.57,
+          "resetsAt": 1796641200,
+          "status": "allowed"
+        }
+      }
+    },
+    "uuid": "a2ad8099-a681-425d-82b9-af2a41cfc30e",
+    "session_id": "589e4a08-6ed2-4a84-a91f-1680ed3a2e72"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01QHVXTqJFJ2ASaFBin8bfmi",
+          "type": "tool_result",
+          "content": "diff --git a/.tinyfactory/scripts/check-rule-files.sh b/.tinyfactory/scripts/check-rule-files.sh\nindex 53338ea..a254faa 100755\n--- a/.tinyfactory/scripts/check-rule-files.sh\n+++ b/.tinyfactory/scripts/check-rule-files.sh\n@@ -1,8 +1,6 @@\n #!/usr/bin/env bash\n # Keeps facts that change by themselves out of rule files and script comments, and keeps rule files short.\n-# Usage: check-rule-files.sh          (from the repo root) fails a rule file more than a fifth over its budget, and one over\n-#                                     it that holds more words than it did where the branch left origin/main (or\n-#                                     origin/$GITHUB_BASE_REF)\n+# Usage: check-rule-files.sh          (from the repo root)\n #        check-rule-files.sh --over   prints \"<words> <budget> <file>\" for each rule file over its budget, and checks\n #                                     only the list; it needs no git repository\n set -euo pipefail",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "589e4a08-6ed2-4a84-a91f-1680ed3a2e72",
+    "uuid": "9039ab67-4ef2-4e44-9625-fc2946653ffd",
+    "timestamp": "2026-12-01T20:57:19.525Z",
+    "tool_use_result": {
+      "stdout": "diff --git a/.tinyfactory/scripts/check-rule-files.sh b/.tinyfactory/scripts/check-rule-files.sh\nindex 53338ea..a254faa 100755\n--- a/.tinyfactory/scripts/check-rule-files.sh\n+++ b/.tinyfactory/scripts/check-rule-files.sh\n@@ -1,8 +1,6 @@\n #!/usr/bin/env bash\n # Keeps facts that change by themselves out of rule files and script comments, and keeps rule files short.\n-# Usage: check-rule-files.sh          (from the repo root) fails a rule file more than a fifth over its budget, and one over\n-#                                     it that holds more words than it did where the branch left origin/main (or\n-#                                     origin/$GITHUB_BASE_REF)\n+# Usage: check-rule-files.sh          (from the repo root)\n #        check-rule-files.sh --over   prints \"<words> <budget> <file>\" for each rule file over its budget, and checks\n #                                     only the list; it needs no git repository\n set -euo pipefail",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01QHVXTqJFJ2ASaFBin8bfmi",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "589e4a08-6ed2-4a84-a91f-1680ed3a2e72",
+    "uuid": "86689ca6-7bd3-4e2f-b9a2-15443fdbc406"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 205,
+    "estimated_tokens_delta": 155,
+    "session_id": "589e4a08-6ed2-4a84-a91f-1680ed3a2e72",
+    "uuid": "8fa7ed42-03a4-4989-9320-1ec824cc2277"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbg6xjUbQzG8nxY2DXsK",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSqgYKEAgUGAI4AUIIdGhpbmtpbmcSDC57HLlPaUYCbDR/xhoMOhsAFjLYwlcnHaAUIjCsGgQeWoTJ83o1gflEYk0Iia8Ami3De7Yk1Ebb9GbgqV/kHjTlueA/fluJFXtt/V4qxwVDlvbTDLZPHGlR+++D/XrxjKrbGH3FfpxQON/UUCnO3GGP4rpsitg/3PQhaGez9HRx8e5OkZl9ImJmaeqfWrHd07f7S/HK5WWs4UL33NZGgrEJezuH5kc3L0WSHGdVn4kNgKc3tnEH3o729Afnzl0EYrfFGyhZgZJBr65E2ye++25xbGOJjUYLpbp8FbQ3SCm5Sv2L6xO3tXwxl/NZx6vM9StBuZR8YjuosW1OxCv+fnE1E50gobObZjQMzEW+7WwwfPsiSCR9Z2JgNNdljA4oFAHddN8sN3Bfe47s0OQWkp7ia7od2yFflWykxQ7Ltg/+P0DnCz8Y++812oZDHwffJTBOaRgubQGAlpkEQAOmuXfHjddaB0MOGYGYtkbbc6sA8hUj6se+GmFqcEr91UmpO8Nq2EVg1ptKjNIZXsSVjZqwtF3aNeRDDk8F6NlYC5ghQLgU99waxaRrA+92tGpSBavLHHa2G1mcIt1hxp5IjhkhcFeSsX3jr0qk345o1SKUUkxq4QmM/W4ckq9G1a9K1odRK/BAAIp2YFIJzZBAnRkxM6jdQmWa8OJwcL7+S5fz8XVUg3ELH4vZ3VOpXSYfzsREw3ngUj3yLdYUOoFAnBGd/dTRWFI30DA3pUGAaNu4NJYy93ROATuTpVvXzTEs87uY74MDOZdvqGbMqm5aY9+/coowLoivyJ5uVVxeHhsKSN07h1j71IViFJkJZFKOgwu3ivfiuirs+JoCevyWK4k+MnUS8l65Gh09oRwb64dPRoZg96fb3QfAsXK0hGX2qp8Z7Y3XJYTDlScsyphWlHRPRaqhfc7naDlQhn/Hwyq2+twWmJJznFTmzq2PFZy0RCzGrXPIGUZeEPzZsRQD2Ct1Dm2D8B1MbE/S/vt7p/iE5rY65QS33Ftph/dwFEIvGlEr1KR1+zvajcL0sKvZyRWEflkGZCYYAQ=="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 547,
+        "cache_read_input_tokens": 23876,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 547
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "589e4a08-6ed2-4a84-a91f-1680ed3a2e72",
+    "uuid": "97ee564c-d3a8-457b-8354-55671fd22470",
+    "timestamp": "2026-12-01T20:57:22.198Z",
+    "request_id": "req_011Chbg6xXaQkzjs6128CFRb",
+    "thinking_duration_ms": 1016,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbg6xjUbQzG8nxY2DXsK",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_0199a54EnZBzBWyqqjTmazDh",
+          "name": "StructuredOutput",
+          "input": {
+            "adam": {
+              "findings": [],
+              "assumptions": []
+            },
+            "ryan": {
+              "findings": [],
+              "assumptions": []
+            }
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 547,
+        "cache_read_input_tokens": 23876,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 547
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "589e4a08-6ed2-4a84-a91f-1680ed3a2e72",
+    "uuid": "c60c4655-7f2e-4f89-be39-408ba89ae636",
+    "timestamp": "2026-12-01T20:57:22.754Z",
+    "request_id": "req_011Chbg6xXaQkzjs6128CFRb",
+    "wire_tool_inputs": {
+      "toolu_0199a54EnZBzBWyqqjTmazDh": {
+        "adam": {
+          "findings": [],
+          "assumptions": []
+        },
+        "ryan": {
+          "findings": [],
+          "assumptions": []
+        }
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_0199a54EnZBzBWyqqjTmazDh",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "589e4a08-6ed2-4a84-a91f-1680ed3a2e72",
+    "uuid": "efe66f9d-8e0d-4a41-bf99-67aedded4235",
+    "timestamp": "2026-12-01T20:57:22.761Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_0199a54EnZBzBWyqqjTmazDh",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 6359,
+    "stop_reason": "tool_use",
+    "session_id": "589e4a08-6ed2-4a84-a91f-1680ed3a2e72",
+    "total_cost_usd": 0.2071552,
+    "usage": {
+      "input_tokens": 4,
+      "cache_creation_input_tokens": 24423,
+      "cache_read_input_tokens": 23876,
+      "output_tokens": 349,
+      "output_tokens_details": {
+        "thinking_tokens": 87
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 24423,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 176,
+          "cache_read_input_tokens": 23876,
+          "cache_creation_input_tokens": 547,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 547
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-opus-5-5": {
+        "inputTokens": 4,
+        "outputTokens": 349,
+        "cacheReadInputTokens": 23876,
+        "cacheCreationInputTokens": 24423,
+        "webSearchRequests": 0,
+        "costUSD": 0.2071552,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 87,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 24423,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 3,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"adam\":{\"findings\":[],\"assumptions\":[]},\"ryan\":{\"findings\":[],\"assumptions\":[]}}",
+    "structured_output": {
+      "adam": {
+        "findings": [],
+        "assumptions": []
+      },
+      "ryan": {
+        "findings": [],
+        "assumptions": []
+      }
+    },
+    "ttft_ms": 2097,
+    "type": "result",
+    "duration_ms": 6936,
+    "uuid": "4fed8bc1-3257-4a77-ac93-748de3e38427",
+    "ttft_stream_ms": 1587,
+    "time_to_request_ms": 257,
+    "first_content_frame_ms": 1587,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-opus-5-5": {
+        "inputTokens": 4,
+        "outputTokens": 349,
+        "cacheReadInputTokens": 23876,
+        "cacheCreationInputTokens": 24423,
+        "webSearchRequests": 0,
+        "costUSD": 0.2071552,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 87,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 24423,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
