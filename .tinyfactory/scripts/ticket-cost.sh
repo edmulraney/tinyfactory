@@ -7,13 +7,16 @@
 #                                                           budget the ticket went over, and nothing for one within both
 #        The usage and the minutes are given beside the budget .tinyfactory/budget.txt holds for the ticket's type.
 #        ticket-cost.sh --month <yyyy-mm> [sessions-dir]    a table of the tickets whose pull request merged that month (UTC)
+#        ticket-cost.sh --left issue|pr <number>            the dollars the ticket's budget has left after the sessions
+#                                                           on the sessions branch, to the cent and one cent at least, or nothing
+#                                                           for a ticket with no budget: what a session may spend
 #        sessions-dir is a checkout of the sessions branch; without one each ticket's two folders are downloaded, and deleted at the end.
 #        Needs GH_TOKEN (contents, pull-requests, issues and actions: read).
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
-usage="Usage: ticket-cost.sh <pr-number> [sessions-dir] | --json <pr-number> [sessions-dir] | --comment | --over-budget | --month <yyyy-mm> [sessions-dir]"
+usage="Usage: ticket-cost.sh <pr-number> [sessions-dir] | --json <pr-number> [sessions-dir] | --comment | --over-budget | --month <yyyy-mm> [sessions-dir] | --left issue|pr <number>"
 
 # tree <sha or branch> <type>: the SHA and path of each entry of that type. A listing GitHub cut short is a failure.
 tree() {
@@ -147,6 +150,33 @@ cost_of() {
     }'
 }
 
+# left <issue> [pr]: what --left prints for that ticket, whose sessions are saved under issue-<issue> and pr-<pr>.
+left() {
+  local issue="$1" pr="${2:-}" labels budget answer spent
+  labels=$(gh issue view "$issue" --json labels --jq '.labels[].name') \
+    || die "Could not read the labels of ticket #$issue, so its budget is not known."
+  budget=$(budgets) || die "Could not read .tinyfactory/budget.txt, so the budget of ticket #$issue is not known."
+  budget=$(awk -F'\t' -v labels="$labels" 'BEGIN { n = split(labels, held, "\n"); for (i = 1; i <= n; i++) has[held[i]] = 1 }
+    has[$1] { print $3 }' <<<"$budget")
+  # As the cost comment counts it: a ticket with no type, or two, has no budget.
+  [ "$(grep -c . <<<"$budget")" = 1 ] || return 0
+  if answer=$(tree sessions tree 2>&1); then
+    folders="$answer"
+  # A project whose first session is not saved yet has no sessions branch, and has spent nothing.
+  elif [[ "$answer" == *"HTTP 404"* ]]; then
+    folders=""
+  else
+    echo "$answer" >&2
+    die "Could not list the folders of the sessions branch, so what ticket #$issue has spent is not known."
+  fi
+  fetch "issue-$issue"
+  [ -z "$pr" ] || fetch "pr-$pr"
+  spent=$("$script_dir/run-facts.sh" --spent "$sessions" "issue-$issue" ${pr:+"pr-$pr"}) || exit 1
+  # Claude Code refuses an amount of 0, so a budget already spent leaves one cent, which the first reply spends.
+  awk -v budget="$budget" -v spent="$spent" 'BEGIN { left = int((budget - spent) * 100 + 0.000001) / 100
+    printf "%.2f\n", (left < 0.01 ? 0.01 : left) }'
+}
+
 # Spliced in front of the two jq programs that print, so a comment and a table row word a figure alike.
 # shellcheck disable=SC2016
 words='
@@ -187,6 +217,18 @@ case "${1:-}" in
     sessions="${3:-}" ;;
   --comment)
     lines 2>/dev/null | grep . || die "The figures on stdin are not a line ticket-cost.sh --json printed, so there is nothing to say of them."
+    exit 0 ;;
+  --left)
+    [[ "${2:-}" =~ ^(issue|pr)$ && "${3:-}" =~ ^[0-9]+$ ]] || die "$usage"
+    sessions=$(mktemp -d)
+    trap 'rm -rf "$sessions"' EXIT
+    if [ "$2" = issue ]; then
+      left "$3"
+    else
+      # linked-issue.sh reports its own read failures; a pull request that closes no ticket has no budget.
+      issue=$("$script_dir/linked-issue.sh" "$3") || exit 1
+      [ -z "$issue" ] || left "$issue" "$3"
+    fi
     exit 0 ;;
   --over-budget)
     over=$(jq -r "$words"'

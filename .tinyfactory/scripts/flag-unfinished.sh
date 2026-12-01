@@ -106,6 +106,9 @@ if [ "$kind" = build ]; then
   # With ready, the ticket waits as one refused a place does, and usage-limit.sh starts it.
   again="Add the \`ready\` label again:"; label=needs-human
   [ -z "$until" ] || { again="Nothing to do: after the Claude usage limit resets on $until,"; label=ready; }
+  # Another build would be given what the budget has left, which is nothing.
+  [ "$ended" != budget_exhausted ] \
+    || again="Decide whether this ticket is worth more than the budget \`.tinyfactory/budget.txt\` sets for its type, and if it is, raise that budget. Then add the \`ready\` label again:"
   # A build stopped at its time limit restarts without asking anyone; the second in a row asks to split the ticket.
   marker=""; split=""
   if [ "$at_limit" = true ] && [ -z "$until" ]; then
@@ -144,7 +147,7 @@ The build ended with no pull request ready for review: $cause. $message$run_link
   # A build that restarts is started here, as any ticket that waits with ready is.
   [ -z "$marker" ] || ended=time_limit
   case "$ended" in
-    completed|max_turns|time_limit)
+    completed|max_turns|time_limit|budget_exhausted)
       "$script_dir/start-waiting.sh" \
         || echo "Issue #$number gave its place back, and the tickets that wait with ready were not all started; each is started when a place next frees." >&2 ;;
     *) echo "no waiting ticket was started: its build could end the same way" ;;
@@ -196,6 +199,9 @@ case "$kept" in
       message="The fix round ended without pushing a fix: $cause. The engineer left no work to keep, and the pull request is as the checks and reviews last saw it."
     fi ;;
 esac
+# A new round would be given what the budget has left, which is nothing.
+[ "$ended" != budget_exhausted ] \
+  || todo="Decide whether this pull request is worth more than the budget \`.tinyfactory/budget.txt\` sets for its ticket's type, and if it is, raise that budget. $todo"
 gh pr comment "$number" --body "$todo
 
 $message$run_link" >/dev/null \

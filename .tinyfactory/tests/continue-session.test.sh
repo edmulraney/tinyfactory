@@ -9,12 +9,16 @@ after=6666666666666666666666666666666666666666
 ended() {
   local result
   case "$1" in
-    api-error)    result='{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":529,"session_id":"c22ab626"}' ;;
+    api-error)    result='{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":529,"session_id":"c22ab626","total_cost_usd":3.215}' ;;
     completed)    result='{"type":"result","subtype":"success","is_error":false,"terminal_reason":"completed","api_error_status":null,"session_id":"c22ab626"}' ;;
     failed)       result='{"type":"result","subtype":"error_during_execution","is_error":true,"terminal_reason":"model_error","api_error_status":null,"session_id":"c22ab626"}' ;;
     rate-limit)   result='{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":429,"api_error":"rate_limit_error","session_id":"c22ab626"}' ;;
     usage-limit)  result='{"type":"assistant","error":"rate_limit","api_error_status":429,"api_error":"usage_limit_reached","api_error_params":{"rate_limit_info":{"status":"rejected","resetsAt":1795431600}}},{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":429,"api_error":"usage_limit_reached","result":"You'\''ve hit your Fable limit · resets Nov 23, 11am (UTC). Switch to another model to continue.","session_id":"c22ab626"}' ;;
     out-of-turns) result='{"type":"result","subtype":"error_max_turns","is_error":true,"terminal_reason":"max_turns","api_error_status":null,"session_id":"c22ab626"}' ;;
+    crashed)      result='{"type":"result","subtype":"error_during_execution","is_error":true,"terminal_reason":"api_error","api_error_status":500,"session_id":"c22ab626","num_turns":14,"total_cost_usd":0}' ;;
+    first-call)   result='{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":529,"session_id":"c22ab626","num_turns":0,"total_cost_usd":0}' ;;
+    # No terminal_reason: the subtype alone names the stop.
+    over-budget)  result='{"type":"result","subtype":"error_max_budget_usd","is_error":true,"api_error_status":null,"session_id":"c22ab626","total_cost_usd":4.02}' ;;
   esac
   printf '[{"type":"system","subtype":"init","session_id":"c22ab626"},%s]\n' "$result" > "$T/session.json"
   echo '[{"headRefName":"feat/3-export-forecast-csv"},{"headRefName":"fix/112-other-ticket"}]' > "$T/pulls.json"
@@ -23,6 +27,7 @@ ended() {
   : > "$T/fail"
   : > "$T/outputs"
   export GITHUB_OUTPUT="$T/outputs" RUNNER_TEMP="$T/runner" GH_TOKEN=token GITHUB_REPOSITORY=owner/repo GITHUB_RUN_ID=900
+  unset BUDGET
   mkdir -p "$T/runner"
   stub gh '
     while IFS= read -r words; do
@@ -165,6 +170,65 @@ expect_written "continue=false"
 expect_not_written "continue=true"
 expect_output "the agent used all the turns it is allowed"
 expect_nothing_saved
+
+scenario "a build and a fix round stopped at their pull request's budget are not continued"
+ended over-budget
+BUDGET=4 run "$scripts/continue-session.sh" build "$T/session.json" 120 fred 12
+expect_status 0
+expect_written "continue=false"
+expect_not_written "continue=true"
+expect_output "not continued: the agent spent what its pull request's budget had left"
+expect_nothing_saved
+: > "$T/outputs"
+BUDGET=4 run "$scripts/continue-session.sh" fix "$T/session.json" 120 fred-fix 7 "$before"
+expect_status 0
+expect_written "continue=false"
+expect_not_written "continue=true"
+expect_nothing_saved
+
+scenario "a continued session is given what the budget has left after the whole session's spend, to the cent below"
+ended api-error
+BUDGET=10 run "$scripts/continue-session.sh" build "$T/session.json" 120 fred 12
+expect_status 0
+expect_written "continue=true"
+expect_written "limit=--max-budget-usd 6.78"
+
+scenario "a continued session whose budget is spent is given one cent, as Claude Code refuses 0"
+ended api-error
+BUDGET=3.2 run "$scripts/continue-session.sh" fix "$T/session.json" 120 fred-fix 7 "$before"
+expect_status 0
+expect_written "continue=true"
+expect_written "limit=--max-budget-usd 0.01"
+
+scenario "a session begun with no budget is continued with none"
+ended api-error
+run "$scripts/continue-session.sh" build "$T/session.json" 120 fred 12
+expect_status 0
+expect_written "continue=true"
+expect_not_written "limit"
+
+scenario "a session with a budget whose result gives no cost is not continued: what is left is not known"
+ended completed
+BUDGET=10 run "$scripts/continue-session.sh" build "$T/session.json" 120 fred 12
+expect_status 0
+expect_written "continue=false"
+expect_not_written "continue=true"
+expect_output "the result says nothing of what the session spent"
+
+scenario "a session with a budget whose result gives no cost for the turns it ran is not continued: what is left is not known"
+ended crashed
+BUDGET=10 run "$scripts/continue-session.sh" fix "$T/session.json" 0 fred-fix 7 "$before"
+expect_status 0
+expect_written "continue=false"
+expect_not_written "continue=true"
+expect_output "the result says nothing of what the session spent"
+
+scenario "a session that ran no turn has spent nothing, so it is continued with the whole budget"
+ended first-call
+BUDGET=10 run "$scripts/continue-session.sh" fix "$T/session.json" 0 fred-fix 7 "$before"
+expect_status 0
+expect_written "continue=true"
+expect_written "limit=--max-budget-usd 10.00"
 
 scenario "a build the Claude usage limit ended is not continued, and does not wait"
 ended usage-limit
@@ -420,4 +484,60 @@ for workflow in implement.yml fix.yml retro.yml; do
     || fail "$workflow has $steps agent steps and $reads that ask for actions: read"
   # The action warns, and the read is refused, when the job's own token may not read Actions.
   grep -qE '^      actions: write( +#.*)?$' "$root/.tinyfactory/workflows/$workflow" || fail "$workflow's job may not read Actions itself"
+done
+
+# step <workflow> <id>: the lines of that workflow's step with that id.
+step() {
+  awk -v id="$2" '
+    /^      - / { if (found) exit; block = "" }
+    /^      [^ ]/ && !/^      - / { if (found) exit; block = ""; next }
+    { block = block $0 "\n" }
+    $0 == "        id: " id { found = 1 }
+    END { if (found) printf "%s", block }' "$root/.tinyfactory/workflows/$1"
+}
+
+scenario "each build and fix session is given what the budget has left: the first from the budget step, each continued one from the look before it"
+for workflow in implement.yml fix.yml; do
+  # shellcheck disable=SC2016
+  for pair in 'agent ${{ steps.budget.outputs.limit }}' 'resume1 ${{ steps.cut1.outputs.limit }}' 'resume2 ${{ steps.cut2.outputs.limit }}'; do
+    id=${pair%% *}
+    grep -qF -- "--max-turns 200 ${pair#* }" <<<"$(step "$workflow" "$id")" \
+      || fail "expected the step $id of $workflow to be given ${pair#* }"
+  done
+  for id in cut1 cut2; do
+    # shellcheck disable=SC2016
+    grep -qxF '          BUDGET: ${{ steps.budget.outputs.left }}' <<<"$(step "$workflow" "$id")" \
+      || fail "expected the step $id of $workflow to be given the budget the first session began with"
+  done
+  [ "$(grep -cF 'uses: anthropics/claude-code-action@' "$root/.tinyfactory/workflows/$workflow")" = 3 ] \
+    || fail "expected $workflow to run three agent steps, each checked here"
+done
+
+scenario "the budget step gives the first session what ticket-cost.sh says is left, no limit for a ticket with none, and fails when that is not known"
+for workflow in implement.yml fix.yml; do
+  commands=$(step "$workflow" budget | sed -n '/^        run: |$/,$p' | sed '1d; s/^          //')
+  [ -n "$commands" ] || { fail "expected $workflow to hold the budget step"; continue; }
+  mkdir -p "$T/checkout/.tinyfactory/scripts"
+  for answer in '7.48' '' 'fail'; do
+    printf '#!/usr/bin/env bash\necho "ticket-cost.sh $*" >> "%s/calls"\n[ "%s" != fail ] || { echo "no sessions" >&2; exit 1; }\nprintf "%%s" "%s"\n' \
+      "$T" "$answer" "$([ "$answer" = fail ] || echo "$answer")" > "$T/checkout/.tinyfactory/scripts/ticket-cost.sh"
+    chmod +x "$T/checkout/.tinyfactory/scripts/ticket-cost.sh"
+    : > "$T/outputs"; : > "$T/calls"
+    (cd "$T/checkout" && ISSUE=12 PR=7 GITHUB_OUTPUT="$T/outputs" run bash -e -c "$commands"; exit "$status") && status=0 || status=$?
+    case "$answer" in
+      7.48)
+        [ "$status" = 0 ] || fail "expected $workflow's budget step to succeed"
+        [ "$(cat "$T/outputs")" = "left=7.48"$'\n'"limit=--max-budget-usd 7.48" ] || fail "expected $workflow's budget step to write left=7.48 and the limit, and it wrote: $(cat "$T/outputs")" ;;
+      '')
+        [ "$status" = 0 ] || fail "expected $workflow's budget step to succeed for a ticket with no budget"
+        [ "$(cat "$T/outputs")" = "left=" ] || fail "expected $workflow's budget step to write no limit, and it wrote: $(cat "$T/outputs")" ;;
+      fail)
+        [ "$status" != 0 ] || fail "expected $workflow's budget step to fail when what is left is not known"
+        ! grep -q limit "$T/outputs" || fail "expected $workflow's budget step to write no limit when it failed" ;;
+    esac
+  done
+  case "$workflow" in
+    implement.yml) grep -qxF "ticket-cost.sh --left issue 12" "$T/calls" || fail "expected implement.yml to ask for the ticket's budget" ;;
+    fix.yml) grep -qxF "ticket-cost.sh --left pr 7" "$T/calls" || fail "expected fix.yml to ask for the pull request's budget" ;;
+  esac
 done
