@@ -12,10 +12,10 @@ on:
         description: The effort, as `claude --effort` takes it
         required: true
       variant:
-        description: "two-sessions: the two sessions ci.yml runs; one-session: one session for both reviewers; no-tools: the two sessions with no tools"
+        description: "two-sessions: a session for each reviewer, as ci.yml ran them before; one-session: the one session for both that ci.yml runs; no-tools: the two sessions with no tools"
         type: choice
-        options: [two-sessions, one-session, no-tools]
-        default: two-sessions
+        options: [one-session, two-sessions, no-tools]
+        default: one-session
       reviewer:
         description: "both, or adam or ryan alone: one reviewer starts only its sessions; one-session takes both"
         type: choice
