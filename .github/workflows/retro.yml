@@ -27,8 +27,8 @@ env:
   PR: ${{ inputs.pr }}
   RUN: ${{ inputs.run }}
   COMMENT: ${{ inputs.comment }}
-  # No background commands in a session with nobody in it.
-  AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'
+  # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.
+  AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1","CLAUDE_CODE_DISABLE_AUTO_MEMORY":"1"}}'
   LESSON_SCHEMA: '{"type":"object","properties":{"summary":{"type":"string"},"title":{"type":"string","description":"A ticket title for the proposed change: an imperative verb, then what changes, in 60 characters or fewer."},"cause":{"type":"string","enum":["ticket","skill-missing","skill-wrong","check-missing","agent-ignored","process","outside","one-off"]},"detail":{"type":"string"},"evidence":{"type":"array","items":{"type":"string"}},"change":{"type":"object","properties":{"kind":{"type":"string","enum":["script","check","template","skill","none"]},"target":{"type":"string"},"proposal":{"type":"string"},"removes":{"type":"string","description":"The rule, check, step or instruction the change takes away, or nothing."}},"required":["kind","target","proposal","removes"]},"cost":{"type":"object","properties":{"amount":{"type":"string","description":"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds."},"minutes":{"type":"number","description":"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none."},"kind":{"type":"array","items":{"type":"string","enum":["lost-work","lost-money","stopped"]}}},"required":["amount","minutes","kind"]},"saves":{"type":"string","description":"What the change would have saved on this run, with a figure from its facts."},"repeats":{"type":"array","items":{"type":"string"}},"handling":{"type":"array","items":{"type":"string","enum":["lost-work","left-wrong","told-nobody"]}},"retry":{"type":"string","enum":["enough","not-enough","harmful","not-applicable"]},"propose":{"type":"boolean"},"held_by":{"type":"integer","description":"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given."}},"required":["summary","title","cause","detail","evidence","change","cost","saves","repeats","handling","retry","propose","held_by"]}'
 
 jobs:
@@ -190,7 +190,7 @@ jobs:
             Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
-            --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
+            --tools "Read,Glob,Grep,Bash" --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
             --json-schema '${{ env.LESSON_SCHEMA }}'
 
       - name: Wait five minutes if the retro was cut short from outside
@@ -220,7 +220,7 @@ jobs:
             Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
-            --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
+            --tools "Read,Glob,Grep,Bash" --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
             --json-schema '${{ env.LESSON_SCHEMA }}'
 
       - name: Wait ten minutes if it was cut short again
@@ -251,7 +251,7 @@ jobs:
             Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
-            --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
+            --tools "Read,Glob,Grep,Bash" --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
             --json-schema '${{ env.LESSON_SCHEMA }}'
 
       # A retro the usage limit ended gave no lesson: it is run again after the reset.
@@ -311,7 +311,7 @@ jobs:
           claude_args: |
             --resume ${{ steps.propose.outputs.session }}
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
-            --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
+            --tools "Read,Glob,Grep,Bash" --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
             --json-schema '${{ env.LESSON_SCHEMA }}'
 
       - name: File the rewritten proposal
