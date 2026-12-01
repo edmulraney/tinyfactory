@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Has Adam and Ryan review known cases again, with one model and one variant of the review, and prints what each found.
-# Usage: benchmark.sh <model> <effort> <variant> <cases> [line-file]   (from the repo root of a clone, with the `claude` CLI signed in)
+# Usage: benchmark.sh <model> <effort> <variant> <reviewer> <cases> [line-file]   (from the repo root of a clone, with the `claude` CLI signed in)
 #        <variant> is two-sessions, the two sessions ci.yml runs; one-session, one session that holds both reviewers'
 #        skills and gives both verdicts; or no-tools, the two sessions with no tools, answering from the prompt alone.
+#        <reviewer> is both, adam or ryan: a run for one reviewer starts only its sessions and prints only its columns.
+#        one-session takes both.
 #        <cases> is how many cases to review, the first by pull request number, so that two runs review the same ones;
 #        or all. A case whose diff does not fit in the prompt is left out of no-tools, as its session could not read it.
 #        A case is .tinyfactory/benchmark/<pull request>.json: {commit, ticket: {title, body}, problems: [{problem, files, pattern}]}.
@@ -15,7 +17,7 @@
 #                                          Needs GH_TOKEN (contents: write) and GITHUB_REPOSITORY.
 set -euo pipefail
 
-usage="Usage: benchmark.sh <model> <effort> <two-sessions|one-session|no-tools> <number of cases|all> [line-file] | record"
+usage="Usage: benchmark.sh <model> <effort> <two-sessions|one-session|no-tools> <both|adam|ryan> <number of cases|all> [line-file] | record"
 die() { echo "$1" >&2; exit 1; }
 
 if [ $# -eq 1 ] && [ "$1" = record ]; then
@@ -33,14 +35,18 @@ if [ $# -eq 1 ] && [ "$1" = record ]; then
   exit 0
 fi
 
-[ $# -eq 4 ] || [ $# -eq 5 ] || die "$usage"
+[ $# -eq 5 ] || [ $# -eq 6 ] || die "$usage"
 [ -n "$1" ] && [ -n "$2" ] || die "$usage"
 model="$1"
 effort="$2"
 variant="$3"
-cases="$4"
-line_file="${5:-}"
+cases="$5"
+line_file="${6:-}"
 case "$variant" in two-sessions|one-session|no-tools) ;; *) die "$usage" ;; esac
+chosen="$4"
+case "$chosen" in both) reviewers='["Adam","Ryan"]' ;; adam) reviewers='["Adam"]' ;; ryan) reviewers='["Ryan"]' ;; *) die "$usage" ;; esac
+[ "$variant" != one-session ] || [ "$chosen" = both ] \
+  || die "one-session is one session for both reviewers, so it cannot review with $chosen alone: use two-sessions or no-tools."
 [[ "$cases" =~ ^[1-9][0-9]*$ ]] || [ "$cases" = all ] || die "$usage"
 if [ -n "$line_file" ]; then
   # Read before the first review, so that no review is paid for in a run whose line could not say what ran it.
@@ -140,8 +146,7 @@ findings() {
     <<<"$answer" >> "$work/findings" 2>/dev/null || stopped "$1"
 }
 
-echo "| Pull request | Known problem | Adam | Ryan |"
-echo "|---|---|---|---|"
+jq -r '"| Pull request | Known problem | \(join(" | ")) |", "|---|---|\(map("---|") | join(""))"' <<<"$reviewers"
 for case in "$@"; do
   pr=$(basename "$case" .json)
   base=$(awk -v pr="$pr" '$1 == pr { print $2 }' <<<"$bases")
@@ -166,7 +171,8 @@ $(cat "$work/diff")
     diff="The diff is too long for this prompt: run \`git diff $base HEAD\`."
     # A session with no tools could not read the diff, so its answer would be counted as a review of nothing.
     if [ "$variant" = no-tools ]; then
-      jq -r --arg pr "$pr" '.problems[] | "| #\($pr) | \(.problem) | left out | left out |"' "$case"
+      jq -r --arg pr "$pr" --argjson reviewers "$reviewers" \
+        '.problems[] | "| #\($pr) | \(.problem) | \($reviewers | map("left out") | join(" | ")) |"' "$case"
       left_out=$((left_out + 1))
       rm -rf "$work/tree"
       continue
@@ -197,39 +203,43 @@ $given" --max-turns $((turns * 2)) "${tools_given[@]}"
     findings Adam .adam.findings
     findings Ryan .ryan.findings
   else
-    session Adam "$adam_skill" "$adam_schema" "$adam
+    if [ "$chosen" != ryan ]; then
+      session Adam "$adam_skill" "$adam_schema" "$adam
 
 $given" --max-turns "$turns" "${tools_given[@]}"
-    findings Adam .findings
-    session Ryan "$ryan_skill" "$ryan_schema" "$ryan
+      findings Adam .findings
+    fi
+    if [ "$chosen" != adam ]; then
+      session Ryan "$ryan_skill" "$ryan_schema" "$ryan
 
 $given" --max-turns "$turns" "${tools_given[@]}"
-    findings Ryan .findings
+      findings Ryan .findings
+    fi
   fi
   rm -rf "$work/tree"
   # Found by a reviewer when one of its findings is in a file of the problem and in the case's words.
-  jq -c --slurpfile findings "$work/findings" '
+  jq -c --slurpfile findings "$work/findings" --argjson reviewers "$reviewers" '
     .problems[] | . as $known
     | def found($reviewer): any($findings[]; .reviewer == $reviewer and ((.file | ltrimstr("./")) as $file
           | ($known.files | index($file)) != null and ("\(.problem) \(.fix)" | gsub("\n"; " ") | test($known.pattern; "i"))));
-      {problem, Adam: found("Adam"), Ryan: found("Ryan")}' "$case" > "$work/results"
-  jq -r --arg pr "$pr" 'def result: if . then "found" else "missed" end;
-    "| #\($pr) | \(.problem) | \(.Adam | result) | \(.Ryan | result) |"' "$work/results"
+      {problem} + ([$reviewers[] | {(.): found(.)}] | add)' "$case" > "$work/results"
+  jq -r --arg pr "$pr" --argjson reviewers "$reviewers" '. as $row
+    | "| #\($pr) | \(.problem) | \($reviewers | map(if $row[.] then "found" else "missed" end) | join(" | ")) |"' "$work/results"
   cat "$work/results" >> "$work/problems"
 done
 
 jq -rs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
-  --argjson cases "$(($# - left_out))" --argjson left_out "$left_out" '
+  --argjson cases "$(($# - left_out))" --argjson left_out "$left_out" --argjson reviewers "$reviewers" '
   def dollars: (. * 100 | round) as $cents
     | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
   def mean(f): map(f) | add / length;
   ($problems | length) as $known
   | "",
-    "\($model), effort \($effort), \($variant), \($cases) case\(if $cases == 1 then "" else "s" end)\(if $left_out > 0 then " and \($left_out) left out, whose diff does not fit in the prompt" else "" end): \($problems | map(select(.Adam or .Ryan)) | length) of \($known) known problems found by either reviewer, \(map(.cost) | add // 0 | dollars) in all.",
+    "\($model), effort \($effort), \($variant), \($cases) case\(if $cases == 1 then "" else "s" end)\(if $left_out > 0 then " and \($left_out) left out, whose diff does not fit in the prompt" else "" end): \($problems | map(select(. as $row | any($reviewers[]; $row[.]))) | length) of \($known) known problems found by \(if ($reviewers | length) > 1 then "either reviewer" else $reviewers[0] end), \(map(.cost) | add // 0 | dollars) in all.",
     "",
     "| Reviewer | Found | Missed |",
     "|---|---|---|",
-    (("Adam", "Ryan") as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
+    ($reviewers[] as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
       | "| \($reviewer) | \($found) | \($known - $found) |"),
     "",
     "| Session | Cost a session | Time a session | Turns a session | Cost in all |",
@@ -240,10 +250,10 @@ jq -rs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "
 [ -n "$line_file" ] || exit 0
 jq -cs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
   --argjson cases "$(($# - left_out))" --argjson left_out "$left_out" --arg head "$head" \
-  --arg claude_code "$claude_code" --arg date "$(date -u +%F)" --arg run "${GITHUB_RUN_ID:-}" '
+  --arg claude_code "$claude_code" --arg date "$(date -u +%F)" --arg run "${GITHUB_RUN_ID:-}" --argjson reviewers "$reviewers" '
   {date: $date, run: ($run | tonumber? // null), commit: $head, claude_code: $claude_code, model: $model,
    effort: $effort, variant: $variant, cases: $cases, left_out: $left_out,
-   reviewers: [("Adam", "Ryan") as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
+   reviewers: [$reviewers[] as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
      | {reviewer: $reviewer, found: $found, missed: (($problems | length) - $found)}],
    sessions: [group_by(.session)[]
      | {session: .[0].session, cost: (map(.cost) | add * 100 | round / 100), turns: (map(.turns) | add)}]}' \
