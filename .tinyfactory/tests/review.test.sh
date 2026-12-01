@@ -119,7 +119,7 @@ begin=$'\n'"----- begin -----"$'\n'
 end=$'\n'"----- end -----"
 there="This directory is a checkout of the branch the pull request merges into. The pull request's files, as its commit"
 
-scenario "both pass: one session reviews for both, with both prompts, both skills, both formats under adam and ryan, the tools and twice the turns; two verdicts are posted, each naming the commit, and the transcript is saved once"
+scenario "both pass: one session reviews for both, with both prompts, both skills, both formats under adam and ryan, the tools and the turns ci.yml gives; two verdicts are posted, each naming the commit, and the transcript is saved once"
 reviews; says review 1 pass pass
 review adam ryan
 expect_status 0
@@ -128,7 +128,7 @@ expect_call "claude -p One session gives both reviews: Adam's findings go in ada
 prompt_holds review 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there. \`git diff\` and \`git log\` know that commit from this directory."
 prompt_holds review 1 "where GitHub's text is" "You have no \`gh\`. What it would print is in $T/runner/github, without what an account with no write access to the repository wrote."
 [ "$(cat "$T/review.skill.1")" = "main's architecture skill"$'\n\n'"main's skill" ] || fail "expected the session given both skills as main has them, got: $(cat "$T/review.skill.1")"
-expect_call "--model some-model --max-turns 80 --tools Read,Bash --allowedTools Read,Bash(git diff:*) --json-schema {\"type\":\"object\",\"properties\":{\"adam\":{\"for\":\"adam\"},\"ryan\":{\"for\":\"ryan\"}},\"required\":[\"adam\",\"ryan\"],\"additionalProperties\":false} --output-format stream-json --verbose"
+expect_call "--model some-model --max-turns 40 --tools Read,Bash --allowedTools Read,Bash(git diff:*) --json-schema {\"type\":\"object\",\"properties\":{\"adam\":{\"for\":\"adam\"},\"ryan\":{\"for\":\"ryan\"}},\"required\":[\"adam\",\"ryan\"],\"additionalProperties\":false} --output-format stream-json --verbose"
 expect_posted "**Adam (architecture and taste): PASS**"
 expect_posted "**Ryan (correctness): PASS**"
 [ "$(grep -c "<!-- factory:reviewed $head -->" "$T/posted")" = 2 ] || fail "expected each verdict to name the commit it was given for"
@@ -139,6 +139,15 @@ expect_not_cut_short
 [ "$(jq -r '"\(type) \(length) \(.[0].subtype) \(.[-1].session_id)"' "$T/runner/reviews/review.json")" = "array 2 init review-session" ] \
   || fail "expected the transcript kept as an array of its two messages"
 [ ! -e "$T/runner/reviews/adam.json" ] && [ ! -e "$T/runner/reviews/ryan.json" ] || fail "expected no copy of the transcript for each reviewer, which would be uploaded twice"
+
+scenario "ci.yml gives one session for both twice one review's turns, and a session for one reviewer one review's"
+limit=$(grep -o -- '--max-turns \${{ .* }}' "$root/.tinyfactory/workflows/ci.yml" | sed 's/^--max-turns \${{ \(.*\) }}$/\1/')
+# Each context: whether Adam's verdict was carried, whether Ryan reviews, and the turns the session is then given.
+for context in "false true 80" "true true 40" "false false 40"; do
+  read -r adam_carried ryan_reviews want <<<"$context"
+  got=$(expression "{\"steps\":{\"carry-adam\":{\"outputs\":{\"carried\":\"$adam_carried\"}},\"ryan\":{\"outputs\":{\"reviews\":\"$ryan_reviews\"}}}}" <<<"$limit")
+  [ "$got" = "$want" ] || fail "expected --max-turns $want when Adam's verdict carried is $adam_carried and Ryan reviews is $ryan_reviews, got ${got:-nothing}"
+done
 
 scenario "both review and a format is not JSON, so the two cannot be joined: no session starts, the step says why, and each review is said to be unfinished"
 reviews; says review 1 pass pass
@@ -379,7 +388,7 @@ review adam ryan
 expect_status 0
 expect_call "sleep 120"
 expect_call "--resume review-session --append-system-prompt-file $T/"
-expect_call " --model some-model --max-turns 80 --tools Read,Bash --allowedTools Read,Bash(git diff:*) --json-schema {\"type\":\"object\",\"properties\":{\"adam\":{\"for\":\"adam\"}"
+expect_call " --model some-model --max-turns 40 --tools Read,Bash --allowedTools Read,Bash(git diff:*) --json-schema {\"type\":\"object\",\"properties\":{\"adam\":{\"for\":\"adam\"}"
 expect_call "claude -p Your session ended before your work was handed over: the model's API was overloaded (error 529). You have not given your result."
 expect_calls 2 "claude -p"
 expect_posted "**Adam (architecture and taste): PASS**"

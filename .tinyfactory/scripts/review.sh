@@ -14,7 +14,7 @@
 #          sits between lines that hold a number made new each run, and the prompt calls that text a record. When every
 #          file is whole in the prompt and ADAM_WHOLE_REVIEW is true, adam's session is given no tools; ryan's always
 #          keeps them. Both named, one session reviews for both: its system prompt holds both skills, its prompt both
-#          prompts, its format both formats under adam and ryan, and it keeps the tools and has twice the --max-turns.
+#          prompts, its format both formats under adam and ryan (join-reviews.sh), and it keeps the tools.
 #          Needs `claude` with CLAUDE_CODE_OAUTH_TOKEN, and no GitHub token: with GH_TOKEN or GITHUB_TOKEN set, or
 #          a token in the checkout's git config, it starts no session and exits 1, with
 #          workflow-behind.sh's sentence in a run whose ci.yml main no longer holds or is about to replace, which
@@ -118,7 +118,7 @@ skill() {
   case "$1" in
     adam) echo .claude/skills/review-architecture/SKILL.md ;;
     ryan) echo .claude/skills/review-code/SKILL.md ;;
-    review) echo "$work/review-skills.md" ;;
+    review) echo "$work/review/skills.md" ;;
   esac
 }
 
@@ -162,14 +162,10 @@ given_files() {
 
 # session <role> <prompt> [--resume <id>]: one session, its messages kept as the array the Claude action saved.
 session() {
-  local role="$1" prompt="$2" given=() next skip="" double=""
+  local role="$1" prompt="$2" given=() next skip=""
   shift 2
   for next in "${session_args[@]}"; do
     if [ -n "$skip" ]; then skip=""; continue; fi
-    if [ -n "$double" ] && [[ "$next" =~ ^[0-9]+$ ]]; then next=$((next * 2)); fi
-    double=""
-    # One session does both reviews' turns, as the benchmark measured it (decisions A908).
-    [ "$role" != review ] || [ "$next" != --max-turns ] || double=yes
     # Claude Code joins every --tools it is given, so ci.yml's would give Adam back the tools this session takes away.
     if [ "$next" = --tools ] && [ -n "${tools[0]+set}" ]; then skip=yes; continue; fi
     given+=("$next")
@@ -272,17 +268,11 @@ sessions() {
   done
   # Both reviewers in one session (decisions A908).
   if [ "${#runs[@]}" -eq 2 ]; then
-    { cat "$(skill adam)" && echo && cat "$(skill ryan)"; } > "$(skill review)" \
-      && REVIEW_SCHEMA=$(jq -cn --argjson adam "$ADAM_SCHEMA" --argjson ryan "$RYAN_SCHEMA" \
-        '{type: "object", properties: {adam: $adam, ryan: $ryan}, required: ["adam", "ryan"], additionalProperties: false}') || {
+    "$script_dir/join-reviews.sh" "$(skill adam)" "$(skill ryan)" "$work/review" \
+      && REVIEW_SCHEMA=$(cat "$work/review/schema.json") && REVIEW_PROMPT=$(cat "$work/review/prompt.md") || {
       echo "review.sh: the reviewers' skills or formats could not be joined for one session, so no review ran." >&2
       return
     }
-    REVIEW_PROMPT="One session gives both reviews: Adam's findings go in adam, and Ryan's in ryan.
-
-$ADAM_PROMPT
-
-$RYAN_PROMPT"
     runs=(review)
   fi
   for role in ${runs[@]+"${runs[@]}"}; do

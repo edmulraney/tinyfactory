@@ -33,7 +33,7 @@ jobs:
             You are Ryan. Follow the review-code skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.
         run: |
           .tinyfactory/scripts/review.sh "$PR" adam ryan -- \
-            --model claude-fable-5-2 --effort medium --max-turns 40 \
+            --model claude-fable-5-2 --effort medium --max-turns ${{ steps.carry-adam.outputs.carried != 'true' && steps.ryan.outputs.reviews == 'true' && 70 || 40 }} \
             --tools "Read,Glob,Bash" \
             --allowedTools "Read,Glob,Bash(gh pr view:*),Bash(gh issue view:*),Bash(git diff:*),Bash(git log:*)"
 CI
@@ -355,7 +355,7 @@ You are Adam. Follow the review-architecture skill in your system prompt to revi
 You are Ryan. Follow the review-code skill in your system prompt to review pull request #7 in this repository.
 
 This pull request is a replay"
-expect_call "--max-turns 80 --tools Read,Glob,Bash --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file"
+expect_call "--max-turns 70 --tools Read,Glob,Bash --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file"
 [ "$(cat "$T/system")" = "Adam's skill."$'\n\n'"Ryan's skill." ] || fail "expected the system prompt to hold both skills, not: $(cat "$T/system")"
 expect_call '--json-schema {"type":"object","properties":{"adam":{"kinds":["design"]},"ryan":{"kinds":["bug"]}},"required":["adam","ryan"],"additionalProperties":false}'
 expect_output "one-session, 1 past case: 1 of 1 known problems found by either reviewer, \$2.00 in all."
@@ -623,7 +623,7 @@ expect_no_call "claude"
 scenario "ci.yml lacks a reviewer's format, prompt, turn limit or tools: stops before any review"
 repo
 cp .tinyfactory/workflows/ci.yml "$T/ci"
-for lacking in '"bug"' 'You are Ryan' 'max-turns 40' '--tools "Read' 'allowedTools "Read,Glob'; do
+for lacking in '"bug"' 'You are Ryan' 'max-turns' '--tools "Read' 'allowedTools "Read,Glob'; do
   grep -v -- "$lacking" "$T/ci" > .tinyfactory/workflows/ci.yml
   benchmark
   expect_failure

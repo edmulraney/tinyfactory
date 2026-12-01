@@ -597,7 +597,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: .tinyfactory/scripts/review.sh context "$PR"
       # Given no GitHub token, which review.sh checks before it starts a session.
-      # The session is continued twice at most when cut short.
+      # The session is continued twice at most when cut short. One session for both has both reviews' turns (decisions A908).
       - name: Adam reviews architecture and taste and Ryan correctness, in one session when both review
         id: reviews
         if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'
@@ -624,7 +624,7 @@ jobs:
             ${{ steps.scope-ryan.outputs.brief }}
         run: |
           .tinyfactory/scripts/review.sh sessions "$PR" "$HEAD_SHA" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }} -- \
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_REVIEW || vars.AGENT_EFFORT || 'medium' }} --max-turns 40 \
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_REVIEW || vars.AGENT_EFFORT || 'medium' }} --max-turns ${{ steps.carry-adam.outputs.carried != 'true' && steps.ryan.outputs.reviews == 'true' && 80 || 40 }} \
             --tools "Read,Glob,Grep,Bash,WebSearch,WebFetch" \
             --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Bash(git diff:*),Bash(git log:*)" \
             --settings "$AGENT_SETTINGS"
