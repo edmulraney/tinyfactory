@@ -21,6 +21,20 @@ expect_calls 1 "pnpm lint"
 for number in 7 8 9; do merge_on_github "$number"; done
 [ "$(tree)" = "$(tree_on_github)" ] || fail "expected the tested tree $(tree) to be the tree main holds after the three merges, $(tree_on_github)"
 
+scenario "from a checkout of main's last commit alone, as merge-group.yml makes: merges a pull request main moved past, and fetches no other branch"
+github_repo
+pull 7 apps/web/seven.txt
+pull 8 apps/web/eight.txt
+merge_on_github 8
+cd "$T" && rm -rf "$T/work" && git clone --quiet --depth 1 "file://$T/origin.git" "$T/work" && cd "$T/work" || exit 1
+# The refspec actions/checkout gives origin, by which a fetch that names no branch takes them all.
+git config remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
+main=$(git rev-parse HEAD)
+test_group 7
+expect_status 0
+expect_result 7 passed
+! git cat-file -e "$(head_of 8)^{commit}" 2>/dev/null || fail "expected no branch but main and the pull request's to be fetched, and pr-8 was"
+
 scenario "the checks are those of the checks job: an app change runs typecheck, the app's tests and its build, and no factory test"
 github_repo
 pull 7 apps/web/seven.txt

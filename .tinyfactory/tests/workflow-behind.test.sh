@@ -103,7 +103,7 @@ only=$(env "$in_ci" GITHUB_WORKFLOW_SHA="$ran" GITHUB_BASE_REF=gone "$scripts/wo
 # The review job's checkout keeps no token; a local origin never asks for one, so only the words are checked.
 scenario "git is given the caller's token when GitHub asks for one, as the review job's own fetch is"
 # shellcheck disable=SC2016
-helper='git -c credential.helper= -c credential.helper='"'"'!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'"'"' fetch --quiet origin'
+helper='git -c credential.helper= -c credential.helper='"'"'!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f'"'"' fetch --quiet'
 grep -qF "$helper" "$scripts/workflow-behind.sh" || fail "expected workflow-behind.sh to fetch with a helper that answers with GH_TOKEN"
 grep -qF "$helper" "$root/.tinyfactory/workflows/ci.yml" || fail "expected the review job to fetch the pull request's commit the same way"
 

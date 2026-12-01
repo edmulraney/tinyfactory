@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Has Adam and Ryan review each known case again with one model, and prints which known problems they found.
-# Usage: benchmark.sh <model> <effort>   (from the repo root of a full clone, with the `claude` CLI signed in)
+# Usage: benchmark.sh <model> <effort>   (from the repo root of a clone, with the `claude` CLI signed in)
 #        A case is .tinyfactory/benchmark/<pull request>.json: {commit, ticket: {title, body}, problems: [{problem, files, pattern}]}.
 #        Prints a Markdown table, a row for each known problem, then what a review cost and how long it took.
 set -euo pipefail
@@ -46,12 +46,15 @@ for case in "$@"; do
       and (.pattern as $pattern | "" | test($pattern; "i") | type == "boolean"))' "$case" >/dev/null 2>&1 \
     || die "$case is not a case: it holds a commit of 40 characters, a ticket's title and body, and problems, each with its files and a pattern jq can match."
   commit=$(jq -r .commit "$case")
-  git fetch --quiet origin "refs/pull/$pr/head" \
+  # A diff is measured from where the case's commit left main, which a shallow checkout lacks.
+  whole=()
+  [ "$(git rev-parse --is-shallow-repository)" = false ] || whole=(--unshallow)
+  git fetch --quiet ${whole[@]+"${whole[@]}"} origin "refs/pull/$pr/head" \
     || die "Could not fetch pull request #$pr from origin, so its case cannot be reviewed."
   git cat-file -e "$commit^{commit}" 2>/dev/null \
     || die "Pull request #$pr does not hold the commit $commit that $case names."
   base=$(git merge-base origin/main "$commit") \
-    || die "The commit $commit of $case shares no history with origin/main here, so its diff is not known. Run benchmark.sh in a full clone."
+    || die "The commit $commit of $case shares no history with origin/main here, so its diff is not known."
   bases+="$pr $base"$'\n'
 done
 

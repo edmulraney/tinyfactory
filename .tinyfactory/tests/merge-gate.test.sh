@@ -339,7 +339,7 @@ gate
 expect_status 0
 expect_calls 1 "gh workflow run merge-group.yml"
 
-scenario "judges the pull request's own change from a checkout of main's last commit alone, as an older ci.yml makes"
+scenario "judges the pull request's own change from a checkout of main's last commit alone, as ci.yml makes"
 ready_to_ship
 unreviewed
 change apps/web/src/app/page.tsx
