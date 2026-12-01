@@ -21,6 +21,7 @@ github() {
          {"event":"labeled","label":{"name":"ready"},"created_at":"2026-11-16T08:00:00Z"},
          {"event":"labeled","label":{"name":"ready"},"created_at":"2026-11-16T08:50:00Z"}]' > "$T/events"
   echo '[]' > "$T/pr-events"
+  echo '{"labels":[{"name":"factory"},{"name":"in-progress"}]}' > "$T/labels"
   pull_request 72 57 "2026-11-16T09:12:00Z"
   stub gh '
     while IFS= read -r words; do
@@ -37,6 +38,10 @@ github() {
       "api repos/{owner}/{repo}/issues/7"[0-9]"/events?per_page=100 "*) json "$(cat "$T/pr-events")" "$@" ;;
       "api repos/{owner}/{repo}/issues/"*"/events?per_page=100 "*) json "$(cat "$T/events")" "$@" ;;
       "api repos/{owner}/{repo}/pulls?state=closed&per_page=100 "*) json "$(cat "$T/pulls")" "$@" ;;
+      "issue view 57 --json labels "*) json "$(cat "$T/labels")" "$@" ;;
+      "api repos/{owner}/{repo}/git/trees/sessions "*)
+        [ ! -e "$T/no-branch" ] || { echo "gh: Not Found (HTTP 404)" >&2; exit 1; }
+        sessions_on_github "$@" ;;
       "api repos/{owner}/{repo}/git/"*) sessions_on_github "$@" ;;
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;
     esac'
@@ -575,6 +580,87 @@ expect_output "Could not read the events of ticket #58"
 expect_no_output "| Ticket"
 
 for words in "" "--month" "--month 2026-13" "--month november" "seventy" "--json" "--json seventy" "--table 72"; do
+  scenario "refuses, with its usage and no call to GitHub: ticket-cost.sh $words"
+  github
+  # shellcheck disable=SC2086
+  cost $words
+  expect_failure
+  expect_output "Usage: ticket-cost.sh <pr-number>"
+  expect_no_call "gh "
+done
+
+left() { run env GH_TOKEN=workflow-token "$scripts/ticket-cost.sh" --left "$@"; }
+
+scenario "what a build may spend: the ticket's budget less its sessions so far, and only its own folder is downloaded"
+github; one_build
+left issue 57
+expect_status 0
+[ "$out" = "3.39" ] || fail "expected 3.39, \$10.21 less \$6.82, got: $out"
+expect_no_call "git/trees/pr-"
+nothing_left
+
+scenario "what a fix round may spend: the pull request's sessions count too, and a session continued in a second transcript once"
+github; one_build
+a_session pr-72 adam 801 1.20
+echo '[{"type":"system","subtype":"init","session_id":"e936"},{"type":"result","total_cost_usd":0.25}]' > "$T/sessions/pr-72/20261116T080000Z-ryan-run801.json"
+echo '[{"type":"system","subtype":"init","session_id":"e936"},{"type":"result","total_cost_usd":0.40}]' > "$T/sessions/pr-72/20261116T080003Z-ryan-run801.json"
+left pr 72
+expect_status 0
+[ "$out" = "1.79" ] || fail "expected 1.79, \$10.21 less \$6.82, \$1.20 and \$0.40, got: $out"
+nothing_left
+
+scenario "a budget already spent leaves one cent, as Claude Code refuses an amount of 0"
+github; one_build
+a_session pr-72 fred-fix 802 2.10
+left pr 72
+expect_status 0
+[ "$out" = "0.01" ] || fail "expected 0.01, got: $out"
+
+scenario "a project with no sessions branch yet has spent nothing"
+github; one_build
+: > "$T/no-branch"
+left issue 57
+expect_status 0
+[ "$out" = "10.21" ] || fail "expected the whole budget, 10.21, got: $out"
+
+scenario "a ticket whose type has no budget, or that has two types, prints nothing and downloads nothing"
+for labels in '[{"name":"in-progress"}]' '[{"name":"factory"},{"name":"tweak"}]'; do
+  github; one_build
+  echo "{\"labels\":$labels}" > "$T/labels"
+  left issue 57
+  expect_status 0
+  [ -z "$out" ] || fail "expected nothing for labels $labels, got: $out"
+  expect_no_call "git/"
+done
+
+scenario "a pull request that closes no ticket prints nothing"
+github; one_build
+pull_request 72 none "2026-11-16T09:12:00Z"
+left pr 72
+expect_status 0
+[ -z "$out" ] || fail "expected nothing, got: $out"
+expect_no_call "git/"
+
+for words in "pr view 72 --json body" "issue view 57 --json labels" "api repos/{owner}/{repo}/git/trees/sessions" \
+    "api repos/{owner}/{repo}/git/trees/pr-72" "api repos/{owner}/{repo}/git/blobs/issue-57@"; do
+  scenario "what is left: stops with a message, prints no amount and leaves nothing behind, when this fails: gh $words"
+  github; one_build
+  echo "$words" > "$T/fail"
+  left pr 72
+  expect_failure
+  expect_output "not known"
+  [[ ! "$out" =~ (^|$'\n')[0-9]+\.[0-9]{2}($|$'\n') ]] || fail "expected no amount, got: $out"
+  nothing_left
+done
+
+scenario "what is left: a budget file it cannot read stops it, and is not read as no budget"
+github; one_build
+printf 'factory sixty 12\n' > "$project/.tinyfactory/budget.txt"
+left issue 57
+expect_failure
+expect_output "the budget of ticket #57 is not known"
+
+for words in "--left" "--left issue" "--left ticket 57" "--left pr seventy"; do
   scenario "refuses, with its usage and no call to GitHub: ticket-cost.sh $words"
   github
   # shellcheck disable=SC2086

@@ -2,7 +2,7 @@
 # Prints how an agent's session ended, the id to continue it with, and the cause in words.
 # Usage: session-outcome.sh <execution-file>
 #        Prints five lines, in the form a workflow step's outputs take:
-#          ended=completed | api_error | usage_limit | max_turns | none | <another terminal_reason>
+#          ended=completed | api_error | usage_limit | max_turns | budget_exhausted | none | <another terminal_reason>
 #          session=<the id to continue the session with, or nothing>
 #          cause=<one clause for a comment: "the model's API was overloaded (error 529)">
 #          resets=<when a usage limit that ended it resets, as a Unix time, or nothing>
@@ -55,6 +55,7 @@ case "$ended" in
     esac ;;
   usage_limit) cause="the Claude usage limit was reached${message:+ (\"$message\")}" ;;
   max_turns) cause="the agent used all the turns it is allowed" ;;
+  budget_exhausted) cause="the agent spent what its pull request's budget had left" ;;
   completed) cause="the agent ended its session before the work was handed over" ;;
   *) cause="the agent's session ended with an error ($ended)" ;;
 esac

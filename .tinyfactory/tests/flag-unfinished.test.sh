@@ -4,7 +4,7 @@
 
 branch=feat/12-export-forecast-csv
 
-# ended <api-error|rate-limit|usage-limit|max-turns|none|completed>; $T/fail holds one line per gh call, by its first words, that should fail.
+# ended <api-error|rate-limit|usage-limit|max-turns|over-budget|none|completed>; $T/fail holds one line per gh call, by its first words, that should fail.
 # $T/timeline.json holds the comments and label events of ticket #12, none when absent.
 # $T/pulls.json holds the pull requests, open unless `state` says not; $T/pulls.later.json answers from the third ask.
 # What start-waiting.sh reads is as waiting_on_github says. The hold of the usage limit is read from the sessions branch
@@ -16,6 +16,7 @@ ended() {
     usage-limit) result='{"type":"assistant","error":"rate_limit","api_error_status":429,"api_error":"usage_limit_reached","api_error_params":{"rate_limit_info":{"status":"rejected","resetsAt":'"${resets_at:-1795431600}"'}}},{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":429,"api_error":"usage_limit_reached","result":"You'\''ve hit your Fable limit · resets Nov 23, 11am (UTC). Switch to another model to continue.","session_id":"c22ab626"}' ;;
     rate-limit) result='{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":429,"session_id":"c22ab626"}' ;;
     max-turns) result='{"type":"result","subtype":"error_max_turns","is_error":true,"terminal_reason":"max_turns","session_id":"c22ab626"}' ;;
+    over-budget) result='{"type":"result","subtype":"error_max_budget_usd","is_error":true,"session_id":"c22ab626","total_cost_usd":4.02}' ;;
     none) result='{"type":"assistant"}' ;;
     completed) result='{"type":"result","subtype":"success","is_error":false,"terminal_reason":"completed","api_error_status":null,"session_id":"c22ab626"}' ;;
   esac
@@ -244,6 +245,18 @@ ended max-turns
 echo '[{"number":30}]' > "$T/ready"
 run "$scripts/flag-unfinished.sh" build 12 "$T/session.json"
 expect_status 1
+expect_call "gh workflow run implement.yml -f issue=30"
+
+scenario "a build stopped at its budget keeps the work, asks the owner whether to spend more, and gives the place to the ticket that waits"
+ended over-budget
+echo "export" > export.ts
+echo '[{"number":30}]' > "$T/ready"
+run "$scripts/flag-unfinished.sh" build 12 "$T/session.json"
+expect_status 1
+[ "$(on_github show "$branch:export.ts" 2>&1)" = export ] || fail "expected the work on GitHub"
+expect_first_line "gh issue comment 12 --body" "Decide whether this ticket is worth more than the budget \`.tinyfactory/budget.txt\` sets for its type, and if it is, raise that budget. Then add the \`ready\` label again: the next build starts from the branch \`$branch\`."
+expect_posted "The build ended with no pull request ready for review: the agent spent what its pull request's budget had left."
+expect_call "gh issue edit 12 --add-label needs-human --remove-label in-progress"
 expect_call "gh workflow run implement.yml -f issue=30"
 
 # An ending that is not the ticket's own would meet the next build too.
@@ -746,6 +759,23 @@ expect_posted "The fix round ended without pushing a fix: the model's API was ov
 expect_not_posted "unverified"
 expect_call "gh pr edit 7 --add-label needs-human"
 expect_no_call "gh workflow run retro.yml"
+
+scenario "a fix round stopped at its budget asks the owner whether to spend more before a new round, and fails the job"
+fix_ended over-budget
+run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before"
+expect_status 1
+expect_first_line "gh pr comment 7 --body" "Decide whether this pull request is worth more than the budget \`.tinyfactory/budget.txt\` sets for its ticket's type, and if it is, raise that budget. Start a new fix round on the [\`fix\` workflow's page](https://github.com/owner/repo/actions/workflows/fix.yml), where \"Run workflow\" starts it with \`pr\` set to \`7\`."
+expect_posted "The fix round ended without pushing a fix: the agent spent what its pull request's budget had left."
+expect_call "gh pr edit 7 --add-label needs-human"
+expect_no_call "gh workflow run retro.yml"
+
+scenario "a fix round stopped at its budget with work kept asks for the decision before the review that carries it on"
+fix_ended over-budget
+echo "more" >> export.ts
+run "$scripts/flag-unfinished.sh" fix 7 "$T/session.json" "$before"
+expect_status 1
+expect_first_line "gh pr comment 7 --body" "Decide whether this pull request is worth more than the budget \`.tinyfactory/budget.txt\` sets for its ticket's type, and if it is, raise that budget. Submit a \"Request changes\" review saying what is left to do: the engineer carries on from the branch in a fix round that is not one of the three."
+expect_call "gh pr edit 7 --add-label needs-human"
 
 scenario "a fix round cut short with uncommitted work has it pushed, and says it is unverified"
 fix_ended api-error

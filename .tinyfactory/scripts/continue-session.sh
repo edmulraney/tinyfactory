@@ -3,6 +3,8 @@
 # Usage: continue-session.sh build  <execution-file> <wait-seconds> <role> <issue-number>
 #        continue-session.sh fix    <execution-file> <wait-seconds> <role> <pr-number> <head-before> [again]
 #        OUTPUT='<json>' continue-session.sh answer <execution-file> <wait-seconds> <role> <pr-number>
+#        BUDGET, when set, is the dollars the job's first session was given: a continued session is then given what
+#        is left of it as `limit`, the argument `--max-budget-usd <dollars>`.
 #        Needs GH_TOKEN (build and fix: to read; contents: write, to save the transcript).
 set -euo pipefail
 
@@ -70,10 +72,22 @@ case "$ended" in
   max_turns) skip "$cause" ;;
   # The usage limit lasts days, so a continued session would meet it again.
   usage_limit) skip "$cause" ;;
+  # Spending more than the budget is the owner's decision, so flag-unfinished.sh asks them.
+  budget_exhausted) skip "$cause" ;;
 esac
 [ -n "$session" ] || skip "the result names no session to continue"
 if [ "$kind" = fix ] && [ "$retried" = again ] && [ "$ended" = completed ]; then
   skip "the engineer was told nothing had been pushed, and ended the session again without pushing: nothing is taken to need pushing"
+fi
+
+# A continued session's limit counts from its own start, and its result carries the whole session's cost.
+limit=""
+if [ -n "${BUDGET:-}" ]; then
+  spent=$(jq -r '(if type == "array" then .[-1] else . end).total_cost_usd | numbers' "$file" 2>/dev/null) || spent=""
+  [ -n "$spent" ] || skip "the result says nothing of what the session spent, so what its pull request's budget has left is not known"
+  # Claude Code refuses an amount of 0, so a budget already spent leaves one cent, which the first reply spends.
+  limit=$(awk -v budget="$BUDGET" -v spent="$spent" 'BEGIN { left = int((budget - spent) * 100 + 0.000001) / 100
+    printf "--max-budget-usd %.2f\n", (left < 0.01 ? 0.01 : left) }')
 fi
 
 # Saved before the wait, so that a job cancelled while it waits has kept the transcript. A review's session is
@@ -92,6 +106,7 @@ fi
 {
   echo "continue=true"
   echo "session=$session"
+  [ -z "$limit" ] || echo "limit=$limit"
   echo "prompt=Your session ended before your work was handed over: $cause. $missing The files and this conversation are as you left them, so carry on from the step you had reached and do not start again. Run every command in the foreground. $finish"
 } >> "$outputs"
 echo "continuing session $session: $cause"
