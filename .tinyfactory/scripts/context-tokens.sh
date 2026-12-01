@@ -20,7 +20,7 @@ parts='
   [.result | split("\n")[] | select(startswith("| ")) | split("|") | map(gsub("^ +| +$"; "")) | .[1:-1]] as $rows
   | def category($name): [$rows[] | select(.[0] == $name) | .[1] | tokens] | add // 0;
   {system: category("System prompt"), tools: category("System tools"), skills: category("Skills"),
-   rules: [$rows[] | select(.[0] == "Project" and length == 3) | .[2] | tokens] | add // 0}'
+   rules: ([$rows[] | select(.[0] == "Project" and length == 3) | .[2] | tokens] | add // 0)}'
 
 # counted <transcript> <arguments>...: the parts /context counts for a session started with the arguments.
 counted() {
