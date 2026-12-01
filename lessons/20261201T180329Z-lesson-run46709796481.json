@@ -1,0 +1,66 @@
+{
+  "pr": 895,
+  "issue": 891,
+  "facts": {
+    "pr": 895,
+    "issue": 891,
+    "title": "feat: Review a small pull request for design with no tools",
+    "branch": "feat/891-design-review-without-tools",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T17:58:52Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 5.47,
+    "turns": 102
+  },
+  "lesson": {
+    "summary": "Nothing needs changing. #895's one fix round ($1.31, about 12 minutes) replaced a substring match on review-scope.sh's wording with a fact passed from ci.yml. Fred's draft Adam and Fred himself both saw this coupling, but the draft Adam judged it too small to raise, while the CI Adam failed it.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "In step 7, both of Fred's draft reviewers found that a later review's brief tells Adam to run `git diff`, which he cannot do with no tools. Fred fixed it by having review.sh look for the text \"`git diff \" in ADAM_PROMPT. On the second draft review, Adam described the risk himself: a reworded brief would take his tools again, and no test would fail. He still passed it, reasoning that \"a substring match is the smallest fix, so I did not raise it as a finding\". Fred repeated the risk in his handover and pushed. The CI Adam ran the same skill on the same code, called it unsound design and failed it, with the fix of passing the fact from ci.yml as an env var. Fred's fix session made that change, and both reviewers passed it. The factory's process worked. Two runs of one skill disagreed on a borderline call, and the ci review, the gate meant to catch that, caught it in one round. No earlier lesson has this cause. #793, #854, #864, #865 and #870 are about code the draft review never saw or missed, not about a risk it saw and waived. Owner approval was required anyway, because the change narrows an agent's tools.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/895",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46699781702",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46702438673",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46703067521",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46705401518"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None. The standard solution to reviewer variance on a borderline design call is a second review that gates the merge, and the ci review is that gate. It caught the coupling in one round. A new instruction telling the draft reviewer to raise every risk it names would spend more on draft rounds than this one fix round cost.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round: Fred's fix session $0.74 and 676 s, plus the second Adam and Ryan reviews $0.57 and 34 s, so $1.31 and about 12 minutes. It also took the ticket to 80 Actions minutes against a budget of 75.",
+      "minutes": 12,
+      "kind": []
+    },
+    "saves": "Nothing is proposed. A draft review that raised the coupling would have saved the $1.31 and the 12-minute fix round.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
