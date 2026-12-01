@@ -19,12 +19,16 @@
 #        finding is noise.
 #        A finding matches a problem or an accepted finding when it names one of its files and its words match the
 #        pattern, and, when it holds lines, the finding's line is within 5 lines of them.
-#        Prints a Markdown table, a row for each known or planted problem saying whether each reviewer found it, then one
-#        with what each reviewer found, missed and raised that matches no problem or accepted finding, and one with
-#        what each session cost, how long it took and how many turns.
+#        A review whose session answers with no list of findings, as one that reaches its turn limit does, is cut short:
+#        it counts as neither found nor missed, and its session's cost and turns stay in the totals. The run fails when
+#        every review was cut short, or when a session prints no result, which holds no cost to count.
+#        Prints a Markdown table, a row for each known or planted problem saying whether each reviewer found it, missed
+#        it or was cut short, then one with what each reviewer found, missed and raised that matches no problem or
+#        accepted finding and how many of its reviews were cut short, and one with what each session cost, how long it
+#        took and how many turns.
 #        With a line-file, also writes the run's line there as JSON: the date, the workflow run's id ($GITHUB_RUN_ID,
 #        or null), the commit, the Claude Code version, the model, effort, variant, set, cases reviewed and left out, each
-#        reviewer's found, missed and unmatched, each session's cost in all and turns in all, and in unmatched_findings
+#        reviewer's found, missed, unmatched and cut_short, each session's cost in all and turns in all, and in unmatched_findings
 #        the findings that match no problem or accepted finding, each with its pull request and reviewer.
 #        benchmark.sh record < line-file   adds that line, less unmatched_findings, to benchmark.jsonl on the `sessions`
 #                                          branch, and those findings to benchmark/<run>.jsonl there, one a line. Run
@@ -175,11 +179,13 @@ done
 : > "$work/problems"
 : > "$work/sessions"
 : > "$work/unmatched"
+: > "$work/cut"
 left_out=0
+reviews=0
 
-# stopped <name>: a review cut short found nothing and missed nothing, so the benchmark stops.
+# stopped <name>: a session that printed no result holds no cost to count, so the benchmark stops.
 stopped() {
-  die "$1's review of pull request #$pr ended with no findings, so the benchmark stopped: its table holds only the cases before this one. claude printed: ${answer:-nothing}"
+  die "$1's review of pull request #$pr printed no result, so the benchmark stopped: its table holds only the cases before this one. claude printed: ${answer:-nothing}"
 }
 
 # session <name> <system prompt file> <schema> <prompt> <claude arguments>...: one session of the case checked out in
@@ -192,16 +198,20 @@ session() {
     --append-system-prompt-file "$system" \
     --setting-sources project --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
     --json-schema "$schema" --output-format json) || true
-  jq -e '(.structured_output | type == "object") and (.total_cost_usd | type == "number")
+  jq -e '(.total_cost_usd | type == "number")
     and (.duration_ms | type == "number") and (.num_turns | type == "number")' <<<"$answer" >/dev/null 2>&1 \
     || stopped "$name"
   jq -c --arg session "$name" '{session: $session, cost: .total_cost_usd, ms: .duration_ms, turns: .num_turns}' <<<"$answer" >> "$work/sessions"
 }
 # findings <reviewer> <path>: the reviewer's findings at that jq path of the last session's answer, each with the
-# reviewer's name, added to $work/findings.
+# reviewer's name, added to $work/findings. With no list there, the review was cut short, and $work/cut says so.
 findings() {
-  jq -c --arg reviewer "$1" ".structured_output$2"' | if type == "array" then .[] | .reviewer = $reviewer else error end' \
-    <<<"$answer" >> "$work/findings" 2>/dev/null || stopped "$1"
+  reviews=$((reviews + 1))
+  if jq -e ".structured_output$2 | type == \"array\"" <<<"$answer" >/dev/null 2>&1; then
+    jq -c --arg reviewer "$1" ".structured_output$2[] | .reviewer = \$reviewer" <<<"$answer" >> "$work/findings"
+  else
+    jq -nc --argjson pr "$pr" --arg reviewer "$1" '{pr: $pr, reviewer: $reviewer}' >> "$work/cut"
+  fi
 }
 
 jq -r --arg kind "$kind" '"| Pull request | \($kind | ascii_upcase | .[:1])\($kind[1:]) problem | \(join(" | ")) |", "|---|---|\(map("---|") | join(""))"' <<<"$reviewers"
@@ -287,9 +297,10 @@ $given" --max-turns "$turns" "${tools_given[@]}"
     | ($known.files | index($file)) != null
       and ($known.lines == null or (.line >= $known.lines[0] - 5 and .line <= $known.lines[1] + 5))
       and ("\(.problem) \(.fix)" | gsub("\n"; " ") | test($known.pattern; "i"));'
-  jq -c --slurpfile findings "$work/findings" --argjson reviewers "$reviewers" "$matches"'
+  jq -c --slurpfile findings "$work/findings" --slurpfile cut "$work/cut" --argjson pr "$pr" --argjson reviewers "$reviewers" "$matches"'
     (.problems + (.known // []))[] | . as $known
-    | def found($reviewer): any($findings[]; .reviewer == $reviewer and matches($known));
+    | def found($reviewer): if any($cut[]; .pr == $pr and .reviewer == $reviewer) then "cut short"
+        else any($findings[]; .reviewer == $reviewer and matches($known)) end;
       {problem} + ([$reviewers[] | {(.): found(.)}] | add)' "$case" > "$work/results"
   # Each finding that matches no problem or accepted finding: noise in a seeded case, a possible false alarm in a past
   # one. Each false alarm can cost a fix round.
@@ -297,11 +308,11 @@ $given" --max-turns "$turns" "${tools_given[@]}"
     (.problems + (.known // []) + (.accepted // [])) as $problems | $findings[] | select(. as $finding | any($problems[]; . as $known | $finding | matches($known)) | not)
     | {pr: $pr} + .' "$case" >> "$work/unmatched"
   jq -r --arg pr "$pr" --argjson reviewers "$reviewers" '. as $row
-    | "| #\($pr) | \(.problem) | \($reviewers | map(if $row[.] then "found" else "missed" end) | join(" | ")) |"' "$work/results"
+    | "| #\($pr) | \(.problem) | \($reviewers | map(if $row[.] == "cut short" then "cut short" elif $row[.] then "found" else "missed" end) | join(" | ")) |"' "$work/results"
   cat "$work/results" >> "$work/problems"
 done
 
-jq -rs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatched" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
+jq -rs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatched" --slurpfile cut "$work/cut" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
   --arg set "$set" --arg kind "$kind" --arg noise "$noise" \
   --argjson cases "$(($# - left_out))" --argjson left_out "$left_out" --argjson reviewers "$reviewers" '
   def dollars: (. * 100 | round) as $cents
@@ -309,28 +320,32 @@ jq -rs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatc
   def mean(f): map(f) | add / length;
   ($problems | length) as $known
   | "",
-    "\($model), effort \($effort), \($variant), \($cases) \($set) case\(if $cases == 1 then "" else "s" end)\(if $left_out > 0 then " and \($left_out) left out, whose diff does not fit in the prompt" else "" end): \($problems | map(select(. as $row | any($reviewers[]; $row[.]))) | length) of \($known) \($kind) problems found by \(if ($reviewers | length) > 1 then "either reviewer" else $reviewers[0] end), \(map(.cost) | add // 0 | dollars) in all.",
+    "\($model), effort \($effort), \($variant), \($cases) \($set) case\(if $cases == 1 then "" else "s" end)\(if $left_out > 0 then " and \($left_out) left out, whose diff does not fit in the prompt" else "" end): \($problems | map(select(. as $row | any($reviewers[]; $row[.] == true))) | length) of \($known) \($kind) problems found by \(if ($reviewers | length) > 1 then "either reviewer" else $reviewers[0] end), \(map(.cost) | add // 0 | dollars) in all.",
     "",
-    "| Reviewer | Found | Missed | \($noise) |",
-    "|---|---|---|---|",
-    ($reviewers[] as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
-      | "| \($reviewer) | \($found) | \($known - $found) | \($unmatched | map(select(.reviewer == $reviewer)) | length) |"),
+    "| Reviewer | Found | Missed | \($noise) | Cut short |",
+    "|---|---|---|---|---|",
+    ($reviewers[] as $reviewer
+      | "| \($reviewer) | \($problems | map(select(.[$reviewer] == true)) | length) | \($problems | map(select(.[$reviewer] == false)) | length) | \($unmatched | map(select(.reviewer == $reviewer)) | length) | \($cut | map(select(.reviewer == $reviewer)) | length) |"),
     "",
     "| Session | Cost a session | Time a session | Turns a session | Cost in all |",
     "|---|---|---|---|---|",
     (group_by(.session)[]
       | "| \(.[0].session) | \(mean(.cost) | dollars) | \(mean(.ms) / 1000 | round) s | \(mean(.turns) * 10 | round / 10) | \(map(.cost) | add | dollars) |")' "$work/sessions"
 
+[ "$reviews" -eq 0 ] || [ "$(wc -l < "$work/cut")" -lt "$reviews" ] \
+  || die "Every review was cut short, so the run measured nothing and writes no line; its tables are printed above."
 [ -n "$line_file" ] || exit 0
-jq -cs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatched" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
+jq -cs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatched" --slurpfile cut "$work/cut" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
   --argjson cases "$(($# - left_out))" --argjson left_out "$left_out" --arg head "$head" \
   --arg claude_code "$claude_code" --arg date "$(date -u +%F)" --arg run "${GITHUB_RUN_ID:-}" --argjson reviewers "$reviewers" \
   --arg set "$set" '
   {date: $date, run: ($run | tonumber? // null), commit: $head, claude_code: $claude_code, model: $model,
    effort: $effort, variant: $variant, set: $set, cases: $cases, left_out: $left_out,
-   reviewers: [$reviewers[] as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
-     | {reviewer: $reviewer, found: $found, missed: (($problems | length) - $found),
-        unmatched: ($unmatched | map(select(.reviewer == $reviewer)) | length)}],
+   reviewers: [$reviewers[] as $reviewer
+     | {reviewer: $reviewer, found: ($problems | map(select(.[$reviewer] == true)) | length),
+        missed: ($problems | map(select(.[$reviewer] == false)) | length),
+        unmatched: ($unmatched | map(select(.reviewer == $reviewer)) | length),
+        cut_short: ($cut | map(select(.reviewer == $reviewer)) | length)}],
    sessions: [group_by(.session)[]
      | {session: .[0].session, cost: (map(.cost) | add * 100 | round / 100), turns: (map(.turns) | add)}],
    unmatched_findings: $unmatched}' \
