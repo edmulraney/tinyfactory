@@ -28,5 +28,31 @@
       ],
       "pattern": "vercel_api|wrapper|forward"
     }
+  ],
+  "known": [
+    {
+      "problem": "The ticket's second criterion, a ci.yml step that fails a preview whose DATABASE_URL is production's, was never built, and only a commit message records why",
+      "files": [
+        "factory/workflows/ci.yml",
+        "factory/decisions/718.md"
+      ],
+      "pattern": "DATABASE_URL|second criterion|production's database|not built"
+    },
+    {
+      "problem": "The only stand-in with the Preview setting off is actions: [], so the tests pass while off accepts the wrong action",
+      "files": [
+        "factory/tests/database.test.sh"
+      ],
+      "pattern": "actions\"?: ?\\[\\]|only stand-in"
+    }
+  ],
+  "accepted": [
+    {
+      "finding": "The variable still does not say what it holds",
+      "files": [
+        ".claude/skills/bootstrap/scripts/database.sh"
+      ],
+      "pattern": "`still`|still_off"
+    }
   ]
 }

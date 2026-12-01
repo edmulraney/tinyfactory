@@ -28,5 +28,21 @@
       ],
       "pattern": "told|house word|standard (engineering )?term"
     }
+  ],
+  "known": [
+    {
+      "problem": "Every // fixture sits in a scenario that expects a pass, so no test shows a // comment is checked",
+      "files": [
+        ".tinyfactory/tests/check-citations.test.sh"
+      ],
+      "pattern": "expects? a pass|tautolog|no test shows|no scenario fails|never (scanned|reads?)"
+    },
+    {
+      "problem": "comment_of reads one line alone, so a fixture line inside a heredoc is reported as a citation",
+      "files": [
+        ".tinyfactory/scripts/check-citations.sh"
+      ],
+      "pattern": "heredoc|multi-line|one line alone"
+    }
   ]
 }
