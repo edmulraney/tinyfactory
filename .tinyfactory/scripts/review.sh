@@ -140,7 +140,8 @@ part() {
 
 # given_files: the files each reviewer reads first, in its prompt, so that it spends no turn reading them.
 given_files() {
-  local ticket left added path sentence
+  # In C, ${#...} counts bytes, as wc -c does, and not the characters of a name in another script.
+  local ticket left added path sentence LC_ALL=C
   # A prompt is one argument, which Linux caps at 128 KiB (MAX_ARG_STRLEN); the rest of the prompt has what is left.
   left=100000
   part "The pull request's title, description, comments and reviews, in $github/pull-request.md" "$github/pull-request.md" \
@@ -168,8 +169,13 @@ given_files() {
         echo "The other files the pull request changes are in $files."
         break
       fi
+      # A newline in a name, which git allows, would put a line outside the records in the prompt.
+      if [[ "$path" == *[[:cntrl:]]* ]]; then
+        sentence="The pull request changes a file whose name holds a control character, so it is not in this prompt: it is in $files."
+        left=$((left - ${#sentence} - 2))
+        printf '%s\n\n' "$sentence"
       # A link could put a file of the runner in the prompt, such as Claude Code's token.
-      if [ "$added" = - ] || [ -L "$files/$path" ] || [ ! -f "$files/$path" ]; then
+      elif [ "$added" = - ] || [ -L "$files/$path" ] || [ ! -f "$files/$path" ]; then
         sentence="The pull request changes $files/$path, which is not a text file, so it is not in this prompt."
         left=$((left - ${#sentence} - 2))
         printf '%s\n\n' "$sentence"
