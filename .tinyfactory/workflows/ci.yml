@@ -409,8 +409,8 @@ jobs:
           echo "this job ran into minute $minutes of $LIMIT_MINUTES"
           [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"
       # A cancelled job skips the reviews, starts no fix round and posts no comment linking its tests. flag-idle.sh adds
-      # needs-human to the ticket an hour later, so this job's token, which the pull request's code can read, needs no
-      # `issues: write` to add it.
+      # needs-human to the ticket at its first run once nothing has touched it for an hour, so this job's token, which
+      # the pull request's code can read, needs no `issues: write` to add it.
       - name: Say that the end-to-end tests were stopped at the time limit
         if: cancelled() && steps.time-limit.outputs.reached == 'true'
         env:
