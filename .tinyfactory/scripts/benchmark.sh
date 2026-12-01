@@ -4,7 +4,7 @@
 #        <variant> is two-sessions, the two sessions ci.yml runs; one-session, one session that holds both reviewers'
 #        skills and gives both verdicts; or no-tools, the two sessions with no tools, answering from the prompt alone.
 #        <cases> is how many cases to review, the first by pull request number, so that two runs review the same ones;
-#        or all.
+#        or all. A case whose diff does not fit in the prompt is left out of no-tools, as its session could not read it.
 #        A case is .tinyfactory/benchmark/<pull request>.json: {commit, ticket: {title, body}, problems: [{problem, files, pattern}]}.
 #        Prints a Markdown table, a row for each known problem saying whether each reviewer found it, then one with what
 #        each reviewer found and missed, and one with what each session cost, how long it took and how many turns.
@@ -80,6 +80,9 @@ done
 
 work=$(mktemp -d) || die "Could not make a folder for the checkouts with mktemp."
 trap 'rm -rf "$work"' EXIT
+: > "$work/problems"
+: > "$work/sessions"
+left_out=0
 
 # stopped <name>: a review cut short found nothing and missed nothing, so the benchmark stops.
 stopped() {
@@ -132,6 +135,13 @@ $(cat "$work/diff")
 ----- end diff -----"
   else
     diff="The diff is too long for this prompt: run \`git diff $base HEAD\`."
+    # A session with no tools could not read the diff, so its answer would be counted as a review of nothing.
+    if [ "$variant" = no-tools ]; then
+      jq -r --arg pr "$pr" '.problems[] | "| #\($pr) | \(.problem) | left out | left out |"' "$case"
+      left_out=$((left_out + 1))
+      rm -rf "$work/tree"
+      continue
+    fi
   fi
   given="This pull request is a replay, so use no \`gh\`. The ticket's title and text follow, then the diff.
 
@@ -180,13 +190,13 @@ $given" --max-turns "$turns" "${tools_given[@]}"
 done
 
 jq -rs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
-  --argjson cases "$#" '
+  --argjson cases "$(($# - left_out))" --argjson left_out "$left_out" '
   def dollars: (. * 100 | round) as $cents
     | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
   def mean(f): map(f) | add / length;
   ($problems | length) as $known
   | "",
-    "\($model), effort \($effort), \($variant), \($cases) case\(if $cases == 1 then "" else "s" end): \($problems | map(select(.Adam or .Ryan)) | length) of \($known) known problems found by either reviewer, \(map(.cost) | add | dollars) in all.",
+    "\($model), effort \($effort), \($variant), \($cases) case\(if $cases == 1 then "" else "s" end)\(if $left_out > 0 then " and \($left_out) left out, whose diff does not fit in the prompt" else "" end): \($problems | map(select(.Adam or .Ryan)) | length) of \($known) known problems found by either reviewer, \(map(.cost) | add // 0 | dollars) in all.",
     "",
     "| Reviewer | Found | Missed |",
     "|---|---|---|",

@@ -223,6 +223,27 @@ expect_status 0
 expect_call "The diff is too long for this prompt: run \`git diff $base HEAD\`."
 expect_no_call "begin diff"
 
+scenario "no-tools and a diff that does not fit in the prompt: the case is left out of the counts, and no session reviews it"
+repo
+git checkout -q --detach main
+head -c 100000 /dev/zero | tr '\0' a > big.txt
+git add big.txt && git commit -q -m "pull request 12"
+commit=$(git rev-parse HEAD)
+git push -q origin "HEAD:refs/pull/12/head"
+git checkout -q main
+a_case 12 '{"problem": "A big problem", "files": ["big.txt"], "pattern": "a"}'
+benchmark claude-fable-5-2 medium no-tools
+expect_status 0
+expect_output "| #12 | A big problem | left out | left out |"
+expect_output "no-tools, 1 case and 1 left out, whose diff does not fit in the prompt: 0 of 1 known problems found by either reviewer, \$1.50 in all."
+expect_calls 2 "claude -p"
+expect_no_call "pull request #12"
+expect_nothing_left
+rm .tinyfactory/benchmark/7.json
+benchmark claude-fable-5-2 medium no-tools
+expect_status 0
+expect_output "no-tools, 0 cases and 1 left out, whose diff does not fit in the prompt: 0 of 0 known problems found by either reviewer, \$0.00 in all."
+
 scenario "a number of cases: the first that many by pull request number, and the same ones in two runs"
 repo
 rm .tinyfactory/benchmark/7.json
