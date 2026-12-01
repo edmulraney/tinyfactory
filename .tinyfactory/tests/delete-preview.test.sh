@@ -6,7 +6,7 @@
 job() { awk -v job="  $2:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/$1"; }
 step() { job "$1" "$2" | awk -v first="      - name: $3" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
 commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed -e 1d -e 's/^          //'; }
-after_e2e="Delete this preview's database branch once e2e has passed"
+after_e2e="Delete this preview's database branch once e2e has passed, unless the pull request changes a page"
 scheduled="Delete the preview database branches of pull requests that are closed"
 api=https://console.neon.tech/api/v2/projects/proj/branches
 deleted() { echo "curl -fsS -X DELETE -H Authorization: Bearer key $api/$1"; }
@@ -14,20 +14,29 @@ deleted() { echo "curl -fsS -X DELETE -H Authorization: Bearer key $api/$1"; }
 # A call holding the text in $T/broken fails, in either stand-in.
 broken() { printf '%s' "$1" > "$T/broken"; }
 fails='[ ! -s "$T/broken" ] || [[ "$*" != *"$(cat "$T/broken")"* ]] || exit 1'
-# neon: production, this pull request's preview, a closed pull request's, and another open one's.
+# neon: production, this pull request's preview, a closed pull request's, and another open one's, made in that order but
+# the other one's before the closed one's; the account may have 10 branches.
 neon() {
-  echo '{"branches":[{"id":"br-production","name":"main","default":true},{"id":"br-preview","name":"preview/feat/598-race-label","default":false},{"id":"br-closed","name":"preview/feat/1-closed","default":false},{"id":"br-other","name":"preview/feat/2-other","default":false}]}' > "$T/branches"
+  echo '{"branches":[{"id":"br-production","name":"main","default":true,"created_at":"2026-11-01T00:00:00Z"},{"id":"br-preview","name":"preview/feat/598-race-label","default":false,"created_at":"2026-11-20T00:00:00Z"},{"id":"br-closed","name":"preview/feat/1-closed","default":false,"created_at":"2026-11-25T00:00:00Z"},{"id":"br-other","name":"preview/feat/2-other","default":false,"created_at":"2026-11-24T00:00:00Z"}]}' > "$T/branches"
+  limit 10
   stub curl "$fails"'
   case "$*" in
     *"-X DELETE"*) ;;
     *"/projects/proj/branches") cat "$T/branches" ;;
+    *"/projects/proj") echo "{\"project\":{\"id\":\"proj\",\"owner\":{\"branches_limit\":$(cat "$T/limit")}}}" ;;
     *) exit 1 ;;
   esac'
 }
+# limit <n>: the number of branches Neon allows the account.
+limit() { echo "$1" > "$T/limit"; }
+# changes <file>...: the files the pull request changes; by default none that a page is made of.
+changes() { printf '%s\n' "$@" | jq -R '{filename: .}' | jq -s . > "$T/files"; }
 # github <head sha>: the pull request's head is that commit, and the open pull requests are those of feat/598 and feat/2.
 github() {
+  [ -f "$T/files" ] || changes apps/web/src/domain/waitlist/join.ts
   stub gh "$fails
   case \"\$*\" in
+    *pulls/7/files*) json \"\$(cat \"\$T/files\")\" \"\$@\" ;;
     *pulls/7*) echo $1 ;;
     *pulls?state=open*) printf '%s\n' feat/598-race-label feat/2-other ;;
     *) exit 1 ;;
@@ -65,7 +74,58 @@ expect_status 0
 expect_no_call "-X DELETE"
 expect_output "preview/feat/598-race-label does not exist"
 
-for broken in 'gh:pulls/7' 'curl:/projects/proj/branches' 'curl:-X DELETE'; do
+scenario "a pull request that changes an API route, a test or other app code has its branch deleted"
+neon
+changes apps/web/src/app/api/health/route.ts apps/web/src/app/_components/version.test.tsx apps/web/src/db/schema.ts
+github head123
+step_runs "$tested"
+expect_status 0
+expect_calls 1 "$(deleted br-preview)"
+expect_output "deleted preview/feat/598-race-label"
+
+for page in apps/web/src/app/page.tsx apps/web/src/app/_components/waitlist-form.tsx apps/web/src/components/ui/button.tsx; do
+  scenario "a pull request that changes a page ($page) keeps its branch, and Neon below its limit loses none"
+  neon
+  changes apps/web/src/db/schema.ts "$page"
+  github head123
+  step_runs "$tested"
+  expect_status 0
+  expect_no_call "-X DELETE"
+  expect_output "kept preview/feat/598-race-label: the pull request changes a page ($page)"
+done
+
+scenario "a page's branch kept with Neon at its limit deletes the oldest other preview's branch, so the next build finds one free"
+neon; limit 4
+changes apps/web/src/app/page.tsx
+github head123
+step_runs "$tested"
+expect_status 0
+expect_calls 1 "-X DELETE"
+expect_calls 1 "$(deleted br-other)"
+expect_output "deleted preview/feat/2-other: Neon held 4 of the 4 branches it allows"
+expect_output "kept preview/feat/598-race-label: the pull request changes a page"
+
+scenario "a page's branch kept with Neon at its limit and no other preview's branch deletes nothing"
+neon; limit 2
+echo '{"branches":[{"id":"br-production","name":"main","default":true,"created_at":"2026-11-01T00:00:00Z"},{"id":"br-preview","name":"preview/feat/598-race-label","default":false,"created_at":"2026-11-20T00:00:00Z"}]}' > "$T/branches"
+changes apps/web/src/app/page.tsx
+github head123
+step_runs "$tested"
+expect_status 0
+expect_no_call "-X DELETE"
+expect_output "kept preview/feat/598-race-label"
+
+scenario "a failed read of Neon's limit fails the step and deletes nothing"
+neon
+changes apps/web/src/app/page.tsx
+github head123
+stub curl 'case "$*" in *"/projects/proj/branches") cat "$T/branches" ;; *) exit 1 ;; esac'
+step_runs "$tested"
+[ "$status" -ne 0 ] || fail "expected the step to fail, got status 0"
+expect_no_call "-X DELETE"
+expect_no_output "kept preview/"
+
+for broken in 'gh:pulls/7/files' 'gh:pulls/7' 'curl:/projects/proj/branches' 'curl:-X DELETE'; do
   scenario "a failed ${broken%%:*} call (${broken#*:}) after the tests fails the step"
   neon; github head123
   broken "${broken#*:}"
@@ -97,6 +157,15 @@ expect_no_call "$(deleted br-other)"
 expect_no_call "$(deleted br-production)"
 expect_output "kept preview/feat/2-other: its pull request is open"
 expect_output "deleted preview/feat/1-closed: no open pull request is built from its git branch"
+
+scenario "once the pull requests merge, the schedule deletes the branch kept for a page and the one left by another"
+neon
+stub gh 'case "$*" in *pulls?state=open*) echo feat/2-other ;; *) exit 1 ;; esac'
+step_runs "$swept"
+expect_status 0
+expect_calls 1 "$(deleted br-preview)"
+expect_calls 1 "$(deleted br-closed)"
+expect_no_call "$(deleted br-other)"
 
 scenario "on the schedule, with no pull request open, every preview database branch is deleted, and production kept"
 neon

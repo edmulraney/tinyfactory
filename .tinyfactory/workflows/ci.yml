@@ -431,7 +431,7 @@ jobs:
     permissions:
       pull-requests: read
     steps:
-      - name: Delete this preview's database branch once e2e has passed
+      - name: Delete this preview's database branch once e2e has passed, unless the pull request changes a page
         # Housekeeping must not fail a pull request's checks; flag-idle.yml deletes what this leaves.
         continue-on-error: true
         env:
@@ -450,16 +450,34 @@ jobs:
             echo "kept preview/$BRANCH: ${head:0:7} was pushed after ${HEAD_SHA:0:7}, and its run deletes the branch"
             exit 0
           fi
-          api="https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID/branches"
-          branches=$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" "$api")
+          api="https://console.neon.tech/api/v2/projects/$NEON_PROJECT_ID"
+          branches=$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" "$api/branches")
           preview=$(jq -r --arg name "preview/$BRANCH" '.branches[] | select(.name == $name) | .id' <<<"$branches")
           if [ -z "$preview" ]; then
             echo "preview/$BRANCH does not exist, so there is nothing to delete"
             exit 0
           fi
-          curl -fsS -X DELETE -H "Authorization: Bearer $NEON_API_KEY" "$api/$preview" >/dev/null
+          # The owner opens the preview of a changed page, which shows nothing without its data. A page is made of the
+          # app's routes and the components they render, and not of an API route or a test.
+          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
+          page=$(grep -E '^apps/web/src/(app|components)/' <<<"$files" | grep -vE '^apps/web/src/app/api/|\.test\.' | head -n 1 || true)
+          if [ -n "$page" ]; then
+            # A build that finds every branch taken fails its preview, so a kept branch leaves one free. The oldest other
+            # preview's is most likely kept too: a pull request in tests made its own at its push.
+            project=$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" "$api")
+            limit=$(jq -er .project.owner.branches_limit <<<"$project")
+            count=$(jq '.branches | length' <<<"$branches")
+            oldest=$(jq -r --arg name "preview/$BRANCH" '[.branches[] | select((.name | startswith("preview/")) and .name != $name)]
+              | sort_by(.created_at) | first // empty | "\(.id)\t\(.name)"' <<<"$branches")
+            if [ "$count" -ge "$limit" ] && [ -n "$oldest" ]; then
+              curl -fsS -X DELETE -H "Authorization: Bearer $NEON_API_KEY" "$api/branches/${oldest%%$'\t'*}" >/dev/null
+              echo "deleted ${oldest#*$'\t'}: Neon held $count of the $limit branches it allows, and it was the oldest other preview's, so the next build finds one free"
+            fi
+            echo "kept preview/$BRANCH: the pull request changes a page ($page), so its preview keeps its data until flag-idle.yml finds the pull request merged or closed"
+            exit 0
+          fi
+          curl -fsS -X DELETE -H "Authorization: Bearer $NEON_API_KEY" "$api/branches/$preview" >/dev/null
           echo "deleted preview/$BRANCH: its end-to-end tests have run or were skipped, and the next build of the app makes it again"
-
   review:
     # Not `checks`: the reviews start beside it. A failed `e2e` skips it, and a draft's skipped one.
     needs: e2e
