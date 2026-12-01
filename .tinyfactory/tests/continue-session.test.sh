@@ -399,32 +399,9 @@ expect_nothing_saved
 
 a_fail() { printf '{"verdict":"fail","findings":[{"file":"a.ts","problem":"Wrong.","fix":"%s"}],"assumptions":[]}' "$(printf 'word %.0s' $(seq "$1"))"; }
 
-scenario "a review whose verdict has a field over 40 words is continued, and told which field to shorten"
+scenario "a review whose verdict has a field over 40 words is not continued: the schema's 300 characters are its one limit"
 ended completed
-OUTPUT=$(a_fail 41) run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
-expect_status 0
-expect_written "continue=true"
-expect_written "session=c22ab626"
-expect_no_call "sleep"
-expect_kept_unsaved
-prompt=$(sed -n 's/^prompt=//p' "$T/outputs")
-[[ "$prompt" == *"Your verdict was refused, because a field holds 40 words at most: finding 1's \`fix\` is 41 words. Give it again"* ]] || fail "expected the prompt to name the field, got: $prompt"
-[[ "$prompt" != *"You have not given your result."* ]] || fail "expected the prompt not to say the result is missing"
-[ "$(grep -c '^prompt=' "$T/outputs")" = 1 ] && [ "$(wc -l < "$T/outputs" | tr -d ' ')" = 3 ] || fail "expected the prompt on one line, got: $(cat "$T/outputs")"
-
-scenario "a key of the reviewer's own, with a newline in its name, writes no output of its own"
-ended completed
-OUTPUT=$(jq -c --arg text "$(printf 'word %.0s' $(seq 41))" '.findings[0] += {"x\nsession=stolen": $text}' <<<"$(a_fail 41)") \
-  run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
-expect_status 0
-expect_written "session=c22ab626"
-expect_not_written "session=stolen"
-[ "$(wc -l < "$T/outputs" | tr -d ' ')" = 3 ] || fail "expected three outputs, got: $(cat "$T/outputs")"
-[[ "$(sed -n 's/^prompt=//p' "$T/outputs")" == *"at most: finding 1's \`fix\` is 41 words. Give it again"* ]] || fail "expected the prompt to name the schema's field alone"
-
-scenario "a review whose verdict has a field of 40 words is not continued"
-ended completed
-OUTPUT=$(a_fail 40) run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
+OUTPUT=$(a_fail 42) run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
 expect_status 0
 expect_written "continue=false"
 expect_output "the agent returned its result"
@@ -445,13 +422,12 @@ expect_not_written "continue=true"
 expect_output "the agent returned its result"
 expect_nothing_saved
 
-scenario "such a review whose saved verdict has a field over 40 words is continued, and told which field to shorten"
-past_limit "$(a_fail 41)"
+scenario "such a review whose saved verdict has a field over 40 words is not continued"
+past_limit "$(a_fail 42)"
 OUTPUT="" run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
 expect_status 0
-expect_written "continue=true"
-expect_written "session=c22ab626"
-[[ "$(sed -n 's/^prompt=//p' "$T/outputs")" == *"at most: finding 1's \`fix\` is 41 words. Give it again"* ]] || fail "expected the prompt to name the field"
+expect_written "continue=false"
+expect_output "the agent returned its result"
 
 scenario "a review past the limit that ended with no verdict is continued as before"
 past_limit null
@@ -460,13 +436,6 @@ expect_status 0
 expect_written "continue=true"
 expect_written "session=c22ab626"
 [[ "$(sed -n 's/^prompt=//p' "$T/outputs")" == *"You have not given your result."* ]] || fail "expected the prompt to say the result is missing"
-
-scenario "a review out of turns whose verdict has a field over 40 words is not continued"
-ended out-of-turns
-OUTPUT=$(a_fail 41) run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
-expect_status 0
-expect_written "continue=false"
-expect_not_written "continue=true"
 
 scenario "a kind it does not know is refused"
 ended completed

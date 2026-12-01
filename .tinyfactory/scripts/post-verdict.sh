@@ -31,16 +31,16 @@ state=$(jq -r --arg own "$own" '
     | if $unkind != [] then "unkind \($unkind | join(", "))"
       elif any(.findings[]; '"$passing"' | not) then "fail" else "pass" end
   end' <<<"${OUTPUT:-}" 2>/dev/null || true)
-verdict=""; unkind=""; long=""
+verdict=""; unkind=""
 case "$state" in
-  pass|fail) verdict=$state; long=$("$script_dir/long-fields.sh") ;;
+  pass|fail) verdict=$state ;;
   "unkind "*) unkind=${state#unkind } ;;
 esac
-# No verdict, or one rejected for being over a limit, has not failed the pull request.
-if [ -z "$verdict" ] || [ -n "$long" ]; then
+# No verdict, or one refused for its kinds, has not failed the pull request.
+if [ -z "$verdict" ]; then
   # Checked before anything is written; not for a rejected verdict, whose reviewer ran so had its token.
   behind=""
-  [ -n "$verdict" ] || [ -n "$unkind" ] || behind=$("$script_dir/workflow-behind.sh") || behind=""
+  [ -n "$unkind" ] || behind=$("$script_dir/workflow-behind.sh") || behind=""
   if [ -n "$behind" ]; then
     echo "$reviewer: not reviewed. $behind"
     # An author that could not be read is taken for a person: a comment too many does no harm.
@@ -50,11 +50,8 @@ if [ -z "$verdict" ] || [ -n "$long" ]; then
   fi
   # Written first: if GitHub cannot be told, the job still fails, and still starts no fix round.
   echo "cut-short=true" >> "${GITHUB_OUTPUT:-/dev/null}"
-  refused="It is not posted, so no fix round starts, and this pull request does not merge until it has been reviewed."
-  if [ -n "$long" ]; then
-    message="Its verdict was refused, because a field holds 40 words at most: $long. $refused"
-  elif [ -n "$unkind" ]; then
-    message="Its verdict was refused, because each of its findings is \`$own\` or \`out-of-scope\`, and these are not: $unkind. $refused"
+  if [ -n "$unkind" ]; then
+    message="Its verdict was refused, because each of its findings is \`$own\` or \`out-of-scope\`, and these are not: $unkind. It is not posted, so no fix round starts, and this pull request does not merge until it has been reviewed."
   else
     outcome=$("$script_dir/session-outcome.sh" "$file")
     cause=$(sed -n 's/^cause=//p' <<<"$outcome")

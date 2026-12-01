@@ -50,13 +50,7 @@ case "$kind" in
     missing="You have not given your result."
     finish="Do not end your turn until you have given it."
     # A verdict the action did not give is not asked for again.
-    OUTPUT=$("$script_dir/review-verdict.sh" "$file"); export OUTPUT
-    if [ -n "$OUTPUT" ]; then
-      # A verdict post-verdict.sh would refuse is sent back to its reviewer.
-      long=$("$script_dir/long-fields.sh")
-      [ -n "$long" ] || skip "the agent returned its result"
-      missing="Your verdict was refused, because a field holds 40 words at most: $long. Give it again with each such field cut to 40 words or fewer, and nothing else changed."
-    fi
+    [ -z "$("$script_dir/review-verdict.sh" "$file")" ] || skip "the agent returned its result"
     ;;
   *) echo "usage: continue-session.sh build|fix|answer <execution-file> <wait-seconds> <role> <number> [<head-before> [again]]" >&2; exit 2 ;;
 esac

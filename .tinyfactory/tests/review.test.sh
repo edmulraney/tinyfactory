@@ -66,17 +66,18 @@ reviews() {
   stub git 'case "$1" in rev-parse|worktree|config) exec "$real_git" "$@" ;; esac
     case "$*" in "diff HEAD..."*) exec "$real_git" "$@" ;; *"diff --cached --quiet") exit 1 ;; esac; exit 0'
 }
-# answer <reviewer> pass|fail|long: that reviewer's verdict.
+# answer <reviewer> pass|fail|long|unkind: that reviewer's verdict; unkind holds a finding of the other's kind.
 answer() {
   local kind
   kind=$([ "$1" = adam ] && echo design || echo bug)
   case "$2" in
     pass) echo '{"findings":[],"assumptions":[]}' ;;
     fail) echo '{"findings":[{"file":"'"$1"'.sh","line":3,"kind":"'"$kind"'","problem":"Found by '"$1"'.","fix":"Guard it."}],"assumptions":[]}' ;;
-    long) echo '{"findings":[{"file":"'"$1"'.sh","kind":"'"$kind"'","problem":"Wrong.","fix":"'"$(printf 'word %.0s' $(seq 41))"'"}],"assumptions":[]}' ;;
+    long) echo '{"findings":[{"file":"'"$1"'.sh","kind":"'"$kind"'","problem":"Wrong.","fix":"'"$(printf 'word %.0s' $(seq 42))"'"}],"assumptions":[]}' ;;
+    unkind) echo '{"findings":[{"file":"'"$1"'.sh","kind":"'"$([ "$1" = adam ] && echo bug || echo design)"'","problem":"Wrong.","fix":"Guard it."}],"assumptions":[]}' ;;
   esac
 }
-# says <reviewer> <n> pass|fail|long|api-error: the messages that reviewer's nth session prints, a line each.
+# says <reviewer> <n> pass|fail|long|unkind|api-error: the messages that reviewer's nth session prints, a line each.
 # says review <n> <adam's> <ryan's>|api-error: those of the nth session for both, with each one's verdict.
 says() {
   local result
@@ -426,16 +427,15 @@ expect_posted "**Ryan (correctness): review not finished.** Run the failed jobs 
 expect_call "gh pr edit 7 --add-label needs-human"
 expect_cut_short
 
-scenario "a verdict still over a limit after two continuations is refused, not posted, and no fix round starts; the other's is posted"
-reviews; says review 1 pass long; says review 2 pass long; says review 3 pass long
+scenario "a verdict with a field over 40 words is posted from its first session, and a fix round starts"
+reviews; says review 1 pass long
 review adam ryan
 expect_status 1
-expect_calls 2 "--resume review-session"
-expect_call "Your verdict was refused, because a field holds 40 words at most: Ryan's finding 1's \`fix\` is 41 words."
+expect_no_call "--resume review-session"
 expect_posted "**Adam (architecture and taste): PASS**"
-expect_posted "**Ryan (correctness): review not finished.**"
-expect_posted "Its verdict was refused"
-expect_cut_short
+expect_posted "**Ryan (correctness): FAIL**"
+expect_not_cut_short
+expect_no_call "needs-human"
 
 scenario "one passes and the other fails: both are posted, the job fails, and it is not marked cut short, so a fix round starts"
 reviews; says review 1 pass fail
@@ -466,7 +466,7 @@ expect_posted '1. **Bug:** `ryan.sh:3`: Found by ryan.'
 expect_not_cut_short
 
 scenario "one fails and the other's verdict was refused: the fail still starts a fix round"
-reviews; says review 1 fail long; says review 2 fail long; says review 3 fail long
+reviews; says review 1 fail unkind
 review adam ryan
 expect_status 1
 expect_posted "**Adam (architecture and taste): FAIL**"
