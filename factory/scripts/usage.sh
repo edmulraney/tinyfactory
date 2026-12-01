@@ -19,7 +19,7 @@ if [ ! -e "$rows" ]; then
 fi
 [ -s "$rows" ] || exit 0
 
-# A ticket `revert.sh` took back was labelled `deployed` before `reverted`, and was still deployed that week.
+# A ticket `revert.sh` reverted was labelled `deployed` before `reverted`, and was still deployed that week.
 # shellcheck disable=SC2016
 section='
   def at: sub("\\.[0-9]+Z$"; "Z") | fromdate;

@@ -168,7 +168,7 @@ sessions() {
     echo "review.sh: the pull request's commit $head is not in this checkout, so its files could not be put beside it, and no review ran." >&2
     return
   }
-  # The owner's runner keeps the checkout and empties $RUNNER_TEMP, so an earlier review's folder is recorded and gone.
+  # The owner's runner keeps the checkout and empties $RUNNER_TEMP, so git still lists an earlier review's worktree whose folder is gone.
   git worktree prune && git worktree add --quiet --detach "$files" "$head" || {
     echo "review.sh: the files of the pull request's commit $head could not be put in $files, so no review ran." >&2
     return

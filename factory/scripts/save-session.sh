@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Stores an agent's session transcript, or a retro's lesson, on the orphan `sessions` branch (decisions A16).
-# Usage: save-session.sh <role> <key> [transcript-file]   e.g. save-session.sh esme issue-12 out.json
+# Usage: save-session.sh <role> <key> [transcript-file]   for example: save-session.sh esme issue-12 out.json
 #        With no such file, it saves the newest session file under $HOME/.claude/projects, and says so.
 #        Needs GH_TOKEN (contents: write) and GITHUB_REPOSITORY.
 set -uo pipefail

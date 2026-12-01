@@ -56,7 +56,7 @@ key=$(jq -r '.key // empty' <<<"$created")
 key_id=$(jq -r '.id // empty' <<<"$created")
 
 # From here until the secret is stored, the key is live and held only by this process. Whatever
-# stops the script, take the key back, or say exactly which one to revoke: an unrecorded key to
+# stops the script, revoke the key, or say exactly which one to revoke: an unrecorded key to
 # this database must not be left behind, and a retry would add another.
 stored=''
 withdraw() {

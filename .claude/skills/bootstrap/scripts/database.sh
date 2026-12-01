@@ -65,12 +65,11 @@ echo "DATABASE_URL is set on the Vercel project '$name'"
 resource=$(vc integration resource inspect "$name" --json 2>/dev/null | jq -c '.resource // {}')
 store=$(jq -r '.id // empty' <<<"$resource")
 
-# A database branch per preview, so a pull request's migrations never run against production data
-# before review, its tests never write into real records, and open pull requests never share a
-# schema. ARCHITECTURE.md (Environments) has the full reasoning.
-# This is the dashboard's "Require Active Resource Before Deploy" switch plus "Create Database
-# Branch For Deployment → Preview". The field is in neither Vercel's CLI nor its public API
-# spec; it was found by comparing the connection record before and after ticking the boxes.
+# A database branch per preview keeps a pull request's migrations and tests off production data, and open pull
+# requests off each other's schema (ARCHITECTURE.md, "Environments").
+# This is the dashboard's "Require Active Resource Before Deploy" switch plus "Create Database Branch For Deployment:
+# Preview". The field is in neither Vercel's CLI nor its public API spec: it was found by comparing the connection
+# record before and after ticking the boxes.
 # `required` makes a build wait until its database branch exists. Each is checked by itself: a project moved to another Vercel team had both off (#718).
 branching='{"required":true,"actions":[{"slug":"Neon","environments":["preview"]}]}'
 # A connection that cannot be read stops setup, so it never reads as one with both settings on.
@@ -99,12 +98,10 @@ else
   echo "previews now get their own database branch"
 fi
 
-# Previews kept for one day. Why: a preview's database branch is deleted only when Vercel deletes
-# the last deployment of its git branch. Kept as long as Vercel's default, a month's pull requests
-# outrun the branches Neon's free plan allows, and the next gets no database and fails to build.
-# The numbers are in factory/free-tier/entry-1.md. Vercel's project API rejects this setting
-# (`deploymentExpiration`), so it is the one step left for the human; the script reads it back and
-# confirms it.
+# Previews are kept for one day: a preview's database branch is deleted only when Vercel deletes the last deployment
+# of its git branch. At Vercel's default of 30 days, a month of pull requests needs more branches than Neon's free plan
+# allows, and the next preview gets no database and fails to build (factory/free-tier/entry-1.md). Vercel's project
+# API rejects this setting (`deploymentExpiration`), so the owner sets it and the script reads it back.
 team=$(jq -r '.dashboard // empty' <<<"$resource" | sed -E 's|https://vercel.com/([^/]+)/.*|\1|')
 settings="https://vercel.com/${team:-<your-team>}/$name/settings/build-and-deployment#deployment-retention-policy"
 keep=$(vc api "/v9/projects/$name" --raw 2>/dev/null | tail -1 \

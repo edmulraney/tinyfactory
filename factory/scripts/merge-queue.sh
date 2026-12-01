@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Keeps the pull requests that wait to merge, which merge-group.yml tests together and merges (decisions M455a).
-# Usage: merge-queue.sh add <pr-number> <head-sha>                 it waits to merge, and merge-group.yml is started;
-#                                                                  where a person disabled it, they are asked to enable it
+# Manages the merge queue: the pull requests that merge-group.yml tests together and merges (decisions M455a).
+# Usage: merge-queue.sh add <pr-number> <head-sha>                 adds it to the queue and starts merge-group.yml; when
+#                                                                  a person disabled the workflow, a comment asks them to enable it
 #        merge-queue.sh list                                       prints "<pr-number> <head-sha>" for each, in the order added
-#        merge-queue.sh remove <pr-number> <head-sha> <comment>    posts the comment, and it waits no longer
+#        merge-queue.sh remove <pr-number> <head-sha> <comment>    posts the comment, which takes it off the queue
 #        merge-queue.sh removed <pr-number> <head-sha>             prints the comment that removed it at that commit, or nothing
 #        Needs GH_TOKEN (pull-requests: read; to add or remove, write; to add, actions: write) and, to list,
 #        GITHUB_REPOSITORY, whose owner is the repo's.

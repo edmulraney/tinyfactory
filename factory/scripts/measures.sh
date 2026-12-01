@@ -74,7 +74,7 @@ lines=$(jq -c --arg period "$period" "$from"'
   || die "measures.jsonl holds a line that could not be read, so the measures of $period are not known."
 [ -n "$lines" ] || { echo "No recorded ticket merged in $period."; exit 0; }
 
-# A retro opens its proposal after the merge, and a bug comes later still, so GitHub is asked again.
+# A retro opens its proposal after the merge, and a bug comes later still, so GitHub is read again.
 since=$(jq -rs --arg found "" "$from"'map(ready) | min | todate' <<<"$lines")
 found=$(naming "$since") \
   || die "Could not list the issues changed since $since, so the tickets opened from those merged in $period, and the bugs traced to them, are not known."

@@ -2,10 +2,9 @@
 # Holds every agent while the Claude usage limit holds its model, or starts it on a second one.
 # Usage: usage-limit.sh held                         prints when the limit resets, or nothing when an agent may
 #                                                    start
-#        usage-limit.sh hold <resets>                records the reset time a session's result gave, in seconds
-#                                                    since 1970, for the model in MODEL when AGENT_MODEL_FALLBACK
-#                                                    names a second one and for every model otherwise, and prints
-#                                                    the time in words
+#        usage-limit.sh hold <resets>                records <resets>, a Unix time from a session's result, as the
+#                                                    reset of the model in MODEL when AGENT_MODEL_FALLBACK names a
+#                                                    second model, or of every model otherwise; prints it in words
 #        usage-limit.sh wait <number> <what> [failed]
 #                                                    as the first step of an agent's run: when the limit holds, it
 #                                                    keeps the run's place, tells issue or pull request <number>
@@ -23,10 +22,10 @@
 #                                                    limit ended it, does `hold` with the reset time the result
 #                                                    gives, then `wait`; any other ending does nothing.
 #        usage-limit.sh resume [now]                 once the limit has reset, or at once with `now`: removes the
-#                                                    hold, runs each run that waited again and starts the tickets
+#                                                    hold, reruns each run that waited and starts the tickets
 #                                                    that wait with `ready`. Prints nothing when no hold is recorded.
 #        AGENT_MODEL names the model an agent runs on and AGENT_MODEL_FALLBACK the second one, in a job that runs
-#        one; with neither, a hold of one model holds no job. A second model that is the first is none.
+#        one; with neither, a hold of one model holds no job. A second model equal to the first counts as none.
 #        Needs GH_TOKEN and GITHUB_REPOSITORY (contents: read; hold, wait, ended and resume: contents write; wait
 #        and ended: issues or pull-requests write; resume: actions write, and what start-waiting.sh needs).
 #        A call that fails stops it with a message and exit 1.
@@ -37,13 +36,13 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
 [ "${AGENT_MODEL_FALLBACK:-}" != "${AGENT_MODEL:-}" ] || AGENT_MODEL_FALLBACK=""
 
-# The hold is the file `usage-limit` on the sessions branch: the reset time and the model it holds, none naming every
-# model, then a line for each run that waits. The workflow's token can write that branch, and no variable.
+# The hold is the file `usage-limit` on the sessions branch: the reset time and the model it holds (none for every
+# model), then a line for each run that waits. The workflow's token can write that branch, but no variable.
 record() {
   local answer
   if answer=$(gh api "repos/{owner}/{repo}/contents/usage-limit?ref=sessions" -H "Accept: application/vnd.github.raw" 2>&1); then
     printf '%s\n' "$answer"
-  # No file, or no branch yet, is no hold; any other answer is not one.
+  # A 404, for no file or no branch yet, means no hold; any other error fails.
   elif [[ "$answer" != *"HTTP 404"* ]]; then
     echo "$answer" >&2
     return 1
@@ -66,9 +65,9 @@ model_of() {
 }
 in_words() { jq -rn --argjson at "$1" '$at | strftime("%Y-%m-%d %H:%M UTC")'; }
 
-# gate: sets $when to when the recorded limit resets, in words, while it holds this job, or to nothing; and $model
-# to the model the job's agents run on, and $held_model to the one the limit holds. MODEL set means an agent of the
-# job has run on it, so only its hold holds the job.
+# gate: sets $when to the reset time in words while the limit holds this job, else to nothing; $model to the model
+# the job's agents run on; and $held_model to the model the limit holds. MODEL set means an agent of the job has run
+# on it, so only a hold of that model holds the job.
 gate() {
   local held
   held=$(record) || return 1
@@ -89,9 +88,9 @@ gate() {
 
 . "$script_dir/sessions-branch.sh"
 
-# What push_to_sessions runs in each fresh clone of the branch, so a lost race writes to what the winner left.
-# set_time <clone>: the later of $at and the time the file holds, and $holds, above the lines of the runs that wait.
-# A hold still ahead of another model, or of every model, makes it hold every model.
+# push_to_sessions runs these in each fresh clone of the branch, so a push that loses a race reapplies them to the winner's file.
+# set_time <clone>: writes the later of $at and the file's time, with the model in $holds, above the lines of the waiting runs.
+# A hold still in force for another model, or for every model, makes it hold every model.
 set_time() {
   local file="$1/usage-limit" before=0 named="" rest="" what="$holds"
   if [ -f "$file" ]; then
@@ -130,7 +129,7 @@ case "${1:-}" in
   hold)
     at="${2:-}"
     [[ "$at" =~ ^[0-9]{1,12}$ ]] || die "$usage"
-    # Only with a second model may another model run, so only then is the hold kept to one.
+    # Another model can run only when a second model is set, so only then is the hold limited to one model.
     holds=""
     [ -z "${AGENT_MODEL_FALLBACK:-}" ] || [[ ! "${MODEL:-}" =~ ^[A-Za-z0-9._:/-]+$ ]] || holds=$MODEL
     push_to_sessions "usage limit: no agent ${holds:+on $holds }starts until $(in_words "$at")" set_time \
@@ -194,7 +193,7 @@ $why If the limit was lifted sooner, start everything that waits at once on $res
     status=0
     while read -r kind run; do
       [[ "$run" =~ ^[0-9]+$ ]] || continue
-      # Asked once: a call that failed may still have started it.
+      # Not retried: a call that failed may still have started the run.
       only=()
       [ "$kind" != failed ] || only=(--failed)
       if gh run rerun "$run" ${only[@]+"${only[@]}"} >/dev/null </dev/null; then

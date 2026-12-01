@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Takes a shipped ticket back through a pull request: files the ticket that reverts it, and reopens it once that merged.
+# Reverts a merged ticket through a pull request: files the ticket that reverts it, and reopens it once that merges.
 # Usage: revert.sh start <ticket-number> <started-by> <owner-login>   for the `revert` label on a ticket: files the ticket
-#                                       and starts its build, or says on the labelled ticket why not; takes the label off
+#                                       and starts its build, or comments on the labelled ticket why not; takes the label off
 #        revert.sh button <pr-number>   the same, for a merge with GitHub's merge button that broke main; FAILED holds
-#                                       what the test of main printed. One already filed for it is said, with exit 0.
-#        revert.sh shipped <ticket-number> <pr-number>   after a merge: reopens what the ticket took back, if it took
-#                                       any, and starts its build again when the take-back was of a merge with the button
+#                                       what the test of main printed. When one is already filed, says so and exits 0.
+#        revert.sh shipped <ticket-number> <pr-number>   after a merge: reopens the ticket it reverted, if any, and
+#                                       starts its build again when the revert was of a merge with the button
 #        Needs GH_TOKEN (start, button: issues and actions: write, pull-requests: read; shipped: issues, pull-requests
 #        and actions: write).
 #        A call to GitHub that fails stops it with a message and exit 1.
@@ -14,7 +14,7 @@ set -euo pipefail
 usage="Usage: revert.sh start <ticket-number> <started-by> <owner-login> | revert.sh button <pr-number> | revert.sh shipped <ticket-number> <pr-number>"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 . "$script_dir/shipping.sh"
-# Both halves know the ticket by its title.
+# start, button and shipped find the revert ticket by its title.
 titled="Take back pull request #"
 # The title of one the factory started says so: its pull request merges unapproved, and its ticket is built again.
 button_titled="Take back the button merge of pull request #"
@@ -25,7 +25,8 @@ case "${1:-}" in
     number="${number#\#}"
     [[ "$number" =~ ^[0-9]+$ ]] \
       || { echo "Not started: \"$number\" is not the number of a ticket or a pull request. Nothing was changed." >&2; exit 1; }
-    # The owner asked with a label on the ticket, so the answer is there, and the label goes so that adding it asks again.
+    # The owner asked with a label on the ticket, so the answer goes there, and the label comes off so that adding it
+    # again retries.
     answer() {
       [ "$how" = start ] || return 0
       local failed=0
@@ -48,7 +49,7 @@ case "${1:-}" in
       issueOrPullRequest(number: $number) { __typename
         ... on PullRequest { number }
         ... on Issue { closedByPullRequestsReferences(first: 50, includeClosedPrs: true) { nodes { number merged mergedAt } } } } } }'
-    # A ticket shipped, taken back and shipped again is closed by several: the newest is what production runs.
+    # A ticket merged, reverted and merged again is closed by several pull requests: the newest is what production runs.
     pr=$(retry gh api graphql -F owner='{owner}' -F name='{repo}' -F number="$number" -f query="$query" --jq '
       .data.repository.issueOrPullRequest
       | if .__typename == "PullRequest" then .number
@@ -64,7 +65,7 @@ case "${1:-}" in
     issue=$(retry "$script_dir/linked-issue.sh" "$pr") \
       || die "GitHub did not return the description of pull request #$pr, so the ticket it shipped is not known"
 
-    # Listed, not searched: a search would miss a ticket seconds old. One closed as not planned took nothing back.
+    # Listed, not searched: a search would miss a ticket seconds old. One closed as not planned reverted nothing.
     earlier=$(retry gh api --method GET "repos/{owner}/{repo}/issues" -f state=all -f since="$(jq -r .mergedAt <<<"$view")" -f per_page=100 --paginate \
       --jq ".[] | select(.pull_request == null and (.title == \"$titled$pr\" or .title == \"$button_titled$pr\") and (.state == \"open\" or .state_reason == \"completed\")) | .number") \
       || die "GitHub did not list the tickets, so whether pull request #$pr is already being taken back is not known"
@@ -83,7 +84,7 @@ case "${1:-}" in
     why="the owner asked for it"; ticket_title="$titled$pr"
     if [ "$how" = button ]; then
       ticket_title="$button_titled$pr"
-      # The fence is what `shipped` reads the lines back by.
+      # `revert.sh shipped` finds these lines by the fence.
       why="it was merged with GitHub's merge button, and \`main\` then failed, having passed before the merge. The test of \`main\` ended:
 
 \`\`\`
@@ -106,13 +107,13 @@ Take back $shipped: $why. On your branch run \`git revert --no-edit $commit\`, a
 None but what the revert puts back."
     fi
 
-    # Neither call is made twice: each may have happened. ready, as no build starts without it.
+    # Neither call is retried: a failed call may still have taken effect. ready, as no build starts without it.
     url=$(gh issue create --title "$ticket_title" --label "$type" --label ready --body "$body") \
       || die "the ticket that takes back pull request #$pr could not be filed"
     ticket=${url##*/}
     [[ "$ticket" =~ ^[0-9]+$ ]] \
       || stop "Not started: GitHub did not say which ticket it filed to take back pull request #$pr. Find it, take the \`ready\` label off it and add it again."
-    # Two runs at once both find none filed. A look that fails says so, and the build is started.
+    # Two runs at once both find none filed. If the check fails, it says so and the build starts anyway.
     first=$("$script_dir/close-duplicate.sh" "$ticket" "$titled$pr" "$button_titled$pr") || first=""
     if [ -n "$first" ]; then
       [ "$how" = start ] || { echo "ticket #$first already takes back pull request #$pr; ticket #$ticket, filed at the same time, was closed"; exit 0; }
@@ -167,7 +168,7 @@ $(sed -n '/^```$/,/^```$/p' <<<"$printed")" >/dev/null \
       || { echo "Ticket #$issue could not be told that pull request #$by took it back, nor what failed on \`main\`." >&2; failed=1; }
     retry gh issue edit "$issue" --add-label reverted --add-label ready --remove-label deployed --remove-label needs-human --remove-label in-progress >/dev/null \
       || { echo "Ticket #$issue could not be labelled \`reverted\` and \`ready\`, so its build was not started. Add \`ready\` to start it." >&2; exit 1; }
-    # Started by number: a label added with a workflow's own token starts no build. Not asked twice.
+    # Started by number: a label added with a workflow's own token starts no build. Not retried.
     gh workflow run implement.yml -f issue="$issue" >/dev/null \
       || { echo "The build of ticket #$issue could not be started. Take the \`ready\` label off it and add it again." >&2; exit 1; }
     [ "$failed" -eq 0 ] || exit 1

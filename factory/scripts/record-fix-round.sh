@@ -15,7 +15,7 @@ die() { echo "$1" >&2; exit 1; }
 
 # A round that never ran leaves no count behind.
 if [ -n "$file" ] && [ -s "$file" ]; then
-  # Nor does one the Claude usage limit ended: the limit refused the attempt, and no marker of any kind is written.
+  # Nor does one the Claude usage limit ended: the limit stopped the attempt, and no marker of any kind is written.
   if [ "$("$script_dir/session-ending.sh" "$file")" = usage_limit ]; then
     echo "the Claude usage limit ended the fix round on pull request #$pr: it is not counted"
     exit 0
@@ -30,7 +30,7 @@ if [ -n "$file" ] && [ -s "$file" ]; then
   fi
   # Its marker names the head: a pull request gets one such round for each head.
   if [ "$counted" = conflict ]; then
-    # fix.yml as it was before it passed the head still runs between a merge and the install of the workflow.
+    # An older fix.yml that passes no head still runs between a merge and the install of the workflow.
     if [ -z "$head" ]; then
       echo "the fix round for a conflict ran on pull request #$pr: it is not counted, and not recorded, as the head it began with was not given"
       exit 0
