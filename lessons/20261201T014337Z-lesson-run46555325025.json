@@ -1,0 +1,78 @@
+{
+  "pr": 832,
+  "issue": 734,
+  "facts": {
+    "pr": 832,
+    "issue": 734,
+    "title": "chore: move the factory into `.tinyfactory`",
+    "branch": "chore/734-move-to-dot-tinyfactory",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T01:39:23Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 3
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 3,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 2,
+        "assumptions": [
+          {
+            "assumes": "Git's merge-ort directory-rename detection moves a pre-move branch's new or edited `factory/` files into `.tinyfactory/` when main is merged, so check-inventory's leftover-path lint never sees them.",
+            "if_wrong": "If it does not, lint on the merge ref catches the leftover files and the gate hole is narrower than the finding says."
+          }
+        ]
+      }
+    },
+    "cost_usd": 7.59,
+    "turns": 157
+  },
+  "lesson": {
+    "summary": "#832 is the fifth pull request built by hand in the owner's session to skip the factory-engineer skill's follow-up ticket and draft review. Rounds 2 and 3 cost $3.80 of re-review, and the ticket used 74 Actions minutes against a budget of 60. CLAUDE.md should send a hand build through that skill from step 2.",
+    "title": "Make a hand-built pull request follow the engineer's steps",
+    "cause": "agent-ignored",
+    "detail": "The owner's account opened #832 ready for review. #734 was never labelled `ready`, and the facts hold no Fred session, so the CI review was the first review. Round 1 (4bbc173) found real faults: lint.test.sh restated lint.sh's list and broke on a project's `lint.sh && pnpm -r lint`, and merge-gate.sh let a branch cut before the move merge `factory/` changes unheld. Both reviewers also found that the description left the owner to delete transitional lines. Factory-engineer step 2 says to file a `ready` ticket with `After #832` for those lines instead. Round 2 (e651f31) failed because that ticket was still not filed. Adam also found that the new merge-gate line's marker read as dead once the pull request merged. The owner filed #834 before round 3 (891c19a), but that push also added workflow comments outside every finding (\"Also in this push\"), and Adam failed one of them for saying what, not why. df4589f passed. A draft review (step 7), with the follow-up filed at step 2, would have found round 1's faults before CI. #679, #745, #746 and #765 were built the same way. Each of their retros proposed nothing on its own, but every one of them went over its Actions budget or paid for extra review rounds.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/832",
+      "https://github.com/edmulraney/tinyfactory/issues/734",
+      "https://github.com/edmulraney/tinyfactory/issues/834",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46546544937",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46549286333",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46552264808",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46553848662"
+    ],
+    "change": {
+      "kind": "skill",
+      "target": "CLAUDE.md",
+      "proposal": "Add one sentence to \"Every change is a ticket\": \"A pull request built in the owner's session follows the factory-engineer skill from step 2: it files any follow-up ticket, opens as a draft, runs both reviewers on the draft, and is marked ready by `hand-over.sh`.\" The standard solution is for the author to review a draft before asking for review. Fred's skill already does this, but a hand build never loads that skill, and CLAUDE.md is the only file every session reads. No check is proposed, because a check would refuse work the owner chose to do. CLAUDE.md is the bar, so the owner must approve.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Rounds 2 and 3 cost $3.80 in 240 s of review: round 2 $2.09 in 142 s, round 3 $1.70 in 98 s. The ticket used 74 Actions minutes in 10 runs, against a budget of 60. Claude spent $7.59 of the $12.00 budget. Fix rounds: 0. Owner rounds: 0.",
+      "minutes": 4,
+      "kind": []
+    },
+    "saves": "A draft review costs about what round 1's pair did ($3.01). After it, CI would likely have needed one review round in place of four. That saves rounds 2 and 3 ($3.80 and 240 s) and two of the four review runs, keeping the ticket under its 60 Actions minutes. Across the four earlier hand builds, extra rounds cost $1.00 to $6.58 each.",
+    "repeats": [
+      "20261123T110138Z-lesson-run45161015456.json",
+      "20261130T161936Z-lesson-run46460179597.json",
+      "20261130T184922Z-lesson-run46486996723.json",
+      "20261130T195437Z-lesson-run46499084233.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
