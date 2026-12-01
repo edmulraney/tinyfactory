@@ -7,7 +7,7 @@
 #        sessions-dir is a checkout of the sessions branch. Needs GH_TOKEN (actions: read to see jobs and logs).
 #        run-facts.sh --ask <run-id> <comment-link> <sessions-dir>
 #        run-facts.sh --defect <issue-number> <sessions-dir>
-#        --first-run adds `changed_steps`: each named step the pull request's diff adds a line to in that workflow, and what it did.
+#        --first-run adds `changed_steps`: each step the pull request's diff adds a line to in that workflow, and what it did.
 #        --changed-steps prints only those steps, each with its job and conclusion and no log.
 #        --ask adds `ask`: the comment that asked @claude for help. It copies the transcript of the `claude` run that
 #        answered, an artifact of that run, into sessions-dir, where the facts list it.
@@ -88,7 +88,7 @@ step_log() {  # step_log <started-at> <completed-at>: the last 60 lines $log hol
   sed -E -e 's/^[0-9T:.-]+Z //' -e $'s/\033\\[[0-9;?]*[A-Za-z]//g' <<<"${part:-$log}" | grep -v '^##\[group\]\|^##\[endgroup\]' | tail -n 60
 }
 
-# changed_steps <pr-number> <run-id> <workflow>: sets $steps, each named step the pull request's diff adds a line to in
+# changed_steps <pr-number> <run-id> <workflow>: sets $steps, each step the pull request's diff adds a line to in
 # that workflow, with the job of the run that holds it, its conclusion and its times.
 changed_steps() {
   local pr="$1" run="$2" workflow="$3" diff jobs added names file source
@@ -126,13 +126,23 @@ changed_steps() {
       step {
         in_step[FNR] = step
         key = substr($0, indent)
-        if (key ~ /^(- |  )name:/) {
-          sub(/^(- |  )name:[ \t]*/, "", key); sub(/[ \t]+$/, "", key)
+        # The first line of a `run: |` block.
+        if (block == step) { block = 0; line = $0; sub(/^[ \t]+/, "", line); sub(/[ \t]+$/, "", line); value[step, "run"] = line }
+        if (key ~ /^(- |  )(name|run|uses):/) {
+          field = key; sub(/^(- |  )/, "", field); sub(/:.*/, "", field)
+          sub(/^(- |  )[a-z]+:[ \t]*/, "", key); sub(/[ \t]+$/, "", key)
           if (key ~ /^".*"$/ || key ~ /^\047.*\047$/) key = substr(key, 2, length(key) - 2)
-          name[step] = key
+          if (field == "run" && key ~ /^[|>][-+0-9]*$/) block = step
+          else value[step, field] = key
         }
       }
       END {
+        for (s = 1; s <= steps; s++) {
+          # GitHub names a step with no name after its command or action, so an unnamed step is matched by that name.
+          if (value[s, "name"] != "") name[s] = value[s, "name"]
+          else if (value[s, "run"] != "") name[s] = "Run " value[s, "run"]
+          else if (value[s, "uses"] != "") name[s] = "Run " value[s, "uses"]
+        }
         count = split(ENVIRON["ADDED"], lines, "\n")
         for (i = 1; i <= count; i++) if ((lines[i] in in_step) && name[in_step[lines[i]]] != "") print name[in_step[lines[i]]]
       }' <<<"$source")

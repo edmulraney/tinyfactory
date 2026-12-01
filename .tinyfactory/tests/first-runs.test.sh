@@ -96,13 +96,23 @@ for conclusion in failure skipped cancelled; do
   expect_call "gh pr comment 40 --body <!-- factory:first-run ci.yml -->A retro is looking at the first run"
 done
 
-scenario "a first run that succeeded, of a pull request that changed no named step, starts no retro and says so"
+scenario "a first run that succeeded starts a retro when a changed step with no name was skipped"
+github; waits 40 "$(installed ci.yml)"
+runs_of ci.yml "$(a_run 901 10:05 success)"
+printf 'jobs:\n  checks:\n    steps:\n      - if: false\n        run: pnpm lint\n' > "$T/source"
+printf -- '--- a/.tinyfactory/workflows/ci.yml\n+++ b/.tinyfactory/workflows/ci.yml\n@@ -4,0 +4,1 @@\n+      - if: false\n' > "$T/diff"
+jq -nc '{jobs: [{id: 51, name: "checks", steps: [{name: "Run pnpm lint", conclusion: "skipped"}]}]}' > "$T/jobs"
+first_runs
+expect_status 0
+expect_call "gh workflow run retro.yml -f pr=40 -f run=901"
+
+scenario "a first run that succeeded, of a pull request that changed no step, starts no retro and says so"
 github; waits 40 "$(installed ci.yml)"
 runs_of ci.yml "$(a_run 901 10:05 success)"
 first_runs
 expect_status 0
 expect_no_call "gh workflow run"
-expect_call "It changed no named step."
+expect_call "It changed no step."
 expect_call "gh pr edit 40 --remove-label proof"
 
 scenario "a first run that failed starts a retro without reading which steps changed"

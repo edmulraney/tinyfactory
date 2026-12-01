@@ -720,6 +720,7 @@ READS
 
 # The diff adds one step to ci.yml and renames another, beside a context line, a removed line and another workflow's.
 # $T/source-ci.yml is ci.yml as the pull request left it: the diff's added lines are its lines 7 to 10.
+# Its lines 14 to 16, 22 and 23 to 26 are three steps with no name.
 a_first_run() {
   a_pull_request
   a_run ci pull_request success
@@ -789,6 +790,11 @@ jobs:
         run: |
           .tinyfactory/scripts/wait-for-preview.sh
           - name: Run pnpm lint
+      - run: pnpm e2e
+      - if: always()
+        run: |
+          pnpm exec playwright show-report
+          echo done
 SOURCE
   printf 'name: retro\njobs:\n  retro:\n    steps:\n      - name: Wait for the preview\n' > "$T/source-retro.yml"
 }
@@ -916,9 +922,20 @@ for line in 17 21; do
   expect_fact '.changed_steps | map("\(.step) in \(.job)") | join(", ")' "Wait for the preview in e2e"
 done
 
-scenario "the first run of a changed workflow: a line of a step with no name, of a job outside its steps or above the jobs is no step's"
+scenario "the first run of a changed workflow: a step with no name is listed by the name GitHub gives it, after its command or action"
 github; a_first_run
-adds 1 11 12 16
+jobs_are "$(a_job 52 e2e success \
+  "$(step "Run actions/checkout@v4" success 09:00:00 09:00:05)" \
+  "$(step "Run pnpm e2e" skipped 09:03:00 09:03:00)" \
+  "$(step "Run pnpm exec playwright show-report" success 09:03:00 09:03:01)")"
+adds 16 22 25
+run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --changed-steps 72 900
+expect_status 0
+expect_fact 'map("\(.step): \(.job) \(.conclusion)") | sort | join(", ")' "Run actions/checkout@v4: e2e success, Run pnpm e2e: e2e skipped, Run pnpm exec playwright show-report: e2e success"
+
+scenario "the first run of a changed workflow: a line of a job outside its steps or above the jobs is no step's"
+github; a_first_run
+adds 1 11 12
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --first-run 72 900 "$T/sessions"
 expect_status 0
 expect_fact '.changed_steps | tojson' "[]"

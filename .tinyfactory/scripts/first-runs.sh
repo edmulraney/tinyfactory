@@ -93,7 +93,7 @@ for pr in $waiting; do
       # A step no job of the run holds was never reached: a retro could only say so.
       elif ! jq -e 'any(.[]; .job != null and .conclusion != "success")' <<<"$steps" >/dev/null; then
         results=$(jq -r 'map("- `\(.step)`: \(if .job then "\(.conclusion) in `\(.job)`" else "not reached" end)") | join("\n")
-                         | if . == "" then "It changed no named step." else "The steps it changed:\n\n" + . end' <<<"$steps")
+                         | if . == "" then "It changed no step." else "The steps it changed:\n\n" + . end' <<<"$steps")
         if ! retry gh pr comment "$pr" --body "${marker}The first run of \`$file\` since this pull request changed it succeeded, so no retro was started: $url"$'\n\n'"$results" >/dev/null; then
           failed "Run $id, the first of $file since pull request #$pr changed it, needs no retro, but the comment that says so could not be posted."
           pending=1
