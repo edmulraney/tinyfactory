@@ -32,7 +32,7 @@
       "files": [
         "factory/scripts/runner.sh"
       ],
-      "pattern": "docker|heartbeat"
+      "pattern": "docker (is |has )?(stopped|ended|down|not running|quit)|ending docker|without docker|retries .?docker run"
     },
     {
       "problem": "The pull request's own agent-runner.sh, run after its code, picks the runner of its own review, which holds tokens",
