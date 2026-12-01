@@ -464,7 +464,6 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.base_ref }}
-          fetch-depth: 0
           persist-credentials: false   # a session reads the checkout's files, so no token is left in them
       # In this job and not in `e2e`, which runs the pull request's code beside no token that writes the repository.
       # Not a job of its own, which would bill a minute on every push. Neither step may fail the job.
@@ -485,13 +484,14 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: .tinyfactory/scripts/post-screenshots.sh "$PR" "$HEAD_SHA" "$RUNNER_TEMP/playwright"
       # If it fails, no pass is carried and review.sh says that each review was not finished.
+      # The fetch takes the base's history and the pull request's, from which the diff is measured.
       - name: Fetch the pull request's commit, which a checkout of the base lacks
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         # git is given the token for this command alone, and writes it nowhere.
-        run: git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' fetch --quiet origin "$HEAD_SHA"
+        run: git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo "password=$GH_TOKEN"; }; f' fetch --quiet --unshallow origin "$HEAD_SHA"
       # No agent runs for such a push; if a step fails, nothing was carried and that review runs.
       - name: Carry Adam's earlier pass forward when the push only merged main
         id: carry-adam
@@ -574,8 +574,10 @@ jobs:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           # A review's format: findings of that reviewer's kinds, and no prose (decisions A55d).
-          ADAM_SCHEMA: '{"type":"object","properties":{"findings":{"type":"array","description":"Each field is 40 words at most.","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"kind":{"type":"string","enum":["design","out-of-scope"]},"problem":{"type":"string"},"fix":{"type":"string"}},"required":["file","kind","problem","fix"]}},"assumptions":{"type":"array","description":"Three at most, the costliest failure first. Each field is 40 words at most.","items":{"type":"object","properties":{"assumes":{"type":"string"},"if_wrong":{"type":"string"}},"required":["assumes","if_wrong"]}}},"required":["findings","assumptions"]}'
-          RYAN_SCHEMA: '{"type":"object","properties":{"findings":{"type":"array","description":"Each field is 40 words at most.","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"kind":{"type":"string","enum":["bug","out-of-scope"]},"problem":{"type":"string"},"fix":{"type":"string"}},"required":["file","kind","problem","fix"]}},"assumptions":{"type":"array","description":"Three at most, the costliest failure first. Each field is 40 words at most.","items":{"type":"object","properties":{"assumes":{"type":"string"},"if_wrong":{"type":"string"}},"required":["assumes","if_wrong"]}}},"required":["findings","assumptions"]}'
+          # A field's 300 characters refuse none of 40 words or fewer: the longest of 866 in past verdicts held 294.
+          # long-fields.sh counts the words.
+          ADAM_SCHEMA: '{"type":"object","properties":{"findings":{"type":"array","description":"Each field is 40 words at most.","items":{"type":"object","properties":{"file":{"type":"string","maxLength":300},"line":{"type":"integer"},"kind":{"type":"string","enum":["design","out-of-scope"]},"problem":{"type":"string","maxLength":300},"fix":{"type":"string","maxLength":300}},"required":["file","kind","problem","fix"]}},"assumptions":{"type":"array","maxItems":3,"description":"The costliest failure first. Each field is 40 words at most.","items":{"type":"object","properties":{"assumes":{"type":"string","maxLength":300},"if_wrong":{"type":"string","maxLength":300}},"required":["assumes","if_wrong"]}}},"required":["findings","assumptions"]}'
+          RYAN_SCHEMA: '{"type":"object","properties":{"findings":{"type":"array","description":"Each field is 40 words at most.","items":{"type":"object","properties":{"file":{"type":"string","maxLength":300},"line":{"type":"integer"},"kind":{"type":"string","enum":["bug","out-of-scope"]},"problem":{"type":"string","maxLength":300},"fix":{"type":"string","maxLength":300}},"required":["file","kind","problem","fix"]}},"assumptions":{"type":"array","maxItems":3,"description":"The costliest failure first. Each field is 40 words at most.","items":{"type":"object","properties":{"assumes":{"type":"string","maxLength":300},"if_wrong":{"type":"string","maxLength":300}},"required":["assumes","if_wrong"]}}},"required":["findings","assumptions"]}'
           # `format`, so that a count of 0 is never taken for no count.
           ADAM_PROMPT: |
             You are Adam. Follow the review-architecture skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.
@@ -662,7 +664,6 @@ jobs:
         with:
           # The gate's rules come from main as it is now, never from the pull request being judged.
           ref: ${{ github.event.repository.default_branch }}
-          fetch-depth: 0   # the pull request's diff is measured from where it left main
       - name: Let it wait to merge, unless the change needs a person
         env:
           GH_TOKEN: ${{ github.token }}

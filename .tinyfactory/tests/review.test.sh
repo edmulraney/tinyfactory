@@ -623,7 +623,7 @@ scenario "ci.yml puts no GitHub token within a session's reach: none in the chec
 fetch=$(step_named "Fetch the pull request's commit, which a checkout of the base lacks")
 grep -qxF '          GH_TOKEN: ${{ github.token }}' <<<"$fetch" || fail "expected the step that fetches the commit to be given the token"
 # shellcheck disable=SC2016
-grep -qxF "        run: git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo \"password=\$GH_TOKEN\"; }; f' fetch --quiet origin \"\$HEAD_SHA\"" <<<"$fetch" \
+grep -qxF "        run: git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo \"password=\$GH_TOKEN\"; }; f' fetch --quiet --unshallow origin \"\$HEAD_SHA\"" <<<"$fetch" \
   || fail "expected git to be given the token for the fetch alone, written nowhere"
 context=$(step_named "Write what a reviewer reads from GitHub beside the checkout")
 grep -qxF '        run: .tinyfactory/scripts/review.sh context "$PR"' <<<"$context" || fail "expected a step to write what a reviewer reads from GitHub"

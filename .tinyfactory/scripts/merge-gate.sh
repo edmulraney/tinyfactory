@@ -11,7 +11,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 # What the pull request changes is read from git: GitHub rejects the whole diff of a very large pull request.
 # GitHub keeps the pull request's last commit at this ref.
-# A run that an older ci.yml started checks out main's last commit alone, so the rest is fetched too.
+# The checkout holds main's last commit alone, so the rest of main's history is fetched too.
 whole=()
 [ "$(git rev-parse --is-shallow-repository)" = false ] || whole=(--unshallow)
 retry git fetch --quiet ${whole[@]+"${whole[@]}"} origin "refs/pull/$pr/head" \

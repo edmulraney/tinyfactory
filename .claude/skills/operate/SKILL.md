@@ -40,7 +40,7 @@ Between events, read what the watch prints as "to read when convenient": the ope
 
 **A merge.** Check that:
 
-1. production reports the commit: the ticket is closed and labelled `deployed`, or `curl -s "$(gh variable get PRODUCTION_URL)/api/health"` shows the commit `main` is at;
+1. production reports the commit: the ticket is closed and labelled `deployed`, or `curl -s "$(gh api 'repos/{owner}/{repo}/actions/variables/PRODUCTION_URL' --jq .value)/api/health"` shows the commit `main` is at;
 2. a change to `.tinyfactory/workflows/` was installed: within two minutes `main` gets a commit `ci: install the workflow changes merged in #<n>`, or the pull request a comment saying why not;
 3. a fix round started for each open pull request that now conflicts (`gh pr view <n> --json mergeable`, never a merge on your own machine), unless it waits to merge.
 
