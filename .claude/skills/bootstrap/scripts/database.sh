@@ -99,7 +99,7 @@ else
 fi
 
 # Previews are kept for one day: a preview's database branch is deleted only when Vercel deletes the last deployment
-# of its git branch. At Vercel's default of 30 days, a month of pull requests needs more branches than Neon's free plan
+# of its git branch. At Vercel's default retention, a month of pull requests needs more branches than Neon's free plan
 # allows, and the next preview gets no database and fails to build (factory/free-tier/entry-1.md). Vercel's project
 # API rejects this setting (`deploymentExpiration`), so the owner sets it and the script reads it back.
 team=$(jq -r '.dashboard // empty' <<<"$resource" | sed -E 's|https://vercel.com/([^/]+)/.*|\1|')

@@ -151,7 +151,7 @@ fi
 done
 
 # The design foundation (DESIGN.md): shadcn/ui's components on its default grey-scale theme of named tokens, with
-# Tailwind's palette removed so no other colour exists. The only change to shadcn's defaults is the page background.
+# Tailwind's palette removed so no other colour exists. The only design choice added to shadcn's defaults is the page background.
 design_foundation() {
   local css=apps/web/src/app/globals.css
   if [ ! -f apps/web/components.json ]; then
