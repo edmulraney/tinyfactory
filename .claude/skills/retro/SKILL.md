@@ -9,7 +9,7 @@ Find the cause of the run's friction and write it down. Fix nothing and change n
 
 ## What you are given
 
-- **The facts** as JSON, in the prompt, which also names each session over twice its agent's median turns. `owner_rounds` are the fix rounds the owner asked for, in their "Request changes" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.
+- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or cut short at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their "Request changes" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.
 - **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.
 - **Earlier lessons**, one JSON file each, in the folder the prompt names.
 - `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.

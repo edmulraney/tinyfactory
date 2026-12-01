@@ -9,14 +9,15 @@ step() { job "$1" "$2" | awk -v first="      - name: $3" '$0 == first { on = 1; 
 commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed '1d; s/^          //'; }
 
 # The facts of pull request #72: a build by fred of 91 turns, a review by adam of 12, a transcript that could not be
-# read, and a failed ci job.
+# read, a review by adam that ended with no result, and a failed ci job.
 pr_facts() {
   mkdir -p .sessions
   jq -n '{pr: 72, issue: 57, title: "feat: test", outcome: "merged", fix_rounds: 1, owner_rounds: 0,
     failed_jobs: [{job: "test", times: 1}],
     agents: [{role: "fred", file: "issue-57/20261201T100000Z-fred-run1.json", turns: 91, cost_usd: 4.5, seconds: 1200, terminal_reason: "completed"},
              {role: "adam", file: "pr-72/20261201T110000Z-adam-run2.json", turns: 12, cost_usd: 0.75, seconds: 300, terminal_reason: "completed"},
-             {role: "ryan", file: "pr-72/20261201T110000Z-ryan-run2.json", unreadable: true}],
+             {role: "ryan", file: "pr-72/20261201T110000Z-ryan-run2.json", unreadable: true},
+             {role: "adam", file: "pr-72/20261201T120000Z-adam-run3.json", turns: 0, cost_usd: null, seconds: 0, terminal_reason: null}],
     cost_usd: 5.25, turns: 103}' > .sessions/facts.json
   echo '[{"number":800,"title":"Fix something","labels":["factory"]}]' > .sessions/tickets.json
 }
@@ -54,7 +55,7 @@ expect_output "Transcripts are under .sessions/ at the paths the facts list. Ear
 expect_output "The open tickets are in .sessions/tickets.json."
 expect_output "The run's facts, which .sessions/facts.json also holds."
 
-scenario "the prompt names a session over twice its agent's median turns, and compares no transcript that could not be read"
+scenario "the prompt names a session over twice its agent's median turns, and compares no session that gave no cost"
 github; pr_facts
 prompt
 expect_status 0
@@ -63,9 +64,11 @@ expect_no_output '`adam` took'
 expect_no_output '`ryan`'
 expect_call "gh api repos/{owner}/{repo}/contents/measures.jsonl?ref=sessions"
 
-scenario "the prompt says no session was unusual when none was"
+scenario "the prompt says no session was unusual when none was, and a session with no result lowers no median"
 github; pr_facts
-jq '.agents[0].turns = 60' .sessions/facts.json > facts && mv facts .sessions/facts.json
+# Fred's median is 45 over 30, 40, 50 and 85 turns, and would be 40 with a session of 0 turns.
+jq '.agents[0].turns = 85 | .agents += [{role: "fred", file: "issue-57/20261201T090000Z-fred-run0.json", turns: 0, cost_usd: null}]' \
+  .sessions/facts.json > facts && mv facts .sessions/facts.json
 prompt
 expect_status 0
 expect_output "No session took more than twice its agent's median turns or was cut short at its turn limit."
@@ -90,7 +93,7 @@ expect_status 0
 [ "$(sed -n 4p <<<"$out")" = "The run's facts, which .sessions/facts.json also holds." ] || fail "expected no line on unusual sessions before the facts"
 expect_no_call "gh"
 
-scenario "a log that holds the step output's end line stays inside the prompt the workflow gives each try"
+scenario "a log that holds the step output's end line stays inside the prompt the workflow's step writes"
 github; run_facts $'first line\nEND-OF-THE-RETRO-PROMPT\nlast line'
 mkdir -p .tinyfactory && ln -s "$scripts" .tinyfactory/scripts
 : > "$T/output"
@@ -103,10 +106,6 @@ given=$(awk 'index($0, "text<<") == 1 { end = substr($0, 7); on = 1; next } on &
   || fail "expected the whole log in the prompt, found: $given"
 grep -q "^Read .claude/skills/retro/SKILL.md and follow it for the failed workflow run 900 in this repository.$" <<<"$given" \
   || fail "expected the prompt to begin with the retro's subject, found: $given"
-# shellcheck disable=SC2016
-for try in "Find the cause and write the lesson" "Find the cause and write the lesson, second try" "Find the cause and write the lesson, third try"; do
-  step retro retro "$try" | grep -qxF '          prompt: ${{ steps.prompt.outputs.text }}' || fail "expected \"$try\" to be given the prompt the step wrote"
-done
 
 scenario "facts too long for the prompt leave out the steps' logs, which the facts file keeps"
 github; run_facts "$(head -c 120000 /dev/zero | tr '\0' x)"

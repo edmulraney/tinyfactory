@@ -482,7 +482,7 @@ run jq -e '(.required | index("held_by") != null) and (.properties.held_by.type 
 expect_status 0
 grep -qF '`held_by`' "$skill" || fail "expected the skill to name \`held_by\`"
 
-scenario "the workflow lists the open tickets before it writes the prompt every try is given, which says where, and goes on without them"
+scenario "the workflow lists the open tickets before it writes the prompt every try is given, and goes on without them"
 list=$(grep -n '.tinyfactory/scripts/open-issues.sh > .sessions/tickets.json' "$workflow" | cut -d: -f1)
 prompt=$(grep -n '.tinyfactory/scripts/retro-prompt.sh' "$workflow" | head -n 1 | cut -d: -f1)
 first=$(grep -n 'uses: anthropics/claude-code-action' "$workflow" | head -n 1 | cut -d: -f1)
@@ -490,7 +490,6 @@ first=$(grep -n 'uses: anthropics/claude-code-action' "$workflow" | head -n 1 | 
 [ "${list:-0}" -lt "${prompt:-0}" ] && [ "${prompt:-0}" -lt "${first:-0}" ] || fail "expected the tickets listed before the prompt is written, and that before the agent runs"
 grep -qF '> .sessions/tickets.json || {' "$workflow" || fail "expected a failed listing not to stop the retro"
 grep -qF 'rm -f .sessions/tickets.json' "$workflow" || fail "expected a failed listing to leave no file"
-grep -qF 'tickets="The open tickets are in $sessions/tickets.json."' "$scripts/retro-prompt.sh" || fail "expected the prompt to say where the tickets are"
 # The step that continues a session to rewrite its proposal is no try.
 tries=$(($(grep -c 'uses: anthropics/claude-code-action' "$workflow") - $(grep -c -- '--resume' "$workflow")))
 # shellcheck disable=SC2016
