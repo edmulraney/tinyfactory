@@ -270,7 +270,7 @@ sessions() {
     else echo "$role: review.sh: this checkout holds no $(skill "$role"), so $role has no skill to review with, and did not review." >&2
     fi
   done
-  # One session finds as many problems as two, at about half the cost (decisions A908).
+  # Both reviewers in one session (decisions A908).
   if [ "${#runs[@]}" -eq 2 ]; then
     { cat "$(skill adam)" && echo && cat "$(skill ryan)"; } > "$(skill review)" \
       && REVIEW_SCHEMA=$(jq -cn --argjson adam "$ADAM_SCHEMA" --argjson ryan "$RYAN_SCHEMA" \

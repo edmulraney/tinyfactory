@@ -577,7 +577,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: .tinyfactory/scripts/review-scope.sh "Ryan (correctness)" "$PR" "$HEAD_SHA"
-      # review.sh starts the session with the CLI, so that one session can give both verdicts.
+      # review.sh starts the session with the CLI: it builds the prompt, gives no GitHub token, and continues a session cut short.
       # If the install fails, each review ends with no verdict and asks for a person.
       - name: Install Claude Code
         if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'
