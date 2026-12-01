@@ -1,0 +1,81 @@
+{
+  "pr": 875,
+  "issue": 867,
+  "facts": {
+    "run": 46640593778,
+    "workflow": "retro",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46640593778",
+    "conclusion": "success",
+    "pr": 875,
+    "issue": 867,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.75,
+    "turns": 29,
+    "changed_by": {
+      "pr": 875,
+      "issue": 867,
+      "title": "feat: Start a retro when a session takes unusual turns",
+      "assumptions": {
+        "adam": [],
+        "ryan": [
+          {
+            "assumes": "Claude Code's `num_turns` in a `--resume`d session's result counts only that run's turns. `run-facts.sh` corrects a continued session's running-total cost but passes its turns through as they are.",
+            "if_wrong": "A session continued after an API error reports cumulative turns and is counted as a second session of its role. That can push it past twice the median and start a retro nobody needs, at a session's cost."
+          }
+        ]
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson",
+        "conclusion": "success"
+      },
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson, second try",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson, third try",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "retro",
+        "step": "Gather the run's facts",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Nothing needs changing: the first run of `retro.yml` after #875 did what the pull request claimed, and the retro's prompt listed each session's turns and cost (`adam` 13 turns, $0.61; `ryan` 26 turns, $1.01; `fred` 69 turns, $4.93).",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#875 changed two steps in `retro.yml`. The \"Gather the run's facts\" step now writes a `sessions=` output from `facts.json`, and each \"Find the cause and write the lesson\" prompt now has the line \"Each session's turns and cost\". In run 46640593778, the retro of #875, \"Gather the run's facts\" succeeded. The first try of \"Find the cause and write the lesson\" got the line \"Each session's turns and cost: `adam` 13 turns, $0.61; `ryan` 26 turns, $1.01; `fred` 69 turns, $4.93.\" Those figures match the facts. The session finished in 29 turns, 99 s and $0.75 and wrote its lesson, so the second and third tries were skipped as they should be. This retro's own prompt has the same line, filled in for its run (\"`retro` 29 turns, $0.75\"), so the step also works when the facts are of a workflow run and not a pull request. The `ship.sh` trigger for unusual sessions runs outside this workflow, and this run did not exercise it. Ryan assumed that a `--resume`d session's `num_turns` counts only that run's turns. This run resumed no session, so it neither confirms nor refutes that.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46640593778",
+      "https://github.com/edmulraney/tinyfactory/pull/875"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing to change. The changed steps ran, and the prompt carried each session's turns and cost as #875 claimed.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Nothing: the run succeeded on its first try, and the retro session took 29 turns, 99 s and $0.75.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: no change is proposed, and the run had no fault that cost anything.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
