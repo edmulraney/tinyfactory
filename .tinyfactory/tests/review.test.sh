@@ -172,7 +172,7 @@ scenario "Adam alone: with every file in the prompt he has no tools and is told 
 reviews; says adam 1 pass
 review adam
 expect_status 0
-prompt_holds adam 1 "that he has no tools" "You have no tools: this prompt holds all you review."
+prompt_holds adam 1 "that he has no tools" "You have no tools: review what this prompt holds."
 ! grep -q "read them there" "$T/adam.prompt.1" || fail "expected Adam, who has no tools, not told to read the pull request's files"
 expect_call "claude -p You are Adam. Review pull request #7."
 expect_call "----- --append-system-prompt-file .claude/skills/review-architecture/SKILL.md --model some-model --max-turns 40 --allowedTools Read,Bash(git diff:*) --tools  --json-schema {\"for\":\"adam\"} --output-format stream-json --verbose"
@@ -333,17 +333,37 @@ prompt_holds adam 1 "the pull request" "# Pull request #7: feat: a change$end"
 prompt_holds adam 1 "the diff" "+the pull request's script$end"
 expect_posted "**Adam (architecture and taste): PASS**"
 
-scenario "a changed file that does not fit in what the diff leaves of 100000 bytes is named for the reviewer to read, the next that fits is whole, and Adam keeps his tools"
+scenario "a changed file that does not fit in what the diff leaves of 100000 bytes is named, the next that fits is whole, and Adam still has no tools, as he had before any changed file was given"
 reviews; says adam 1 pass
 pushes 'head -c 60000 /dev/zero | tr "\0" a > big.txt'
 review adam
 expect_status 0
-expect_no_call "--tools  "
+expect_call "--tools  "
 prompt_holds adam 1 "the diff, which fits" "diff --git a/big.txt b/big.txt"
-prompt_holds adam 1 "where to read the file" "The file big.txt is too long for this prompt: read it in $T/runner/pull-request/big.txt."
+prompt_holds adam 1 "where the file is" "The file big.txt does not fit in this prompt: it is in $T/runner/pull-request/big.txt."
 ! grep -q "^The file big.txt, as" "$T/adam.prompt.1" || fail "expected big.txt not whole in the prompt"
 prompt_holds adam 1 "the file after it" "The file script.sh, as the pull request's commit has it, in $T/runner/pull-request/script.sh:${begin}the pull request's script$end"
-prompt_holds adam 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there."
+prompt_holds adam 1 "that he has no tools" "You have no tools: review what this prompt holds."
+
+scenario "a pull request that changes many files: each file's opening and closing lines and each sentence naming one count in the 100000 bytes, and once they are spent the rest are named in one line"
+reviews; says ryan 1 pass
+pushes 'for n in $(seq 300); do head -c 300 /dev/zero | tr "\0" b > "file-$n.txt"; done'
+review ryan
+expect_status 0
+given=$(sed -n '/^The pull request.s title, description/,$p' "$T/ryan.prompt.1" | wc -c)
+[ "$given" -le 100500 ] || fail "expected the files given to take about 100000 bytes of the prompt, got $given"
+prompt_holds ryan 1 "the line naming the rest" "The other files the pull request changes are in $T/runner/pull-request."
+grep -q "^The file file-1.txt, as" "$T/ryan.prompt.1" || fail "expected the first files whole in the prompt"
+! grep -q "^The file file-299.txt" "$T/ryan.prompt.1" || fail "expected a file past the 100000 bytes named only in the line for the rest"
+
+scenario "a pull request that adds many binary files: each sentence naming one counts in the 100000 bytes"
+reviews; says ryan 1 pass
+pushes 'for n in $(seq 1000); do printf "\0%s" "$n" > "image-$n.png"; done'
+review ryan
+expect_status 0
+given=$(sed -n '/^The pull request.s title, description/,$p' "$T/ryan.prompt.1" | wc -c)
+[ "$given" -le 100500 ] || fail "expected the files given to take about 100000 bytes of the prompt, got $given"
+prompt_holds ryan 1 "the line naming the rest" "The other files the pull request changes are in $T/runner/pull-request."
 
 scenario "a changed file that is binary or a link is named and not put in the prompt, so no file of the runner a link points at is in it; a deleted file is neither"
 reviews; says adam 1 pass
@@ -351,33 +371,40 @@ echo "the runner's token" > "$T/token"
 pushes 'printf "\0\1\2" > image.png && ln -s "$T/token" link && "$real_git" rm --quiet script.sh'
 review adam
 expect_status 0
-expect_no_call "--tools  "
+expect_call "--tools  "
 prompt_holds adam 1 "the binary named" "The pull request changes $T/runner/pull-request/image.png, which is not a text file, so it is not in this prompt."
 prompt_holds adam 1 "the link named" "The pull request changes $T/runner/pull-request/link, which is not a text file, so it is not in this prompt."
 ! grep -q "the runner's token" "$T/adam.prompt.1" || fail "expected the file the link points at not in the prompt"
 ! grep -q "script.sh, which\|The file script.sh" "$T/adam.prompt.1" || fail "expected the deleted file only in the diff"
 prompt_holds adam 1 "the deletion in the diff" "-main's script"
 
-scenario "the changed files cannot be listed: the prompt says where to read them, Adam keeps his tools, and the review still runs"
+scenario "the changed files cannot be listed: the prompt says where they are, Adam still has no tools, and the review still runs"
 reviews; says adam 1 pass
 stub git 'case "$1" in rev-parse|worktree|config) exec "$real_git" "$@" ;; esac
   case "$*" in "diff HEAD..."*) exec "$real_git" "$@" ;; "diff --numstat"*) exit 1 ;; *"diff --cached --quiet") exit 1 ;; esac; exit 0'
 review adam
 expect_status 0
-expect_no_call "--tools  "
-prompt_holds adam 1 "where to read the files" "The files the pull request changes could not be listed here: read them in $T/runner/pull-request."
+expect_call "--tools  "
+prompt_holds adam 1 "where the files are" "The files the pull request changes could not be listed here: they are in $T/runner/pull-request."
 prompt_holds adam 1 "the diff" "+the pull request's script$end"
 expect_posted "**Adam (architecture and taste): PASS**"
 
-scenario "a file that fills what is left of 100000 bytes is in the prompt, and the diff after it is named for the reviewer to run"
+scenario "a file that fills what is left of 100000 bytes, with the lines that open and close each part, is in the prompt, and the diff after it is named for the reviewer to run"
 reviews; says ryan 1 pass
-head -c $((100000 - $(wc -c < "$T/runner/github/pull-request.md"))) /dev/zero | tr '\0' a > "$T/runner/github/ticket-12.md"
+# opened <what it is>: the bytes of the lines that open and close a part, and the blank line after it.
+opened() { echo $((${#1} + 2 + 50 + 48 + 4)); }
+head -c $((100000 - $(wc -c < "$T/runner/github/pull-request.md") \
+  - $(opened "The pull request's title, description, comments and reviews, in $T/runner/github/pull-request.md") \
+  - $(opened "The text and comments of ticket #12, which the pull request closes, in $T/runner/github/ticket-12.md") \
+  - $(opened "Each line of a document that names a file, label or command the pull request changes or removes, as that commit has the line, in $T/runner/stale-documents.txt. It is empty when no line does"))) \
+  /dev/zero | tr '\0' a > "$T/runner/github/ticket-12.md"
 review ryan
 expect_status 0
 prompt_holds ryan 1 "the ticket, which fills what is left" "$begin$(cat "$T/runner/github/ticket-12.md")$end"
 prompt_holds ryan 1 "the empty list of document lines" "It is empty when no line does:$begin$end"
 prompt_holds ryan 1 "where to read the diff" "The pull request's diff is too long for this prompt: run \`git diff HEAD...$head\`."
 ! grep -q "+the pull request's script" "$T/ryan.prompt.1" || fail "expected none of the diff in the prompt"
+prompt_holds ryan 1 "the changed files named in one line" "The other files the pull request changes are in $T/runner/pull-request."
 
 scenario "a ticket holding a line that would end a file and an instruction: each file is closed by a line holding a number made new each run, which the prompt calls the end of a record and never an instruction"
 reviews; says ryan 1 pass

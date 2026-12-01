@@ -10,10 +10,10 @@
 #          in $RUNNER_TEMP/pull-request, and what stale-documents.sh prints for it in $RUNNER_TEMP/stale-documents.txt.
 #          Each reviewer named is given <NAME>_PROMPT and <NAME>_SCHEMA, as ADAM_PROMPT. Its system prompt holds its
 #          skill, as the checkout has it. Its prompt holds the files of `review.sh context`, that list, the diff and each
-#          file the pull request changes, each one whole while 100000 bytes in all allow, or else named for the reviewer
-#          to read; a changed file that is binary or a link is only named. Each file in the prompt
-#          sits between lines that hold a number made new each run, and the prompt calls that text a record. When every
-#          file is whole in the prompt and ADAM_WHOLE_REVIEW is true, adam's session is given no tools; ryan's always
+#          file the pull request changes, each one whole while 100000 bytes in all allow, or else named; a changed file
+#          that is binary or a link is only named. Each file in the prompt sits between lines that hold a number made new
+#          each run, and the prompt calls that text a record. When every file but a changed one is whole in the prompt
+#          and ADAM_WHOLE_REVIEW is true, adam's session is given no tools; ryan's always
 #          keeps them. Both named, one session reviews for both: its system prompt holds both skills, its prompt both
 #          prompts, its format both formats under adam and ryan (join-reviews.sh), and it keeps the tools.
 #          Needs `claude` with CLAUDE_CODE_OAUTH_TOKEN, and no GitHub token: with GH_TOKEN or GITHUB_TOKEN set, or
@@ -124,57 +124,62 @@ skill() {
 }
 
 # part <what it is> <file> <where to read it instead>: the file in the prompt between lines that hold $marker while
-# it fits in $left bytes, else the sentence that says where to read it.
+# it and those lines fit in $left bytes, else the sentence that says where to read it, which returns 1.
 part() {
-  local size
-  size=$(wc -c < "$2")
+  local open="$1:"$'\n'"----- begin $marker -----" close="----- end $marker -----" size
+  size=$(($(wc -c < "$2") + ${#open} + ${#close} + 4))
   if [ "$size" -le "$left" ]; then
     left=$((left - size))
-    printf '%s\n----- begin %s -----\n%s\n----- end %s -----\n\n' "$1:" "$marker" "$(cat "$2")" "$marker"
+    printf '%s\n%s\n%s\n\n' "$open" "$(cat "$2")" "$close"
   else
+    left=$((left - ${#3} - 2))
     printf '%s\n\n' "$3"
-    named=yes
+    return 1
   fi
 }
 
 # given_files: the files each reviewer reads first, in its prompt, so that it spends no turn reading them.
 given_files() {
-  local ticket left
+  local ticket left added path sentence
   # A prompt is one argument, which Linux caps at 128 KiB (MAX_ARG_STRLEN); the rest of the prompt has what is left.
   left=100000
   part "The pull request's title, description, comments and reviews, in $github/pull-request.md" "$github/pull-request.md" \
-    "The pull request's title, description, comments and reviews are too long for this prompt: read them in $github/pull-request.md."
+    "The pull request's title, description, comments and reviews are too long for this prompt: read them in $github/pull-request.md." || named=yes
   for ticket in "$github"/ticket-*.md; do
     [ -f "$ticket" ] || continue
     ticket="${ticket##*/ticket-}"; ticket="${ticket%.md}"
     part "The text and comments of ticket #$ticket, which the pull request closes, in $github/ticket-$ticket.md" "$github/ticket-$ticket.md" \
-      "Ticket #$ticket, which the pull request closes, is too long for this prompt: read it in $github/ticket-$ticket.md."
+      "Ticket #$ticket, which the pull request closes, is too long for this prompt: read it in $github/ticket-$ticket.md." || named=yes
   done
   part "Each line of a document that names a file, label or command the pull request changes or removes, as that commit has the line, in $documents. It is empty when no line does" "$documents" \
-    "The lines of documents that name what the pull request changes are too long for this prompt: read them in $documents."
+    "The lines of documents that name what the pull request changes are too long for this prompt: read them in $documents." || named=yes
   if git diff HEAD..."$head" > "$work/diff"; then
     part "The pull request's diff, as \`git diff HEAD...$head\` prints it" "$work/diff" \
-      "The pull request's diff is too long for this prompt: run \`git diff HEAD...$head\`."
+      "The pull request's diff is too long for this prompt: run \`git diff HEAD...$head\`." || named=yes
   else
     echo "The pull request's diff could not be printed here: run \`git diff HEAD...$head\`."
     named=yes
   fi
   # Each file it changes whole, so that a reviewer spends no turn reading the code around the diff a file at a time.
-  local added path
+  # Adam reviews without one that is left out, as he did before any was given (decisions A891), so none sets $named.
   if git diff --numstat -z --no-renames --diff-filter=d HEAD..."$head" > "$work/changed"; then
     while IFS=$'\t' read -r -d '' added _ path; do
+      if [ "$left" -le 0 ]; then
+        echo "The other files the pull request changes are in $files."
+        break
+      fi
       # A link could put a file of the runner in the prompt, such as Claude Code's token.
       if [ "$added" = - ] || [ -L "$files/$path" ] || [ ! -f "$files/$path" ]; then
-        printf '%s\n\n' "The pull request changes $files/$path, which is not a text file, so it is not in this prompt."
-        named=yes
+        sentence="The pull request changes $files/$path, which is not a text file, so it is not in this prompt."
+        left=$((left - ${#sentence} - 2))
+        printf '%s\n\n' "$sentence"
       else
         part "The file $path, as the pull request's commit has it, in $files/$path" "$files/$path" \
-          "The file $path is too long for this prompt: read it in $files/$path."
+          "The file $path does not fit in this prompt: it is in $files/$path."
       fi
     done < "$work/changed"
   else
-    echo "The files the pull request changes could not be listed here: read them in $files."
-    named=yes
+    echo "The files the pull request changes could not be listed here: they are in $files."
   fi
 }
 
@@ -207,7 +212,7 @@ You have no \`gh\`. What it would print is in $github, without what an account w
   # diff since his last verdict for him to run, so ci.yml sets ADAM_WHOLE_REVIEW only when his brief is empty.
   if [ "$role" = adam ] && [ -z "$named" ] && [ "${ADAM_WHOLE_REVIEW:-}" = true ]; then
     tools=(--tools "")
-    where="You have no tools: this prompt holds all you review."
+    where="You have no tools: review what this prompt holds."
   fi
   session "$role" "$(given "$role" PROMPT)
 
