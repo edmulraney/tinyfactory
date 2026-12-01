@@ -189,6 +189,15 @@ jobs:
           git checkout --quiet -b "$branch" "origin/$branch"
           echo "note=An earlier build of this ticket was cut short before its pull request was ready for review. What it had is on the branch $branch, which is checked out. Its last commits may be unfinished and unverified, so check them as you would your own work; then carry on from them, not from main, on this branch and in its draft pull request if it has one (gh pr list --head $branch); open no second one." >> "$GITHUB_OUTPUT"
 
+      # After the earlier build's branch is checked out, so that each file is as the engineer will change it.
+      # If this fails the engineer reads the files the ticket names itself.
+      - name: Give the engineer the files the ticket names
+        id: files
+        if: steps.place.outputs.start == 'true'
+        continue-on-error: true
+        run: |
+          "$RUNNER_TEMP/factory-scripts/ticket-files.sh" "$RUNNER_TEMP/ticket-text.txt"
+
       - name: The engineer builds the ticket
         id: agent
         if: steps.place.outputs.start == 'true'
@@ -206,6 +215,8 @@ jobs:
           prompt: |
             You are ${{ steps.engineer.outputs.name }}. Read ${{ steps.engineer.outputs.skill }} and follow its "Implementing an issue" section for issue #${{ env.ISSUE }} in this repository.
             ${{ steps.earlier.outputs.note }}
+
+            ${{ steps.files.outputs.files }}
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.budget.outputs.limit }}
             --allowedTools "${{ steps.engineer.outputs.tools }}"
