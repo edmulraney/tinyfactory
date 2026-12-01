@@ -499,6 +499,20 @@ expect_status 0
 expect_output "| #7 | The query has no time limit | missed | cut short |"
 expect_output "| Ryan | 0 | 0 | 0 | 1 |"
 
+scenario "every reviewer is cut short on a case: its problem counts in neither the found nor the known problems"
+repo
+pull_request 8
+a_case 8 '{"problem": "An unused export", "files": ["src/out.ts"], "pattern": "export"}'
+cut_short 2.34 > "$T/short"
+stub claude '
+  if [ "$1" = --version ]; then cat "$T/version"; exit; fi
+  case "$*" in *"pull request #8 "*) cat "$T/short"; exit 1 ;; *) cat "$T/ryan" ;; esac'
+benchmark claude-fable-5-2 medium two-sessions ryan
+expect_status 0
+expect_output "| #8 | An unused export | cut short |"
+expect_output "2 past cases: 0 of 1 known problems found by Ryan,"
+expect_output "| Ryan | 0 | 1 | 0 | 1 |"
+
 scenario "every review is cut short: fails and says so after printing the tables, and writes no line"
 repo
 pull_request 12

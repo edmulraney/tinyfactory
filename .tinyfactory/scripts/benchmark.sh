@@ -300,7 +300,7 @@ $given" --max-turns "$turns" "${tools_given[@]}"
   jq -c --slurpfile findings "$work/findings" --slurpfile cut "$work/cut" --argjson pr "$pr" --argjson reviewers "$reviewers" "$matches"'
     (.problems + (.known // []))[] | . as $known
     | def found($reviewer): if any($cut[]; .pr == $pr and .reviewer == $reviewer) then "cut short"
-        else any($findings[]; .reviewer == $reviewer and matches($known)) end;
+        elif any($findings[]; .reviewer == $reviewer and matches($known)) then "found" else "missed" end;
       {problem} + ([$reviewers[] | {(.): found(.)}] | add)' "$case" > "$work/results"
   # Each finding that matches no problem or accepted finding: noise in a seeded case, a possible false alarm in a past
   # one. Each false alarm can cost a fix round.
@@ -308,7 +308,7 @@ $given" --max-turns "$turns" "${tools_given[@]}"
     (.problems + (.known // []) + (.accepted // [])) as $problems | $findings[] | select(. as $finding | any($problems[]; . as $known | $finding | matches($known)) | not)
     | {pr: $pr} + .' "$case" >> "$work/unmatched"
   jq -r --arg pr "$pr" --argjson reviewers "$reviewers" '. as $row
-    | "| #\($pr) | \(.problem) | \($reviewers | map(if $row[.] == "cut short" then "cut short" elif $row[.] then "found" else "missed" end) | join(" | ")) |"' "$work/results"
+    | "| #\($pr) | \(.problem) | \($reviewers | map($row[.]) | join(" | ")) |"' "$work/results"
   cat "$work/results" >> "$work/problems"
 done
 
@@ -318,14 +318,14 @@ jq -rs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatc
   def dollars: (. * 100 | round) as $cents
     | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
   def mean(f): map(f) | add / length;
-  ($problems | length) as $known
+  ($problems | map(select(. as $row | any($reviewers[]; $row[.] != "cut short"))) | length) as $known
   | "",
-    "\($model), effort \($effort), \($variant), \($cases) \($set) case\(if $cases == 1 then "" else "s" end)\(if $left_out > 0 then " and \($left_out) left out, whose diff does not fit in the prompt" else "" end): \($problems | map(select(. as $row | any($reviewers[]; $row[.] == true))) | length) of \($known) \($kind) problems found by \(if ($reviewers | length) > 1 then "either reviewer" else $reviewers[0] end), \(map(.cost) | add // 0 | dollars) in all.",
+    "\($model), effort \($effort), \($variant), \($cases) \($set) case\(if $cases == 1 then "" else "s" end)\(if $left_out > 0 then " and \($left_out) left out, whose diff does not fit in the prompt" else "" end): \($problems | map(select(. as $row | any($reviewers[]; $row[.] == "found"))) | length) of \($known) \($kind) problems found by \(if ($reviewers | length) > 1 then "either reviewer" else $reviewers[0] end), \(map(.cost) | add // 0 | dollars) in all.",
     "",
     "| Reviewer | Found | Missed | \($noise) | Cut short |",
     "|---|---|---|---|---|",
     ($reviewers[] as $reviewer
-      | "| \($reviewer) | \($problems | map(select(.[$reviewer] == true)) | length) | \($problems | map(select(.[$reviewer] == false)) | length) | \($unmatched | map(select(.reviewer == $reviewer)) | length) | \($cut | map(select(.reviewer == $reviewer)) | length) |"),
+      | "| \($reviewer) | \($problems | map(select(.[$reviewer] == "found")) | length) | \($problems | map(select(.[$reviewer] == "missed")) | length) | \($unmatched | map(select(.reviewer == $reviewer)) | length) | \($cut | map(select(.reviewer == $reviewer)) | length) |"),
     "",
     "| Session | Cost a session | Time a session | Turns a session | Cost in all |",
     "|---|---|---|---|---|",
@@ -342,8 +342,8 @@ jq -cs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatc
   {date: $date, run: ($run | tonumber? // null), commit: $head, claude_code: $claude_code, model: $model,
    effort: $effort, variant: $variant, set: $set, cases: $cases, left_out: $left_out,
    reviewers: [$reviewers[] as $reviewer
-     | {reviewer: $reviewer, found: ($problems | map(select(.[$reviewer] == true)) | length),
-        missed: ($problems | map(select(.[$reviewer] == false)) | length),
+     | {reviewer: $reviewer, found: ($problems | map(select(.[$reviewer] == "found")) | length),
+        missed: ($problems | map(select(.[$reviewer] == "missed")) | length),
         unmatched: ($unmatched | map(select(.reviewer == $reviewer)) | length),
         cut_short: ($cut | map(select(.reviewer == $reviewer)) | length)}],
    sessions: [group_by(.session)[]
