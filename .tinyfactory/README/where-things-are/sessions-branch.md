@@ -1,1 +1,1 @@
-| Transcripts, screenshots, Dara's designs, the retros' lessons, each ticket's measures and the page of weekly numbers | The `sessions` branch: one folder per issue or pull request, `lessons/`, `measures.jsonl` and `metrics.md` ([A16](../../decisions/setup.md)) |
+| Transcripts, screenshots, Dara's designs, the retros' lessons, each ticket's measures, each benchmark run's result and the page of weekly numbers | The `sessions` branch: one folder per issue or pull request, `lessons/`, `measures.jsonl`, `benchmark.jsonl` and `metrics.md` ([A16](../../decisions/setup.md)) |

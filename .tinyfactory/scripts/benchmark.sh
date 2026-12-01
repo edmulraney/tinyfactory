@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Has Adam and Ryan review known cases again, with one model and one variant of the review, and prints what each found.
-# Usage: benchmark.sh <model> <effort> <variant> <cases>   (from the repo root of a clone, with the `claude` CLI signed in)
+# Usage: benchmark.sh <model> <effort> <variant> <cases> [line-file]   (from the repo root of a clone, with the `claude` CLI signed in)
 #        <variant> is two-sessions, the two sessions ci.yml runs; one-session, one session that holds both reviewers'
 #        skills and gives both verdicts; or no-tools, the two sessions with no tools, answering from the prompt alone.
 #        <cases> is how many cases to review, the first by pull request number, so that two runs review the same ones;
@@ -8,17 +8,46 @@
 #        A case is .tinyfactory/benchmark/<pull request>.json: {commit, ticket: {title, body}, problems: [{problem, files, pattern}]}.
 #        Prints a Markdown table, a row for each known problem saying whether each reviewer found it, then one with what
 #        each reviewer found and missed, and one with what each session cost, how long it took and how many turns.
+#        With a line-file, also writes the run's line there as JSON: the date, the workflow run's id ($GITHUB_RUN_ID,
+#        or null), the commit, the Claude Code version, the model, effort, variant, cases reviewed and left out, each
+#        reviewer's found and missed, and each session's cost in all and turns in all.
+#        benchmark.sh record < line-file   adds that line to benchmark.jsonl on the `sessions` branch.
+#                                          Needs GH_TOKEN (contents: write) and GITHUB_REPOSITORY.
 set -euo pipefail
 
-usage="Usage: benchmark.sh <model> <effort> <two-sessions|one-session|no-tools> <number of cases|all>"
+usage="Usage: benchmark.sh <model> <effort> <two-sessions|one-session|no-tools> <number of cases|all> [line-file] | record"
 die() { echo "$1" >&2; exit 1; }
-[ $# -eq 4 ] && [ -n "$1" ] && [ -n "$2" ] || die "$usage"
+
+if [ $# -eq 1 ] && [ "$1" = record ]; then
+  line=$(jq -ce 'select((.run | type) == "number" and (.model | type) == "string" and (.reviewers | type) == "array")' 2>/dev/null) \
+    || die "The line on stdin is not a benchmark run's, with its run's id, so nothing is recorded."
+  run=$(jq -r .run <<<"$line")
+  [ -n "${GH_TOKEN:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] \
+    || die "GH_TOKEN and GITHUB_REPOSITORY are not both set, so benchmark run $run is not recorded."
+  . "$(dirname "$0")/sessions-branch.sh"
+  # add_line <clone>: what push_to_sessions runs in each fresh clone of the branch.
+  add_line() { printf '%s\n' "$line" >> "$1/benchmark.jsonl"; }
+  push_to_sessions "benchmark: run $run" add_line \
+    || die "Benchmark run $run could not be written to benchmark.jsonl on the sessions branch: its result is only in the run's summary."
+  echo "recorded benchmark run $run in benchmark.jsonl on the sessions branch"
+  exit 0
+fi
+
+[ $# -eq 4 ] || [ $# -eq 5 ] || die "$usage"
+[ -n "$1" ] && [ -n "$2" ] || die "$usage"
 model="$1"
 effort="$2"
 variant="$3"
 cases="$4"
+line_file="${5:-}"
 case "$variant" in two-sessions|one-session|no-tools) ;; *) die "$usage" ;; esac
 [[ "$cases" =~ ^[1-9][0-9]*$ ]] || [ "$cases" = all ] || die "$usage"
+if [ -n "$line_file" ]; then
+  # Read before the first review, so that no review is paid for in a run whose line could not say what ran it.
+  claude_code=$(claude --version) && claude_code="${claude_code%% *}" && [ -n "$claude_code" ] \
+    || die "claude --version printed no version, so the run's line could not say which Claude Code ran it."
+  head=$(git rev-parse HEAD) || die "The commit checked out here is not known, so the run's line could not name it."
+fi
 
 set -- .tinyfactory/benchmark/*.json
 [ -f "$1" ] || die ".tinyfactory/benchmark/ holds no case, so there is nothing to review. Run benchmark.sh from the repo root."
@@ -207,3 +236,16 @@ jq -rs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "
     "|---|---|---|---|---|",
     (group_by(.session)[]
       | "| \(.[0].session) | \(mean(.cost) | dollars) | \(mean(.ms) / 1000 | round) s | \(mean(.turns) * 10 | round / 10) | \(map(.cost) | add | dollars) |")' "$work/sessions"
+
+[ -n "$line_file" ] || exit 0
+jq -cs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
+  --argjson cases "$(($# - left_out))" --argjson left_out "$left_out" --arg head "$head" \
+  --arg claude_code "$claude_code" --arg date "$(date -u +%F)" --arg run "${GITHUB_RUN_ID:-}" '
+  {date: $date, run: ($run | tonumber? // null), commit: $head, claude_code: $claude_code, model: $model,
+   effort: $effort, variant: $variant, cases: $cases, left_out: $left_out,
+   reviewers: [("Adam", "Ryan") as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
+     | {reviewer: $reviewer, found: $found, missed: (($problems | length) - $found)}],
+   sessions: [group_by(.session)[]
+     | {session: .[0].session, cost: (map(.cost) | add * 100 | round / 100), turns: (map(.turns) | add)}]}' \
+  "$work/sessions" > "$line_file" \
+  || die "The run's line could not be written to $line_file, so it will not be recorded; its tables are printed above."
