@@ -24,7 +24,6 @@ fi
 held=""
 if [ -n "$tip" ]; then
   held=$(git grep -h -o -E '^### [1-9][0-9]*\. ' "$tip" -- "$file" "$folder" 2>/dev/null | tr -cd '0-9\n' || true)
-  held+=$'\n'$(git grep -h -o -E '^### [1-9][0-9]*\. ' "$tip" -- "${file#.tiny}" "${folder#.tiny}" 2>/dev/null | tr -cd '0-9\n' || true)   # until main has .tinyfactory/ (#734)
 else
   echo "origin/$branch could not be read, so the numbered entries were not checked for a new one"
 fi
