@@ -591,7 +591,7 @@ done
 
 left() { run env GH_TOKEN=workflow-token "$scripts/ticket-cost.sh" --left "$@"; }
 
-scenario "what a build may spend: the ticket's budget less its sessions so far, and only its own folder is downloaded"
+scenario "what a build may spend: the ticket's budget less its saved sessions, and only its own folder is downloaded"
 github; one_build
 left issue 57
 expect_status 0

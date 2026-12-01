@@ -8,7 +8,7 @@
 #        The usage and the minutes are given beside the budget .tinyfactory/budget.txt holds for the ticket's type.
 #        ticket-cost.sh --month <yyyy-mm> [sessions-dir]    a table of the tickets whose pull request merged that month (UTC)
 #        ticket-cost.sh --left issue|pr <number>            the dollars the ticket's budget has left after the sessions
-#                                                           saved so far, to the cent and one cent at least, or nothing
+#                                                           on the sessions branch, to the cent and one cent at least, or nothing
 #                                                           for a ticket with no budget: what a session may spend
 #        sessions-dir is a checkout of the sessions branch; without one each ticket's two folders are downloaded, and deleted at the end.
 #        Needs GH_TOKEN (contents, pull-requests, issues and actions: read).

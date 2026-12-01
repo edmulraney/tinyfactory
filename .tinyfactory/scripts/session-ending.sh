@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Prints, in one word, how a saved agent session ended: `usage_limit`, `budget_exhausted`, its `terminal_reason`, or
-# `none` if unreadable.
+# Prints in one word how a saved agent session ended: `usage_limit`, `budget_exhausted` or its `terminal_reason`.
 # Usage: session-ending.sh <execution-file>   (the file the Claude action saves; may be empty)
+#        Prints `none` for a file it cannot read.
 set -uo pipefail
 
 file="${1:-}"
