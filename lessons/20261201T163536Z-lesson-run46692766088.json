@@ -1,0 +1,100 @@
+{
+  "pr": 887,
+  "issue": 885,
+  "facts": {
+    "run": 46689692227,
+    "workflow": "fix",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46689692227",
+    "conclusion": "success",
+    "pr": 887,
+    "issue": 885,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.37,
+    "turns": 12,
+    "changed_by": {
+      "pr": 861,
+      "issue": 810,
+      "title": "feat: Stop a session at its pull request's budget",
+      "assumptions": {
+        "adam": [],
+        "ryan": [
+          {
+            "assumes": "A crash's `error_during_execution` result zeroes only the cost fields the docs list (`usage`, `total_cost_usd`, `modelUsage`) and keeps `num_turns`. The docs also say \"zeroed totals\" and call it a synthetic result, which leaves `num_turns` unclear.",
+            "if_wrong": "A crash that ran turns reports 0 turns and $0. continue-session.sh then gives the resumed session the whole BUDGET, up to twice what was left, and nothing reports it. Counting `assistant` messages in the file would settle it."
+          },
+          {
+            "assumes": "A session ended by an API error (one that wrote a result) counts as a normal exit. Claude Code then saves its totals, so the resumed session's `total_cost_usd` includes them and the second look's limit takes them off.",
+            "if_wrong": "The second resume is given BUDGET minus only the first resume's cost. The job then spends past the ticket's budget, and no check reports it."
+          },
+          {
+            "assumes": "A session ended by an API error that wrote a result counts as a normal exit, so Claude Code saves its totals. The resumed session's `total_cost_usd` then includes them, which the second look's limit relies on.",
+            "if_wrong": "The second resume gets BUDGET minus only the first resume's cost. The job then spends past the ticket's budget, and no check reports it."
+          }
+        ]
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "fix",
+        "step": "Continue the session",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "fix",
+        "step": "Continue the session a second time",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "fix",
+        "step": "Read what the pull request's budget has left",
+        "conclusion": "success"
+      },
+      {
+        "job": "fix",
+        "step": "The engineer fixes the pull request",
+        "conclusion": "success"
+      },
+      {
+        "job": "fix",
+        "step": "Was the session cut short again? Second and last look",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "fix",
+        "step": "Was the session cut short? First look",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "PR #861's change did what it claimed in the fix workflow's first run: Fred's fix of PR #887 started with $4.55 left in the pull request's budget as its limit, finished at $0.37, and was correctly not continued. The stop-at-budget and crash-resume paths were not reached, so Ryan's assumptions remain unchecked.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #861 gives the fix session `--max-budget-usd`, set to what is left of the pull request's budget, and passes that amount as BUDGET to continue-session.sh. In run 46689692227, \"Read what the pull request's budget has left\" succeeded. Its output reached the first look as `BUDGET: 4.55`. Fred's fix session completed in 12 turns, 409 seconds and $0.37, under its limit. \"Was the session cut short? First look\" printed \"not continued: a fix was pushed to pull request #887\", so both continue steps and the second look were correctly skipped. Nothing broke. The run never reached a session stopped at its budget, the needs-human comment, or a crashed session's resume. Ryan's assumptions remain unconfirmed: one is about `total_cost_usd` and `num_turns` on an `error_during_execution` result, and two are about saved totals after an API error. The earlier first-run lesson for the implement workflow (run 46685945451) found the same.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46689692227",
+      "https://github.com/edmulraney/tinyfactory/pull/861",
+      "https://github.com/edmulraney/tinyfactory/pull/887"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing: the fix session spent $0.37 over 409 seconds and pushed its fix to PR #887.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: there was no fault to prevent.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
