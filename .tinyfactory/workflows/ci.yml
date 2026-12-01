@@ -599,6 +599,8 @@ jobs:
             Production's database, counted as this run started, holds an account for ${{ needs.e2e.outputs.users != '' && format('{0} people', needs.e2e.outputs.users) || 'a number of people that could not be read' }}.
 
             ${{ steps.scope-adam.outputs.brief }}
+          # A later review's brief names a diff for Adam to run, so only a whole review may take his tools (decisions A891).
+          ADAM_WHOLE_REVIEW: ${{ steps.scope-adam.outputs.brief == '' }}
           RYAN_PROMPT: |
             You are Ryan. Follow the review-code skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.
 
