@@ -638,31 +638,31 @@ expect_status 1
 expect_output 'The line "No screen" under "## States" is not a row.'
 expect_output 'names no criterion and does not say "unchanged"'
 
-skill_message='names a skill, a template or the seed, and no path under `.claude/skills/`.'
+skill_message='names a skill or the seed, and no path under `.claude/skills/`.'
 
-scenario "refuses a factory ticket that names a skill, a template or the seed and no path under .claude/skills/"
-for named in 'The `operate` skill reads the variable with `gh api`.' \
-  "The seed's \`outboundCall\` aborts its request." \
-  'The Tweak template asks for states.' \
-  'Every Skill that writes prose reads the rules.'; do
+# factory_ticket <change>: a factory ticket whose "Change" is <change>, checked.
+factory_ticket() {
   ticket factory "## Change
-$named
+$1
 
 ## How we will know it works
 \`pnpm lint\` passes."
   run "$scripts/check-ticket.sh" 12
+}
+
+scenario "refuses a factory ticket that names a skill or the seed and no path under .claude/skills/"
+for named in 'The `operate` skill reads the variable with `gh api`.' \
+  'The skills `operate` and `promote` read it.' \
+  "The seed's \`outboundCall\` aborts its request." \
+  'The Seed lint config names no product.'; do
+  factory_ticket "$named"
   expect_status 1
   expect_output "$skill_message"
   expect_output 'Name each file to change by its path, such as `.claude/skills/operate/SKILL.md`.'
 done
 
 scenario "passes that ticket once it names the file's path, in a sentence or its own section"
-ticket factory '## Change
-The `operate` skill (`.claude/skills/operate/SKILL.md`) reads the variable with `gh api`.
-
-## How we will know it works
-`pnpm lint` passes.'
-run "$scripts/check-ticket.sh" 12
+factory_ticket 'The `operate` skill (`.claude/skills/operate/SKILL.md`) reads the variable with `gh api`.'
 expect_status 0
 ticket factory '## Change
 The seed'"'"'s `outboundCall` aborts its request.
@@ -672,15 +672,20 @@ A unit test in .claude/skills/bootstrap/templates/apps/web/src/lib/outbound/inde
 run "$scripts/check-ticket.sh" 12
 expect_status 0
 
-scenario "passes a factory ticket that names no skill, where a word in backticks or inside another word is no name"
-ticket factory '## Change
-`allow-skill-write.sh` and `templates.sh` print a message, and the seeded value stays.
+scenario "passes a factory ticket that names no skill: a bare word, a word in a file name and fenced output are no names"
+factory_ticket 'The Tweak template asks for states, and every skill that writes prose reads the rules. `allow-skill-write.sh` and `seed.sh` print a message, and the seeded value stays.
 
-## How we will know it works
-`pnpm lint` passes.'
-run "$scripts/check-ticket.sh" 12
+```
+the `operate` skill failed to read the seed
+```'
 expect_status 0
 [ -z "$out" ] || fail "expected it to print nothing"
+
+scenario "passes a retro proposal of kind template for a ticket template"
+factory_ticket '`.github/ISSUE_TEMPLATE/tweak.md` (template)
+
+The template asks for states.'
+expect_status 0
 
 scenario "asks no path of a ticket of another type that names a skill"
 ticket chore '## Change
