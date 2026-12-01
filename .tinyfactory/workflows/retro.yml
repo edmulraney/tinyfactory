@@ -153,8 +153,6 @@ jobs:
             echo "Give a pull request number or a workflow run id."; exit 1
           fi
           jq . .sessions/facts.json
-          jq -r '"sessions=" + ([.agents[]? | select(.unreadable | not) | "`\(.role)` \(.turns) turns, " + (if .cost_usd == null then "no cost given" else "$\(.cost_usd * 100 | round / 100)" end)] | join("; ") | if . == "" then "none" else . end)' \
-            .sessions/facts.json >> "$GITHUB_OUTPUT"
 
       # The session may not list issues, and one read here costs nothing; without it the retro files as before.
       # Before it, three retros in one night filed the same proposal (#196, #208, #214).
@@ -167,6 +165,17 @@ jobs:
             rm -f .sessions/tickets.json
             echo "the open tickets could not be listed: the retro goes on without them"
           }
+
+      # The facts are in the prompt, so the session spends no turn finding what happened.
+      - name: Write the retro's prompt
+        id: prompt
+        if: steps.facts.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUBJECT: ${{ steps.facts.outputs.subject }}
+        run: |
+          .tinyfactory/scripts/retro-prompt.sh "$SUBJECT" .sessions > "$RUNNER_TEMP/prompt.md"
+          { echo 'text<<END-OF-THE-RETRO-PROMPT'; cat "$RUNNER_TEMP/prompt.md"; echo END-OF-THE-RETRO-PROMPT; } >> "$GITHUB_OUTPUT"
 
       # The service that failed may still be down: three tries, alike but in name.
       - name: Find the cause and write the lesson
@@ -182,12 +191,7 @@ jobs:
           # The scripts that start this do so with the workflow's own token, so the actor is a bot.
           allowed_bots: "*"
           settings: ${{ env.AGENT_SETTINGS }}
-          prompt: |
-            Read .claude/skills/retro/SKILL.md and follow it for ${{ steps.facts.outputs.subject }} in this repository.
-            The facts are in .sessions/facts.json. Transcripts are under .sessions/ at the paths the facts list.
-            Earlier lessons are the JSON files in .sessions/lessons/.
-            The open tickets are in .sessions/tickets.json, unless they could not be listed.
-            Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.
+          prompt: ${{ steps.prompt.outputs.text }}
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
             --tools "Read,Glob,Grep,Bash" --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
@@ -212,12 +216,7 @@ jobs:
             actions: read
           allowed_bots: "*"
           settings: ${{ env.AGENT_SETTINGS }}
-          prompt: |
-            Read .claude/skills/retro/SKILL.md and follow it for ${{ steps.facts.outputs.subject }} in this repository.
-            The facts are in .sessions/facts.json. Transcripts are under .sessions/ at the paths the facts list.
-            Earlier lessons are the JSON files in .sessions/lessons/.
-            The open tickets are in .sessions/tickets.json, unless they could not be listed.
-            Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.
+          prompt: ${{ steps.prompt.outputs.text }}
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
             --tools "Read,Glob,Grep,Bash" --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
@@ -243,12 +242,7 @@ jobs:
             actions: read
           allowed_bots: "*"
           settings: ${{ env.AGENT_SETTINGS }}
-          prompt: |
-            Read .claude/skills/retro/SKILL.md and follow it for ${{ steps.facts.outputs.subject }} in this repository.
-            The facts are in .sessions/facts.json. Transcripts are under .sessions/ at the paths the facts list.
-            Earlier lessons are the JSON files in .sessions/lessons/.
-            The open tickets are in .sessions/tickets.json, unless they could not be listed.
-            Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.
+          prompt: ${{ steps.prompt.outputs.text }}
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
             --tools "Read,Glob,Grep,Bash" --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
