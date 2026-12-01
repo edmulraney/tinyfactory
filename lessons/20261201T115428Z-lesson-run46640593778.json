@@ -1,0 +1,65 @@
+{
+  "pr": 875,
+  "issue": 867,
+  "facts": {
+    "pr": 875,
+    "issue": 867,
+    "title": "feat: Start a retro when a session takes unusual turns",
+    "branch": "feat/867-retro-on-unusual-sessions",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T11:50:22Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": [
+          {
+            "assumes": "Claude Code's `num_turns` in a `--resume`d session's result counts only that run's turns. `run-facts.sh` corrects a continued session's running-total cost but passes its turns through as they are.",
+            "if_wrong": "A session continued after an API error reports cumulative turns and is counted as a second session of its role. That can push it past twice the median and start a retro nobody needs, at a session's cost."
+          }
+        ]
+      }
+    },
+    "cost_usd": 6.56,
+    "turns": 108
+  },
+  "lesson": {
+    "summary": "Nothing needs changing: #875 merged with no fix rounds and went 7 Actions minutes over its 60-minute budget because Fred proved each new test fails without the change, which meant running the 2-minute `ship.test.sh` several more times.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "The only friction was the budget. The ticket's cost comment shows 67 Actions minutes in 5 runs against a budget of 60, and $6.56 of the $12.00 Claude budget. Fred's build session ran 1666 s (11:09:58 to 11:37:40). About 13 minutes of that went on `ship.test.sh`, which takes about 2 minutes per run. He ran it to write the new tests, then 4 more times with `ship.sh` and `measures.sh` deliberately broken, once for each acceptance criterion (one run from 11:17:34 to 11:19:34 and three from 11:19:43 to 11:25:16). Those mutation runs are how he showed each new test fails without the change, which `TASTE.md` asks for. The draft review (11:26 to 11:30) led to one fix commit. He then merged `origin/main`, resolved a conflict in `measures.test.sh` and ran the tests again before hand-over. Both CI reviewers passed the pull request first time. #858 went over in the same way and its retro proposed nothing. #865 went over because of a fix round, which is a different cause. Ryan's open assumption is that a `--resume`d session's `num_turns` counts only that run. The #860-era lesson (20261130T161936Z) supports it: there, resumed 2-turn reviewer sessions reported a running-total cost but only 2 turns. No earlier lesson holds an unverified assumption of this kind.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/875",
+      "https://github.com/edmulraney/tinyfactory/issues/867",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46633650192",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46638235370"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing to change. The extra minutes paid for proving that each acceptance criterion's test fails without the change, which TASTE.md asks for. Merging main before hand-over avoided a conflict in CI. There is no standard fix that keeps this proof and costs less, short of making ship.test.sh faster, and one 7-minute overspend does not justify that ticket.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "7 Actions minutes over the 60-minute budget for a factory ticket (67 in 5 runs). No fix round, no owner round, no lost session. Claude cost was $6.56 of the $12.00 budget, $4.93 of it in Fred's 1666 s build.",
+      "minutes": 7,
+      "kind": []
+    },
+    "saves": "Nothing: no change is proposed. The roughly 7.5 minutes of mutation runs inside the build are what proved the tests that let both reviewers pass the pull request first time.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
