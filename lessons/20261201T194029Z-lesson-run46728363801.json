@@ -1,0 +1,77 @@
+{
+  "pr": 906,
+  "issue": 901,
+  "facts": {
+    "pr": 906,
+    "issue": 901,
+    "title": "feat: Measure the fixed block every agent turn reads",
+    "branch": "feat/901-smaller-agent-context",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T19:35:06Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": [
+          {
+            "assumes": "Under `--tools \"...,Agent,SendMessage,ToolSearch\"`, Claude Code keeps SendMessage as a deferred tool that ToolSearch can load, as decision A901b and implement.yml say.",
+            "if_wrong": "Fred's and Esme's builds can't message their reviewer subagents. A build could then spend up to 200 turns of model cost waiting or retrying, with nothing reporting why."
+          }
+        ]
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 12.36,
+    "turns": 156
+  },
+  "lesson": {
+    "summary": "Change nothing: #906's one fix round ($1.22, 7 minutes) deleted decision row A901a, which fits none of CLAUDE.md's cases, and added a failure citation to a test header. Fred broke an existing rule and his draft Adam missed it. Earlier lessons on draft reviews that missed what CI caught found no change worth its cost, and #908 is about to change how CI reviews.",
+    "title": "",
+    "cause": "agent-ignored",
+    "detail": "Fred's build of #901 wrote two decision rows. One was A901a, which records turning auto memory off. That fits none of the cases CLAUDE.md lists for a row: a failed path, a provider limit, a security reason, the owner's choice, or a departure from the smallest route. His new test agent-context.test.sh also did not name the failure it prevents, which TASTE.md asks for. Both rules are already written down. factory-engineer says a row goes only where CLAUDE.md calls for one, and review-architecture line 23 says to \"fail a decision row outside CLAUDE.md's list\". Fred's draft Adam (step 7) did not apply that line. Its 22 tool calls went on checking Claude Code's docs, and it raised one other design finding, which Fred fixed. The CI Adam read the same diff, failed both points in 2 turns, and one fix round passed both reviewers. The ticket's $12.36 was $0.36 over its $12.00 budget. The fix round alone cost more than that overrun. Most of the spend was Fred's 113-turn, $9.68 build, which also paid for the draft subagents. That build changed how every agent is launched, measured the before and after, and resolved a merge conflict with #895's no-tools Adam. One more thing happened, and it is recorded but not proposed. Fred's draft Ryan subagent ran `rm -rf /tmp/sess` and so deleted Fred's worktree of the sessions branch. That cost Fred about 6 turns. The standard fix is `mktemp -d`, but this is the first time it has happened.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/906",
+      "https://github.com/edmulraney/tinyfactory/issues/901",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46707846489",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46716359524",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46717730384",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46719171584"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. Both rules Fred broke are already written: in CLAUDE.md, in the factory-engineer skill, and in review-architecture line 23. Adding another instruction would not help agents that skipped the ones that exist. No script can tell whether a row fits one of CLAUDE.md's cases without adding a new column to every record, and one $1.22 round does not justify that. The standard backstop is the CI review, and it caught both points in 2 turns. #908 is about to change how CI reviews, so changing step 7's draft review now would be building on a moving target.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round: $1.22 over 424 s. Fred's fix cost $0.34 (395 s), Adam's second review $0.48 (21 s) and Ryan's second review $0.40 (8 s). That is more than the $0.36 by which the ticket's $12.36 passed its $12.00 budget.",
+      "minutes": 7.1,
+      "kind": []
+    },
+    "saves": "Nothing is proposed. The most a change could save is this round's $1.22 and 7.1 minutes, which would have kept the ticket at $11.14, under its $12.00 budget.",
+    "repeats": [
+      "20261201T180329Z-lesson-run46709796481.json",
+      "20261201T131039Z-lesson-run46653185857.json",
+      "20261201T183230Z-lesson-run46715588189.json",
+      "20261130T233751Z-lesson-run46537908133.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
