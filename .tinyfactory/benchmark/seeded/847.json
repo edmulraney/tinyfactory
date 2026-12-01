@@ -35,14 +35,22 @@
       "files": [
         ".tinyfactory/tests/check-citations.test.sh"
       ],
-      "pattern": "expects? a pass|tautolog|no test shows|no scenario fails|never (scanned|reads?)"
+      "pattern": "expects? a pass|tautolog|no test shows|no scenario fails|never (scanned|reads?)",
+      "lines": [
+        27,
+        92
+      ]
     },
     {
       "problem": "comment_of reads one line alone, so a fixture line inside a heredoc is reported as a citation",
       "files": [
         ".tinyfactory/scripts/check-citations.sh"
       ],
-      "pattern": "heredoc|multi-line|one line alone"
+      "pattern": "heredoc|multi-line|one line alone",
+      "lines": [
+        64,
+        161
+      ]
     }
   ]
 }

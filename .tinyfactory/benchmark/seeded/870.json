@@ -24,14 +24,22 @@
       "files": [
         ".tinyfactory/tests/needs-fresh-run.test.sh"
       ],
-      "pattern": "passes on main|unchanged|earns no place|proves nothing|cannot fail|tautolog"
+      "pattern": "passes on main|unchanged|earns no place|proves nothing|cannot fail|tautolog",
+      "lines": [
+        46,
+        53
+      ]
     },
     {
       "problem": "An e2e job stopped at its time limit is cancelled too, and !cancelled() drops the comment that linked its test results",
       "files": [
         ".tinyfactory/workflows/ci.yml"
       ],
-      "pattern": "e2e|always\\(\\)"
+      "pattern": "e2e|always\\(\\)",
+      "lines": [
+        383,
+        383
+      ]
     }
   ],
   "accepted": [
@@ -40,7 +48,11 @@
       "files": [
         ".tinyfactory/workflows/ci.yml"
       ],
-      "pattern": "pattern 17|`its`|\"its\""
+      "pattern": "pattern 17|`its`|\"its\"",
+      "lines": [
+        663,
+        663
+      ]
     }
   ]
 }
