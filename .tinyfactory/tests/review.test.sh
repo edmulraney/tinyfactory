@@ -77,7 +77,7 @@ says() {
   case "$3" in
     pass) result='"is_error":false,"terminal_reason":"completed","structured_output":{"findings":[],"assumptions":[]}' ;;
     fail) result='"is_error":false,"terminal_reason":"completed","structured_output":{"findings":[{"file":"'"$1"'.sh","line":3,"kind":"'"$([ "$1" = adam ] && echo design || echo bug)"'","problem":"Found by '"$1"'.","fix":"Guard it."}],"assumptions":[]}' ;;
-    long) result='"is_error":false,"terminal_reason":"completed","structured_output":{"findings":[{"file":"'"$1"'.sh","kind":"bug","problem":"Wrong.","fix":"'"$(printf 'word %.0s' $(seq 41))"'"}],"assumptions":[]}' ;;
+    long) result='"is_error":false,"terminal_reason":"completed","structured_output":{"findings":[{"file":"'"$1"'.sh","kind":"bug","problem":"Wrong.","fix":"'"$(printf 'word %.0s' $(seq 42))"'"}],"assumptions":[]}' ;;
     api-error) result='"is_error":true,"terminal_reason":"api_error","api_error_status":529' ;;
   esac
   printf '{"type":"system","subtype":"init","session_id":"%s-session"}\n{"type":"result","subtype":"success","session_id":"%s-session",%s}\n' "$1" "$1" "$result" > "$T/$1.$2"
@@ -391,15 +391,15 @@ expect_posted "**Ryan (correctness): review not finished.** Run the failed jobs 
 expect_call "gh pr edit 7 --add-label needs-human"
 expect_cut_short
 
-scenario "a verdict still over a limit after two continuations is refused, not posted, and no fix round starts"
-reviews; says adam 1 pass; says ryan 1 long; says ryan 2 long; says ryan 3 long
+scenario "a verdict with a field over 40 words is posted from its first session, and a fix round starts"
+reviews; says adam 1 pass; says ryan 1 long
 review adam ryan
 expect_status 1
-expect_calls 2 "--resume ryan-session"
+expect_no_call "--resume ryan-session"
 expect_posted "**Adam (architecture and taste): PASS**"
-expect_posted "**Ryan (correctness): review not finished.**"
-expect_posted "Its verdict was refused"
-expect_cut_short
+expect_posted "**Ryan (correctness): FAIL**"
+expect_not_cut_short
+expect_no_call "needs-human"
 
 scenario "one passes and the other fails: both are posted, the job fails, and it is not marked cut short, so a fix round starts"
 reviews; says adam 1 pass; says ryan 1 fail
