@@ -1,0 +1,70 @@
+{
+  "pr": 915,
+  "issue": 912,
+  "facts": {
+    "pr": 915,
+    "issue": 912,
+    "title": "feat: Fail lint when a change leaves a rule file over budget",
+    "branch": "feat/912-fail-lengthened-rule-files",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T21:06:24Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 4.64,
+    "turns": 77
+  },
+  "lesson": {
+    "summary": "Change nothing: #915's one fix round ($0.41, about 3 minutes) cut a Usage comment in check-rule-files.sh that repeated the failing rules already in rule-files.txt's header. CLAUDE.md and TASTE.md already forbid this repetition, and Fred's draft Adam reworded that line without flagging it.",
+    "title": "",
+    "cause": "agent-ignored",
+    "detail": "Fred lengthened check-rule-files.sh's `# Usage:` line to say which rule files the script fails: one more than a fifth over its budget, and one a change lengthened past it. `.tinyfactory/rule-files.txt` already states both rules in its header and cites decision H912. CLAUDE.md says \"a rule lives only in the document that states it\", and TASTE.md says \"a reason is given in one place\". Fred's draft Adam judged that same line on writing only. It raised pattern 7 (the comparison had lost its verb) and proposed a reword, which Fred applied. In the same review the draft Adam caught a comment that restated H912's reason, but it did not see that the Usage line repeated the rule. The CI Adam failed the pull request on the repetition, and Ryan passed it. In the fix round, fred-fix restored the one-line `# Usage: check-rule-files.sh (from the repo root)`, and the combined second review passed both reviewers. The cause matches #850, where Fred repeated a reason that check-factory.sh already gave and Adam failed it. Like #906, this is another rule Fred broke that his draft Adam missed. A new skill line would restate a rule that CLAUDE.md and TASTE.md already hold, which is the fault itself, and every build would pay its tokens. No lint can tell a repeated rule from a description of behaviour. Each case has cost one fix round of $0.41 to $0.61 and lost no work, so the change would cost more than it saves.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/915",
+      "https://github.com/edmulraney/tinyfactory/issues/912",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46738848873",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46741908787",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46742578777",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46743355133"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": "Nothing."
+    },
+    "cost": {
+      "amount": "One fix round. fred-fix cost $0.20 over 191 seconds, and the combined second review cost $0.21 over 7 seconds. That is $0.41 and about 3.3 minutes of the pull request's $4.64. The run did not stop for a person and lost no work.",
+      "minutes": 3.3,
+      "kind": []
+    },
+    "saves": "Nothing is proposed. A fix would have saved at most this round's $0.41 and 3.3 minutes, against a skill line that every build would pay tokens to read.",
+    "repeats": [
+      "20261201T031330Z-lesson-run46566758307.json",
+      "20261201T194029Z-lesson-run46728363801.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
