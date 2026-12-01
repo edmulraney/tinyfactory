@@ -1,0 +1,70 @@
+{
+  "pr": 865,
+  "issue": 813,
+  "facts": {
+    "pr": 865,
+    "issue": 813,
+    "title": "feat: Seed the review benchmark from this repository's history",
+    "branch": "feat/813-seed-review-benchmark",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T11:16:38Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 9.01,
+    "turns": 131
+  },
+  "lesson": {
+    "summary": "Have Fred re-review the changes he makes after his draft review. This is the third pull request (after #793 and #854) where code written after that one review was caught only in ci; on #865 it cost a fix round of $1.46.",
+    "title": "Review the engineer's fixes to the draft review once more",
+    "cause": "skill-wrong",
+    "detail": "Fred's draft review of #865 found two problems. Some benchmark match patterns named the topic, not the defect, and the time limit was raised to 300 minutes for every project. Fred tightened the patterns Ryan named \"plus a few more\", and added a second job that counts the cases to set the time limit. factory-engineer step 7 says \"review no second time\", so nothing reviewed those fixes before hand-over. In ci, Ryan found more patterns that were still too loose: `lan` matches \"plan\", and `mode`, `instruction`, `\\bthem\\b` and `conflict` match nearly any finding on their file. Adam found that the new job exists only to count files, which a step's `timeout-minutes` can read from `steps` in the same job, and a pronoun that pointed at nothing in free-tier entry #813. One fix round passed both reviewers. The earlier retros on #793 and #854 had the same cause, work written after the one draft review, and each proposed nothing because it was a one-off. Three rounds make this a pattern. Separately, the ticket used 95 Actions minutes against a budget of 60, mostly in Fred's 1,960 s build session, which mined the history.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/865",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46620050294",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46625602659",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46626761770",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46628008051",
+      "https://github.com/edmulraney/tinyfactory/issues/813"
+    ],
+    "change": {
+      "kind": "skill",
+      "target": ".claude/skills/factory-engineer/SKILL.md",
+      "proposal": "In step 7, replace \"and review no second time\" with \"If those fixes changed anything, start the two subagents once more, each told to review only `git diff <the reviewed commit>`, and fix what holds; review no third time.\" The standard engineering solution is for a reviewer to check the fixes made to their findings before merge. This second review covers only the changed lines, and only in builds where the draft review led to a change. It is never run a third time, so a build always ends in at most two draft reviews.",
+      "removes": "the rule \"review no second time\" in factory-engineer step 7"
+    },
+    "cost": {
+      "amount": "One fix round: Fred's fix session cost $0.49 over 405 s, and the second pair of reviews $0.97 over 45 s, for $1.46 and 7.5 minutes. The round also added a ci run to a ticket that ended at 95 Actions minutes against a budget of 60.",
+      "minutes": 7.5,
+      "kind": []
+    },
+    "saves": "About $1.46 and 7.5 minutes of sessions on this run, plus the extra ci run (about 20 billed minutes by free-tier entry #388). Against that, the second review costs a share of the $0.97 that the last review pair cost, because it reads only the fix diff, and it runs inside the job that is already running. The same round recurred on #793 ($1.44) and #854 ($1.17).",
+    "repeats": [
+      "20261201T041308Z-lesson-run46573893609.json",
+      "20261130T220212Z-lesson-run46522341514.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
