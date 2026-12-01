@@ -10,8 +10,11 @@
 #        or all. A case whose diff does not fit in the prompt is left out of no-tools, as its session could not read it.
 #        A case is <pull request>.json: {commit, ticket: {title, body}, problems: [{problem, files, pattern}]}. A past
 #        case's problems are those its reviews raised, so a finding that matches none may still be a real problem. A
-#        seeded case also holds a patch, which plants its problems in the commit; one with no problems holds none. In a
-#        seeded case every problem is planted, so a finding that matches none is noise.
+#        seeded case also holds a patch, which plants its problems in the commit; one with no problems holds none. Each
+#        of its problems names one file and holds lines: [first, last], the lines of that file the patch plants it on.
+#        In a seeded case every problem is planted, so a finding that matches none is noise.
+#        A finding matches a problem when it names a file of the problem and its words match the pattern; in a seeded
+#        case, its line must also be within 5 lines of the problem's.
 #        Prints a Markdown table, a row for each known or planted problem saying whether each reviewer found it, then one
 #        with what each reviewer found, missed and raised that matches no problem, and one with what each session cost,
 #        how long it took and how many turns.
@@ -139,8 +142,10 @@ for case in "$@"; do
     and (if $set == "seeded" then (.patch | type == "string") == (.problems | length > 0)
       else .patch == null and (.problems | length > 0) end)
     and all(.problems[]; (.problem | type == "string") and (.files | type == "array" and length > 0)
-      and (.pattern as $pattern | "" | test($pattern; "i") | type == "boolean"))' "$case" >/dev/null 2>&1 \
-    || die "$case is not a $set case: it holds a commit of 40 characters, a ticket's title and body, and problems, each with its files and a pattern jq can match. A past case holds a problem or more and no patch; a seeded case holds a patch when it holds problems, and none when it holds none."
+      and (.pattern as $pattern | "" | test($pattern; "i") | type == "boolean")
+      and ($set != "seeded" or ((.files | length == 1) and (.lines | type == "array" and length == 2
+        and all(.[]; type == "number" and . >= 1 and floor == .) and .[0] <= .[1]))))' "$case" >/dev/null 2>&1 \
+    || die "$case is not a $set case: it holds a commit of 40 characters, a ticket's title and body, and problems, each with its files and a pattern jq can match. A past case holds a problem or more and no patch; a seeded case holds a patch when it holds problems, and none when it holds none, and each of its problems names one file and the first and last lines the patch plants it on."
   commit=$(jq -r .commit "$case")
   # A diff is measured from where the case's commit left main, which a shallow checkout of any branch lacks.
   whole=()
@@ -264,9 +269,13 @@ $given" --max-turns "$turns" "${tools_given[@]}"
     fi
   fi
   rm -rf "$work/tree"
-  # A finding matches a problem when it is in a file of the problem and in the case's words.
+  # A finding matches a problem when it is in a file of the problem and in the case's words, and, for a planted problem,
+  # near its lines, so that a pattern's word cannot match a finding elsewhere in the file (#887). Within 5 lines, as a
+  # reviewer may cite the line of the function or of the call beside the planted one.
   matches='def matches($known): (.file | ltrimstr("./")) as $file
-    | ($known.files | index($file)) != null and ("\(.problem) \(.fix)" | gsub("\n"; " ") | test($known.pattern; "i"));'
+    | ($known.files | index($file)) != null
+      and ($known.lines == null or (.line >= $known.lines[0] - 5 and .line <= $known.lines[1] + 5))
+      and ("\(.problem) \(.fix)" | gsub("\n"; " ") | test($known.pattern; "i"));'
   jq -c --slurpfile findings "$work/findings" --argjson reviewers "$reviewers" "$matches"'
     .problems[] | . as $known
     | def found($reviewer): any($findings[]; .reviewer == $reviewer and matches($known));

@@ -92,6 +92,9 @@ both() {
 finding() {  # finding <file> <problem> [fix]
   jq -nc --arg file "$1" --arg problem "$2" --arg fix "${3:-Change it.}" '{file: $file, line: 9, kind: "bug", problem: $problem, fix: $fix}'
 }
+at() {  # at <line> <finding>: the finding, at that line.
+  jq -c --argjson line "$1" '.line = $line' <<<"$2"
+}
 benchmark() { run "$scripts/benchmark.sh" "${1-claude-fable-5-2}" "${2-medium}" "${3-two-sessions}" "${4-both}" past "${5-all}"; }
 # Nothing the script made is left: its checkouts are in the temporary folder.
 expect_nothing_left() {
@@ -611,10 +614,10 @@ planted='diff --git a/change.txt b/change.txt
 
 scenario "seeded: a planted problem found counts as found, one missed as missed, and a finding that matches neither as noise"
 repo
-seeded_case 7 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "pattern": "sleep"}' \
-  '{"problem": "helper only forwards to run", "files": ["change.txt"], "pattern": "forward|wrapper"}'
-answer ryan 0.50 80000 "$(finding change.txt "It sleeps 600 seconds, so the check times out.")" \
-  "$(finding change.txt "The file has no trailing comment.")"
+seeded_case 7 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "lines": [2, 2], "pattern": "sleep"}' \
+  '{"problem": "helper only forwards to run", "files": ["change.txt"], "lines": [3, 3], "pattern": "forward|wrapper"}'
+answer ryan 0.50 80000 "$(at 2 "$(finding change.txt "It sleeps 600 seconds, so the check times out.")")" \
+  "$(at 2 "$(finding change.txt "The file has no trailing comment.")")"
 run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all "$T/line"
 expect_status 0
 expect_output "| Pull request | Planted problem | Adam | Ryan |"
@@ -629,9 +632,26 @@ expect_no_output "The query has no time limit"
   || fail "expected the seeded set, Ryan's totals and the noise, found: $(cat "$T/line")"
 expect_nothing_left
 
+scenario "seeded: a finding within 5 lines of the planted ones counts as found, and one further away or with no line as noise"
+repo
+seeded_case 7 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "lines": [20, 22], "pattern": "sleep"}'
+answer adam 1.00 60000 "$(at 15 "$(finding change.txt "It sleeps 600 seconds.")")"
+answer ryan 0.50 80000 "$(at 27 "$(finding change.txt "It sleeps 600 seconds.")")"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all
+expect_status 0
+expect_output "| #7 | The check sleeps for ten minutes | found | found |"
+answer adam 1.00 60000 "$(at 14 "$(finding change.txt "It sleeps 600 seconds.")")"
+answer ryan 0.50 80000 "$(at 28 "$(finding change.txt "It sleeps 600 seconds.")")" \
+  "$(finding change.txt "It sleeps 600 seconds." | jq -c 'del(.line)')"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all
+expect_status 0
+expect_output "| #7 | The check sleeps for ten minutes | missed | missed |"
+expect_output "| Adam | 0 | 1 | 1 |"
+expect_output "| Ryan | 0 | 1 | 2 |"
+
 scenario "seeded: the reviewers are given the commit with its problems planted, in the diff and in the checkout, and nothing that tells them apart"
 repo
-seeded_case 7 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "pattern": "sleep"}'
+seeded_case 7 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "lines": [2, 2], "pattern": "sleep"}'
 stub claude '
   if [ "$1" = --version ]; then cat "$T/version"; exit; fi
   cat change.txt >> "$T/checkout"
@@ -670,9 +690,9 @@ grep -q "review pull request #7 " "$T/calls" || fail "expected #7 reviewed"
 
 scenario "seeded: a patch that does not apply to its commit stops the run before any review, leaving nothing behind"
 repo
-seeded_case 7 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "pattern": "sleep"}'
+seeded_case 7 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "lines": [2, 2], "pattern": "sleep"}'
 pull_request 12
-seeded_case 12 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "pattern": "sleep"}'
+seeded_case 12 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "lines": [2, 2], "pattern": "sleep"}'
 run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all
 expect_failure
 expect_output "The patch of .tinyfactory/benchmark/seeded/12.json does not apply to its commit $commit"
@@ -680,12 +700,12 @@ expect_no_call "claude -p"
 expect_nothing_left
 [ -z "$(git status --porcelain -- change.txt)" ] || fail "expected the repo's own files untouched"
 
-scenario "seeded: problems with no patch, or a patch with no problem, is no seeded case; and no seeded case is nothing to review"
+scenario "seeded: problems with no patch, a patch with no problem, or a problem with no planted lines or with two files is no seeded case; and no seeded case is nothing to review"
 repo
 run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all
 expect_failure
 expect_output ".tinyfactory/benchmark/seeded/ holds no case"
-seeded_case 7 "" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "pattern": "sleep"}'
+seeded_case 7 "" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "lines": [2, 2], "pattern": "sleep"}'
 run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all
 expect_failure
 expect_output ".tinyfactory/benchmark/seeded/7.json is not a seeded case"
@@ -693,6 +713,18 @@ seeded_case 7 "$planted"
 run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all
 expect_failure
 expect_output ".tinyfactory/benchmark/seeded/7.json is not a seeded case"
+for problem in '{"problem": "The check sleeps", "files": ["change.txt"], "pattern": "sleep"}' \
+  '{"problem": "The check sleeps", "files": ["change.txt"], "lines": [3, 2], "pattern": "sleep"}' \
+  '{"problem": "The check sleeps", "files": ["change.txt"], "lines": [0, 2], "pattern": "sleep"}' \
+  '{"problem": "The check sleeps", "files": ["change.txt"], "lines": [2], "pattern": "sleep"}' \
+  '{"problem": "The check sleeps", "files": ["change.txt"], "lines": [2, 2, 3], "pattern": "sleep"}' \
+  '{"problem": "The check sleeps", "files": ["change.txt", "other.txt"], "lines": [2, 2], "pattern": "sleep"}'; do
+  seeded_case 7 "$planted" "$problem"
+  run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all
+  expect_failure
+  expect_output ".tinyfactory/benchmark/seeded/7.json is not a seeded case"
+  expect_output "each of its problems names one file and the first and last lines the patch plants it on"
+done
 expect_no_call "claude -p"
 
 scenario "the run's line: the date, the run, the commit, Claude Code's version, what was asked, and each reviewer's and session's totals"
