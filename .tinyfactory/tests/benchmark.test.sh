@@ -247,14 +247,14 @@ expect_call "# Connect the database"
 expect_call "The health check reports the database."
 expect_call "--model claude-opus-5-5 --effort high --max-turns"
 
-scenario "each reviewer is given its own prompt and format, its skill in its system prompt, and the review job's turn limit and tools less gh, from ci.yml"
+scenario "each reviewer is given its own prompt and format, its skill in its system prompt, and the review job's turn limit, from ci.yml; Ryan has its tools less gh, and Adam, whose diff fits, none"
 repo
 benchmark
 expect_status 0
 expect_call "claude -p You are Adam. Follow the review-architecture skill in your system prompt to review pull request #7 in this repository."
 expect_call "claude -p You are Ryan. Follow the review-code skill in your system prompt to review pull request #7 in this repository."
-expect_call '--max-turns 40 --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-architecture/SKILL.md'
-expect_call '--disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-code/SKILL.md'
+expect_call '--max-turns 40 --tools  --append-system-prompt-file .claude/skills/review-architecture/SKILL.md'
+expect_call '--max-turns 40 --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-code/SKILL.md'
 expect_call '--json-schema {"kinds":["design"]} --output-format json'
 expect_call '--json-schema {"kinds":["bug"]} --output-format json'
 expect_no_call "nobody"
@@ -275,6 +275,8 @@ benchmark
 expect_status 0
 expect_call "The diff is too long for this prompt: run \`git diff $base HEAD\`."
 expect_no_call "begin diff"
+expect_call '--allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-architecture/SKILL.md'
+expect_no_call "--tools "
 
 scenario "no-tools and a diff that does not fit in the prompt: the case is left out of the counts, and no session reviews it"
 repo
@@ -318,13 +320,13 @@ benchmark claude-fable-5-2 medium two-sessions both 50
 expect_status 0
 expect_output "two-sessions, 12 past cases:"
 
-scenario "two-sessions: a session for each reviewer, with the review job's turn limit and tools less gh"
+scenario "two-sessions: a session for each reviewer, with the review job's turn limit, Ryan's with its tools less gh and Adam's, as review.sh starts it for a diff that fits, with none"
 repo
 benchmark claude-fable-5-2 medium two-sessions
 expect_status 0
 expect_calls 2 "claude -p"
-expect_calls 2 "--max-turns 40 --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file"
-expect_no_call "--tools "
+expect_calls 1 "--max-turns 40 --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-code/SKILL.md"
+expect_calls 1 "--max-turns 40 --tools  --append-system-prompt-file .claude/skills/review-architecture/SKILL.md"
 
 scenario "no-tools: a session for each reviewer, with no tools, and its cost and turns"
 repo

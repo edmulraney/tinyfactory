@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Has Adam and Ryan review cases again, with one model and one variant of the review, and prints what each found.
 # Usage: benchmark.sh <model> <effort> <variant> <reviewer> <set> <cases> [line-file]   (from the repo root of a clone, with the `claude` CLI signed in)
-#        <variant> is two-sessions, the two sessions ci.yml runs; one-session, one session that holds both reviewers'
-#        skills and gives both verdicts; or no-tools, the two sessions with no tools, answering from the prompt alone.
+#        <variant> is two-sessions, the two sessions ci.yml runs, Adam's with no tools when the diff fits; one-session,
+#        one session that holds both reviewers' skills and gives both verdicts; or no-tools, the two sessions with no tools, answering from the prompt alone.
 #        <reviewer> is both, adam or ryan: a run for one reviewer starts only its sessions and prints only its columns.
 #        one-session takes both.
 #        <set> is past, the cases of .tinyfactory/benchmark/, or seeded, those of .tinyfactory/benchmark/seeded/.
@@ -210,6 +210,7 @@ for case in "$@"; do
     || die "Could not check out the commit of $case, so it cannot be reviewed."
   # What stands in for the pull request on GitHub: the ticket, and the diff while both fit in the 100000 bytes that
   # review.sh gives the files in its prompt, as it does.
+  adam_tools=("${tools_given[@]}")
   ticket="# $(jq -r .ticket.title "$case")
 
 $(jq -r .ticket.body "$case")"
@@ -219,6 +220,8 @@ $(jq -r .ticket.body "$case")"
 ----- begin diff -----
 $(cat "$work/diff")
 ----- end diff -----"
+    # As review.sh starts Adam when everything fits in his prompt.
+    [ "$variant" != two-sessions ] || adam_tools=(--tools "")
   else
     diff="The diff is too long for this prompt: run \`git diff $base HEAD\`."
     # A session with no tools could not read the diff, so its answer would be counted as a review of nothing.
@@ -258,7 +261,7 @@ $given" --max-turns $((turns * 2)) "${tools_given[@]}"
     if [ "$chosen" != ryan ]; then
       session Adam "$adam_skill" "$adam_schema" "$adam
 
-$given" --max-turns "$turns" "${tools_given[@]}"
+$given" --max-turns "$turns" "${adam_tools[@]}"
       findings Adam .findings
     fi
     if [ "$chosen" != adam ]; then
