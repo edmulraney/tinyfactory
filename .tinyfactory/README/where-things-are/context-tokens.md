@@ -1,0 +1,1 @@
+| The tokens every turn of an agent reads first | `.tinyfactory/scripts/context-tokens.sh <transcript>...`, from the repo root: for each saved session, its system prompt, tool definitions, rule files, skills listed and skill |

@@ -83,8 +83,9 @@ set -- "$folder"/*.json
 set -- $(printf '%s\n' "$@" | awk -F / '{ print $NF, $0 }' | sort -n | cut -d ' ' -f 2)
 [ "$cases" = all ] || set -- "${@:1:$cases}"
 
-# reviewer <name>: sets $schema, $opening, $turns and $tools to that reviewer's format and the first line of its prompt,
-# and the turn limit and the tools less `gh` of the `review` job in ci.yml, read from there so the two cannot differ.
+# reviewer <name>: sets $schema, $opening, $turns, $available and $tools to that reviewer's format and the first line of
+# its prompt, and the turn limit, the tools it holds and the tools less `gh` it may use of the `review` job in ci.yml,
+# read from there so the two cannot differ.
 reviewer() {
   local job
   job=$(awk '/^  [A-Za-z0-9_-]+:/ { at = $1; sub(/:.*/, "", at) } at == "review"' .tinyfactory/workflows/ci.yml)
@@ -92,8 +93,9 @@ reviewer() {
     && opening=$(awk -v key="$1_PROMPT:" '$1 == key && $2 == "|" { getline; sub(/^ */, ""); print; exit }' <<<"$job") \
     && [[ "$opening" == *"$number"* ]] \
     && turns=$(grep -o -- '--max-turns [0-9][0-9]*' <<<"$job" | head -n 1 | cut -d ' ' -f 2) \
+    && available=$(grep -o -- '--tools "[^"]*"' <<<"$job" | head -n 1 | cut -d '"' -f 2) && [ -n "$available" ] \
     && tools=$(grep -o -- '--allowedTools "[^"]*"' <<<"$job" | head -n 1 | cut -d '"' -f 2 | tr , '\n' | grep -v '^Bash(gh[ :]' | paste -s -d , -) \
-    || die "The review job in .tinyfactory/workflows/ci.yml does not hold $1_SCHEMA, $1_PROMPT for pull request #$number, --max-turns and --allowedTools, so what a review is given is not known."
+    || die "The review job in .tinyfactory/workflows/ci.yml does not hold $1_SCHEMA, $1_PROMPT for pull request #$number, --max-turns, --tools and --allowedTools, so what a review is given is not known."
 }
 # shellcheck disable=SC2016
 number='${{ github.event.pull_request.number }}'
@@ -106,7 +108,7 @@ ryan_skill=.claude/skills/review-code/SKILL.md
 if [ "$variant" = no-tools ]; then
   tools_given=(--tools "")
 else
-  tools_given=(--allowedTools "$tools" --disallowedTools "Bash(gh:*)")
+  tools_given=(--tools "$available" --allowedTools "$tools" --disallowedTools "Bash(gh:*)")
 fi
 
 work=$(mktemp -d) || die "Could not make a folder for the checkouts with mktemp."

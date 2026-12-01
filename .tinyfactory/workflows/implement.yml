@@ -20,8 +20,8 @@ env:
   AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}
   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
   ISSUE: ${{ github.event.issue.number || inputs.issue }}
-  # No background commands in a session with nobody in it. The hook answers a write to a skill file.
-  AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"},"hooks":{"PermissionRequest":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\" \"$RUNNER_TEMP/ticket-text.txt\""}]}]}}'
+  # No background commands in a session with nobody in it, and no memory kept outside the repo (decisions A901a). The hook answers a write to a skill file.
+  AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1","CLAUDE_CODE_DISABLE_AUTO_MEMORY":"1"},"hooks":{"PermissionRequest":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\" \"$RUNNER_TEMP/ticket-text.txt\""}]}]}}'
 
 jobs:
   # Runs as `implement` does, and only in a private repository with AGENT_RUNNER set, so a project with no runner pays no
@@ -139,16 +139,20 @@ jobs:
           # The event of a build started by number holds no labels.
           [ -n "$LABELS" ] || LABELS=$(gh issue view "$ISSUE" --json labels --jq '[.labels[].name] | join(" ")')
           tools="Read,Write,Edit,Glob,Grep,Bash"
+          # The tools the session holds at all; Fred and Esme start reviewer subagents, and SendMessage waits behind ToolSearch (decisions A901b).
+          available="Read,Write,Edit,Glob,Grep,Bash,Agent,SendMessage,ToolSearch"
           case " $LABELS " in
             *" factory "*)  echo "name=Fred" >> "$GITHUB_OUTPUT"; echo "role=fred" >> "$GITHUB_OUTPUT"
                             echo "skill=.claude/skills/factory-engineer/SKILL.md" >> "$GITHUB_OUTPUT" ;;
             *" research "*) echo "name=Rosa" >> "$GITHUB_OUTPUT"; echo "role=rosa" >> "$GITHUB_OUTPUT"
                             echo "skill=.claude/skills/research/SKILL.md" >> "$GITHUB_OUTPUT"
+                            available="Read,Write,Edit,Glob,Grep,Bash,WebSearch,WebFetch"
                             tools="Read,Write,Edit,Glob,Grep,WebSearch,WebFetch,Bash(git:*),Bash(gh:*),Bash(pnpm lint),Bash(.tinyfactory/scripts/thread.sh:*),Bash(.tinyfactory/scripts/check-research.sh:*),Bash(.tinyfactory/scripts/check-pr-conventions.sh:*),Bash(.tinyfactory/scripts/hand-over.sh:*)" ;;
             *)              echo "name=Esme" >> "$GITHUB_OUTPUT"; echo "role=esme" >> "$GITHUB_OUTPUT"
                             echo "skill=.claude/skills/implement/SKILL.md" >> "$GITHUB_OUTPUT" ;;
           esac
           echo "tools=$tools" >> "$GITHUB_OUTPUT"
+          echo "available=$available" >> "$GITHUB_OUTPUT"
 
       # The scripts run as main has them, not as an engineer left them.
       - name: Set the scripts aside as they are on main
@@ -208,7 +212,7 @@ jobs:
             ${{ steps.earlier.outputs.note }}
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.budget.outputs.limit }}
-            --allowedTools "${{ steps.engineer.outputs.tools }}"
+            --tools "${{ steps.engineer.outputs.available }}" --allowedTools "${{ steps.engineer.outputs.tools }}"
 
       # Continued twice at most, with a wait first when the model's API failed.
       - name: Was the session cut short? First look
@@ -235,7 +239,7 @@ jobs:
           claude_args: |
             --resume ${{ steps.cut1.outputs.session }}
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.cut1.outputs.limit }}
-            --allowedTools "${{ steps.engineer.outputs.tools }}"
+            --tools "${{ steps.engineer.outputs.available }}" --allowedTools "${{ steps.engineer.outputs.tools }}"
       - name: Was the session cut short again? Second and last look
         id: cut2
         if: steps.place.outputs.start == 'true' && steps.cut1.outputs.continue == 'true'
@@ -260,7 +264,7 @@ jobs:
           claude_args: |
             --resume ${{ steps.cut2.outputs.session }}
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.cut2.outputs.limit }}
-            --allowedTools "${{ steps.engineer.outputs.tools }}"
+            --tools "${{ steps.engineer.outputs.available }}" --allowedTools "${{ steps.engineer.outputs.tools }}"
 
       # Every run of the action writes the same file, so only the last session that began names it: one the time
       # limit killed names none, and its session file is saved, not the earlier result again.
