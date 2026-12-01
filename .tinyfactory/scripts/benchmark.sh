@@ -1,21 +1,31 @@
 #!/usr/bin/env bash
-# Has Adam and Ryan review each known case again with one model, and prints which known problems each found.
-# Usage: benchmark.sh <model> <effort>   (from the repo root of a clone, with the `claude` CLI signed in)
+# Has Adam and Ryan review known cases again, with one model and one variant of the review, and prints what each found.
+# Usage: benchmark.sh <model> <effort> <variant> <cases>   (from the repo root of a clone, with the `claude` CLI signed in)
+#        <variant> is two-sessions, the two sessions ci.yml runs; one-session, one session that holds both reviewers'
+#        skills and gives both verdicts; or no-tools, the two sessions with no tools, answering from the prompt alone.
+#        <cases> is how many cases to review, the first by pull request number, so that two runs review the same ones;
+#        or all.
 #        A case is .tinyfactory/benchmark/<pull request>.json: {commit, ticket: {title, body}, problems: [{problem, files, pattern}]}.
 #        Prints a Markdown table, a row for each known problem saying whether each reviewer found it, then one with what
-#        each reviewer found and missed, and what its reviews cost and how long they took.
+#        each reviewer found and missed, and one with what each session cost, how long it took and how many turns.
 set -euo pipefail
 
+usage="Usage: benchmark.sh <model> <effort> <two-sessions|one-session|no-tools> <number of cases|all>"
 die() { echo "$1" >&2; exit 1; }
-[ $# -eq 2 ] && [ -n "$1" ] && [ -n "$2" ] || die "Usage: benchmark.sh <model> <effort>"
+[ $# -eq 4 ] && [ -n "$1" ] && [ -n "$2" ] || die "$usage"
 model="$1"
 effort="$2"
+variant="$3"
+cases="$4"
+case "$variant" in two-sessions|one-session|no-tools) ;; *) die "$usage" ;; esac
+[[ "$cases" =~ ^[1-9][0-9]*$ ]] || [ "$cases" = all ] || die "$usage"
 
 set -- .tinyfactory/benchmark/*.json
 [ -f "$1" ] || die ".tinyfactory/benchmark/ holds no case, so there is nothing to review. Run benchmark.sh from the repo root."
 # In the order of their pull requests, which the shell's order of names is not: 12 before 7.
 # shellcheck disable=SC2046
 set -- $(printf '%s\n' "$@" | sort -t / -k 3 -n)
+[ "$cases" = all ] || set -- "${@:1:$cases}"
 
 # reviewer <name>: sets $schema, $opening, $turns and $tools to that reviewer's format and the first line of its prompt,
 # and the turn limit and the tools less `gh` of the `review` job in ci.yml, read from there so the two cannot differ.
@@ -32,7 +42,16 @@ reviewer() {
 # shellcheck disable=SC2016
 number='${{ github.event.pull_request.number }}'
 reviewer ADAM
+adam_schema="$schema" adam_opening="$opening"
 reviewer RYAN
+ryan_schema="$schema" ryan_opening="$opening"
+adam_skill=.claude/skills/review-architecture/SKILL.md
+ryan_skill=.claude/skills/review-code/SKILL.md
+if [ "$variant" = no-tools ]; then
+  tools_given=(--tools "")
+else
+  tools_given=(--allowedTools "$tools" --disallowedTools "Bash(gh:*)")
+fi
 
 # Every case is read and fetched before the first review, so no review is paid for in a run that cannot finish.
 bases=""
@@ -62,30 +81,31 @@ done
 work=$(mktemp -d) || die "Could not make a folder for the checkouts with mktemp."
 trap 'rm -rf "$work"' EXIT
 
-# review <name> <NAME> <skill>: one review of the case checked out in $work/tree, given the skill as that commit has it
-# in its system prompt, as review.sh gives it; its findings are added to $work/findings, each with the reviewer's name.
-review() {
-  local answer prompt schema opening turns tools
-  reviewer "$2"
-  opening=${opening//$number/$pr}
-  # What ci.yml tells the reviewer, then what stands in for the pull request on GitHub.
-  prompt="$opening
+# stopped <name>: a review cut short found nothing and missed nothing, so the benchmark stops.
+stopped() {
+  die "$1's review of pull request #$pr ended with no findings, so the benchmark stopped: its table holds only the cases before this one. claude printed: ${answer:-nothing}"
+}
 
-This pull request is a replay, so use no \`gh\`. For the diff, run \`git diff $base HEAD\`. The ticket's title and text follow.
-
-# $(jq -r .ticket.title "$case")
-
-$(jq -r .ticket.body "$case")"
-  answer=$(cd "$work/tree" && claude -p "$prompt" --model "$model" --effort "$effort" --max-turns "$turns" \
-    --append-system-prompt-file "$3" --allowedTools "$tools" --disallowedTools "Bash(gh:*)" \
+# session <name> <system prompt file> <schema> <prompt> <claude arguments>...: one session of the case checked out in
+# $work/tree, given the skills as that commit has them in its system prompt, as review.sh gives them. Its answer is
+# left in $answer, and its cost, time and turns are added to $work/sessions.
+session() {
+  local name="$1" system="$2" schema="$3" prompt="$4"
+  shift 4
+  answer=$(cd "$work/tree" && claude -p "$prompt" --model "$model" --effort "$effort" "$@" \
+    --append-system-prompt-file "$system" \
     --setting-sources project --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
     --json-schema "$schema" --output-format json) || true
-  # A review cut short found nothing and missed nothing.
-  jq -e '(.structured_output.findings | type == "array")
-    and (.total_cost_usd | type == "number") and (.duration_ms | type == "number")' <<<"$answer" >/dev/null 2>&1 \
-    || die "$1's review of pull request #$pr ended with no findings, so the benchmark stopped: its table holds only the cases before this one. claude printed: ${answer:-nothing}"
-  jq -c --arg reviewer "$1" '.structured_output.findings[] | .reviewer = $reviewer' <<<"$answer" >> "$work/findings"
-  jq -c --arg reviewer "$1" '{reviewer: $reviewer, cost: .total_cost_usd, ms: .duration_ms}' <<<"$answer" >> "$work/reviews"
+  jq -e '(.structured_output | type == "object") and (.total_cost_usd | type == "number")
+    and (.duration_ms | type == "number") and (.num_turns | type == "number")' <<<"$answer" >/dev/null 2>&1 \
+    || stopped "$name"
+  jq -c --arg session "$name" '{session: $session, cost: .total_cost_usd, ms: .duration_ms, turns: .num_turns}' <<<"$answer" >> "$work/sessions"
+}
+# findings <reviewer> <path>: the reviewer's findings at that jq path of the last session's answer, each with the
+# reviewer's name, added to $work/findings.
+findings() {
+  jq -c --arg reviewer "$1" ".structured_output$2"' | if type == "array" then .[] | .reviewer = $reviewer else error end' \
+    <<<"$answer" >> "$work/findings" 2>/dev/null || stopped "$1"
 }
 
 echo "| Pull request | Known problem | Adam | Ryan |"
@@ -97,10 +117,56 @@ for case in "$@"; do
   git init --quiet --initial-branch=case "$work/tree" \
     && git -C "$work/tree" fetch --quiet "$PWD" "$(jq -r .commit "$case")" \
     && git -C "$work/tree" checkout --quiet --detach FETCH_HEAD \
+    && git -C "$work/tree" diff "$base" HEAD > "$work/diff" \
     || die "Could not check out the commit of $case, so it cannot be reviewed."
+  # What stands in for the pull request on GitHub: the ticket, and the diff while both fit in the 100000 bytes that
+  # review.sh gives the files in its prompt, as it does.
+  ticket="# $(jq -r .ticket.title "$case")
+
+$(jq -r .ticket.body "$case")"
+  if [ $(( $(printf '%s' "$ticket" | wc -c) + $(wc -c < "$work/diff") )) -le 100000 ]; then
+    diff="The diff, as \`git diff $base HEAD\` prints it, is between the lines \`----- begin diff -----\` and \`----- end diff -----\`.
+
+----- begin diff -----
+$(cat "$work/diff")
+----- end diff -----"
+  else
+    diff="The diff is too long for this prompt: run \`git diff $base HEAD\`."
+  fi
+  given="This pull request is a replay, so use no \`gh\`. The ticket's title and text follow, then the diff.
+
+$ticket
+
+$diff"
+  adam="${adam_opening//$number/$pr}"
+  ryan="${ryan_opening//$number/$pr}"
   : > "$work/findings"
-  review Adam ADAM .claude/skills/review-architecture/SKILL.md
-  review Ryan RYAN .claude/skills/review-code/SKILL.md
+  if [ "$variant" = one-session ]; then
+    { cat "$work/tree/$adam_skill" && echo && cat "$work/tree/$ryan_skill"; } > "$work/skills.md" \
+      || die "The commit of $case holds no $adam_skill or no $ryan_skill, so one session cannot be given both."
+    # Both reviews' turns, in one session.
+    session "Adam and Ryan" "$work/skills.md" \
+      "$(jq -cn --argjson adam "$adam_schema" --argjson ryan "$ryan_schema" \
+        '{type: "object", properties: {adam: $adam, ryan: $ryan}, required: ["adam", "ryan"], additionalProperties: false}')" \
+      "One session gives both reviews: Adam's findings go in adam, and Ryan's in ryan.
+
+$adam
+
+$ryan
+
+$given" --max-turns $((turns * 2)) "${tools_given[@]}"
+    findings Adam .adam.findings
+    findings Ryan .ryan.findings
+  else
+    session Adam "$adam_skill" "$adam_schema" "$adam
+
+$given" --max-turns "$turns" "${tools_given[@]}"
+    findings Adam .findings
+    session Ryan "$ryan_skill" "$ryan_schema" "$ryan
+
+$given" --max-turns "$turns" "${tools_given[@]}"
+    findings Ryan .findings
+  fi
   rm -rf "$work/tree"
   # Found by a reviewer when one of its findings is in a file of the problem and in the case's words.
   jq -c --slurpfile findings "$work/findings" '
@@ -113,14 +179,21 @@ for case in "$@"; do
   cat "$work/results" >> "$work/problems"
 done
 
-jq -rs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "$effort" '
+jq -rs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
+  --argjson cases "$#" '
   def dollars: (. * 100 | round) as $cents
     | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
+  def mean(f): map(f) | add / length;
   ($problems | length) as $known
   | "",
-    "\($model), effort \($effort): \($problems | map(select(.Adam or .Ryan)) | length) of \($known) known problems found by either reviewer, \(map(.cost) | add | dollars) in all.",
+    "\($model), effort \($effort), \($variant), \($cases) case\(if $cases == 1 then "" else "s" end): \($problems | map(select(.Adam or .Ryan)) | length) of \($known) known problems found by either reviewer, \(map(.cost) | add | dollars) in all.",
     "",
-    "| Reviewer | Found | Missed | Cost a review | Time a review | Cost in all |",
-    "|---|---|---|---|---|---|",
-    (group_by(.reviewer)[] | .[0].reviewer as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
-      | "| \($reviewer) | \($found) | \($known - $found) | \(map(.cost) | add / length | dollars) | \(map(.ms) | add / length / 1000 | round) s | \(map(.cost) | add | dollars) |")' "$work/reviews"
+    "| Reviewer | Found | Missed |",
+    "|---|---|---|",
+    (("Adam", "Ryan") as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
+      | "| \($reviewer) | \($found) | \($known - $found) |"),
+    "",
+    "| Session | Cost a session | Time a session | Turns a session | Cost in all |",
+    "|---|---|---|---|---|",
+    (group_by(.session)[]
+      | "| \(.[0].session) | \(mean(.cost) | dollars) | \(mean(.ms) / 1000 | round) s | \(mean(.turns) * 10 | round / 10) | \(map(.cost) | add | dollars) |")' "$work/sessions"

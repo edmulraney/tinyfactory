@@ -3,11 +3,13 @@
 . "$(dirname "$0")/helpers.sh"
 
 # A repo whose origin holds `main` and pull request #7, one commit ahead of it, and a ci.yml with the reviewers' job.
-# The stand-in for claude answers Adam from $T/adam and Ryan from $T/ryan, and notes the commit it was run in,
-# the commits it can reach and the refs it holds.
+# The stand-in for claude answers one session for both from $T/both, Adam from $T/adam and Ryan from $T/ryan, and notes
+# the commit it was run in, the commits it can reach, the refs it holds and the system prompt it was given.
 repo() {
   git init -q -b main .
-  mkdir -p .tinyfactory/workflows .tinyfactory/benchmark
+  mkdir -p .tinyfactory/workflows .tinyfactory/benchmark .claude/skills/review-architecture .claude/skills/review-code
+  echo "Adam's skill." > .claude/skills/review-architecture/SKILL.md
+  echo "Ryan's skill." > .claude/skills/review-code/SKILL.md
   cat > .tinyfactory/workflows/ci.yml <<'CI'
 # Checks.
 jobs:
@@ -43,11 +45,17 @@ CI
   a_case 7 '{"problem": "The query has no time limit", "files": ["src/health.ts"], "pattern": "time limit|hangs"}'
   answer adam 1.00 60000
   answer ryan 0.50 80000
+  both 2.00 90000 '[]' '[]'
   stub claude '
     git rev-parse HEAD >> "$T/heads"
     git log --all --format=%s >> "$T/reachable"
     git for-each-ref >> "$T/refs"
-    case "$*" in *"You are Adam."*) cat "$T/adam" ;; *"You are Ryan."*) cat "$T/ryan" ;; *) exit 1 ;; esac'
+    given="$*"
+    while [ $# -gt 0 ]; do [ "$1" != --append-system-prompt-file ] || cat "$2" >> "$T/system"; shift; done
+    case "$given" in
+      *"One session gives both reviews"*) cat "$T/both" ;;
+      *"You are Adam."*) cat "$T/adam" ;; *"You are Ryan."*) cat "$T/ryan" ;; *) exit 1 ;;
+    esac'
 }
 # pull_request <number>: a commit only origin's refs/pull/<number>/head holds; sets $commit.
 pull_request() {
@@ -73,10 +81,15 @@ answer() {
   printf '%s\n' "$@" | jq -sc --argjson cost "$cost" --argjson ms "$ms" \
     '{is_error: false, total_cost_usd: $cost, duration_ms: $ms, num_turns: 9, structured_output: {findings: ., assumptions: []}}' > "$T/$who"
 }
+# both <cost> <milliseconds> <Adam's findings> <Ryan's findings>: what one session for both reviewers prints.
+both() {
+  jq -nc --argjson cost "$1" --argjson ms "$2" --argjson adam "$3" --argjson ryan "$4" \
+    '{is_error: false, total_cost_usd: $cost, duration_ms: $ms, num_turns: 12, structured_output: {adam: {findings: $adam}, ryan: {findings: $ryan}}}' > "$T/both"
+}
 finding() {  # finding <file> <problem> [fix]
   jq -nc --arg file "$1" --arg problem "$2" --arg fix "${3:-Change it.}" '{file: $file, line: 9, kind: "bug", problem: $problem, fix: $fix}'
 }
-benchmark() { run "$scripts/benchmark.sh" "${1-claude-fable-5-2}" "${2-medium}"; }
+benchmark() { run "$scripts/benchmark.sh" "${1-claude-fable-5-2}" "${2-medium}" "${3-two-sessions}" "${4-all}"; }
 # Nothing the script made is left: its checkouts are in the temporary folder.
 expect_nothing_left() {
   [ -z "$(ls -A "$T/tmp")" ] || fail "expected nothing left in the temporary folder"
@@ -89,7 +102,7 @@ benchmark
 expect_status 0
 expect_output "| Pull request | Known problem | Adam | Ryan |"
 expect_output "| #7 | The query has no time limit | missed | found |"
-expect_output "claude-fable-5-2, effort medium: 1 of 1 known problems found by either reviewer"
+expect_output "claude-fable-5-2, effort medium, two-sessions, 1 case: 1 of 1 known problems found by either reviewer"
 expect_output "| Adam | 0 | 1 |"
 expect_output "| Ryan | 1 | 0 |"
 expect_nothing_left
@@ -149,23 +162,34 @@ expect_output "| #7 | An unused export | missed | found |"
 expect_output "| #7 | A relative address throws | missed | missed |"
 expect_output "| #12 | A second unused export | missed | missed |"
 expect_output "1 of 3 known problems found by either reviewer, \$3.50 in all."
-expect_output "| Adam | 0 | 3 | \$1.00 | 60 s | \$2.00 |"
-expect_output "| Ryan | 1 | 2 | \$0.75 | 70 s | \$1.50 |"
+expect_output "2 cases: 1 of 3"
+expect_output "| Adam | 0 | 3 |"
+expect_output "| Ryan | 1 | 2 |"
+expect_output "| Adam | \$1.00 | 60 s | 9 | \$2.00 |"
+expect_output "| Ryan | \$0.75 | 70 s | 9 | \$1.50 |"
 
-scenario "the cost and time: each reviewer's mean and total, and the cost of every review"
+scenario "the cost, time and turns: each session's mean and total, and the cost of every session"
 repo
+jq -c '.num_turns = 1' "$T/ryan" > "$T/answer" && mv "$T/answer" "$T/ryan"
 benchmark claude-opus-5-5 high
-expect_output "claude-opus-5-5, effort high: 0 of 1 known problems found by either reviewer, \$1.50 in all."
-expect_output "| Reviewer | Found | Missed | Cost a review | Time a review | Cost in all |"
-expect_output "| Adam | 0 | 1 | \$1.00 | 60 s | \$1.00 |"
-expect_output "| Ryan | 0 | 1 | \$0.50 | 80 s | \$0.50 |"
+expect_output "claude-opus-5-5, effort high, two-sessions, 1 case: 0 of 1 known problems found by either reviewer, \$1.50 in all."
+expect_output "| Reviewer | Found | Missed |"
+expect_output "| Adam | 0 | 1 |"
+expect_output "| Session | Cost a session | Time a session | Turns a session | Cost in all |"
+expect_output "| Adam | \$1.00 | 60 s | 9 | \$1.00 |"
+expect_output "| Ryan | \$0.50 | 80 s | 1 | \$0.50 |"
 
-scenario "each reviewer is given the model, the effort, the commit checked out, the diff's base and the ticket"
+scenario "each reviewer is given the model, the effort, the commit checked out, the ticket and the diff from its base"
 repo
 benchmark claude-opus-5-5 high
 expect_status 0
 [ "$(cat "$T/heads")" = "$commit"$'\n'"$commit" ] || fail "expected both reviews to run in a checkout of the case's commit"
-expect_call "run \`git diff $base HEAD\`"
+expect_call "The diff, as \`git diff $base HEAD\` prints it, is between the lines"
+expect_call "----- begin diff -----
+diff --git a/change.txt b/change.txt"
+expect_call "+7
+----- end diff -----"
+expect_no_call "too long"
 expect_call "# Connect the database"
 expect_call "The health check reports the database."
 expect_call "--model claude-opus-5-5 --effort high --max-turns"
@@ -176,13 +200,117 @@ benchmark
 expect_status 0
 expect_call "claude -p You are Adam. Follow the review-architecture skill in your system prompt to review pull request #7 in this repository."
 expect_call "claude -p You are Ryan. Follow the review-code skill in your system prompt to review pull request #7 in this repository."
-expect_call '--max-turns 40 --append-system-prompt-file .claude/skills/review-architecture/SKILL.md --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*)'
-expect_call '--append-system-prompt-file .claude/skills/review-code/SKILL.md --allowedTools'
+expect_call '--max-turns 40 --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-architecture/SKILL.md'
+expect_call '--disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-code/SKILL.md'
 expect_call '--json-schema {"kinds":["design"]} --output-format json'
 expect_call '--json-schema {"kinds":["bug"]} --output-format json'
 expect_no_call "nobody"
 expect_no_call "steps.scope"
 expect_no_call "max-turns 5"
+
+scenario "a diff that does not fit in the prompt beside the ticket: the prompt says how to print it instead"
+repo
+rm .tinyfactory/benchmark/7.json
+git checkout -q --detach main
+head -c 100000 /dev/zero | tr '\0' a > big.txt
+git add big.txt && git commit -q -m "pull request 12"
+commit=$(git rev-parse HEAD)
+git push -q origin "HEAD:refs/pull/12/head"
+git checkout -q main
+a_case 12 '{"problem": "A problem", "files": ["big.txt"], "pattern": "a"}'
+benchmark
+expect_status 0
+expect_call "The diff is too long for this prompt: run \`git diff $base HEAD\`."
+expect_no_call "begin diff"
+
+scenario "a number of cases: the first that many by pull request number, and the same ones in two runs"
+repo
+rm .tinyfactory/benchmark/7.json
+for pr in 101 7 8 9 10 11 12 13 14 15 16 100; do
+  pull_request "$pr"
+  a_case "$pr" '{"problem": "A problem", "files": ["a.sh"], "pattern": "a"}'
+done
+benchmark claude-fable-5-2 medium two-sessions 10
+expect_status 0
+expect_output "two-sessions, 10 cases:"
+first=$(grep -o 'review pull request #[0-9]*' "$T/calls" | sed 's/.*#//' | sort -un | paste -s -d ' ' -)
+[ "$first" = "7 8 9 10 11 12 13 14 15 16" ] || fail "expected the first 10 cases by number to be reviewed, not: $first"
+[ "$(grep -c '^| #' <<<"$out")" = 10 ] || fail "expected a row for each of the 10 cases"
+: > "$T/calls"
+benchmark claude-fable-5-2 medium two-sessions 10
+second=$(grep -o 'review pull request #[0-9]*' "$T/calls" | sed 's/.*#//' | sort -un | paste -s -d ' ' -)
+[ "$second" = "$first" ] || fail "expected the second run to review the same 10 cases, not: $second"
+benchmark claude-fable-5-2 medium two-sessions 50
+expect_status 0
+expect_output "two-sessions, 12 cases:"
+
+scenario "two-sessions: a session for each reviewer, with the review job's turn limit and tools less gh"
+repo
+benchmark claude-fable-5-2 medium two-sessions
+expect_status 0
+expect_calls 2 "claude -p"
+expect_calls 2 "--max-turns 40 --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file"
+expect_no_call "--tools "
+
+scenario "no-tools: a session for each reviewer, with no tools, and its cost and turns"
+repo
+answer adam 0.20 10000 "$(finding src/health.ts "The query has no time limit.")"
+jq -c '.num_turns = 1' "$T/adam" > "$T/answer" && mv "$T/answer" "$T/adam"
+benchmark claude-fable-5-2 medium no-tools
+expect_status 0
+expect_calls 2 "claude -p"
+expect_calls 2 "--max-turns 40 --tools  --append-system-prompt-file"
+expect_no_call "allowedTools"
+expect_output "no-tools, 1 case: 1 of 1 known problems found by either reviewer, \$0.70 in all."
+expect_output "| #7 | The query has no time limit | found | missed |"
+expect_output "| Adam | \$0.20 | 10 s | 1 | \$0.20 |"
+
+scenario "one-session: one session holds both reviewers' skills, prompts and formats, and gives each its findings"
+repo
+both 2.00 90000 "[$(finding src/health.ts "The query has no time limit.")]" '[]'
+benchmark claude-fable-5-2 medium one-session
+expect_status 0
+expect_calls 1 "claude -p"
+expect_call "claude -p One session gives both reviews: Adam's findings go in adam, and Ryan's in ryan.
+
+You are Adam. Follow the review-architecture skill in your system prompt to review pull request #7 in this repository.
+
+You are Ryan. Follow the review-code skill in your system prompt to review pull request #7 in this repository.
+
+This pull request is a replay"
+expect_call "--max-turns 80 --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file"
+[ "$(cat "$T/system")" = "Adam's skill."$'\n\n'"Ryan's skill." ] || fail "expected the system prompt to hold both skills, not: $(cat "$T/system")"
+expect_call '--json-schema {"type":"object","properties":{"adam":{"kinds":["design"]},"ryan":{"kinds":["bug"]}},"required":["adam","ryan"],"additionalProperties":false}'
+expect_output "one-session, 1 case: 1 of 1 known problems found by either reviewer, \$2.00 in all."
+expect_output "| #7 | The query has no time limit | found | missed |"
+expect_output "| Adam | 1 | 0 |"
+expect_output "| Adam and Ryan | \$2.00 | 90 s | 12 | \$2.00 |"
+expect_no_output "| Adam | \$"
+expect_nothing_left
+
+scenario "one-session answers with no findings for one reviewer: stops, and says whose"
+repo
+echo '{"is_error":false,"total_cost_usd":1,"duration_ms":9,"num_turns":3,"structured_output":{"adam":{"findings":[]}}}' > "$T/both"
+benchmark claude-fable-5-2 medium one-session
+expect_failure
+expect_output "Ryan's review of pull request #7 ended with no findings"
+expect_no_output "| #7 |"
+expect_nothing_left
+
+scenario "one-session, and the case's commit holds no skill of a reviewer: stops before its review"
+repo
+git checkout -q --detach main
+git rm -q .claude/skills/review-code/SKILL.md && git commit -q -m "pull request 12"
+commit=$(git rev-parse HEAD)
+git push -q origin "HEAD:refs/pull/12/head"
+git checkout -q main
+rm .tinyfactory/benchmark/7.json
+a_case 12 '{"problem": "A problem", "files": ["a.sh"], "pattern": "a"}'
+benchmark claude-fable-5-2 medium one-session
+expect_failure
+expect_output "The commit of .tinyfactory/benchmark/12.json holds no .claude/skills/review-architecture/SKILL.md or no .claude/skills/review-code/SKILL.md"
+expect_no_call "claude"
+expect_nothing_left
 
 scenario "a review cannot reach what merged after the case's commit: the later commit on main, or any ref"
 repo
@@ -271,7 +399,7 @@ cp -R .tinyfactory/benchmark "$T/shallow/.tinyfactory/"
 cd "$T/shallow" || exit 1
 benchmark
 expect_status 0
-expect_call "run \`git diff $base HEAD\`"
+expect_call "The diff, as \`git diff $base HEAD\` prints it"
 
 scenario "the commit shares no history with main: stops before any review"
 repo
@@ -329,12 +457,15 @@ for lacking in '"bug"' 'You are Ryan' 'max-turns 40' 'allowedTools "Read,Glob'; 
   expect_no_call "claude"
 done
 
-scenario "no model or no effort: prints the usage"
+scenario "no model, no effort, a variant it does not know or a number of cases that is not one: prints the usage"
 repo
-run "$scripts/benchmark.sh" claude-fable-5-2
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions
 expect_failure
-expect_output "Usage: benchmark.sh <model> <effort>"
-benchmark claude-fable-5-2 ""
-expect_failure
-expect_output "Usage: benchmark.sh <model> <effort>"
+expect_output "Usage: benchmark.sh <model> <effort> <two-sessions|one-session|no-tools> <number of cases|all>"
+for wrong in 'claude-fable-5-2 ""' '"" medium' 'claude-fable-5-2 medium three-sessions' \
+  'claude-fable-5-2 medium two-sessions 0' 'claude-fable-5-2 medium two-sessions ten' 'claude-fable-5-2 medium two-sessions 07'; do
+  eval "benchmark $wrong"
+  expect_failure
+  expect_output "Usage: benchmark.sh <model> <effort>"
+done
 expect_no_call "claude"
