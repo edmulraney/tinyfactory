@@ -292,16 +292,20 @@ link=$(job e2e | sed -n '/^      - name: Link the visual proof on the pull reque
 grep -qxF "          PASSED: \${{ steps.playwright.outcome == 'success' }}" <<<"$link" || fail "expected the comment to read Playwright's outcome"
 job e2e | grep -A1 -xF '      - name: Playwright against the preview' | grep -qxF '        id: playwright' \
   || fail "expected the Playwright step to have the id its outcome is read from"
-commands=$(sed -n '/^        run: |$/,$p' <<<"$link" | sed -e 1d -e 's/^          //')
-stub gh 'exit 0'
+commands=$(sed -n '/^        run: |$/,/^      - /p' <<<"$link" | sed -e 1d -e '/^      - /d' -e 's/^          //')
+# The step runs from the checkout, which holds the script that writes the comment.
+mkdir -p .tinyfactory/scripts
+cp "$scripts/e2e-comment.sh" .tinyfactory/scripts/
 for passed in true false; do
-  run env PASSED=$passed HEAD_SHA=$new PR=7 PREVIEW=https://b.vercel.app PROOF=x GH_TOKEN=t bash --noprofile --norc -e -c "$commands"
-  body=$(sed -n 's/^gh pr comment 7 --body //p' "$T/calls" | tail -n 1)
-  commented "github-actions[bot]" "$body"
+  rm -f "$T/body"
+  stub gh '[ "$4" = --body-file ] && cp "$5" "$T/body"'
+  run env PASSED=$passed HEAD_SHA=$new PR=7 PREVIEW=https://b.vercel.app PROOF=x GH_TOKEN=t RUNNER_TEMP="$T/tmp" \
+    bash --noprofile --norc -e -c "$commands"
+  expect_status 0
+  commented "github-actions[bot]" "$(head -n 1 "$T/body")"
   changes apps/web/src/app/page.tsx
   compared ahead
   HEAD_SHA=head456 decide
   [ "$passed" = true ] && expected=run=false || expected=run=true
   expect_result "$expected"
-  stub gh 'exit 0'
 done

@@ -24,7 +24,7 @@ jobs:
         with:
           fetch-depth: 0   # benchmark.sh finds where each case's commit left main
       - name: Install Claude Code
-        run: npm install -g @anthropic-ai/claude-code
+        run: npm install -g @anthropic-ai/claude-code@2.1.330
       - name: Review each case
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}

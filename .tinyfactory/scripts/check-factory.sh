@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lints the factory's scripts and tests: headers, commands for a person, who starts a workflow, reviewers' tools, lists.
+# Lints the factory's scripts and workflows: headers, commands for a person, triggers, tools, Claude Code pins, lists.
 # Usage: check-factory.sh   (from the repo root)
 set -euo pipefail
 
@@ -165,6 +165,32 @@ for file in $workflows; do
     failed=1
   fi
 done
+# The review job installed Claude Code's latest release, so a new release could change a reviewer with no pull request (#807).
+# shellcheck disable=SC2086
+found=$([ -z "$workflows" ] || awk '
+  /^[ \t]*#/ { next }
+  /claude\.ai\/install\.sh/ {
+    if (match($0, /\| *bash -s -- [0-9]+\.[0-9]+\.[0-9]+/)) { version = substr($0, RSTART, RLENGTH); sub(/.* /, "", version) }
+    else version = ""
+  }
+  /@anthropic-ai\/claude-code/ {
+    if (match($0, /@anthropic-ai\/claude-code@[0-9]+\.[0-9]+\.[0-9]+/)) { version = substr($0, RSTART, RLENGTH); sub(/.*@/, "", version) }
+    else version = ""
+  }
+  /claude\.ai\/install\.sh|@anthropic-ai\/claude-code/ {
+    line = $0
+    sub(/^[ \t]*/, "", line)
+    if (version == "") { print "  " FILENAME ":" FNR ": " line; next }
+    if (versions !~ "(^| )" version "( |$)") versions = versions (versions == "" ? "" : " ") version
+    where = where "  " FILENAME ":" FNR ": " line "\n"
+  }
+  END { if (versions ~ / /) printf "more than one version: %s\n%s", versions, where }
+' $workflows)
+if [ -n "$found" ]; then
+  echo "Each workflow that installs Claude Code names the version, and every one names the same: \`curl -fsSL https://claude.ai/install.sh | bash -s -- <version>\` or \`npm install -g @anthropic-ai/claude-code@<version>\`:"
+  echo "$found"
+  failed=1
+fi
 # A merge keeps both of two items added to a marked list, so a number written by hand would be there twice (#485).
 if ! marked=$(git ls-files --cached --others --exclude-standard | git check-attr --stdin merge | sed -n 's/: merge: list$//p'); then
   echo "check-factory.sh could not read from git which files .gitattributes marks as lists, so their lists were not checked."

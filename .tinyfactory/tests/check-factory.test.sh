@@ -349,6 +349,50 @@ run "$scripts/check-factory.sh"
 expect_status 0
 expect_output "factory scripts ok"
 
+# installs <workflow> <step line>...: a workflow of that name whose one job runs these lines.
+installs() {
+  [ -d .git ] || repo_with one.test.sh 'true'
+  mkdir -p .tinyfactory/workflows
+  workflow=.tinyfactory/workflows/$1
+  shift
+  { echo '# Reviews a pull request.'; printf '%s\n' 'jobs:' '  review:' '    steps:' "$@"; } > "$workflow"
+  git add .
+}
+
+scenario "passes workflows that install Claude Code at one version, by the installer or by npm, and leaves the action and comments alone"
+installs ci.yml '      - run: |' '          # Runs https://claude.ai/install.sh with the version.' '          curl -fsSL https://claude.ai/install.sh | bash -s -- 2.1.330' \
+  '      - uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286'
+installs benchmark.yml '      - run: npm install -g @anthropic-ai/claude-code@2.1.330'
+run "$scripts/check-factory.sh"
+expect_status 0
+expect_output "factory scripts ok"
+
+scenario "fails on a workflow that runs the installer with no version, downloaded first or piped, naming the file and the line"
+installs ci.yml '      - run: |' '          curl -fsSL https://claude.ai/install.sh -o "$RUNNER_TEMP/install-claude.sh"' '          bash "$RUNNER_TEMP/install-claude.sh"' \
+  '      - run: curl -fsSL https://claude.ai/install.sh | bash'
+run "$scripts/check-factory.sh"
+expect_status 1
+expect_output "Each workflow that installs Claude Code names the version"
+expect_output '  .tinyfactory/workflows/ci.yml:6: curl -fsSL https://claude.ai/install.sh -o "$RUNNER_TEMP/install-claude.sh"'
+expect_output '  .tinyfactory/workflows/ci.yml:8: - run: curl -fsSL https://claude.ai/install.sh | bash'
+expect_no_output "factory scripts ok"
+
+scenario "fails on an npm install of Claude Code with no version, or with a tag"
+installs agent-check.yml '      - run: npm install -g @anthropic-ai/claude-code' '      - run: npm install -g @anthropic-ai/claude-code@latest'
+run "$scripts/check-factory.sh"
+expect_status 1
+expect_output '  .tinyfactory/workflows/agent-check.yml:5: - run: npm install -g @anthropic-ai/claude-code'$'\n'
+expect_output '  .tinyfactory/workflows/agent-check.yml:6: - run: npm install -g @anthropic-ai/claude-code@latest'
+
+scenario "fails on two workflows that install different versions, naming each install"
+installs ci.yml '      - run: curl -fsSL https://claude.ai/install.sh | bash -s -- 2.1.330'
+installs benchmark.yml '      - run: npm install -g @anthropic-ai/claude-code@2.1.300'
+run "$scripts/check-factory.sh"
+expect_status 1
+expect_output "more than one version: 2.1.300 2.1.330"
+expect_output '  .tinyfactory/workflows/benchmark.yml:5: - run: npm install -g @anthropic-ai/claude-code@2.1.300'
+expect_output '  .tinyfactory/workflows/ci.yml:5: - run: curl -fsSL https://claude.ai/install.sh | bash -s -- 2.1.330'
+
 # says <line>...: a script of the factory's that holds these lines.
 says() {
   [ -d .git ] || repo_with one.test.sh 'true'
