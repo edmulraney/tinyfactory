@@ -5,8 +5,9 @@
 #        Its first message names the session's model and tools, and whether auto memory was on. Claude Code's
 #        /context, which calls no model, counts what a session started that way loads from this checkout: the system
 #        prompt, the tool definitions, the rule files (CLAUDE.md and what it imports) and the skills listed. The skill
-#        is the first .claude/skills/<name>/SKILL.md a tool call of the session names, counted as /context counts
-#        text added to the system prompt. "First request" is what the session's first request to the model read.
+#        is the .claude/skills/<name>/SKILL.md the session's first tool call names, counted as /context counts text
+#        added to the system prompt: a reviewer's own skill is in its system prompt, and a later call may name one it
+#        reviews. "First request" is what the session's first request to the model read.
 set -euo pipefail
 
 die() { echo "$1" >&2; exit 1; }
@@ -43,8 +44,8 @@ for file in "$@"; do
   # A session with auto memory on names the folder it keeps memories in.
   if jq -e '.memory_paths.auto' <<<"$start" >/dev/null; then memory=(env -u CLAUDE_CODE_DISABLE_AUTO_MEMORY)
   else memory=(env CLAUDE_CODE_DISABLE_AUTO_MEMORY=1); fi
-  skill=$(jq -r '[.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use") | .input | tostring
-    | scan("\\.claude/skills/[a-z0-9-]+/SKILL\\.md")] | first // empty' <<<"$session")
+  skill=$(jq -r 'first(.[] | select(.type == "assistant") | .message.content[]? | select(.type == "tool_use")) // {} | .input | tostring
+    | [scan("\\.claude/skills/[a-z0-9-]+/SKILL\\.md")] | first // empty' <<<"$session")
 
   without=$(counted "$file" "${args[@]}")
   if [ -n "$skill" ] && [ -f "$skill" ]; then

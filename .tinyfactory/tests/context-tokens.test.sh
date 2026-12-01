@@ -68,8 +68,12 @@ expect_status 0
 expect_calls 2 "memory=1"
 expect_no_call "memory=on"
 
-scenario "a session that read no skill counts none, and /context runs once for it"
+scenario "a session whose first tool call names no skill counts none, and /context runs once for it"
+skill_file
 transcript pr-9/20261201T174730Z-ryan-run3.json "" "git diff main"
+# A reviewer's later call names a skill the pull request changes, which is not the reviewer's own.
+jq '.[3].message.content += [{type: "tool_use", name: "Bash", input: {command: "git diff main -- .claude/skills/factory-engineer/SKILL.md"}}]' \
+  pr-9/20261201T174730Z-ryan-run3.json > later.json && mv later.json pr-9/20261201T174730Z-ryan-run3.json
 stub_context
 run "$scripts/context-tokens.sh" pr-9/20261201T174730Z-ryan-run3.json
 expect_status 0
