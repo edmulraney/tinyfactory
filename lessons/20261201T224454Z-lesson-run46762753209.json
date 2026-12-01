@@ -1,0 +1,77 @@
+{
+  "pr": 921,
+  "issue": 903,
+  "facts": {
+    "run": 46760445380,
+    "workflow": "retro",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46760445380",
+    "conclusion": "success",
+    "pr": 921,
+    "issue": 903,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.4,
+    "turns": 21,
+    "changed_by": {
+      "pr": 921,
+      "issue": 903,
+      "title": "feat: Give a retro its run's facts in its prompt",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson",
+        "conclusion": "success"
+      },
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson, second try",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson, third try",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "retro",
+        "step": "Write the retro's prompt",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Nothing to change: run 46760445380 did what #921 claimed. The new \"Write the retro's prompt\" step succeeded, and the retro session got its run's facts in its prompt, never opened .sessions/facts.json, and finished in 21 turns and $0.40.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #921 added retro-prompt.sh and a \"Write the retro's prompt\" step. That step puts the run's facts and the line on unusual sessions into the prompt that every try of the retro is given. In this run the step ended in success, and the first try did too, so the second and third tries were skipped as they should be. The session never read facts.json. Even so, its lesson quotes figures that only the facts hold, such as the review's 165 seconds, and no tool result in its transcript holds them. So they came from the prompt. Its lesson was saved and printed. The step log's `with: prompt:` line shows only the prompt's first line. The session's own output shows the whole prompt arrived. Ticket #903's turn measure (20.1 turns a session before the change) needs more retros than this one at 21 turns, and measures.sh records them as they come.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46760445380",
+      "https://github.com/edmulraney/tinyfactory/pull/921",
+      ".sessions/pr-921/20261201T223224Z-retro-run46760445380.json"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None. The changed step ran and the retro was given its facts in the prompt as the pull request claimed.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "No fault cost anything. The retro session took 21 turns, $0.40 and 80 seconds.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: no change is proposed, and the run's $0.40 retro worked as designed.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
