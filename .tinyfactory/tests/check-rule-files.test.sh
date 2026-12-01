@@ -191,8 +191,25 @@ repo
 printf '6 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
 check
 expect_status 0
-expect_output "CLAUDE.md: it holds 7 words and its budget is 6. origin/main could not be read, so whether this change lengthened it is not known, and this fails nothing"
+expect_output "CLAUDE.md: it holds 7 words and its budget is 6. Where this change left origin/main could not be found, so whether it lengthened the file is not known, and this fails nothing"
 expect_output "rule files ok: 2 files"
+
+scenario "passes a merge commit checked out two commits deep once main has moved past it, and says so"
+mkdir "$T/source" && cd "$T/source" || exit 1
+repo
+append_line CLAUDE.md "More."
+printf '7 CLAUDE.md\n50 .claude/skills/build/SKILL.md\n' > .tinyfactory/rule-files.txt
+git add --all && git commit --quiet -m main
+git checkout --quiet -b change && echo other > other.txt && git add other.txt && git commit --quiet -m change
+git checkout --quiet main && git merge --quiet --no-ff -m merge change && git update-ref refs/pull/1/merge HEAD
+git reset --quiet --hard HEAD^1 && printf '# Rules\n' > CLAUDE.md && git commit --quiet -am cut
+cd "$T/work" || exit 1
+git init --quiet --initial-branch=main .
+git remote add origin "file://$T/source"
+git fetch --quiet --depth=2 origin refs/pull/1/merge && git checkout --quiet FETCH_HEAD
+GITHUB_BASE_REF=main check
+expect_status 0
+expect_output "CLAUDE.md: it holds 8 words and its budget is 7. Where this change left origin/main could not be found"
 
 scenario "says nothing of a file at its budget exactly"
 repo

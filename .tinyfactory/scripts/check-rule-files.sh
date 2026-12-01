@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Keeps facts that change by themselves out of rule files and script comments, and keeps rule files short.
 # Usage: check-rule-files.sh          (from the repo root) fails a rule file more than a fifth over its budget, and one over
-#                                     it that holds more words than where the branch left origin/main
+#                                     it that holds more words than it did where the branch left origin/main (or
+#                                     origin/$GITHUB_BASE_REF)
 #        check-rule-files.sh --over   prints "<words> <budget> <file>" for each rule file over its budget, and checks
 #                                     only the list; it needs no git repository
 set -euo pipefail
@@ -38,8 +39,8 @@ began_from() {
     # shellcheck disable=SC2086
     git fetch --quiet $depth origin "$branch" 2>/dev/null && tip=$(git rev-parse FETCH_HEAD) || return 1
   fi
-  # A checkout with no history has no merge base to find, and is compared with main as it is now.
-  git merge-base HEAD "$tip" 2>/dev/null || echo "$tip"
+  # A checkout two commits deep finds none once main has moved, and main as it is now would charge it with every merge since.
+  git merge-base HEAD "$tip" 2>/dev/null
 }
 looked=false
 base=""
@@ -82,7 +83,7 @@ while IFS= read -r line || [ -n "$line" ]; do
   fi
   [ "$looked" = true ] || { base=$(began_from) || base=""; looked=true; }
   if [ -z "$base" ]; then
-    echo "$file: it holds $words words and its budget is $budget. origin/$branch could not be read, so whether this change lengthened it is not known, and this fails nothing"
+    echo "$file: it holds $words words and its budget is $budget. Where this change left origin/$branch could not be found, so whether it lengthened the file is not known, and this fails nothing"
     continue
   fi
   before=0
@@ -90,7 +91,7 @@ while IFS= read -r line || [ -n "$line" ]; do
     before=$(git cat-file blob "$base:$file" | wc -w | tr -d ' ') \
       || { echo "$file could not be read from ${base:0:7}, where this change began, so whether this change lengthened it is not known"; exit 1; }
   fi
-  # A cut ticket costs a build and two reviews; the session that lengthened the file cuts it for less (#912).
+  # A file this change lengthened past its budget fails (decision H912).
   if [ "$words" -gt "$before" ]; then
     echo "$file: it holds $words words and its budget is $budget, and this change lengthened it from $before words. Cut it to its budget: a line stays only when an agent needs it to do its work well, to avoid a mistake or to save tokens (the write skill, pattern 1)"
     failed=1
