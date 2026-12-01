@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks that a Markdown file links each decision and free-tier entry it cites to its file.
+# Checks that a Markdown file links each decision and free-tier entry it cites, and that each cited row exists.
 # Usage: check-citations.sh         (from the repo root)
 #        check-citations.sh --fix   writes each missing or wrong link, and fails nothing it could write
 set -euo pipefail
@@ -18,10 +18,16 @@ present=""
 while IFS= read -r document; do
   [ ! -f "$document" ] || present+="$document"$'\n'
 done <<<"$documents"
-rows=$(grep -E '^(\.tinyfactory|product|architecture)/decisions/[^/]+\.md$' <<<"$present" || true)
+rows=$(grep -E '^(\.claude/skills/bootstrap/templates/)?(\.tinyfactory|product|architecture)/decisions/[^/]+\.md$' <<<"$present" || true)
 entries=$(grep -E '^\.tinyfactory/free-tier/[^/]+\.md$' <<<"$present" || true)
+# A script, a workflow or a template cites a row in a comment. git grep exits 1 when no line matches, and -I passes over a binary file.
+# A pull request cannot edit an installed workflow, which keeps citing a row its source no longer cites until the merge installs it.
+comments=$(git -c core.quotePath=false grep --untracked -n -I -E '(#|//).*decisions [A-Z][1-9]' -- ':!*.md' ':!.github/workflows') || [ $? -eq 1 ] || {
+  echo "check-citations.sh could not search the files that are not Markdown with git grep, so nothing was checked."
+  exit 1
+}
 
-# Each record's rows are read first, then every document; with no document, awk would wait for one typed in.
+# Each record's rows are read first, then every document, then the comments, from standard input.
 # No \b and no {n,m}: any awk runs this.
 # shellcheck disable=SC2086
 (IFS=$'\n'; ENTRIES="$entries" awk -v fix="$fix" '
@@ -47,6 +53,25 @@ entries=$(grep -E '^\.tinyfactory/free-tier/[^/]+\.md$' <<<"$present" || true)
     if (name ~ /^#/) { gsub(/[^0-9]/, "", name); name = ".tinyfactory/free-tier/" name ".md" }
     else name = ".tinyfactory/free-tier/entry-" name ".md"
     return name in entry_file ? name : ""
+  }
+  # A citation of a row that was deleted while its file stayed sends a reader to nothing (#759).
+  function report_dangling(where, id) {
+    if ((id in row_file) || (id in seed_row)) return
+    print where ": " id " is cited, and no decision file holds it"
+    dangling++
+  }
+  # The comment of a line of code, from its first # or // outside quotes that starts the line or follows a space; or "".
+  function comment_of(text,   i, c, quote) {
+    quote = ""
+    for (i = 1; i <= length(text); i++) {
+      c = substr(text, i, 1)
+      if (quote != "") {
+        if (c == "\\" && quote != "\047") i++
+        else if (c == quote) quote = ""
+      } else if (c == "\"" || c == "\047" || c == "`") quote = c
+      else if ((c == "#" || substr(text, i, 2) == "//") && (i == 1 || substr(text, i - 1, 1) ~ /[ \t]/)) return substr(text, i)
+    }
+    return ""
   }
   # Whether a citation can start after this character, and end before these two: not inside a word, a path or a file name.
   function starts(character) { return character !~ /[A-Za-z0-9_\/.=-]/ }
@@ -77,7 +102,9 @@ entries=$(grep -E '^\.tinyfactory/free-tier/[^/]+\.md$' <<<"$present" || true)
         # An image shows a file of its own.
         file = before == "!" ? "" : holder(words)
         wanted = file == "" ? target : relative(place, file)
-        if (target != wanted) {
+        if (file == "" && before != "!" && words ~ /^[A-Z][1-9][0-9]*[a-z]?$/ && target ~ /(^|\/)decisions\/[^\/]+\.md$/)
+          report_dangling(FILENAME ":" FNR, words)
+        else if (target != wanted) {
           found++
           if (fix) { out = out "[" words "](" wanted ")"; before = ")"; rest = substr(rest, at + 1); continue }
           print FILENAME ":" FNR ": the link of \"" words "\" names " target ", and from this file the file that holds it is " wanted
@@ -118,11 +145,28 @@ entries=$(grep -E '^\.tinyfactory/free-tier/[^/]+\.md$' <<<"$present" || true)
     split($0, cell, "|")
     id = trim(cell[2])
     if (id !~ /^[A-Z][1-9][0-9]*[a-z]?$/) next
+    # A row of a seed is a row of each project, and here only a target of citations: the record here may hold its ID too.
+    if (FILENAME ~ /^\.claude\//) { seed_row[id] = 1; next }
     if ((id in row_file) && folder_of(row_file[id]) != folder_of(FILENAME)) {
       print FILENAME ":" FNR ": " id " is also a row in " row_file[id] ", so a citation of it could mean either: give one of them another ID"
       bad = 1
     }
     row_file[id] = FILENAME
+    next
+  }
+  # A line git grep printed, "path:line:text".
+  phase == "comments" {
+    if (!match($0, /:[1-9][0-9]*:/)) next
+    where = substr($0, 1, RSTART + RLENGTH - 2)
+    text = comment_of(substr($0, RSTART + RLENGTH))
+    while (match(text, /decisions [A-Z][1-9][0-9]*[a-z]?(, [A-Z][1-9][0-9]*[a-z]?)*/)) {
+      before = RSTART > 1 ? substr(text, RSTART - 1, 1) : ""
+      cited = substr(text, RSTART + 10, RLENGTH - 10)
+      text = substr(text, RSTART + RLENGTH)
+      if (!starts(before) || !ends(substr(text, 1, 2))) continue
+      total = split(cited, ids, ", ")
+      for (i = 1; i <= total; i++) report_dangling(where, ids[i])
+    }
     next
   }
   FNR == 1 {
@@ -160,6 +204,10 @@ entries=$(grep -E '^\.tinyfactory/free-tier/[^/]+\.md$' <<<"$present" || true)
       print "A decision or a free-tier entry cited in a Markdown file is a link to the file that holds it. `.tinyfactory/scripts/check-citations.sh --fix` writes each link. A word that only reads like one (\"S3\", the store) goes in a code span."
       bad = 1
     }
+    if (dangling) {
+      print "A cited decision is a row that a decision file holds. Cite the row that holds the choice now, or delete the citation."
+      bad = 1
+    }
     if (!bad) print "citations ok: " (links + (fix ? found : 0)) " links in " (files + 0) " Markdown files"
     exit bad
-  }' phase=rows $rows phase=documents $present < /dev/null)
+  }' phase=rows $rows phase=documents $present phase=comments - <<<"$comments")
