@@ -1,0 +1,71 @@
+{
+  "pr": 876,
+  "issue": 873,
+  "facts": {
+    "pr": 876,
+    "issue": 873,
+    "title": "chore: Re-review a draft once when a fix adds or moves a file",
+    "branch": "chore/873-rereview-moved-fixes",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T12:00:46Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": [
+          {
+            "assumes": "Fred's unattended session (allowedTools Read,Write,Edit,Glob,Grep,Bash) can call SendMessage without a prompt, and it continues a finished review subagent with its context, as step 7 now says.",
+            "if_wrong": "Step 7's second draft review silently fails or is skipped, and nothing reports it. Findings on the fixes then surface in ci, each costing a fix round of about $1.48 and a ci run."
+          }
+        ]
+      },
+      "ryan": {
+        "pass": 0,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 2.29,
+    "turns": 53
+  },
+  "lesson": {
+    "summary": "Before filing a retro proposal, have file-proposal.sh check GitHub again for a retro proposal on the same file. On #864 and #865, two retros running at once filed the same step-7 change as #873 and #872. Both were built in parallel, and #876 then needed a conflict round and a second review ($0.72, 6 minutes) to fit itself onto #874.",
+    "title": "Note a proposal on a retro ticket filed for its file meanwhile",
+    "cause": "check-missing",
+    "detail": "#864 and #865 merged six seconds apart, so their two retros ran at the same time. Each read the open tickets before its session began, so neither saw the other's ticket. Each lesson had `held_by` 0, and each proposed replacing \"review no second time\" in factory-engineer step 7. The #865 retro filed #872 and the #864 retro filed #873 a minute or two later. Both proposals cited earlier lessons, so both started without asking. close-duplicate.sh matches only titles, and file-proposal.sh does not call it. Fred built #872 as #874 and #873 as #876 in parallel. #874 merged first, which put #876 in conflict. Its conflict round ($0.37, 318 s) rebuilt the change as a narrower refinement: continue each reviewer subagent with SendMessage. The pull request says \"#874 already re-reviews whenever the fixes change anything\". Adam then reviewed again ($0.35, 44 s). That round is why the ticket used 71 Actions minutes against a budget of 60. The merged step 7 now depends on SendMessage, and no one has confirmed it. Fred's tools are `Read,Write,Edit,Glob,Grep,Bash`. His session started two subagents (`subagent_stats.spawned` 2), but his web search on whether SendMessage works unattended was denied. Adam's assumption on this stays open: if SendMessage does not work, the second draft review is skipped and nothing reports it.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/876",
+      "https://github.com/edmulraney/tinyfactory/pull/874",
+      "https://github.com/edmulraney/tinyfactory/issues/872",
+      "https://github.com/edmulraney/tinyfactory/issues/873",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46639307493",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46640242709",
+      "https://github.com/edmulraney/tinyfactory/pull/864",
+      "https://github.com/edmulraney/tinyfactory/pull/865"
+    ],
+    "change": {
+      "kind": "script",
+      "target": ".tinyfactory/scripts/file-proposal.sh",
+      "proposal": "Just before `gh issue create`, list open issues labelled `retro` from GitHub, as close-duplicate.sh lists them. If one is missing from the tickets file and its \"## Change\" names the same `change.target`, comment the proposal there as the `held_by` path does, and file nothing. The standard engineering solution is a check at write time on a deduplication key: the race window shrinks from a whole retro session to seconds. Fred reads the ticket's comments before building, so a different change to the same file is still seen. The check only stops filing, so it cannot start a build.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "The conflict round, Fred's fix session at $0.37 over 318 s, plus Adam's second review at $0.35 over 44 s: $0.72 and 362 s. Neither would have run with only one ticket. They also took the ticket to 71 Actions minutes against a budget of 60. The whole duplicate build cost $2.29, and of that only the SendMessage refinement went beyond #874.",
+      "minutes": 6,
+      "kind": [
+        "lost-money"
+      ]
+    },
+    "saves": "At least the $0.72 and 6 minutes of the conflict round and its review, plus 11 Actions minutes. At most the whole $2.29 of the second build, because the SendMessage idea would have gone onto #872 as a note.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
