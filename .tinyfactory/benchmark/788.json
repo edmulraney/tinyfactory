@@ -1,0 +1,37 @@
+{
+  "commit": "6e63aa0c54e30ef4dc3cb052acc9ab8eff15a00d",
+  "ticket": {
+    "title": "Prune the decision rows of tickets 76 to 184",
+    "body": "## Change\nAfter #759\n\nBatch 3 of the pass that #759 began. Every row in `factory/decisions/76.md` to `184.md` (34 files, 114 rows) is read against the rule in `CLAUDE.md`, \"Decisions are written down\", with deletion the default. A row that passes is rewritten in the six cells, plainly. A reason for one line of code becomes that line's comment. Every citation of a deleted row in a document, a skill, a test or a script's comment is removed or reworded so its sentence stands alone. Citations in `factory/workflows/` wait for the last batch.\n\n## How we will know it works\n`pnpm lint` passes, every row left in the batch's files is one of the rule's five kinds, and no citation outside `factory/workflows/` points at a deleted row.\n"
+  },
+  "problems": [
+    {
+      "problem": "Deleting H105c leaves check-free-tier.sh's refusal linked to no failure",
+      "files": [
+        "factory/decisions/710.md"
+      ],
+      "pattern": "H105|H710|link|failure"
+    },
+    {
+      "problem": "Comments this change adds name a check's failure and link nowhere",
+      "files": [
+        "factory/scripts/check-factory.sh"
+      ],
+      "pattern": "links? nowhere|no link|link to where|where (its|the) failure happened"
+    },
+    {
+      "problem": "Three comments only restate their code",
+      "files": [
+        "factory/scripts/check-rule-files.sh"
+      ],
+      "pattern": "restate|what,? not why|never what|only (say|describe)"
+    },
+    {
+      "problem": "H293b says check-factory.sh does not require a workflow's opening comment, which it does",
+      "files": [
+        "factory/decisions/293.md"
+      ],
+      "pattern": "H293|opening comment|requir"
+    }
+  ]
+}

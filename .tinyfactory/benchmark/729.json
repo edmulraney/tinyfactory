@@ -1,0 +1,16 @@
+{
+  "commit": "5a5601cdc987397959d0d7299ee8ee6940286a31",
+  "ticket": {
+    "title": "Stop a handed-over run leaving out work it can do",
+    "body": "## Change\nThe `operate` skill gains a rule for a run the owner has handed over and cannot answer. A piece of work is left out only for a question that is the owner's alone: the product's purpose, money, a secret, or what cannot be undone. \"It needs a comparison\", \"it needs a check\" and \"it needs a choice of where a value is kept\" are work, and the run does them.\n\nA handed-over run left three pieces undone and reported each as waiting for the owner: a comparison of files that takes minutes, a choice of where setup keeps a value, and a ticket that needed nothing from the owner.\n\n## How we will know it works\n`.claude/skills/operate/SKILL.md` holds the rule, and `pnpm lint` passes.\n"
+  },
+  "problems": [
+    {
+      "problem": "'A run the owner handed over' renames the owner's queue and reuses 'handed over', which means a finished build",
+      "files": [
+        ".claude/skills/operate/SKILL.md"
+      ],
+      "pattern": "handed.over|hand-over|second meaning|rename|keep (that|the|one) name"
+    }
+  ]
+}

@@ -95,9 +95,13 @@ old=factory
 mkdir "$old" && echo old > "$old/ship.sh"
 printf 'run %s/scripts/ship.sh\n' "$old" > .tinyfactory/scripts/run.sh
 printf 'x="${1:-%s/workflows/ci.yml}"\n' "$old" > .tinyfactory/scripts/default.sh
+# A benchmark case names a path as its commit held it.
+mkdir .tinyfactory/benchmark
+printf '{"files": ["%s/scripts/ship.sh"]}\n' "$old" > .tinyfactory/benchmark/7.json
 git add .
 run "$scripts/check-inventory.sh"
 expect_status 1
+expect_no_output ".tinyfactory/benchmark/7.json"
 expect_output "The factory is in .tinyfactory/, and these still use $old/"
 expect_output "$old/ship.sh"
 expect_output ".tinyfactory/scripts/run.sh:1:run $old/scripts/ship.sh"

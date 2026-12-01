@@ -1,0 +1,30 @@
+{
+  "commit": "56e2dff3a52f50b1db2d4e7c01ebec62198ddbaf",
+  "ticket": {
+    "title": "Fail a ticket that names a skill without its file's path",
+    "body": "## Change\nA build may write under `.claude/` only to a path its ticket names, which `allow-skill-write.sh` enforces. A `factory` ticket that says \"the `operate` skill\" or \"the seed's `outboundCall`\" without the file's path is found out only in its build: #737 and #763 each paid for a session that could change nothing and stopped for a person. `check-ticket.sh` fails a `factory` ticket whose body names a skill, a template or the seed and holds no path under `.claude/`, with a message that says to name each file to change.\n\n## How we will know it works\nA test shows the check fails a ticket that names a skill and no `.claude/` path, passes one that names the path, and passes a ticket that names no skill.\n"
+  },
+  "problems": [
+    {
+      "problem": "The inserted clause makes 'which asked for a second label' point at the skill",
+      "files": [
+        ".tinyfactory/tests/check-ticket.test.sh"
+      ],
+      "pattern": "which asked|points? at|pattern 17|second label|574"
+    },
+    {
+      "problem": "check-ticket.sh accepts a folder after .claude/skills/, which allow-skill-write.sh does not allow",
+      "files": [
+        ".tinyfactory/scripts/check-ticket.sh"
+      ],
+      "pattern": "folder|directory|SKILL\\.md|allow-skill-write|exact"
+    },
+    {
+      "problem": "A reverted pull request's title in a factory ticket can name a skill, so implement.yml refuses the revert",
+      "files": [
+        ".tinyfactory/scripts/check-ticket.sh"
+      ],
+      "pattern": "revert"
+    }
+  ]
+}

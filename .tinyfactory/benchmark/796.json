@@ -1,0 +1,16 @@
+{
+  "commit": "dfa946506cf5b3b04fc7addf9687e79796c1dc31",
+  "ticket": {
+    "title": "Prune the decision rows of tickets 632 to 721",
+    "body": "## Change\nAfter #759\n\nBatch 9 of the pass that #759 began. Every row in `factory/decisions/632.md` to `721.md` (63 files, 115 rows) is read against the rule in `CLAUDE.md`, \"Decisions are written down\", with deletion the default. A row that passes is rewritten in the six cells, plainly. A reason for one line of code becomes that line's comment. Every citation of a deleted row in a document, a skill, a test or a script's comment is removed or reworded so its sentence stands alone. Citations in `factory/workflows/` wait for the last batch.\n\n## How we will know it works\n`pnpm lint` passes, every row left in the batch's files is one of the rule's five kinds, and no citation outside `factory/workflows/` points at a deleted row.\n"
+  },
+  "problems": [
+    {
+      "problem": "README.md restates TASTE.md's rule that a check names its failure, and differs from it",
+      "files": [
+        "factory/README.md"
+      ],
+      "pattern": "restate|TASTE|names the failure|security reason|one place|lives only|duplicat"
+    }
+  ]
+}

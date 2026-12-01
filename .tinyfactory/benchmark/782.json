@@ -1,0 +1,31 @@
+{
+  "commit": "2b954ea6229269366321e1471a56a602f6a5f3a4",
+  "ticket": {
+    "title": "Delete the decision rows that do not earn a place",
+    "body": "## Change\nAfter #753\n\n`factory/decisions/` holds about 1,000 rows, and of 66 read on #750, 47 restated a document, the code or a past change. Every row is read once against the rule #753 puts in `CLAUDE.md`, with deletion the default. A row that passes is rewritten in the six cells, plainly. A reason for one line of code becomes that line's comment. Every citation of a deleted row, in a document, a skill or a script's comment, is removed or reworded so its sentence stands alone. The pass runs file by file in several pull requests, each closing a ticket of its own; this ticket is the first batch and names the order.\n\n## How we will know it works\n`pnpm lint` passes, the batch's rows all pass the rule, and no citation points at a deleted row.\n"
+  },
+  "problems": [
+    {
+      "problem": "The copied stack row points at PURPOSE.md, which in a project names no stack",
+      "files": [
+        "factory/README/where-things-are/stack-and-free-limits.md"
+      ],
+      "pattern": "PURPOSE|stack"
+    },
+    {
+      "problem": "U2 and M15 say main cannot be locked on the free plan, which a public repository can",
+      "files": [
+        "factory/decisions/36.md",
+        "factory/decisions/39.md"
+      ],
+      "pattern": "lock|public|ruleset|free plan"
+    },
+    {
+      "problem": "A16 says GitHub keeps an artifact 90 days at most, which holds only for a public repository",
+      "files": [
+        "factory/decisions/setup.md"
+      ],
+      "pattern": "90|400|artifact|retention"
+    }
+  ]
+}

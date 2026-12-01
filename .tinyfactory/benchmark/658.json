@@ -1,0 +1,23 @@
+{
+  "commit": "d8711db6e892de5d3c186d0ef378e36cc057d555",
+  "ticket": {
+    "title": "Deploy a new project to production at the end of setup",
+    "body": "## Change\nA new project has no production deployment when setup finishes. `github.sh` pushes the first commit to `main` before `vercel.sh` makes the Vercel project, and Vercel deploys only on a later push, so nothing is live until the first pull request merges. Add a last setup step, after every step that sets an environment variable, that asks Vercel to deploy `main` to production and waits until the production health endpoint reports that commit. A re-run skips it when production already does.\n\n## How we will know it works\n`factory/tests/deploy.test.sh` shows the step deploying `main` from the repo and waiting for the health endpoint, and skipping when production already reports the commit. A new project's setup ends with its production URL answering.\n"
+  },
+  "problems": [
+    {
+      "problem": "deploy.sh copies Vercel's build limit into 90 polls of 10 seconds",
+      "files": [
+        ".claude/skills/bootstrap/scripts/deploy.sh"
+      ],
+      "pattern": "90 polls|15 minutes|20 minutes|vercel.{0,20}limit|hobby"
+    },
+    {
+      "problem": "deploy.sh rebuilds the health poll that wait-for-deploy.sh already does",
+      "files": [
+        ".claude/skills/bootstrap/scripts/deploy.sh"
+      ],
+      "pattern": "wait-for-deploy|solved once|duplicat|already polls"
+    }
+  ]
+}

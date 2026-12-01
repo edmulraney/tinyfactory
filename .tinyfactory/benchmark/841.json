@@ -1,0 +1,23 @@
+{
+  "commit": "1ab722353cb3aefec7af17b134b422e0ef31f451",
+  "ticket": {
+    "title": "Give a reviewer its skill and context in the prompt",
+    "body": "## Change\nReviews are $139 of the $220 that 300 recorded sessions cost. Each review spends its first six or seven of 14 to 18 turns reading the same things: its skill, the pull request's text, the ticket, the list of stale documents and the diff, and every later turn pays for that context again. `review.sh` gives each reviewer its skill with `--append-system-prompt-file`, and puts those files and the diff in the prompt, up to a size above which the reviewer is told where to read the rest. The reviewer's tools and isolation do not change.\n\n## How we will know it works\nA test shows the session's arguments hold the skill and the context, and the mean turns and cost of the next ten reviews are compared with the ten before on this ticket.\n"
+  },
+  "problems": [
+    {
+      "problem": "The new function context has the name of the mode review.sh context",
+      "files": [
+        ".tinyfactory/scripts/review.sh"
+      ],
+      "pattern": "same name|one name|two things|pattern 4"
+    },
+    {
+      "problem": "The diff and ticket sit between fixed end lines that nothing calls data, so a diff can carry an instruction",
+      "files": [
+        ".tinyfactory/scripts/review.sh"
+      ],
+      "pattern": "inject|delimiter|----- end|untrusted|marker"
+    }
+  ]
+}

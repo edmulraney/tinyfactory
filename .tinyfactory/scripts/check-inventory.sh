@@ -48,7 +48,9 @@ old=factory
 left=$(git ls-files "$old") || unlisted "files in $old/"
 entries=$(sed -E 's|^\.tinyfactory/||; s|/.*||; s/[.]/\\./g' <<<"$factory_files" | sort -u | paste -sd '|' -)
 if [ -n "$entries" ]; then
-  found=$(git grep -n -I -E "(^|[^A-Za-z0-9._/])$old/($entries)([^A-Za-z0-9._-]|\$)") || [ $? -eq 1 ] || unlisted "lines that name $old/"
+  # A benchmark case names each file as its pull request's commit held it, which may be before the move.
+  found=$(git grep -n -I -E "(^|[^A-Za-z0-9._/])$old/($entries)([^A-Za-z0-9._-]|\$)" -- . ':!.tinyfactory/benchmark/*.json') \
+    || [ $? -eq 1 ] || unlisted "lines that name $old/"
   left+="${left:+$'\n'}$found"
 fi
 if [ -n "$left" ]; then

@@ -1,0 +1,23 @@
+{
+  "commit": "b106ecccc496d311a7125b031b16be3f63c14110",
+  "ticket": {
+    "title": "Make a hand-built pull request follow the engineer's steps",
+    "body": "## Change\n\n`CLAUDE.md` (skill)\n\nAdd one sentence to \"Every change is a ticket\": \"A pull request built in the owner's session follows the factory-engineer skill from step 2: it files any follow-up ticket, opens as a draft, runs both reviewers on the draft, and is marked ready by `hand-over.sh`.\" The standard solution is for the author to review a draft before asking for review. Fred's skill already does this, but a hand build never loads that skill, and CLAUDE.md is the only file every session reads. No check is proposed, because a check would refuse work the owner chose to do. CLAUDE.md is the bar, so the owner must approve.\n\nRemoves: nothing\n\n## How we will know it works\n\nA draft review costs about what round 1's pair did ($3.01). After it, CI would likely have needed one review round in place of four. That saves rounds 2 and 3 ($3.80 and 240 s) and two of the four review runs, keeping the ticket under its 60 Actions minutes. Across the four earlier hand builds, extra rounds cost $1.00 to $6.58 each.\n\n## Evidence\n\nWhat the fault cost: Rounds 2 and 3 cost $3.80 in 240 s of review: round 2 $2.09 in 142 s, round 3 $1.70 in 98 s. The ticket used 74 Actions minutes in 10 runs, against a budget of 60. Claude spent $7.59 of the $12.00 budget. Fix rounds: 0. Owner rounds: 0.\n\n- https://github.com/edmulraney/tinyfactory/pull/832\n- https://github.com/edmulraney/tinyfactory/issues/734\n- https://github.com/edmulraney/tinyfactory/issues/834\n- https://github.com/edmulraney/tinyfactory/actions/runs/46546544937\n- https://github.com/edmulraney/tinyfactory/actions/runs/46549286333\n- https://github.com/edmulraney/tinyfactory/actions/runs/46552264808\n- https://github.com/edmulraney/tinyfactory/actions/runs/46553848662\n\nSeen in pull request #832 and in these earlier lessons on the `sessions` branch:\n\n- `lessons/20261123T110138Z-lesson-run45161015456.json`\n- `lessons/20261130T161936Z-lesson-run46460179597.json`\n- `lessons/20261130T184922Z-lesson-run46486996723.json`\n- `lessons/20261130T195437Z-lesson-run46499084233.json`\n\nProposed by a retro. Add `ready` to have Fred build it, or close it."
+  },
+  "problems": [
+    {
+      "problem": "The new sentence makes a session-built pull request a third, unlisted exception",
+      "files": [
+        "CLAUDE.md"
+      ],
+      "pattern": "exception|by hand|principle 10|normal route"
+    },
+    {
+      "problem": "The sentence restates the skill's steps and skips verification and check-pr-conventions.sh",
+      "files": [
+        "CLAUDE.md"
+      ],
+      "pattern": "restate|skip|step 5|step 6|check-pr-conventions|summary"
+    }
+  ]
+}
