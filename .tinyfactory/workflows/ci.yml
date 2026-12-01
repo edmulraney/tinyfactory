@@ -8,6 +8,10 @@ on:
 
 concurrency:
   group: ci-${{ github.event.pull_request.number }}
+  # A newer push cancels the run of the commit it replaces, so no tests or paid reviews are spent on that commit (#746). A draft's
+  # run, which skips every job, cancels none: a push also marked ready starts two runs, and the draft's can start second (#205).
+  # A rerun cancels none either: usage-limit.sh and rerun-refused.sh may rerun an older commit's run beside the head's.
+  cancel-in-progress: ${{ github.event.pull_request.draft == false && github.run_attempt == '1' }}
 
 env:
   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's
@@ -374,8 +378,9 @@ jobs:
           path: apps/web/test-results*
           retention-days: 30
           if-no-files-found: ignore
+      # Not in a cancelled run: a newer push stops Playwright, and the comment would read as a failed run.
       - name: Link the visual proof on the pull request
-        if: always() && steps.proof.outputs.artifact-url != ''
+        if: ${{ !cancelled() && steps.proof.outputs.artifact-url != '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PREVIEW: ${{ steps.preview.outputs.url }}
@@ -650,7 +655,14 @@ jobs:
         if: cancelled() && steps.time-limit.outputs.reached == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          # A newer push cancels a run in its last minute too, and that push's run reviews it. A head that cannot be read
+          # asks for a person.
+          if head=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha) && [ "$head" != "$HEAD_SHA" ]; then
+            echo "${head:0:7} was pushed after ${HEAD_SHA:0:7} and cancelled this run, whose review its own run does"
+            exit 0
+          fi
           gh pr comment "$PR" --body "**Review not finished.** Run the cancelled job again in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID: each reviewer whose verdict is not on this pull request then reviews it.
 
           The review job was stopped at its time limit, so a verdict was not posted, no fix round starts, and this pull request does not merge until it has been reviewed."
@@ -694,10 +706,11 @@ jobs:
           exit 1
 
   start-fix:
-    # It only starts fix.yml, and not for a review that ended with no verdict.
+    # It only starts fix.yml, and not for a review that ended with no verdict, nor in a run a newer push cancelled: that
+    # commit is no longer the one to fix.
     needs: [checks, e2e, review]
     if: >-
-      always() && github.event.pull_request.user.login == 'claude[bot]' &&
+      !cancelled() && github.event.pull_request.user.login == 'claude[bot]' &&
       (needs.checks.result == 'failure' || needs.e2e.result == 'failure' ||
       (needs.review.result == 'failure' && needs.review.outputs.cut-short != 'true'))
     runs-on: ubuntu-latest

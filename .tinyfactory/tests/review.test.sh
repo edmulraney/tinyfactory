@@ -30,6 +30,7 @@ reviews() {
   echo '{"mcpServers":{}}' > .mcp.json; mkdir .husky; echo "exit 0" > .husky/pre-commit; echo "a new skill" > .claude/skills/new.md
   "$real_git" add . && "$real_git" commit --quiet -m "the pull request"
   HEAD_SHA=$("$real_git" rev-parse HEAD); head=$HEAD_SHA
+  echo "$HEAD_SHA" > "$T/pr-head"
   "$real_git" checkout --quiet main
   stub gh '
     while IFS= read -r words; do
@@ -39,6 +40,7 @@ reviews() {
       "pr comment 7 --body-file "*) cat "$5" >> "$T/posted" ;;
       "pr comment 7 --body "*) printf "%s\n" "$5" >> "$T/posted" ;;
       "pr edit 7 --add-label needs-human") ;;
+      "api repos/owner/repo/pulls/7 --jq .head.sha") cat "$T/pr-head" ;;
       "pr view 7 --json closingIssuesReferences "*) json "{\"closingIssuesReferences\":[$(cat "$T/closes" 2>/dev/null)]}" "$@" ;;
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;
     esac'
@@ -698,3 +700,22 @@ echo "pr comment" > "$T/fail"; : > "$T/calls"
 run env PR=7 bash -eo pipefail -c "$(commands "$asks")"
 expect_failure
 expect_no_call "needs-human"
+
+scenario "ci.yml asks for no person when a newer push cancelled the review in its last minute"
+asks=$(step_named "Ask for a person when the reviews were stopped at the time limit")
+grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' <<<"$asks" || fail "expected the step to be given the commit under review"
+reviews
+echo 6666666666666666666666666666666666666666 > "$T/pr-head"
+run env PR=7 bash -eo pipefail -c "$(commands "$asks")"
+expect_status 0
+expect_output "6666666 was pushed after ${HEAD_SHA:0:7} and cancelled this run"
+[ ! -s "$T/posted" ] || fail "expected no comment, got: $(cat "$T/posted")"
+expect_no_call "needs-human"
+
+scenario "ci.yml asks for a person when the review was stopped at its time limit and the pull request's head cannot be read"
+reviews
+echo "api repos/owner/repo/pulls/7" > "$T/fail"
+run env PR=7 bash -eo pipefail -c "$(commands "$asks")"
+expect_status 0
+expect_posted "The review job was stopped at its time limit, so a verdict was not posted"
+expect_call "gh pr edit 7 --add-label needs-human"
