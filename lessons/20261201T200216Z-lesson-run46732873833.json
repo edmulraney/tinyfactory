@@ -1,0 +1,81 @@
+{
+  "pr": 906,
+  "issue": 901,
+  "facts": {
+    "run": 46728363801,
+    "workflow": "retro",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46728363801",
+    "conclusion": "success",
+    "pr": 906,
+    "issue": 901,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 1.27,
+    "turns": 32,
+    "changed_by": {
+      "pr": 906,
+      "issue": 901,
+      "title": "feat: Measure the fixed block every agent turn reads",
+      "assumptions": {
+        "adam": [
+          {
+            "assumes": "Under `--tools \"...,Agent,SendMessage,ToolSearch\"`, Claude Code keeps SendMessage as a deferred tool that ToolSearch can load, as decision A901b and implement.yml say.",
+            "if_wrong": "Fred's and Esme's builds can't message their reviewer subagents. A build could then spend up to 200 turns of model cost waiting or retrying, with nothing reporting why."
+          }
+        ],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson",
+        "conclusion": "success"
+      },
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson, second try",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson, third try",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "retro",
+        "step": "Rewrite a proposal the ticket template refuses",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The retro workflow that #906 changed worked as claimed on its first run: the session started with only Bash, Glob, Grep, Read and StructuredOutput and auto memory off, then ended cleanly with a lesson. Nothing needs changing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#906 made two changes to retro.yml. It added `CLAUDE_CODE_DISABLE_AUTO_MEMORY` to AGENT_SETTINGS, and it put `--tools \"Read,Glob,Grep,Bash\"` ahead of the unchanged `--allowedTools` in all four retro steps. Run 46728363801 took the first step, \"Find the cause and write the lesson\", which succeeded, so the three later steps were correctly skipped. Its log shows the new AGENT_SETTINGS. The session's init event lists exactly Bash, Glob, Grep, Read and StructuredOutput, where decision A901b says sessions used to hold 27 tools, and it has no memory paths. The session ran 32 turns for $1.27 over 150 s, ended `completed` with no API retries, and returned structured output. The lesson step saved it. The transcript has no missing-tool errors and no permission denials. Adam's one unchecked assumption, that SendMessage stays reachable through ToolSearch, applies to Fred's and Esme's builds, not to the retro, so this run cannot confirm or refute it.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46728363801",
+      "https://github.com/edmulraney/tinyfactory/pull/906"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. The changed steps did what #906 claimed. The retro session had only the four named tools plus StructuredOutput, auto memory was off, and it produced its lesson.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "None: the run succeeded in 1 attempt, with 32 turns, $1.27 and 150 s, and no step failed.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing to save: the run spent $1.27 and 2.5 minutes with no fault.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
