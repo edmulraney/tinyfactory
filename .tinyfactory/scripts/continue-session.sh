@@ -83,7 +83,9 @@ fi
 # A continued session's limit counts from its own start, and its result carries the whole session's cost.
 limit=""
 if [ -n "${BUDGET:-}" ]; then
-  spent=$(jq -r '(if type == "array" then .[-1] else . end).total_cost_usd | numbers' "$file" 2>/dev/null) || spent=""
+  # A crashed session's result may give 0 for a session that ran turns, so 0 counts only for one that ran none.
+  spent=$(jq -r '(if type == "array" then .[-1] else . end)
+    | select(.total_cost_usd != 0 or .num_turns == 0) | .total_cost_usd | numbers' "$file" 2>/dev/null) || spent=""
   [ -n "$spent" ] || skip "the result says nothing of what the session spent, so what its pull request's budget has left is not known"
   # Rounded as `ticket-cost.sh --left` rounds the first session's amount, for the reason given there.
   limit=$(awk -v budget="$BUDGET" -v spent="$spent" 'BEGIN { left = int((budget - spent) * 100 + 0.000001) / 100

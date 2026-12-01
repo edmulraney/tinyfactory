@@ -15,6 +15,8 @@ ended() {
     rate-limit)   result='{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":429,"api_error":"rate_limit_error","session_id":"c22ab626"}' ;;
     usage-limit)  result='{"type":"assistant","error":"rate_limit","api_error_status":429,"api_error":"usage_limit_reached","api_error_params":{"rate_limit_info":{"status":"rejected","resetsAt":1795431600}}},{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":429,"api_error":"usage_limit_reached","result":"You'\''ve hit your Fable limit · resets Nov 23, 11am (UTC). Switch to another model to continue.","session_id":"c22ab626"}' ;;
     out-of-turns) result='{"type":"result","subtype":"error_max_turns","is_error":true,"terminal_reason":"max_turns","api_error_status":null,"session_id":"c22ab626"}' ;;
+    crashed)      result='{"type":"result","subtype":"error_during_execution","is_error":true,"terminal_reason":"api_error","api_error_status":500,"session_id":"c22ab626","num_turns":14,"total_cost_usd":0}' ;;
+    first-call)   result='{"type":"result","subtype":"success","is_error":true,"terminal_reason":"api_error","api_error_status":529,"session_id":"c22ab626","num_turns":0,"total_cost_usd":0}' ;;
     # No terminal_reason: the subtype alone names the stop.
     over-budget)  result='{"type":"result","subtype":"error_max_budget_usd","is_error":true,"api_error_status":null,"session_id":"c22ab626","total_cost_usd":4.02}' ;;
   esac
@@ -212,6 +214,21 @@ expect_status 0
 expect_written "continue=false"
 expect_not_written "continue=true"
 expect_output "the result says nothing of what the session spent"
+
+scenario "a session with a budget whose result gives no cost for the turns it ran is not continued: what is left is not known"
+ended crashed
+BUDGET=10 run "$scripts/continue-session.sh" fix "$T/session.json" 0 fred-fix 7 "$before"
+expect_status 0
+expect_written "continue=false"
+expect_not_written "continue=true"
+expect_output "the result says nothing of what the session spent"
+
+scenario "a session that ran no turn has spent nothing, so it is continued with the whole budget"
+ended first-call
+BUDGET=10 run "$scripts/continue-session.sh" fix "$T/session.json" 0 fred-fix 7 "$before"
+expect_status 0
+expect_written "continue=true"
+expect_written "limit=--max-budget-usd 10.00"
 
 scenario "a build the Claude usage limit ended is not continued, and does not wait"
 ended usage-limit
