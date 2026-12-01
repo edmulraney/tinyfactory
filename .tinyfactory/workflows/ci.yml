@@ -8,6 +8,9 @@ on:
 
 concurrency:
   group: ci-${{ github.event.pull_request.number }}
+  # A newer push cancels the run of the commit it replaces, whose tests and paid reviews are then wasted (#746). A draft's
+  # run, which skips every job, cancels none: a push also marked ready starts two runs, and the draft's can start second (#205).
+  cancel-in-progress: ${{ github.event.pull_request.draft == false }}
 
 env:
   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's
@@ -694,10 +697,11 @@ jobs:
           exit 1
 
   start-fix:
-    # It only starts fix.yml, and not for a review that ended with no verdict.
+    # It only starts fix.yml, and not for a review that ended with no verdict, nor in a run a newer push cancelled: that
+    # commit is no longer the one to fix.
     needs: [checks, e2e, review]
     if: >-
-      always() && github.event.pull_request.user.login == 'claude[bot]' &&
+      !cancelled() && github.event.pull_request.user.login == 'claude[bot]' &&
       (needs.checks.result == 'failure' || needs.e2e.result == 'failure' ||
       (needs.review.result == 'failure' && needs.review.outputs.cut-short != 'true'))
     runs-on: ubuntu-latest

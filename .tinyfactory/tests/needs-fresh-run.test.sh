@@ -43,6 +43,14 @@ echo "not reviewed. $review_behind" > "$T/log-34"
 fresh
 expect_result "true $ci_yml"
 
+scenario "true when a newer push cancelled the other jobs: a cancelled job was superseded, not failed"
+checks_failed; not_settled "$stale_run"
+echo '{"jobs":[{"id":30,"name":"checks","conclusion":"failure"},{"id":31,"name":"e2e","conclusion":"cancelled"},{"id":33,"name":"review","conclusion":"cancelled"}]}' > "$T/jobs"
+echo "##[error]The operation was canceled." > "$T/log-31"
+echo "##[error]The operation was canceled." > "$T/log-33"
+fresh
+expect_result "true $ci_yml"
+
 scenario "false when one of two failed jobs does not say the run is behind"
 checks_failed; reviews_behind
 echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"},{"id":33,"name":"review","conclusion":"failure"},{"id":34,"name":"verdicts","conclusion":"failure"}]}' > "$T/jobs"

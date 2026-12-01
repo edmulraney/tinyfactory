@@ -17,13 +17,27 @@ scenario "ci.yml lets a pull request merge only when every job passed, and start
 for last in merge start-fix; do
   [ "$(needs "$last")" = "[checks, e2e, review]" ] || fail "expected $last to need every other job, got: $(needs "$last")"
 done
-# With a status function it would have to name each job's result, or run after one that failed or was skipped.
+# With a status function it would have to name each job's result, or run after one that failed, was skipped or was
+# cancelled by a newer push.
 ! job merge | grep '^    if:' | grep -qE 'always\(|cancelled\(|failure\(|success\(' \
-  || fail "expected merge to carry no status function, so that a job that failed or was skipped skips it"
+  || fail "expected merge to carry no status function, so that a job that failed, was skipped or was cancelled skips it"
 fix=$(job start-fix | sed -n '/^    if: >-$/,/^    runs-on:/p')
 for failed in checks e2e review; do
   grep -qF "needs.$failed.result == 'failure'" <<<"$fix" || fail "expected start-fix to run when $failed failed"
 done
+
+# GitHub runs a job whose condition holds `always()` in a run that was cancelled.
+scenario "ci.yml starts no fix round in a run a newer push cancelled, though a job had failed before it"
+grep -q '^      !cancelled() && ' <<<"$fix" || fail "expected start-fix to begin its condition with !cancelled(), got: $fix"
+! grep -q 'always()' <<<"$fix" || fail "expected start-fix not to run on always(), which holds in a cancelled run"
+
+# The pull request's number alone names the group, so the runs of two commits of one pull request share it (#746).
+# A draft's run skips every job, and a push also marked ready can start it after the real one (#205).
+scenario "ci.yml cancels a pull request's run in progress when a newer commit's run starts, unless that run is a draft's"
+group=$(sed -n '/^concurrency:$/,/^[a-z]/p' "$root/.tinyfactory/workflows/ci.yml")
+grep -qxF '  group: ci-${{ github.event.pull_request.number }}' <<<"$group" || fail "expected one group for each pull request, got: $group"
+grep -qxF '  cancel-in-progress: ${{ github.event.pull_request.draft == false }}' <<<"$group" \
+  || fail "expected a run that is no draft's to cancel the run in progress, and a draft's to cancel none, got: $group"
 
 scenario "ci.yml runs nothing on a draft: each job that needs no other carries the condition"
 for first in checks e2e; do
