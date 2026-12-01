@@ -35,7 +35,7 @@ jobs:
       issues: write
       actions: write   # to start the retro
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false   # the push below must use the app's token and no other
@@ -209,7 +209,7 @@ jobs:
       - name: Get a short-lived token that may write workflow files
         id: app
         if: steps.check.outputs.install == 'true'
-        uses: actions/create-github-app-token@v3
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.WORKFLOW_APP_CLIENT_ID }}
           private-key: ${{ secrets.WORKFLOW_APP_PRIVATE_KEY }}

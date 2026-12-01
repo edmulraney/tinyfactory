@@ -608,13 +608,13 @@ for name in ADAM RYAN; do
 done
 grep -qxF '          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}' <<<"$step" || fail "expected the step to sign claude in"
 grep -qF -- '--settings "$AGENT_SETTINGS"' <<<"$step" || fail "expected each session to run with the settings every agent has"
-[ "$(job review | grep -A3 -F 'uses: actions/checkout@v4' | grep -F 'ref:')" = '          ref: ${{ github.base_ref }}' ] \
+[ "$(job review | grep -A3 -F 'uses: actions/checkout@' | grep -F 'ref:')" = '          ref: ${{ github.base_ref }}' ] \
   || fail "expected the job to check out the base: a session starts in its checkout"
-[ "$(job review | grep -c 'uses: actions/checkout@v4')" = 1 ] || fail "expected one checkout in the review job"
+[ "$(job review | grep -c 'uses: actions/checkout@')" = 1 ] || fail "expected one checkout in the review job"
 ! job review | grep -q 'id-token' || fail "expected the review job to ask for no token it does not use"
 
 scenario "ci.yml puts no GitHub token within a session's reach: none in the checkout, in the sessions' step, or for the whole job or workflow"
-[ "$(job review | grep -A4 -F 'uses: actions/checkout@v4' | grep -F 'persist-credentials:' | sed 's/ *#.*//')" = '          persist-credentials: false' ] \
+[ "$(job review | grep -A4 -F 'uses: actions/checkout@' | grep -F 'persist-credentials:' | sed 's/ *#.*//')" = '          persist-credentials: false' ] \
   || fail "expected the checkout to leave no token in .git/config"
 ! grep -qE 'github\.token|secrets\.GITHUB_TOKEN|GH_TOKEN|GITHUB_TOKEN' <<<"$step" || fail "expected the sessions' step to be given no GitHub token, got: $(grep -E 'github\.token|GITHUB_TOKEN|GH_TOKEN' <<<"$step")"
 ! grep -qE 'Bash\(gh[ :]' <<<"$step" || fail "expected no \`gh\` in a reviewer's tools: it has no token to ask GitHub with"
@@ -673,7 +673,7 @@ job start-fix | grep -qF "(needs.review.result == 'failure' && needs.review.outp
   || fail "expected start-fix to start a round for a failed review, and none for reviews that were only cut short"
 
 scenario "ci.yml keeps a second copy of the transcripts, also when the review failed its job"
-kept=$(job review | grep -B2 -A6 -F 'uses: actions/upload-artifact@v4')
+kept=$(job review | grep -B2 -A6 -F 'uses: actions/upload-artifact@')
 grep -qxF "        if: always() && steps.scrub.outcome == 'success'" <<<"$kept" || fail "expected the transcripts kept when a review failed its job, once their tokens were scrubbed"
 grep -qxF '          path: ${{ runner.temp }}/reviews' <<<"$kept" || fail "expected the folder review.sh keeps the transcripts in"
 grep -qxF '          name: session-review-${{ github.run_id }}-${{ github.run_attempt }}' <<<"$kept" || fail "expected a name of its own for each attempt, so that a job run again keeps both"

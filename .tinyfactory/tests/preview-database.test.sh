@@ -143,7 +143,7 @@ done
 scenario "ci.yml runs the step in checks before any checkout, and before the step that sets the sign-in link"
 line() { job checks | grep -n -F -- "$1" | head -n 1 | cut -d: -f1; }
 [ -n "$(step)" ] || fail "expected the step in the checks job"
-[ "$(line "      - name: $name")" -lt "$(line "uses: actions/checkout@v4")" ] || fail "expected the step before any checkout: it holds the Neon key"
+[ "$(line "      - name: $name")" -lt "$(line "uses: actions/checkout@")" ] || fail "expected the step before any checkout: it holds the Neon key"
 [ "$(line "      - name: $name")" -lt "$(line "      - name: Switch the emailed sign-in link on")" ] \
   || fail "expected the step before the one that sets the sign-in link, which a reset replaces"
 ! grep -q '.tinyfactory/scripts' <<<"$(step)" || fail "expected the step to hand the Neon key to no script"
@@ -242,7 +242,7 @@ done
 scenario "ci.yml runs the step in e2e before any checkout, with no script, and lets a failure fail the job"
 e2e_line() { job e2e | grep -n -F -- "$1" | head -n 1 | cut -d: -f1; }
 [ -n "$(e2e_step)" ] || fail "expected the step in the e2e job"
-[ "$(e2e_line "      - name: $deleting")" -lt "$(e2e_line "uses: actions/checkout@v4")" ] \
+[ "$(e2e_line "      - name: $deleting")" -lt "$(e2e_line "uses: actions/checkout@")" ] \
   || fail "expected the step before any checkout: it holds the Neon key, and the tests come after the checkout"
 ! grep -q '.tinyfactory/scripts' <<<"$(e2e_step)" || fail "expected the step to hand the Neon key to no script"
 ! grep -q 'continue-on-error' <<<"$(e2e_step)" || fail "expected a failed step to fail the job, so no test runs on a copy of people"

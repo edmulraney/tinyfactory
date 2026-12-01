@@ -193,7 +193,7 @@ job checks | grep -qxF '        run: .tinyfactory/scripts/checks-needed.sh HEAD^
 job checks | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1' \
   || fail "expected the factory's tests in checks to be given the first parent of GitHub's merge commit"
 # Without the parents in the checkout the comparison fails and every check runs, every time.
-job checks | grep -A2 -xF '      - uses: actions/checkout@v4' | grep -qxF '          fetch-depth: 2' \
+job checks | grep -A2 '^      - uses: actions/checkout@' | grep -qxF '          fetch-depth: 2' \
   || fail "expected the checkout of checks to fetch the merge commit's parents"
 
 scenario "the two halves ci.yml runs are the whole of pnpm test"
