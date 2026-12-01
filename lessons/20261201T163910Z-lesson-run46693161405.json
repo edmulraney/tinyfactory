@@ -1,0 +1,68 @@
+{
+  "pr": 887,
+  "issue": 885,
+  "facts": {
+    "pr": 887,
+    "issue": 885,
+    "title": "feat: Seed ten benchmark cases with planted problems",
+    "branch": "feat/885-seeded-benchmark-cases",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T16:33:53Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 8.84,
+    "turns": 134
+  },
+  "lesson": {
+    "summary": "Score a seeded benchmark finding by the planted lines as well as the pattern. On #887 a match pattern loose enough to count unrelated findings cost a fix round of $1.40, the second such round after #865, and both times a second review missed it.",
+    "title": "Match seeded benchmark findings by the planted lines",
+    "cause": "check-missing",
+    "detail": "The draft code review in Fred's build found that case 726's pattern `\\bor\\b` matched any finding on database.sh that used the word \"or\". As its fix it suggested `either|any action|environment|preview|slug|and`. Fred took that pattern, dropping `preview` and `and`, and the second draft review passed it. In CI, Ryan failed the pull request: `environment` matches nearly any finding on a script about preview environments, so an unrelated finding would count as the planted bug found. One fix round narrowed the pattern, and both reviewers passed. benchmark.sh counts a finding as a match when it names a file of the problem and its text matches a hand-written regex. Whether a regex is too loose is left to a reviewer's eye, and here two reviewers, one of whom wrote the pattern, both got it wrong. The lesson on #865 found the same fault: patterns that \"named the topic, not the defect\" (`mode`, `instruction`, `conflict`) cost a fix round of $1.46. Its change, a second draft review, ran on this build and did not catch the loose pattern. Most of the Actions overrun (105 minutes against 75) came from Fred's 32-minute build session, which planted problems in ten pull requests and ran their tests, a normal cost for that work.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/887",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46682211586",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46688764579",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46689692227",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46691229187"
+    ],
+    "change": {
+      "kind": "script",
+      "target": ".tinyfactory/scripts/benchmark.sh",
+      "proposal": "Give each seeded problem `lines: [first, last]`, the lines its patch plants. In a seeded run, a finding matches only when its file is one of the problem's files, its line falls within those lines give or take 5, and its text matches the pattern. Case validation fails a seeded problem that has no `lines`. Seeded-defect benchmarks normally score a finding by where it points, because the planted location is known. A loose word then cannot count a finding about another part of the file. Past cases keep matching by pattern alone, because their problems have no planted lines. The benchmark.test.sh test for a seeded run gains a finding in the right file at another line, which counts as noise.",
+      "removes": "Relying on a reviewer's judgement of a regex's breadth as the only guard against wrong matches in a seeded case."
+    },
+    "cost": {
+      "amount": "One fix round: Fred's fix session cost $0.37 over 409 s, and the second Adam and Ryan reviews cost $1.03 over 42 s, $1.40 and about 7.5 minutes in all.",
+      "minutes": 7.5,
+      "kind": []
+    },
+    "saves": "About $1.40 and 7.5 minutes of sessions on this run, as Ryan's only finding would not have arisen. The same holds for #865's loose patterns, which cost a fix round of $1.46.",
+    "repeats": [
+      "20261201T112209Z-lesson-run46635307805.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
