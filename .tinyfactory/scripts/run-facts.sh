@@ -16,7 +16,7 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
-# Holds what gh says when a log does not come.
+# Holds gh's error output when a log fetch fails.
 error_file=$(mktemp) || die "Could not make a temporary file, so the facts of the run were not read."
 trap 'rm -f "$error_file"' EXIT
 
@@ -24,7 +24,7 @@ trap 'rm -f "$error_file"' EXIT
 session() {
   local file="$1" sessions="$2" role facts
   role=$(basename "$file" | sed -E 's/^[0-9TZ]+-(.*)-run[0-9a-z]+\.json$/\1/')
-  # An empty file is no JSON to jq and no error either, so no output is read as unreadable too.
+  # jq prints nothing and succeeds on an empty file, so empty output also counts as unreadable.
   facts=$(jq -c --arg role "$role" --arg file "${file#"$sessions"/}" '
     def lead(f): (map(f) | index(false)) // length;
     (if type == "array" then . else [.] end) as $all
@@ -54,11 +54,11 @@ sessions_of() {
 # shellcheck disable=SC2016
 totals='cost_usd: (($agents | map(.cost_usd // 0) | add // 0) * 100 | round / 100), turns: ($agents | map(.turns // 0) | add // 0)'
 
-# GitHub serves a job's log some time after the job ends, so it is asked for up to a minute.
+# GitHub serves a job's log some time after the job ends, so it is retried for up to a minute.
 job_log() {  # job_log <job-id>: sets $log, empty when it never came
   local try
   for try in 1 2 3 4 5 6; do
-    # gh refuses to print a log that holds a colour code unless asked.
+    # Without --allow-escape-sequences, gh will not print a log that holds a colour code.
     log=$(gh api "repos/{owner}/{repo}/actions/jobs/$1/logs" --allow-escape-sequences 2>"$error_file") && [ -n "$log" ] && return
     log=""; [ "$try" = 6 ] || sleep 10
   done
@@ -101,8 +101,8 @@ if [ "${1:-}" = --first-run ]; then
     inside && /^@@ / { split($3, at, ","); line = substr(at[1], 2) + 0; next }
     inside && /^\+/ { print line++; next }
     inside && /^ / { line++ }' <<<"$diff")
-  # A step is known by its name, so each added line is placed in the step that holds it: its name, a line of
-  # its `run:`, its `if:`. GitHub keeps the pull request's last commit at refs/pull/<n>/head.
+  # Steps are matched by name, so each added line is mapped to the step that holds it, whether in its name, `run:` or
+  # `if:`. GitHub keeps the pull request's last commit at refs/pull/<n>/head.
   # The line numbers reach awk through the environment (decisions H632a).
   names=""
   if [ "$(grep -c . <<<"$added")" -gt 1 ]; then
@@ -145,7 +145,7 @@ if [ "${1:-}" = --first-run ]; then
   while IFS=$'\x1f' read -r id job step conclusion from to; do
     [ -n "$step" ] || continue
     tail=null
-    # A skipped step printed nothing, so the lines of its second would be another step's.
+    # A skipped step printed nothing, so log lines within its timestamps would belong to another step.
     if [ -n "$id" ] && [ "$conclusion" != skipped ]; then
       [ "$id" = "$last" ] || job_log "$id"
       last="$id"
@@ -185,7 +185,7 @@ if [ "${1:-}" = --ask ]; then
   [ -n "$transcript" ] || die "The artifact of workflow run $run holds no transcript, so the facts of the request for help are not known."
   mkdir -p "$sessions/$folder" && cp "$transcript" "$kept" \
     || die "Could not copy the transcript of workflow run $run into $sessions, so the facts of the request for help are not known."
-  # The folder names the ticket or pull request to the run's facts, which say for themselves what they could not read.
+  # The folder tells --run which ticket or pull request the run was for; --run reports its own read failures.
   of_run=$("$0" --run "$run" "$sessions") || { rm -f "$kept"; exit 1; }
   jq -n --argjson run "$of_run" --argjson ask "$ask" '$run + {ask: $ask}'
   exit 0
@@ -226,7 +226,7 @@ if [ "${1:-}" = --run ]; then
 
   # A job still finishing has no conclusion yet, but its failed step already shows.
   # In `ci` a failed check or review is the pull request's: only `merge`, `start-fix` and `fix` count.
-  # A job stopped at its time limit ends cancelled with no failed step: that it asked for its retro tells it.
+  # A job stopped at its time limit ends cancelled with no failed step; its successful retro step marks it failed.
   failed=$(jq -sc --arg workflow "$workflow" '
     map(select(.conclusion == "failure" or .conclusion == "timed_out" or ((.steps // []) | any(.conclusion == "failure"
       or (.name == "Start a retro when this job failed" and .conclusion == "success")))))
@@ -283,7 +283,7 @@ if [ "${1:-}" = --run ]; then
       pr: ($pr | number),
       issue: ($issue | number),
       failed: $failed,
-      # A ticket refused at validation ended as designed.
+      # A ticket rejected at validation ended as designed.
       factory_failure: (($failed | length) > 0
         and (($workflow == "implement" and $failed[0].step == "Validate the ticket against its template") | not)),
       agents: $agents,
@@ -338,8 +338,7 @@ jq -n --argjson view "$view" --argjson bodies "$bodies" --arg issue "$issue" --a
       | {assumes: (.assumes // .claim), if_wrong: (.if_wrong // .risk)};
     # A verdict is known by the first line of its comment: the rest may quote another.
     def says(name; f): select((split("\n")[0] // "") | startswith("**" + name) and f);
-    # A pass carry-review.sh posted again says so on its third line: no
-    # reviewer gave it, so it is counted apart.
+    # A pass that carry-review.sh reposted says so on its third line; no reviewer gave it, so it is counted apart.
     def carried: (split("\n")[2] // "") | sub("\r$"; "") | endswith(" <!-- factory:carried -->");
     def verdicts(name): {
       pass: ($bodies | map(says(name; contains(": PASS**")) | select(carried | not)) | length),

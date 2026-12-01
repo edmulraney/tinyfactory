@@ -115,7 +115,7 @@ if $states && [ -n "$rows" ] && ! [[ "$rows" =~ ^[[:space:]]*[Nn]o\ screen\.?[[:
     done
   done <<<"$rows"
 fi
-# A ticket check-research.sh would refuse after the build is refused here before it.
+# A ticket that check-research.sh would refuse after the build is refused here, before it.
 if [[ " ${required[*]} " == *" Checks "* ]] && [ -n "$(section "Checks")" ]; then
   checks=$(section "Checks" | grep -E '^- ' || true)
   if [ -z "$checks" ]; then

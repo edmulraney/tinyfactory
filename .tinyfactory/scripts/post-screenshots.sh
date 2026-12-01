@@ -17,7 +17,7 @@ if [ -z "$issue" ]; then
 fi
 [ -f "$report" ] || { echo "No test report at $report, so there are no screenshots to show." >&2; exit 1; }
 
-# Only this ticket's tests that e2e/test.ts marks as opening a page: Playwright shoots a blank.
+# Only this ticket's tests that e2e/test.ts marks as opening a page: Playwright's screenshot of any other is blank.
 screenshots=$(jq -c --arg issue "$issue" '
   [ .. | objects | select(has("specs")) | .specs[]
     | select(.file | startswith("acceptance/\($issue)-"))

@@ -2,7 +2,7 @@
 # Starts, after a merge, the fix round of each open pull request labelled `waits-for-main` or sent back by its owner.
 # Usage: start-retests.sh
 #        Needs GH_TOKEN (pull-requests: read; actions: write) and GITHUB_REPOSITORY, whose owner is the repo's.
-#        A call to GitHub that fails ends in a message and exit 1, once every other round has been asked for.
+#        A call to GitHub that fails ends in a message and exit 1, once every other pull request has been tried.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -23,7 +23,7 @@ while read -r pr marked; do
     # Its one round is the owner's too, if the owner sent it back.
     what="the fix round that tests pull request #$pr with main again"
   else
-    # begin-fix-round.sh refuses the round of a request that has had one.
+    # begin-fix-round.sh rejects the round of a request that has had one.
     if ! review=$("$script_dir/owner-review.sh" "$pr" "$owner"); then failed+=" #$pr"; continue; fi
     [ -n "$review" ] || continue
     what="fix.yml for pull request #$pr, which its owner sent back: the owner's fix round begins unless that request has had one"

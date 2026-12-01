@@ -23,8 +23,8 @@ if grep -qF -- '- **Have accounts.**' PURPOSE.md; then
   exit 0
 fi
 
-# The package marks an app that was given the account module, which a project may since have moved or
-# deleted. has_package <the text of a package.json>
+# has_package <package.json text>: whether it lists @neondatabase/auth. The package marks an app given the account
+# module, because a project may have moved or deleted the module itself.
 has_package() { [[ "$1" == *'"@neondatabase/auth"'* ]]; }
 in_commit() { has_package "$(git show "$1:apps/web/package.json" 2>/dev/null)"; }
 has_first_commit() { git rev-parse --quiet --verify HEAD >/dev/null 2>&1; }
@@ -100,10 +100,10 @@ echo "Neon Auth is on for the production branch ($branch): $url"
 
 # settings <branch id>: "<Magic Link on> <email and password on>", as Neon holds them. The CLI has
 # no command that changes Magic Link, so its `api` command sends each request with the login the
-# CLI holds; it prints Neon's JSON and fails when Neon refuses (neonctl 9.6.3).
+# CLI holds; it prints Neon's JSON and fails when Neon rejects the request (neonctl 9.6.3).
 settings() { neon api "/projects/$project/branches/$1/auth/plugins" | jq -r '"\(.magic_link.enabled) \(.email_and_password.enabled)"'; }
 # People sign in by an emailed link and never by a password (decisions S342a).
-# by_link_only <branch id> <its name in a sentence>: sets the two, and does not take Neon's word.
+# by_link_only <branch id> <its name in a sentence>: sets the two, then reads them back rather than trust Neon's answer.
 by_link_only() {
   local now
   now=$(settings "$1") || { echo "Neon would not show the sign-in settings of $2 ($1); run this script again"; exit 1; }
@@ -123,8 +123,8 @@ by_link_only() {
 # Before the variables, so that a product whose address is set already takes no password.
 by_link_only "$branch" "the production branch"
 
-# Neon Auth refuses a sign-in from an address production's branch does not trust, and trusts none
-# until told. The one address is added, and no pattern: a preview signs people in without one.
+# Neon Auth rejects a sign-in from an address production's branch does not trust, and trusts none
+# by default. The one address is added, and no pattern: a preview signs people in without one.
 # trusted: the addresses the production branch trusts, one a line.
 trusted() { neon api "/projects/$project/branches/$branch/auth/domains" | jq -r '.domains[].domain'; }
 domains=$(trusted) || { echo "Neon would not show the addresses the production branch ($branch) trusts; run this script again"; exit 1; }
@@ -139,7 +139,7 @@ else
   echo "Neon Auth now trusts the production address $address"
 fi
 
-# Read again: once auth is on, Neon's integration may add the address itself, and Vercel refuses
+# Read again: once auth is on, Neon's integration may add the address itself, and Vercel rejects
 # a variable it already lists.
 vars=$(envs) || { echo "cannot read the environment variables of '$name' from Vercel now that sign-in is on; run this script again"; exit 1; }
 
@@ -183,7 +183,7 @@ for wanted in "NEON_AUTH_BASE_URL production" "NEON_AUTH_COOKIE_SECRET productio
 done
 
 # A preview's branch copied production's settings on the day it was made, so each is set as well.
-# Last, so that a preview's branch Neon refuses leaves production complete. Vercel's integration
+# Last, so that a preview's branch Neon rejects leaves production complete. Vercel's integration
 # names a preview's branch `preview/<git branch>`. On descriptor 3, so that npx cannot read the
 # list as its own input.
 while IFS=$'\t' read -r id preview <&3; do

@@ -2,7 +2,7 @@
 # Flags the ticket a pull request closes for a person, as the merge gate does: `needs-human` on, `in-progress` off.
 # Usage: flag-ticket.sh <pr-number>
 #        Needs GH_TOKEN (pull-requests: read; issues: write).
-#        A call to GitHub that fails stops it with a message and exit 1.
+#        A failed call to GitHub exits 1 with a message.
 set -euo pipefail
 
 pr="${1:?Usage: flag-ticket.sh <pr-number>}"

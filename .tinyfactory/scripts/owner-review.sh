@@ -9,7 +9,7 @@ pr="${1:?$usage}"; owner="${2:?$usage}"; file="${3:-}"
 
 die() { echo "$1" >&2; exit 1; }
 
-# Both go into a filter and into calls, so anything that is not a number or a login is refused.
+# Both go into a filter and into calls, so anything that is not a number or a login fails here.
 [[ "$pr" =~ ^[0-9]+$ ]] || die "\"$pr\" is not a pull request number."
 [[ "$owner" =~ ^[A-Za-z0-9-]+$ ]] || die "\"$owner\" is not a GitHub login."
 

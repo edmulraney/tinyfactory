@@ -87,6 +87,15 @@ $1
   expect_call "gh issue edit 12 --remove-label in-progress --add-label needs-human"
 }
 
+scenario "until main has .tinyfactory/ (#734): stops a pull request that branched before the move, and adds it to none"
+ready_to_ship
+old=factory
+change "$old/budget.txt"
+gate
+expect_status 1
+expect_call "branched from \`main\` before the factory moved to \`.tinyfactory/\`"
+expect_no_call "gh workflow run merge-group.yml"
+
 scenario "adds to those that wait to merge a factory ticket's change to the factory's files alone that both reviews passed, with nobody's approval"
 ready_to_ship
 unreviewed

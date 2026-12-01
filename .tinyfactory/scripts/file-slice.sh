@@ -2,8 +2,8 @@
 # Files one slice of an idea as an unstarted ticket and a sub-issue of the idea, and prints the ticket's number.
 # Usage: file-slice.sh <idea-number> <type> <title> <body-file>
 #        Needs GH_TOKEN (issues: write). A draft its template refuses is printed with what is wrong, and not filed.
-#        Nor is one whose "States" hold a row that is not in the journey's map: the part "## Journey" of the last
-#        comment of Peta's on the idea that has one, and product/journeys/<journey>.md (run from the repo root).
+#        Nor is one whose "States" hold a row missing from the journey's map: the "## Journey" part of Peta's last
+#        comment on the idea that has one, and product/journeys/<journey>.md (run from the repo root).
 #        A ticket GitHub does not add to the idea as a sub-issue is still filed, and the idea says what to do.
 set -euo pipefail
 

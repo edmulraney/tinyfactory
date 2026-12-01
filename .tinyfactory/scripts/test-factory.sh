@@ -23,7 +23,7 @@ fi
 # affected: prints the test files that the change since $main can affect.
 affected() {
   local names found before now boundary='A-Za-z0-9_-'
-  # What every test file is run by, or reads by its folder.
+  # Files that run every test file, or folders a test reads whole: a change there runs every test file.
   if grep -qE '^(\.tinyfactory/workflows/|\.github/|\.tinyfactory/scripts/test-factory\.sh$|pnpm-workspace\.yaml$)' <<<"$changed"; then
     echo "$tests"
     return 0
@@ -34,7 +34,7 @@ affected() {
     echo "$tests"
     return 0
   fi
-  # A changed file of the factory's by its name, and a changed script's own test file, named after it.
+  # Each changed factory file's name, and the test file named after each changed script.
   names=$(sed -n -E '/^(\.tinyfactory|\.claude)\//s|.*/||p' <<<"$changed"; sed -n -E 's|^\.tinyfactory/scripts/(.*)\.sh$|\1.test.sh|p' <<<"$changed")
   # The root's package.json by the shell files that read it, outside a comment.
   if grep -qxF 'package.json' <<<"$changed"; then

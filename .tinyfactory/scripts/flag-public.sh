@@ -2,7 +2,7 @@
 # Files one ticket that tells the owner what a repository made public shows, and what is left to them.
 # Usage: flag-public.sh   (by flag-public.yml, when the repository becomes public)
 #        Run from the repo root: a SECURITY.md there is not asked for again. Needs GH_TOKEN (issues: write).
-#        A call to GitHub that fails stops it with a message and exit 1.
+#        A failed call to GitHub exits 1 with a message.
 set -euo pipefail
 
 title="Protect the repository now that it is public"
@@ -50,7 +50,7 @@ The factory acts only for an account with write access to this repository, and f
 $steps"
 url=$(gh issue create --title "$title" --label needs-human --body "$body") \
   || die "The owner was not told that the repository is public: the ticket that says so could not be filed."
-# Two runs at once both find no ticket open. A look that fails says so, and the ticket stays.
+# Two runs at once both find no ticket open. When close-duplicate.sh fails, it says so and the ticket stays.
 first=$("$(dirname "$0")/close-duplicate.sh" "${url##*/}") || first=""
 if [ -n "$first" ]; then
   echo "issue #$first already tells the owner that the repository is public: $url, filed at the same time, was closed"

@@ -3,7 +3,7 @@
 # Usage: . sessions-branch.sh; push_to_sessions <commit-message> <command> [args]
 #        Needs GH_TOKEN (contents: write) and GITHUB_REPOSITORY.
 
-# <command> gets its args, then a fresh clone's path; non-zero, in silence, after six tries.
+# <command> gets its args, then a fresh clone's path. Returns non-zero, silently, after six failed tries.
 push_to_sessions() {
   local message="$1" work try
   shift
@@ -25,7 +25,7 @@ _sessions_attempt() {
   local work="$1" message="$2"
   shift 2
   local remote="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-  # No clone means no branch yet; if it failed for another reason the push is refused, and the next try clones again.
+  # No clone means no branch yet; if the clone failed for another reason the push fails, and the next try clones again.
   if ! git clone --quiet --depth 1 --branch sessions "$remote" "$work" 2>/dev/null; then
     git init --quiet --initial-branch sessions "$work" || return 1
     git -C "$work" remote add origin "$remote" || return 1

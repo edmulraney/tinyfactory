@@ -36,9 +36,9 @@ case "$state" in
   pass|fail) verdict=$state; long=$("$script_dir/long-fields.sh") ;;
   "unkind "*) unkind=${state#unkind } ;;
 esac
-# No verdict, or one refused for being over a limit, has not failed the pull request.
+# No verdict, or one rejected for being over a limit, has not failed the pull request.
 if [ -z "$verdict" ] || [ -n "$long" ]; then
-  # Asked before anything is written; not for a refused verdict, whose reviewer ran so had its token.
+  # Checked before anything is written; not for a rejected verdict, whose reviewer ran so had its token.
   behind=""
   [ -n "$verdict" ] || [ -n "$unkind" ] || behind=$("$script_dir/workflow-behind.sh") || behind=""
   if [ -n "$behind" ]; then

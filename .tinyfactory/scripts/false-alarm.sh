@@ -2,7 +2,7 @@
 # Says whether what failed on a pull request is only `checks`, because the workflows on main had not settled.
 # Usage: false-alarm.sh <pr-number> <failures-file>   (the file collect-failures.sh wrote)
 #        Needs GH_TOKEN (actions and pull-requests: read).
-#        Prints `true` or `false`. A read GitHub does not answer stops it with a message and exit 1.
+#        Prints `true` or `false`. A failed read from GitHub exits 1 with a message.
 set -euo pipefail
 
 pr="${1:?Usage: false-alarm.sh <pr-number> <failures-file>}"; failures="${2:?Usage: false-alarm.sh <pr-number> <failures-file>}"

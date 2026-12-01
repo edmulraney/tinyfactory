@@ -16,7 +16,7 @@ case "$running" in
 esac
 branch="${GITHUB_BASE_REF:-main}"
 
-# Not knowing is no answer: the caller then goes on as it would have without this, and asks for a person.
+# When unsure it prints nothing: the caller then goes on as it would without this, and asks for a person.
 # The run's file is in the commit GitHub ran it from, its merge of the pull request with main as main was at the push:
 # the review job checks out the base, which has main's file (decisions A427e).
 # The review job's checkout keeps no token, so git asks for the caller's when GitHub wants one.
@@ -45,5 +45,5 @@ elif [ "$merged" != absent ] && [ "$merged" != "$installed" ]; then
 else
   exit 0
 fi
-# A job run again keeps the file, so only a push has main's ci.yml review it.
+# A rerun job keeps the file, so only a push makes main's ci.yml review it.
 echo "$file on $branch $change: this run uses the workflow from before the install. Merge $branch into the branch and push, which starts a run with the workflow $branch holds: git fetch origin $branch && git merge origin/$branch"

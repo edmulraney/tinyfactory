@@ -4,15 +4,15 @@
 #                                            for one file in a calendar month (UTC) is a proposal that waits for the owner
 #        cut-rule-files.sh count <yyyy-mm>   prints "<tickets> <file>" for each file such a ticket was opened for that month,
 #                                            one closed as a duplicate apart
-#        Needs GH_TOKEN (contents: read; issues: write). A call to GitHub that fails stops it with a message and exit 1.
+#        Needs GH_TOKEN (contents: read; issues: write). A failed call to GitHub exits 1 with a message.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
 
-# opened <yyyy-mm>: the file of each such ticket the factory's two bots opened in that month, one a line, but one closed
-# as a duplicate. The title says "to budget": "to its budget" takes the longest past the 60
-# characters a ticket title may have.
+# opened <yyyy-mm>: prints, one a line, the file of each such ticket the factory's two bots opened in that month,
+# except one closed as a duplicate. The title says "to budget" because "to its budget" takes the longest path past the
+# 60 characters a ticket title may have.
 opened() {
   local titles
   titles=$(gh api --method GET "repos/{owner}/{repo}/issues" -f state=all -f labels=factory -f since="$1-01T00:00:00Z" -f per_page=100 --paginate \
@@ -78,7 +78,7 @@ $proves"
     filed="$file holds $words words and its budget is $budget: filed with ready, and its build starts when a place is free,"
   fi
   url=$(gh issue create --title "$title" "${labels[@]}" --body "$body") || die "$failed"
-  # Two runs at once both find no ticket open. A look that fails says so, and the ticket stays.
+  # Two runs at once both find no ticket open. When close-duplicate.sh fails, it says so and the ticket stays.
   first=$("$script_dir/close-duplicate.sh" "${url##*/}") || first=""
   if [ -n "$first" ]; then
     echo "$file holds $words words and its budget is $budget; another run filed issue #$first to cut it at the same time, so $url was closed"

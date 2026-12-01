@@ -10,17 +10,16 @@ set -euo pipefail
 
 name="${1:-$(basename "$PWD")}"
 owner=$(gh api user --jq .login)
-# Only columns an automation can fill. GitHub's automations cannot react to a
-# label, so nothing could move a card into a "Needs human" column; the "Needs you" view below
-# shows what is stuck or waiting for approval.
+# Only columns an automation can fill. GitHub's automations cannot react to a label, so nothing could move a card
+# into a "Needs human" column; the "Needs you" view shows what is stuck or waiting for approval.
 columns='["Backlog","In progress","Deployed"]'
 # A column that had another name keeps its id under the new one.
 renamed='{"In progress":"In review"}'
-# A new board is a copy of the template board these two name, when both are set: a copy keeps automations no API switches on.
+# A new board is a copy of the template board these two name, when both are set: a copy keeps automations no API can turn on.
 template_owner="${FACTORY_BOARD_TEMPLATE_OWNER:-}"
 template_number="${FACTORY_BOARD_TEMPLATE_NUMBER:-}"
 
-# Through the API, not `gh project`, which a token with only `project` is refused.
+# Through the API, not `gh project`, which rejects a token that has only the `project` scope.
 account=$(gh api graphql --paginate -f owner="$owner" -f query='
   query($owner: String!, $endCursor: String) {
     user(login: $owner) { id projectsV2(first: 100, after: $endCursor) {
@@ -91,11 +90,10 @@ board=$(gh api graphql -f owner="$owner" -F number="$number" -f query='
     } }
   }' --jq '.data.user.projectV2')
 
-# Columns. Each option that stays is sent with its id: an option sent without one is a new
-# option, and replacing an option clears the status of its cards and resets every automation
-# that pointed at it (that broke the automations once). A new board's own three columns are
-# renamed in place for the same reason: its "Item closed" automation already points at the last.
-# A column is found by its name, or else by the name it had before.
+# Each column that stays is sent with its option id: an option sent without one is new, and replacing an option
+# clears its cards' status and resets every automation that pointed at it, which once broke the automations.
+# A new board's own three columns are renamed in place for the same reason: its "Item closed" automation already
+# points at the last. A column is found by its name, or else by the name it had before.
 options=$(jq -c --argjson want "$columns" --argjson renamed "$renamed" '
   .field.options as $have
   | if ($have | map(.name)) == ["Todo", "In Progress", "Done"]
@@ -146,10 +144,9 @@ else
   echo "board cards already show their labels"
 fi
 
-# Three more views, each a list of open tickets with one label: what is stuck or waiting for
-# approval (the one thing the columns cannot show), what the factory suggests changing, and what
-# is left to confirm once a merged change has run. Tables, because each is a
-# list to work through, not stages to move between.
+# Three more views, each a table of open tickets with one label, to work through rather than move between stages:
+# what is stuck or waiting for approval, which the columns cannot show; what the factory proposes; and what is
+# left to confirm once a merged change has run.
 while IFS='|' read -r view filter; do
   found=$(jq -c --arg name "$view" '.views.nodes[] | select(.name == $name)' <<<"$board" | head -1)
   if [ -z "$found" ]; then
@@ -175,11 +172,9 @@ Proposals|label:proposal is:open
 Proofs|label:proof is:open
 LIST
 
-# GitHub's own automations add the tickets and move them, and no workflow moves a card.
-# GitHub's API can read whether each is on
-# but cannot switch one on or say what it is set to, so this is a step left for the human; the
-# script prints the clicks and confirms on its next run. A copied board lacks only the first.
-# GitHub fills in the first one's filter with a text that leaves most tickets out.
+# GitHub's own automations add and move the tickets; no workflow moves a card. The API can read whether each is on,
+# but cannot turn one on or read its settings, so the owner does it: the script prints the clicks and checks on its
+# next run. A copied board lacks only the first. GitHub gives the first a default filter that leaves most tickets out.
 off=""
 while IFS='|' read -r workflow setting; do
   if [ "$(jq -r --arg n "$workflow" '[.workflows.nodes[] | select(.name == $n) | .enabled] | any' <<<"$board")" != true ]; then

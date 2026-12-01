@@ -15,7 +15,7 @@ ticket="${1:?$usage}"; needed="${2:?$usage}"; reason="${3:?$usage}"
 die() { echo "$1" >&2; exit 1; }
 person() { echo "$1 Nothing was changed: comment on issue #$ticket and add needs-human, as for any other stop." >&2; exit 2; }
 
-# The numbers go into calls and a pattern, so anything that is not one is refused.
+# The numbers go into calls and a pattern, so anything that is not one fails here.
 [[ "$ticket" =~ ^[0-9]+$ ]] || die "\"$ticket\" is not an issue number."
 [[ "$needed" =~ ^[0-9]+$ ]] || die "\"$needed\" is not an issue number."
 

@@ -5,7 +5,7 @@
 #        for each pull request that waits to merge, in the order added; and `test=`, `true` or `false`.
 #        Writes the result file, as test-group.sh does, when there is a group and no test to run.
 #        Needs GH_TOKEN (actions: write; contents and pull-requests: read) and GITHUB_REPOSITORY.
-#        A call that fails stops it with a message and exit 1; `ship.sh --not-begun` then starts the run again.
+#        A failed call exits 1 with a message, and `ship.sh --not-begun` then starts the run again.
 set -euo pipefail
 
 result="${1:?Usage: begin-group.sh <result-file>}"
@@ -17,7 +17,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
 
 # A merged workflow change is installed by a commit to main some seconds later, and until then lint fails on main
-# for every pull request. No event reaches a job that waits, so main is read again.
+# for every pull request. No event reaches a waiting job, so it polls main.
 installed() { diff -rq .tinyfactory/workflows .github/workflows >/dev/null 2>&1; }
 tries=0
 until installed || [ "$tries" -ge 30 ]; do
@@ -46,8 +46,8 @@ if ! installed; then
   exit 0
 fi
 
-# A group of one that its own `checks` job tested with main as it is now is that test.
-# Unsure, it is tested.
+# A group of one whose own `checks` job tested it with main as it is now needs no second test.
+# When that is not certain, the group is tested.
 if [ "$(wc -l <<<"$waiting" | tr -d ' ')" = 1 ]; then
   read -r pr head <<<"$waiting"
   if run=$("$script_dir/ci-run.sh" "$head" databaseId) && [ -n "$run" ] \

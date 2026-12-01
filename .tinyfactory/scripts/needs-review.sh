@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Says whether a commit is worth a review, as `review=true` or `review=false` on stdout: a build's empty first is not.
+# Says whether a commit is worth a review, as `review=true` or `review=false`: a build's empty first commit is not.
 # Usage: needs-review.sh <base-branch> <head-sha>   (needs GH_TOKEN and GITHUB_REPOSITORY)
 set -euo pipefail
 

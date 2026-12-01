@@ -28,7 +28,7 @@ gh api -X PATCH "repos/$repo" \
 
 # main is merge-only: changes arrive through pull requests; only the repo's admin may push to it
 # directly (that is how factory upgrades land). GitHub offers rulesets on a private repo only on
-# a paid plan, so on the free plan this is refused and the factory's own guards stand in:
+# a paid plan, so on the free plan this is rejected and the factory's own guards stand in:
 # .tinyfactory/scripts/guard-main.sh in agent jobs and the guard-main workflow as the alarm.
 ruleset="main is merge-only"
 if gh api "repos/$repo/rulesets" --jq '.[].name' 2>/dev/null | grep -qx "$ruleset"; then

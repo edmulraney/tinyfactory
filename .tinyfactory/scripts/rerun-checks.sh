@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs `checks` again for a pull request, in the latest ci run for its head.
+# Reruns `checks` for a pull request, in the latest ci run for its head.
 # Usage: rerun-checks.sh <pr-number> [seconds to wait for the run to end]
 #        Needs GH_TOKEN (actions: write, pull-requests: read).
 set -euo pipefail

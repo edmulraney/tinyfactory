@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared by the scripts that ship a pull request: asks GitHub again, and says when one was not merged.
+# Shared by the scripts that merge a pull request: retries GitHub calls, and says when a pull request was not merged.
 # Usage: . shipping.sh   (sourced by merge-gate.sh, approve-merge.sh and merge-queue.sh, which set $pr first; revert.sh, first-runs.sh and minutes.sh take only retry; begin-fix-round.sh takes retry and run_log, and ship.sh start_merge_group too)
 
 # retry <command> [args]: for a call safe to make twice, never the merge, nor a workflow start that a second would repeat.
@@ -15,8 +15,8 @@ retry() {
   return 1
 }
 
-# start_merge_group [try]: starts merge-group.yml, asked again when the start fails: a second run only waits behind
-# the first and finds what is left. Returns 2, and asks once, when GitHub answers that the
+# start_merge_group [try]: starts merge-group.yml, retrying a failed start: a second run only waits behind the first
+# and finds what is left. Returns 2, without retrying, when GitHub answers that the
 # workflow is disabled.
 start_merge_group() {
   local answer attempt

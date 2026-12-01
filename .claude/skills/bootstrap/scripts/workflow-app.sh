@@ -13,7 +13,7 @@ repo="$owner/$name"
 api="https://api.github.com"
 
 # pass_ruleset <slug>: puts the app on the bypass list of the ruleset on main, when there is one.
-# Where GitHub locks main with the ruleset github.sh sets, it would refuse the installer's push.
+# Where GitHub locks main with the ruleset github.sh sets, it would reject the installer's push.
 pass_ruleset() {
   local rulesets id app ruleset
   if ! rulesets=$(gh api "repos/$repo/rulesets" 2>&1); then
@@ -117,8 +117,8 @@ pem=$(jq -r '.pem // empty' <<<"$created")
 unset created
 [ -n "$slug" ] && [ -n "$client_id" ] && [ -n "$pem" ] || { echo "GitHub's answer had no name, client id or key for the app"; exit 1; }
 
-# An app proves who it is with a ten-minute pass signed by its key; that pass can ask where the
-# app is installed and for an installation's token. Signing it here also proves the key works.
+# An app authenticates with a JWT, valid for ten minutes and signed by its key, which can find where the app is
+# installed and get an installation's token. Signing it here also proves the key works.
 b64() { openssl base64 -A | tr '+/' '-_' | tr -d '='; }
 pass() {
   local now head body
@@ -139,11 +139,9 @@ $url
 STEPS
 (open "$url" || xdg-open "$url") >/dev/null 2>&1 || true
 
-# Limited to this repo: installed on any other, the app's key could write that one too, so that
-# is not accepted. "Only select repositories" can still hold several, so
-# the installation's own token is asked which repos it reaches. Getting that token also proves
-# the key does the one thing the workflow needs, before it is stored. The token is given
-# straight back.
+# Limited to this repo: installed on any other, the app's key could write that one too. "Only select repositories"
+# can still hold several, so the installation's own token is asked which repos it reaches. Getting that token also
+# proves, before the key is stored, that the key does the one thing the workflow needs. The token is then revoked.
 installation=''
 warned=''
 deadline=$(( $(date +%s) + 600 ))
