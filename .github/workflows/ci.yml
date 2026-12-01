@@ -3,7 +3,7 @@ name: ci
 
 on:
   pull_request:
-    # Not `edited`: a description fixed after a failed check is checked again only by a push.
+    # Not `edited`: an edit to the title or description would rerun every job, the reviews included, so a description is checked again only by a push.
     types: [opened, synchronize, reopened, ready_for_review]
 
 concurrency:
