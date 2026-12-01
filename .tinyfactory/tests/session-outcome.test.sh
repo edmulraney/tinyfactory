@@ -82,6 +82,12 @@ run "$scripts/session-outcome.sh" "$T/session.json"
 expect_status 0
 expect_lines max_turns c22ab626 "the agent used all the turns it is allowed"
 
+scenario "a session stopped at its pull request's budget"
+session '{"type":"result","subtype":"error_max_budget_usd","is_error":true,"api_error_status":null,"session_id":"c22ab626","total_cost_usd":4.02}'
+run "$scripts/session-outcome.sh" "$T/session.json"
+expect_status 0
+expect_lines budget_exhausted c22ab626 "the agent spent what its pull request's budget had left"
+
 scenario "the session's id is taken from the session's first message when the result has none"
 session '{"type":"result","subtype":"success","is_error":false,"terminal_reason":"completed"}'
 run "$scripts/session-outcome.sh" "$T/session.json"

@@ -7,6 +7,7 @@
 #        sessions-dir is a checkout of the sessions branch. Needs GH_TOKEN (actions: read to see jobs and logs).
 #        run-facts.sh --ask <run-id> <comment-link> <sessions-dir>
 #        run-facts.sh --defect <issue-number> <sessions-dir>
+#        run-facts.sh --spent <sessions-dir> <folder>...   the dollars the transcripts in those folders cost, unrounded
 #        --first-run adds `changed_steps`: each step the pull request's diff adds a line to in that workflow, and what it did.
 #        --changed-steps prints only those steps, each with its job and conclusion and no log.
 #        --ask adds `ask`: the comment that asked @claude for help. It copies the transcript of the `claude` run that
@@ -59,6 +60,19 @@ sessions_of() {
         else .list[$entry.key].cost_usd -= (.spent[$session.session_id] // 0) | .spent[$session.session_id] = $session.cost_usd end)
     | .list'
 }
+
+# What the sessions of some folders of a checkout of the sessions branch cost, as the facts of a pull request count it.
+if [ "${1:-}" = --spent ]; then
+  sessions="${2:?Usage: run-facts.sh --spent <sessions-dir> <folder>...}"; shift 2
+  files=()
+  for folder in "$@"; do
+    for file in "$sessions/$folder"/*.json; do [ -f "$file" ] && files+=("$file"); done
+  done
+  agents='[]'
+  [ "${#files[@]}" -eq 0 ] || agents=$(sessions_of "$sessions" "${files[@]}")
+  jq -r 'map(.cost_usd // 0) | add // 0' <<<"$agents"
+  exit 0
+fi
 
 # Spliced into the jq programs below, where $agents is jq's.
 # shellcheck disable=SC2016

@@ -163,6 +163,18 @@ jobs:
         run: |
           "$RUNNER_TEMP/factory-scripts/thread.sh" "$ISSUE" > "$RUNNER_TEMP/ticket-text.txt"
 
+      # Before the earlier build's branch is checked out, so that budget.txt is main's. If it fails no session starts,
+      # and the place is given back.
+      - name: Read what the ticket's budget has left
+        id: budget
+        if: steps.place.outputs.start == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          left=$(.tinyfactory/scripts/ticket-cost.sh --left issue "$ISSUE")
+          echo "left=$left" >> "$GITHUB_OUTPUT"
+          [ -z "$left" ] || echo "limit=--max-budget-usd $left" >> "$GITHUB_OUTPUT"
+
       # If this fails the engineer starts from main, as when there is nothing to start from.
       - name: Start from what an earlier build left unfinished
         id: earlier
@@ -195,7 +207,7 @@ jobs:
             You are ${{ steps.engineer.outputs.name }}. Read ${{ steps.engineer.outputs.skill }} and follow its "Implementing an issue" section for issue #${{ env.ISSUE }} in this repository.
             ${{ steps.earlier.outputs.note }}
           claude_args: |
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.budget.outputs.limit }}
             --allowedTools "${{ steps.engineer.outputs.tools }}"
 
       # Continued twice at most, with a wait first when the model's API failed.
@@ -205,6 +217,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          BUDGET: ${{ steps.budget.outputs.left }}
         run: |
           "$RUNNER_TEMP/factory-scripts/continue-session.sh" build "${{ steps.agent.outputs.execution_file }}" 120 "${{ steps.engineer.outputs.role }}" "$ISSUE"
       - name: Continue the session
@@ -221,7 +234,7 @@ jobs:
           prompt: ${{ steps.cut1.outputs.prompt }}
           claude_args: |
             --resume ${{ steps.cut1.outputs.session }}
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.cut1.outputs.limit }}
             --allowedTools "${{ steps.engineer.outputs.tools }}"
       - name: Was the session cut short again? Second and last look
         id: cut2
@@ -229,6 +242,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          BUDGET: ${{ steps.budget.outputs.left }}
         run: |
           "$RUNNER_TEMP/factory-scripts/continue-session.sh" build "${{ steps.resume1.outputs.execution_file || steps.agent.outputs.execution_file }}" 300 "${{ steps.engineer.outputs.role }}" "$ISSUE"
       - name: Continue the session a second time
@@ -245,7 +259,7 @@ jobs:
           prompt: ${{ steps.cut2.outputs.prompt }}
           claude_args: |
             --resume ${{ steps.cut2.outputs.session }}
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.cut2.outputs.limit }}
             --allowedTools "${{ steps.engineer.outputs.tools }}"
 
       # Every run of the action writes the same file, so only the last session that began names it: one the time

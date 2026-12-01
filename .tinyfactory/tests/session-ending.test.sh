@@ -47,6 +47,13 @@ session '[{"type":"assistant"},{"type":"result","is_error":true,"terminal_reason
 run "$scripts/session-ending.sh" "$T/session.json"
 [ "$out" = max_turns ] || fail "expected max_turns"
 
+# Claude Code 2.1.330 gives a session `--max-budget-usd` stopped this subtype, whatever its terminal_reason says.
+scenario "a session stopped at its budget is told by its subtype"
+session '[{"type":"assistant"},{"type":"result","subtype":"error_max_budget_usd","is_error":true,"terminal_reason":"completed","total_cost_usd":4.02}]'
+run "$scripts/session-ending.sh" "$T/session.json"
+expect_status 0
+[ "$out" = budget_exhausted ] || fail "expected budget_exhausted, got: $out"
+
 scenario "a result saved as one object, not a list"
 session '{"type":"result","is_error":true,"terminal_reason":"api_error"}'
 run "$scripts/session-ending.sh" "$T/session.json"
