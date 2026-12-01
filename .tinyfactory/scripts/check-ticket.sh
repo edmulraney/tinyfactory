@@ -154,4 +154,12 @@ if [ -n "$named" ]; then
     problems=1
   done <<<"$named"
 fi
+# A build writes under .claude/ only to a path its ticket names (allow-skill-write.sh), and #737 and #763 each named
+# their files only as a skill or the seed, so their builds could change nothing. A word in backticks is a name, not one.
+if [ "${found[0]}" = factory ] \
+  && sed 's/`[^`]*`//g' <<<"$text" | grep -qiwE 'skills?|templates?|seeds?' \
+  && ! grep -qE '\.claude/skills/[A-Za-z0-9_./-]+' <<<"$text"; then
+  echo "- The ticket names a skill, a template or the seed, and no path under \`.claude/skills/\`. A build may write there only to a path its ticket names. Name each file to change by its path, such as \`.claude/skills/operate/SKILL.md\`."
+  problems=1
+fi
 exit "$problems"

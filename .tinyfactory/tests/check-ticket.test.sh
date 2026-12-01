@@ -403,12 +403,12 @@ run "$scripts/check-ticket.sh" --draft factory "$name" missing.md
 expect_status 2
 expect_output "missing.md is not a file"
 
-# The first text of #574, which asked for a second label for what `bug` already means.
+# The first text of #574, with the path of the skill it changes, which asked for a second label for what `bug` already means.
 escaped_defect='## Change
 
 A defect the owner meets in the running product starts nothing: the retro runs only on a build'"'"'s friction. The owner found that a signed-in runner was asked to sign in and could keep one race. Tickets #348 and #349 had put both out of scope, and no step asked what a runner in a left-out state sees.
 
-When a ticket gets the label `bug` or `escaped-defect`, the retro runs on it, once. It finds the tickets and pull requests that let the defect through, names the step that should have caught it, records the lesson and proposes a change. The `ticket` skill adds `escaped-defect` to a ticket that comes from a gap met in use.
+When a ticket gets the label `bug` or `escaped-defect`, the retro runs on it, once. It finds the tickets and pull requests that let the defect through, names the step that should have caught it, records the lesson and proposes a change. The `ticket` skill (`.claude/skills/ticket/SKILL.md`) adds `escaped-defect` to a ticket that comes from a gap met in use.
 
 ## How we will know it works
 
@@ -488,7 +488,7 @@ expect_output 'names the label `in-quotes`'
 expect_output 'names the label `in-single-quotes`'
 
 scenario "does not take for a label a word away from \"label\", the subject of the verb, a placeholder or a template comment"
-draft 'The `ticket` skill adds `escaped-defect` to a ticket, and `implement` labels it with `gh issue edit --add-label <type>`. Taking one off is `--remove-label gone`. <!-- the `example` label -->'
+draft 'The `ticket` skill (`.claude/skills/ticket/SKILL.md`) adds `escaped-defect` to a ticket, and `implement` labels it with `gh issue edit --add-label <type>`. Taking one off is `--remove-label gone`. <!-- the `example` label -->'
 expect_status 0
 [ -z "$out" ] || fail "expected it to print nothing"
 
@@ -637,3 +637,56 @@ states initiative 'No screen
 expect_status 1
 expect_output 'The line "No screen" under "## States" is not a row.'
 expect_output 'names no criterion and does not say "unchanged"'
+
+skill_message='names a skill, a template or the seed, and no path under `.claude/skills/`.'
+
+scenario "refuses a factory ticket that names a skill, a template or the seed and no path under .claude/skills/"
+for named in 'The `operate` skill reads the variable with `gh api`.' \
+  "The seed's \`outboundCall\` aborts its request." \
+  'The Tweak template asks for states.' \
+  'Every Skill that writes prose reads the rules.'; do
+  ticket factory "## Change
+$named
+
+## How we will know it works
+\`pnpm lint\` passes."
+  run "$scripts/check-ticket.sh" 12
+  expect_status 1
+  expect_output "$skill_message"
+  expect_output 'Name each file to change by its path, such as `.claude/skills/operate/SKILL.md`.'
+done
+
+scenario "passes that ticket once it names the file's path, in a sentence or its own section"
+ticket factory '## Change
+The `operate` skill (`.claude/skills/operate/SKILL.md`) reads the variable with `gh api`.
+
+## How we will know it works
+`pnpm lint` passes.'
+run "$scripts/check-ticket.sh" 12
+expect_status 0
+ticket factory '## Change
+The seed'"'"'s `outboundCall` aborts its request.
+
+## How we will know it works
+A unit test in .claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.test.ts passes.'
+run "$scripts/check-ticket.sh" 12
+expect_status 0
+
+scenario "passes a factory ticket that names no skill, where a word in backticks or inside another word is no name"
+ticket factory '## Change
+`allow-skill-write.sh` and `templates.sh` print a message, and the seeded value stays.
+
+## How we will know it works
+`pnpm lint` passes.'
+run "$scripts/check-ticket.sh" 12
+expect_status 0
+[ -z "$out" ] || fail "expected it to print nothing"
+
+scenario "asks no path of a ticket of another type that names a skill"
+ticket chore '## Change
+The `operate` skill reads the variable with `gh api`.
+
+## Docs to update
+None.'
+run "$scripts/check-ticket.sh" 12
+expect_status 0
