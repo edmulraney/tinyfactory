@@ -20,7 +20,6 @@ retry git fetch --quiet ${whole[@]+"${whole[@]}"} origin "refs/pull/$pr/head" \
 # A moved file is listed at the path it left too: to the installer, a workflow moved away is a workflow change.
 base=$(git merge-base HEAD "$head") && files=$(git diff --no-renames --name-only "$base" "$head") \
   || not_merged "Git could not list the files this pull request changes, so whether it needs a person is not known"
-git cat-file -e "$base:.tinyfactory" 2>/dev/null || ! git cat-file -e "$base:factory" 2>/dev/null || not_merged "this pull request branched from \`main\` before the factory moved to \`.tinyfactory/\`, so no rule of the gate names the paths it changes. Merge \`main\` into it"   # until no open pull request branched before the move (#734)
 # Any end of protected-paths.sh but a clean "none" is a change to the factory's files. In a script, so that it is tested:
 # written in a workflow, a file list GitHub failed to give read as no protected path (#67).
 if protected=$("$script_dir/protected-paths.sh" <<<"$files"); then touches=false; else touches=true; fi
