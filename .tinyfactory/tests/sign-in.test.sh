@@ -127,7 +127,7 @@ expect_output "sign-in skipped: there is no PURPOSE.md"
 [ ! -s "$T/calls" ] || fail "expected no outside call at all"
 [ ! -e apps/web/src ] || fail "expected no file of the account module"
 
-scenario "gives a product with accounts every file of the account module and the sign-in page, and the package the module imports"
+scenario "gives a product with accounts every file of the account module, the sign-in page and the end-to-end sign-in, and the package the module imports"
 a_product
 run "$sign_in" myapp
 expect_status 0
@@ -136,7 +136,9 @@ while IFS= read -r file; do
 done < <(cd "$seed" && find . -type f)
 [ -f "$module/index.ts" ] && [ -f apps/web/src/proxy.ts ] || fail "expected the seed to hold the module's index and the proxy"
 [ -f "$page/page.tsx" ] && [ -f "$page/link/route.ts" ] || fail "expected the seed to hold the sign-in page and the route a link returns to"
-for function in sendSignInLink finishSignInLink signOut; do
+[ -f apps/web/e2e/sign-in-link.ts ] && [ -f apps/web/src/app/api/test/sign-in-link/route.ts ] \
+  || fail "expected the seed to hold the end-to-end tests' sign-in and the route it gets a link from"
+for function in sendSignInLink finishSignInLink signOut testSignInLink; do
   grep -q "export { $function }" "$module/index.ts" || fail "expected the account module to export $function"
 done
 expect_calls 1 "pnpm --filter web add @neondatabase/auth@0.7.0-beta"
@@ -199,6 +201,7 @@ expect_status 0
 [ "$(on_origin log -1 --format=%s main)" = "feat: add the account module and sign-in page" ] || fail "expected origin's main to end with the module's commit"
 on_origin cat-file -e "main:$module/index.ts" 2>/dev/null || fail "expected the module on origin's main"
 on_origin cat-file -e "main:$page/page.tsx" 2>/dev/null || fail "expected the sign-in page on origin's main"
+on_origin cat-file -e main:apps/web/e2e/sign-in-link.ts 2>/dev/null || fail "expected the end-to-end tests' sign-in on origin's main"
 on_origin cat-file -e main:apps/web/src/proxy.ts 2>/dev/null || fail "expected the proxy on origin's main"
 on_origin show main:apps/web/package.json | jq -e '.dependencies["@neondatabase/auth"]' >/dev/null || fail "expected the package on origin's main"
 [ -n "$(on_origin show main:pnpm-lock.yaml)" ] || fail "expected the lockfile pnpm changed on origin's main"

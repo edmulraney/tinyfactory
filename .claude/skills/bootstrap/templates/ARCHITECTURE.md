@@ -137,6 +137,7 @@ A product with accounts gets `src/domain/account`, `src/proxy.ts` and the sign-i
 - **`/sign-in`** asks `sendSignInLink()` to email a link. The link opens `/sign-in/link`, which signs the visitor in with `finishSignInLink()` and goes back to `/sign-in`, where the page says who is signed in and offers to sign out. A used or expired link goes to `/sign-in?link=expired`, where the page says so. `signOut()` throws when Neon Auth does not sign out.
 - **A page that needs an account** adds its path to `matcher` in `src/proxy.ts` and calls `requireAccount()`. The proxy renews the session's cookies, which a page cannot set. With an empty `matcher` the proxy runs on no request.
 - **With no Neon Auth,** as on a local run, nobody is signed in.
+- **An end-to-end test signs in** with `signInByLink(page, email)` from `e2e/sign-in-link.ts`, as an address at `example.com`, and checks `hasNeonAuth` first. It gets the link from `POST /api/test/sign-in-link`, which answers 404 in production and for any other address, and is the only code that writes to Neon Auth's tables.
 
 ## Usage
 

@@ -1,9 +1,11 @@
+import { createHash } from "node:crypto";
+
 import { connection, NextRequest, NextResponse } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_TIMEOUT_MS, OutboundTimeout } from "@/lib/outbound";
 
-import { authenticateRequest, finishSignInLink, getAccount, requireAccount, sendSignInLink, signOut } from "./index";
+import { authenticateRequest, finishSignInLink, getAccount, requireAccount, sendSignInLink, signOut, testSignInLink } from "./index";
 
 // Neon Auth's SDK reads the request through next/headers, and a unit test has no request.
 const sdk = vi.hoisted(() => ({ magicLink: vi.fn(), getSession: vi.fn(), signOut: vi.fn(), middleware: vi.fn() }));
@@ -15,6 +17,8 @@ vi.mock("@neondatabase/auth/next/server", () => ({
     middleware: () => sdk.middleware,
   }),
 }));
+const replaceSignInLinkToken = vi.hoisted(() => vi.fn());
+vi.mock("./repository", () => ({ replaceSignInLinkToken }));
 vi.mock("next/server", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/server")>()), connection: vi.fn() }));
 
 const signedIn = { data: { session: { id: "s1" }, user: { id: "u1", email: "ada@example.com" } }, error: null };
@@ -139,6 +143,37 @@ describe("with Neon Auth configured", () => {
     });
   });
 
+  describe("testSignInLink, for the end-to-end tests", () => {
+    beforeEach(() => {
+      vi.stubEnv("VERCEL_ENV", "preview");
+      replaceSignInLinkToken.mockResolvedValue(true);
+    });
+
+    it("answers with a link whose token Neon Auth finds by the hash it holds for the address", async () => {
+      const link = new URL((await testSignInLink("visitor-1@example.com", "https://app.example")) ?? "");
+      expect(link.origin + link.pathname).toBe("https://ep-example.neonauth.example/neondb/auth/magic-link/verify");
+      expect(link.searchParams.get("callbackURL")).toBe("https://app.example/sign-in/link");
+      const stored = createHash("sha256").update(link.searchParams.get("token") ?? "").digest("base64url");
+      expect(replaceSignInLinkToken).toHaveBeenCalledWith("visitor-1@example.com", stored);
+    });
+
+    it("answers with nothing in production, and does not look", async () => {
+      vi.stubEnv("VERCEL_ENV", "production");
+      expect(await testSignInLink("visitor-1@example.com", "https://app.example")).toBeNull();
+      expect(replaceSignInLinkToken).not.toHaveBeenCalled();
+    });
+
+    it("answers with nothing for an address somebody could own, and does not look", async () => {
+      expect(await testSignInLink("ada@gmail.com", "https://app.example")).toBeNull();
+      expect(replaceSignInLinkToken).not.toHaveBeenCalled();
+    });
+
+    it("answers with nothing when no link was sent to the address", async () => {
+      replaceSignInLinkToken.mockResolvedValue(false);
+      expect(await testSignInLink("visitor-1@example.com", "https://app.example")).toBeNull();
+    });
+  });
+
   describe("signOut", () => {
     it("signs out", async () => {
       sdk.signOut.mockResolvedValue({ data: { success: true }, error: null });
@@ -218,9 +253,11 @@ describe("with no Neon Auth configured", () => {
     expect(await getAccount()).toBeNull();
   });
 
-  it("sends no sign-in link, and signs in no returning one", async () => {
+  it("sends no sign-in link, signs in no returning one, and has none to give a test", async () => {
     expect(await sendSignInLink("ada@example.com", "https://app.example")).toBe("unreachable");
     expect(await finishSignInLink(returnedLink("neon_auth_session_verifier=ml-1"))).toBe(false);
+    expect(await testSignInLink("visitor-1@example.com", "https://app.example")).toBeNull();
+    expect(replaceSignInLinkToken).not.toHaveBeenCalled();
   });
 
   it("redirects every request for a page that needs an account to sign in", async () => {

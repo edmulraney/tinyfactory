@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gives the app its account module and sign-in page, switches Neon Auth on with the app's address trusted, and sets Vercel's variables.
+# Gives the app its account module, sign-in page and end-to-end sign-in, switches Neon Auth on with the app's address trusted, and sets Vercel's variables.
 # Usage: sign-in.sh [name]   (name defaults to the directory name; run after vercel.sh and database-key.sh)
 #        Copies templates/accounts into the app, adds @neondatabase/auth to it, and commits both to main.
 #        Sets NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET on the Vercel project.
@@ -28,8 +28,9 @@ fi
 has_package() { [[ "$1" == *'"@neondatabase/auth"'* ]]; }
 in_commit() { has_package "$(git show "$1:apps/web/package.json" 2>/dev/null)"; }
 has_first_commit() { git rev-parse --quiet --verify HEAD >/dev/null 2>&1; }
-module=apps/web/src/domain/account
-page=apps/web/src/app/sign-in
+seed="$(cd "$(dirname "$0")/../templates/accounts" && pwd)"
+# seeded: the path in the app of each file the seed holds.
+seeded() { (cd "$seed" && find . -type f | sed 's|^\./||'); }
 
 # github.sh made the first commit before this step, so the module gets a commit of its own, on main.
 # Before there is a commit, the first one carries it.
@@ -39,21 +40,22 @@ if has_first_commit && ! in_commit HEAD && [ "$(git symbolic-ref --short HEAD 2>
 fi
 # Before any outside call, so the app has the module even when a login below fails.
 if ! has_package "$(cat apps/web/package.json)"; then
-  seed="$(cd "$(dirname "$0")/../templates/accounts" && pwd)"
-  (cd "$seed" && find . -type f | sed 's|^\./||') | while IFS= read -r file; do
+  seeded | while IFS= read -r file; do
     [ ! -e "$file" ] || continue
     mkdir -p "$(dirname "$file")"
     cp "$seed/$file" "$file"
   done
-  echo "copied the account module to $module and the sign-in page to $page"
-  # The version the module was tested with: the package is in beta, and a newer one may change `getSession()` or its
-  # middleware under a module no project has checked.
+  echo "copied the account module, the sign-in page and the end-to-end tests' sign-in into apps/web"
+  # The version the module was tested with: the package is in beta, and a newer one may change `getSession()`, its
+  # middleware or its tables under a module no project has checked.
   pnpm --filter web add "@neondatabase/auth@0.7.0-beta"
 fi
 if has_first_commit; then
   if ! in_commit HEAD; then
-    git add -- "$module" "$page" apps/web/src/proxy.ts apps/web/package.json pnpm-lock.yaml
-    git commit -q -m "feat: add the account module and sign-in page" -- "$module" "$page" apps/web/src/proxy.ts apps/web/package.json pnpm-lock.yaml
+    files=(apps/web/package.json pnpm-lock.yaml)
+    while IFS= read -r file; do [ ! -e "$file" ] || files+=("$file"); done < <(seeded)
+    git add -- "${files[@]}"
+    git commit -q -m "feat: add the account module and sign-in page" -- "${files[@]}"
   fi
   in_commit origin/main || git push -q origin main \
     || { echo "cannot push the account module to main; pull what main has gained and run this script again"; exit 1; }
