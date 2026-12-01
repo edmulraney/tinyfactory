@@ -401,14 +401,15 @@ jobs:
   delete-preview:
     # In a job of its own and with no checkout: `e2e` has run the pull request's code by then (decisions M15).
     needs: e2e
-    # No status function, so only once the tests ran and passed.
-    if: needs.e2e.outputs.run == 'true' && vars.NEON_PROJECT_ID != ''
+    # No status function, so only after a passed `e2e`, whose step deleting the people waited for Vercel to finish with
+    # the commit. Skipped tests delete the branch too: a branch kept for them reached Neon's branch limit (#816).
+    if: vars.NEON_PROJECT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       pull-requests: read
     steps:
-      - name: Delete this preview's database branch once its end-to-end tests have run
+      - name: Delete this preview's database branch once e2e has passed
         # Housekeeping must not fail a pull request's checks; flag-idle.yml deletes what this leaves.
         continue-on-error: true
         env:
@@ -435,7 +436,7 @@ jobs:
             exit 0
           fi
           curl -fsS -X DELETE -H "Authorization: Bearer $NEON_API_KEY" "$api/$preview" >/dev/null
-          echo "deleted preview/$BRANCH: its end-to-end tests have run, and the next build of the app makes it again"
+          echo "deleted preview/$BRANCH: its end-to-end tests have run or were skipped, and the next build of the app makes it again"
 
   review:
     # Not `checks`: the reviews start beside it. A failed `e2e` skips it, and a draft's skipped one.
