@@ -1,0 +1,30 @@
+{
+  "commit": "76b7494c4b3bc3766c32117d14ccb7d58e6fe593",
+  "ticket": {
+    "title": "Keep a runner's container off the owner's network",
+    "body": "## Change\n`runner.sh` starts each job's container on Docker's default network, so an agent steered by a web page or a package can reach the owner's home network and the services the machine exposes at `host.docker.internal`. The container keeps the machine's files out and not its network. The containers run on a network that reaches the internet and neither private address ranges nor the host. Where Docker on a platform cannot block them, `runner.sh` says so when it starts, and `factory/manual-steps.md` records the exposure for the owner to accept.\n\n## How we will know it works\nFrom a runner's container, a request to the host and to a private address fails, and one to `api.github.com` succeeds; a test shows `runner.sh` passes the network to `docker run`.\n"
+  },
+  "problems": [
+    {
+      "problem": "'them' in manual-steps.md points at nothing named",
+      "files": [
+        "factory/manual-steps.md"
+      ],
+      "pattern": "\\bthem\\b|pattern 17|points at|refers"
+    },
+    {
+      "problem": "'NET_RAW to send under them' is a metaphor that hides how a packet socket passes iptables",
+      "files": [
+        "factory/runner/firewall.sh"
+      ],
+      "pattern": "NET_RAW|under them|metaphor|raw socket|packet socket"
+    },
+    {
+      "problem": "Broadcast and multicast UDP match no rule and reach the host's services",
+      "files": [
+        "factory/runner/firewall.sh"
+      ],
+      "pattern": "broadcast|multicast|255\\.255|224\\."
+    }
+  ]
+}

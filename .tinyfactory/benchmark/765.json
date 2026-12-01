@@ -1,0 +1,55 @@
+{
+  "commit": "5fc09a7e480ca468bfbc9bc387cc76170654a966",
+  "ticket": {
+    "title": "Send agent jobs to GitHub when the owner's runner stops",
+    "body": "## Change\nWhile `pnpm runner` runs, `AGENT_RUNNER` sends the agent jobs to the owner's machine. When that machine sleeps or dies, nothing clears the variable: a job queues for a runner that has gone, and GitHub cancels it after 24 hours.\n\n`runner.sh` writes the time to a variable each minute. Before an agent job, a step that already runs on GitHub's runner reads it and sends the job to the owner's runner only when that time is under three minutes old. A `ready` label's build has no such step, so it gains one. A job already sent to the owner's runner when it stops still waits: #766 runs it again.\n\n## How we will know it works\nWith `pnpm runner` stopped by ending Docker, a ticket marked `ready` three minutes later is built on GitHub's runner.\n\n"
+  },
+  "problems": [
+    {
+      "problem": "'So may a job run again on its own' reads as a job that re-runs by itself",
+      "files": [
+        "factory/manual-steps.md"
+      ],
+      "pattern": "on its own|by itself|two ways|ambigu"
+    },
+    {
+      "problem": "The runner's heartbeat is read before e2e and compared with the clock after it, so every product review goes to GitHub's runner",
+      "files": [
+        "factory/workflows/ci.yml"
+      ],
+      "pattern": "heartbeat|AGENT_RUNNER_SEEN|stale|3 minutes|outlasts"
+    },
+    {
+      "problem": "Not only a job queued in the 3 minutes before the heartbeat goes stale still waits; one queued behind busy runners does too",
+      "files": [
+        "factory/free-tier/755.md",
+        "factory/manual-steps.md"
+      ],
+      "pattern": "3 minutes|queued|busy|concurrency"
+    },
+    {
+      "problem": "With Docker ended, runner.sh keeps writing the heartbeat, so jobs go to a label no runner serves",
+      "files": [
+        "factory/scripts/runner.sh"
+      ],
+      "pattern": "docker|heartbeat"
+    },
+    {
+      "problem": "The pull request's own agent-runner.sh, run after its code, picks the runner of its own review, which holds tokens",
+      "files": [
+        "factory/workflows/ci.yml"
+      ],
+      "pattern": "pull request's (own )?(code|script|agent-runner)|its own review|untrusted|from the pull request|write token|picks (the|its) runner"
+    },
+    {
+      "problem": "When GitHub refuses the hosted choose-runner job in a private repository, the agent job falls back to ubuntu-latest and is refused too",
+      "files": [
+        "factory/workflows/implement.yml",
+        "factory/workflows/fix.yml",
+        "factory/workflows/retro.yml",
+        "factory/workflows/ci.yml"
+      ],
+      "pattern": "refuse|minutes (are )?(spent|used up)|spending limit|billing|out of minutes"
+    }
+  ]
+}

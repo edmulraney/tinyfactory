@@ -1,0 +1,16 @@
+{
+  "commit": "a105299fbfaf228e6f7866870aebf3a2a7d1f33a",
+  "ticket": {
+    "title": "State a verdict's limits in its schema",
+    "body": "## Change\nA review's verdict may hold three assumptions and 40 words in a field, and `long-fields.sh` sends a longer one back to its reviewer in a resumed session. 22 of 194 review sessions were resumed for that alone. The JSON schemas the reviewers answer in state the limits themselves, `maxItems` for the assumptions and `maxLength` for each field, so the model keeps to them in its first answer; the script's check stays for what a schema cannot count in words.\n\n## How we will know it works\nA test shows both schemas hold the limits, and a verdict over them is rejected by the schema before `long-fields.sh` reads it.\n"
+  },
+  "problems": [
+    {
+      "problem": "refused hand-builds a JSON Schema validator, so its scenarios test the validator against itself",
+      "files": [
+        ".tinyfactory/tests/long-fields.test.sh"
+      ],
+      "pattern": "tautolog|validator|against itself"
+    }
+  ]
+}

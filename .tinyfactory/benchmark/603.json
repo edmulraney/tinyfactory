@@ -1,0 +1,16 @@
+{
+  "commit": "61879436eb24a137bea9f5e27e1266510d0f2821",
+  "ticket": {
+    "title": "Bring in the setup and merge fixes of 22 November",
+    "body": "## Change\n\nThe project the factory is developed in has merged these changes since this repository's copy was last brought up to date:\n\n- setup shows Neon's terms and waits for agreement before it creates the database;\n- a second scaffold run finishes an app that a failed first run left half-made;\n- a merge that changes no app code waits for no deployment;\n- a skipped head commit is tested on the newest preview Vercel deployed;\n- a local `pnpm test` runs only the factory tests a change affects;\n- lint fails a second React component in a file;\n- the seed documents and the idea template are up to date, and the principles gain one.\n\nBring them here.\n\n## How we will know it works\n\n`pnpm lint` passes, and `pnpm test` passes on GitHub's runner. The `scaffold` job sets up a project from the package in an empty directory and proves it lints, typechecks, passes its tests and builds.\n"
+  },
+  "problems": [
+    {
+      "problem": "A copied template cites decision D626c, a row no file holds",
+      "files": [
+        ".claude/skills/bootstrap/templates/apps/web/eslint.config.mjs"
+      ],
+      "pattern": "D626|decision|row"
+    }
+  ]
+}

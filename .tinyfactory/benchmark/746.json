@@ -1,0 +1,17 @@
+{
+  "commit": "49a4647e87ec806da8761fcf9bf695f1d803c66a",
+  "ticket": {
+    "title": "Give a product with accounts its account module",
+    "body": "## Change\nA product with accounts starts with no code that reads the session, so each project writes its own. One built with the factory had its list route saved as a 401 for every visitor: `create-next-app` turns on Cache Components, which saves at build time any route that never touched the request, and Neon Auth throws during a build before it reads the cookie.\n\n`sign-in.sh`, which already skips a product with no accounts, copies `templates/accounts/` into the project: `src/domain/account`, with `getAccount()` (the account or none) and `requireAccount()` (the account, or a redirect to `/sign-in`), both calling `await connection()` first; and `src/proxy.ts`, where Neon Auth renews the session's cookies. The sign-in page stays the project's first ticket.\n\nAfter #720\n\n## How we will know it works\nA factory test runs `sign-in.sh` for a product with accounts and finds the files, and for one without finds none. The module's unit test covers signed in, signed out and a session that could not be read.\n"
+  },
+  "problems": [
+    {
+      "problem": "Two lines still say every template reaches each project, though templates/accounts/ reaches only a product with accounts",
+      "files": [
+        ".claude/skills/bootstrap/SKILL.md",
+        "CLAUDE.md"
+      ],
+      "pattern": "accounts"
+    }
+  ]
+}

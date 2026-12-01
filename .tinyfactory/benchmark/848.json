@@ -1,0 +1,16 @@
+{
+  "commit": "2902d0842dc48b847db618ee99f3e6f703eb1c9f",
+  "ticket": {
+    "title": "Start a conflict round after three fix rounds are used",
+    "body": "## Change\n`begin-fix-round.sh` stops a pull request that has used its three fix rounds before it looks for a conflict, so a pull request whose only fault is a conflict with `main` waits for a person. In a project built with the factory this stopped one for 49 minutes. A conflict round is not counted, so the check for a conflict comes first, and the three-round stop applies only to a round for failed checks or reviews.\n\n## How we will know it works\nA test shows a conflict round starts for a pull request with three fix rounds used, and that a fourth round for a failed check is still refused.\n"
+  },
+  "problems": [
+    {
+      "problem": "With three rounds used, ship.sh exempts every merge-queue conflict, which the round scripts then stop",
+      "files": [
+        ".tinyfactory/scripts/ship.sh"
+      ],
+      "pattern": "merge.queue|conflict|send_back"
+    }
+  ]
+}

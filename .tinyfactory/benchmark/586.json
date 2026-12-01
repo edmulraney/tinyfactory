@@ -1,0 +1,24 @@
+{
+  "commit": "c9b95d462bd03182a34ced390c15016d45c29332",
+  "ticket": {
+    "title": "Bring the factory's files up to date",
+    "body": "## Change\n\nThis repository's copy of the factory's files was last brought up to date on 20 November 2026. The project the factory is developed in has merged about forty changes to it since. Among them: a stated structure for a project's code with lint that enforces it, a designer agent, a retro on each bug the owner meets, tickets that list the states of each screen, a proposal of 250 words at most, a setup that makes a private repository and asks nobody, and tests at two screen widths.\n\nBring `factory/`, `.claude/`, `.github/` and the files the setup copies up to date with that project, merging three ways so that what was changed by hand here stays. Each of those changes that records a decision has an issue here with its title and its decision rows.\n\n## How we will know it works\n\n`pnpm lint` passes, and `pnpm test` passes on GitHub's runner. The `scaffold` job sets up a project from the package in an empty directory, with its code in the five folders, and proves it lints, typechecks, passes its tests and builds.\n"
+  },
+  "problems": [
+    {
+      "problem": "Two copied templates name the private project Myapp",
+      "files": [
+        ".claude/skills/bootstrap/templates/apps/web/e2e/acceptance/README.md",
+        ".claude/skills/bootstrap/templates/apps/web/playwright.config.ts"
+      ],
+      "pattern": "myapp|private project"
+    },
+    {
+      "problem": "A copied template cites decision D625d, a row no project has",
+      "files": [
+        ".claude/skills/bootstrap/templates/apps/web/eslint.config.mjs"
+      ],
+      "pattern": "D625|decision|row"
+    }
+  ]
+}

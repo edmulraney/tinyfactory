@@ -1,4 +1,4 @@
-# Benchmarks a model as the reviewers: Adam and Ryan review each known case, and the summary shows what they found.
+# Benchmarks a model as the reviewers: what Adam and Ryan each find and miss of the known cases, and what it costs.
 # Usage: gh workflow run benchmark.yml -f model=claude-fable-5-2 -f effort=medium
 name: benchmark
 
@@ -18,7 +18,7 @@ permissions:
 jobs:
   benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 45   # three times what the reviews of 17 November took (free-tier.md entry #345)
+    timeout-minutes: 300   # about three times a run of tinyfactory's own cases (free-tier entry #813)
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Install Claude Code

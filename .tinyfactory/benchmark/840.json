@@ -1,0 +1,16 @@
+{
+  "commit": "edd56d8e6787e30373d5474cf41f0f11efe00298",
+  "ticket": {
+    "title": "Start a first-run retro only when a changed step failed",
+    "body": "## Change\nA merged workflow change starts a retro of the changed workflow's first run. Of the 61 lessons on the `sessions` branch, 54 are such checks, all 54 proposed nothing, and 52 of the runs had succeeded: about $33 of agent sessions that found nothing. `run-facts.sh` already records each changed step's conclusion. `first-runs.sh` posts that result on the pull request with no agent, and starts the retro only when the run failed, a changed step failed, or a changed step never ran in a run that reached it.\n\n## How we will know it works\nA test shows no retro starts for a first run whose changed steps all passed, a comment that names each step's result, and a retro for a first run with a failed changed step.\n"
+  },
+  "problems": [
+    {
+      "problem": "changed_steps drops unnamed steps, so a change to a '- run:' step starts no retro",
+      "files": [
+        ".tinyfactory/scripts/run-facts.sh"
+      ],
+      "pattern": "unnamed|no name|named step|- run:"
+    }
+  ]
+}

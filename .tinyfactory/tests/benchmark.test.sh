@@ -82,14 +82,16 @@ expect_nothing_left() {
   [ -z "$(ls -A "$T/tmp")" ] || fail "expected nothing left in the temporary folder"
 }
 
-scenario "found: a finding names the problem's file and matches the case's pattern"
+scenario "found: a finding names the problem's file and matches the case's pattern, and counts for its reviewer alone"
 repo
 answer ryan 0.50 80000 "$(finding src/health.ts "The query has no time limit, so the check never ends.")"
 benchmark
 expect_status 0
-expect_output "| Pull request | Known problem | claude-fable-5-2, effort medium |"
-expect_output "| #7 | The query has no time limit | found |"
-expect_output "1 of 1 known problems found."
+expect_output "| Pull request | Known problem | Adam | Ryan |"
+expect_output "| #7 | The query has no time limit | missed | found |"
+expect_output "claude-fable-5-2, effort medium: 1 of 1 known problems found by either reviewer"
+expect_output "| Adam | 0 | 1 |"
+expect_output "| Ryan | 1 | 0 |"
 expect_nothing_left
 
 scenario "missed: the finding matches the pattern and names another file"
@@ -97,21 +99,21 @@ repo
 answer ryan 0.50 80000 "$(finding src/route.ts "The query has no time limit, so the check never ends.")"
 benchmark
 expect_status 0
-expect_output "| #7 | The query has no time limit | missed |"
-expect_output "0 of 1 known problems found."
+expect_output "| #7 | The query has no time limit | missed | missed |"
+expect_output "0 of 1 known problems found by either reviewer"
 
 scenario "missed: the finding names the file and does not match the pattern"
 repo
 answer ryan 0.50 80000 "$(finding src/health.ts "The query is not parameterised.")"
 benchmark
 expect_status 0
-expect_output "| #7 | The query has no time limit | missed |"
+expect_output "| #7 | The query has no time limit | missed | missed |"
 
 scenario "missed: no reviewer has a finding"
 repo
 benchmark
 expect_status 0
-expect_output "| #7 | The query has no time limit | missed |"
+expect_output "| #7 | The query has no time limit | missed | missed |"
 
 scenario "found: by Adam alone, in the fix's words over two lines, in capitals, with ./ before the file"
 repo
@@ -120,14 +122,16 @@ answer adam 1.00 60000 "$(finding ./src/health.ts "The database may be slow." "S
 that HANGS.")"
 benchmark
 expect_status 0
-expect_output "| #7 | The query has no time limit | found |"
+expect_output "| #7 | The query has no time limit | found | missed |"
+expect_output "| Adam | 1 | 0 |"
+expect_output "| Ryan | 0 | 1 |"
 
 scenario "found: in the second of a problem's files"
 repo
 a_case 7 '{"problem": "A heading stops the round", "files": ["collect.sh", "needs.sh"], "pattern": "heading"}'
 answer adam 1.00 60000 "$(finding needs.sh "The new heading makes it answer false.")"
 benchmark
-expect_output "| #7 | A heading stops the round | found |"
+expect_output "| #7 | A heading stops the round | found | missed |"
 
 scenario "two problems in one case and a second case: a row each, and each judged by its own pattern and its own case's findings"
 repo
@@ -141,15 +145,20 @@ stub claude '
 benchmark
 expect_status 0
 [ "$(grep -c '^| #' <<<"$out")" = 3 ] || fail "expected three rows"
-expect_output "| #7 | An unused export | found |"
-expect_output "| #7 | A relative address throws | missed |"
-expect_output "| #12 | A second unused export | missed |"
-expect_output "1 of 3 known problems found. 4 reviews:"
+expect_output "| #7 | An unused export | missed | found |"
+expect_output "| #7 | A relative address throws | missed | missed |"
+expect_output "| #12 | A second unused export | missed | missed |"
+expect_output "1 of 3 known problems found by either reviewer, \$3.50 in all."
+expect_output "| Adam | 0 | 3 | \$1.00 | 60 s | \$2.00 |"
+expect_output "| Ryan | 1 | 2 | \$0.75 | 70 s | \$1.50 |"
 
-scenario "the cost and time: the mean of the reviews, and the cost of them all"
+scenario "the cost and time: each reviewer's mean and total, and the cost of every review"
 repo
-benchmark
-expect_output "0 of 1 known problems found. 2 reviews: \$0.75 and 70 s a review, \$1.50 in all."
+benchmark claude-opus-5-5 high
+expect_output "claude-opus-5-5, effort high: 0 of 1 known problems found by either reviewer, \$1.50 in all."
+expect_output "| Reviewer | Found | Missed | Cost a review | Time a review | Cost in all |"
+expect_output "| Adam | 0 | 1 | \$1.00 | 60 s | \$1.00 |"
+expect_output "| Ryan | 0 | 1 | \$0.50 | 80 s | \$0.50 |"
 
 scenario "each reviewer is given the model, the effort, the commit checked out, the diff's base and the ticket"
 repo
@@ -229,7 +238,7 @@ a_case 12 '{"problem": "A second problem", "files": ["src/out.ts"], "pattern": "
 stub claude 'case "$*" in *"pull request #12 "*) exit 1 ;; *) cat "$T/adam" ;; esac'
 benchmark
 expect_failure
-expect_output "| #7 | The query has no time limit | missed |"
+expect_output "| #7 | The query has no time limit | missed | missed |"
 expect_output "Adam's review of pull request #12 ended with no findings"
 expect_no_output "| #12 |"
 expect_nothing_left
