@@ -3,8 +3,8 @@
 # Usage: flag-idle.sh   (by flag-idle.yml, on its schedule)
 #        First it restarts what the Claude usage limit held, once the limit has reset, and then flags nothing.
 #        An idle pull request in conflict is given a fix round, once for a commit, before its ticket is flagged.
-#        A run of a ticket in flight whose agent job has waited 10 minutes for the owner's runner, with its heartbeat
-#        stale, is cancelled and run again in full, once for the ticket; a second such wait flags the ticket.
+#        A build, fix round or review that has waited 10 minutes for the owner's runner, with its heartbeat stale, has
+#        its run cancelled and run again in full, once for its ticket; a second such wait flags the ticket.
 #        Needs GH_TOKEN (actions and contents: write; pull-requests: read; issues: write) and GITHUB_REPOSITORY,
 #        and AGENT_RUNNER and AGENT_RUNNER_SEEN as agent-runner.sh reads them.
 set -euo pipefail
@@ -25,10 +25,6 @@ idle_minutes=60
 
 # Each answer is read on a line of its own (decisions H7).
 in_flight=$("$script_dir/in-flight.sh") || die "The tickets in flight could not be listed"
-if [ -z "$in_flight" ]; then
-  echo "Nothing is in flight: nothing to flag."
-  exit 0
-fi
 
 # GitHub lists one state a call, and these are all the states of a run that has not ended.
 running=""
@@ -48,13 +44,14 @@ run_link=""
 # GitHub chose an agent job's runner when the job was queued, so one queued for the owner's runner before it stopped,
 # or run again alone, waits for it until GitHub cancels it after 24 hours. agent-runner.sh names GitHub's runner once
 # the heartbeat is stale or AGENT_RUNNER is gone; while it is fresh, a job waits only for a runner that is busy.
-# Longer than a job waits for a runner that is busy with one session's start.
+# Longer than a gap in the heartbeat of a machine that is up: runner.sh skips a minute in which GitHub lists none of
+# its runners online, as while each registers again after a job.
 stranded_minutes=10
 stranded=""
 if [ "$("$script_dir/agent-runner.sh")" = ubuntu-latest ]; then
   while read -r name branch id url title; do
     # Each run names its ticket: ci by its branch, implement and fix by their run-name. A retro holds no ticket's place,
-    # so its job is left to wait.
+    # so its job is left to wait. A build's ticket is labelled in-progress only once its job runs.
     case "$name" in implement|fix|ci) ;; *) continue ;; esac
     job=$(gh api "repos/{owner}/{repo}/actions/runs/$id/jobs?per_page=100" \
       --jq '.jobs[] | select(.status == "queued" and (.name | IN("implement", "fix", "review")) and (.labels | index("ubuntu-latest") | not)) | "\(.name) \(.created_at)"') \
@@ -73,7 +70,7 @@ if [ "$("$script_dir/agent-runner.sh")" = ubuntu-latest ]; then
     elif [ "$name" = fix ] && [[ "$title" =~ ^fix\ \#([0-9]+)$ ]]; then
       ticket=$(awk -v pr="${BASH_REMATCH[1]}" '$1 != "-" && $0 ~ ("pull request #" pr "[;),]") { print $1; exit }' <<<"$in_flight")
     fi
-    if [ -z "$ticket" ] || ! grep -q "^$ticket " <<<"$in_flight"; then
+    if [ -z "$ticket" ] || { [ "$name" != implement ] && ! grep -q "^$ticket " <<<"$in_flight"; }; then
       echo "left: run $url waits for the owner's runner, and names no ticket in flight"
       continue
     fi
@@ -142,6 +139,11 @@ Its \`$job\` job has waited $minutes minutes for the owner's runner, whose heart
     status=1
   fi
 done <<<"$stranded"
+
+if [ -z "$in_flight" ]; then
+  echo "Nothing is in flight: nothing to flag."
+  exit "$status"
+fi
 
 # All is read before anything is flagged, so a failed read leaves no ticket flagged and another not.
 to_flag=""

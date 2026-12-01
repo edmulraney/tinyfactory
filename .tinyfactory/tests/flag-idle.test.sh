@@ -378,7 +378,7 @@ github
 run "$scripts/flag-idle.sh"
 expect_status 0
 expect_output "Nothing is in flight: nothing to flag."
-expect_no_call "actions/runs"
+expect_no_call "gh issue"
 
 # A failed read flags nothing, not even the idle ticket read before it.
 for words in "api repos/{owner}/{repo}/issues?state=open&labels=in-progress" "pr list" "api --method GET repos/{owner}/{repo}/actions/runs -f status=queued" \
@@ -521,6 +521,19 @@ expect_call "gh api repos/{owner}/{repo}/issues/70/comments -f body=<!-- factory
 expect_call "gh run rerun 901"
 expect_call "gh run rerun 902"
 
+scenario "runs again a ticket's first build, whose ticket is labelled in-progress only once the build's job runs"
+github
+echo '[{"number":64}]' > "$T/ready"
+jq -cn '{updatedAt: (now - 1800 | todate), labels: [{name: "ready"}]}' > "$T/issue-64"
+a_run queued implement main 901 "implement #64"
+a_job 901 implement agent-runner 30
+export AGENT_RUNNER=agent-runner AGENT_RUNNER_SEEN=$(($(date +%s) - 3600))
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_call "gh api repos/{owner}/{repo}/issues/64/comments -f body=<!-- factory:runner-rerun -->"
+expect_call "gh run rerun 901"
+expect_output "Nothing is in flight: nothing to flag."
+
 scenario "leaves a run that names no ticket in flight"
 stranded
 : > "$T/runs-in_progress"
@@ -528,8 +541,8 @@ a_run in_progress fix main 902 "fix #200"
 a_job 902 fix agent-runner 30
 a_run in_progress implement main 903
 a_job 903 implement agent-runner 30
-a_run queued implement main 904 "implement #99"
-a_job 904 implement agent-runner 30
+a_run in_progress ci feat/99-closed 904
+a_job 904 review agent-runner 30
 run "$scripts/flag-idle.sh"
 expect_status 0
 expect_output "left: run https://github.com/owner/repo/actions/runs/902 waits for the owner's runner, and names no ticket in flight"
