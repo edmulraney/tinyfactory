@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Records a merged ticket's measures on the `sessions` branch, and prints a week's or a month's as a table of seven.
 # Usage: ticket-cost.sh --json <pr-number> | measures.sh record   writes the ticket's one line in measures.jsonl
+#        ticket-cost.sh --json <pr-number> | measures.sh unusual  a line for each of the ticket's sessions that took more
+#                                                                 than twice the median turns of its agent's recorded
+#                                                                 sessions, or was cut short at its turn limit
 #        measures.sh --week <yyyy>-W<ww> [sessions-dir]           the tickets merged in that ISO week (UTC)
 #        measures.sh --month <yyyy-mm> [sessions-dir]             the tickets merged in that month (UTC), and how many
 #                                                                 tickets were opened in it to cut each rule file
@@ -11,7 +14,7 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
-usage="Usage: measures.sh record | --week <yyyy>-W<ww> [sessions-dir] | --month <yyyy-mm> [sessions-dir]"
+usage="Usage: measures.sh record | unusual | --week <yyyy>-W<ww> [sessions-dir] | --month <yyyy-mm> [sessions-dir]"
 
 # naming <since>: the issues changed since then whose description names another by number.
 naming() {
@@ -25,6 +28,8 @@ naming() {
 # shellcheck disable=SC2016
 from='
   def at: sub("\\.[0-9]+Z$"; "Z") | fromdate;
+  def dollars: (. * 100 | round) as $cents
+    | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
   def ready: (.merged_at | at) - (.seconds // 0);
   def named($bug): . as $line
     | [$found | split("\n")[] | select(. != "") | fromjson
@@ -55,6 +60,25 @@ case "${1:-}" in
     push_to_sessions "measures: ticket #$issue" add_line \
       || die "The measures of ticket #$issue could not be written to measures.jsonl on the sessions branch, so no table will hold them."
     echo "recorded the measures of ticket #$issue in measures.jsonl on the sessions branch"
+    exit 0 ;;
+  unusual)
+    line=$(jq -ce 'select((.pr | type) == "number" and (.agents | type) == "array")' 2>/dev/null) \
+      || die "The figures on stdin are not those of a merged ticket, so whether its sessions were unusual is not known."
+    # The record, not the transcripts: every agent's transcripts are most of the sessions branch.
+    record=$(gh api "repos/{owner}/{repo}/contents/measures.jsonl?ref=sessions" -H "Accept: application/vnd.github.raw") \
+      || die "Could not download measures.jsonl from the sessions branch, so whether the sessions of pull request #$(jq -r .pr <<<"$line") were unusual is not known."
+    # The ticket counts among its agents' sessions once, whether or not its line was recorded.
+    jq -nr --argjson line "$line" --arg found "" "$from"'
+      def median: sort | length as $n | if $n % 2 == 1 then .[($n - 1) / 2] else (.[$n / 2 - 1] + .[$n / 2]) / 2 end;
+      ([inputs | select(.pr != $line.pr) | .agents // [] | .[]] + $line.agents | group_by(.role)
+        | map({key: .[0].role, value: {median: (map(.turns) | median), count: length}}) | from_entries) as $usual
+      | $line.agents[] | $usual[.role] as $agent
+      | if .terminal_reason == "max_turns" then
+          "- **Unusual session:** `\(.role)` was cut short at its turn limit, after \(.turns) turns and \(.cost_usd | dollars)"
+        elif .turns > 2 * $agent.median then
+          "- **Unusual session:** `\(.role)` took \(.turns) turns and \(.cost_usd | dollars), more than twice the median of \($agent.median) turns over its \($agent.count) recorded sessions"
+        else empty end' <<<"$record" \
+      || die "measures.jsonl holds a line that could not be read, so whether the sessions of pull request #$(jq -r .pr <<<"$line") were unusual is not known."
     exit 0 ;;
   --week) [[ "${2:-}" =~ ^[0-9]{4}-W(0[1-9]|[1-4][0-9]|5[0-3])$ ]] || die "$usage" ;;
   --month) [[ "${2:-}" =~ ^[0-9]{4}-(0[1-9]|1[0-2])$ ]] || die "$usage" ;;
@@ -99,8 +123,6 @@ jq -rs --arg period "$period" --arg found "$found" --argjson conflict_rounds "$c
   def mean(f): (map(f) | add) / length;
   def tenth: (. * 10 | round) / 10;
   def hundredth: (. * 100 | round) / 100;
-  def dollars: (. * 100 | round) as $cents
-    | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
   def took: (. / 60 | round) as $m
     | if $m < 60 then "\($m) min" elif $m < 1440 then "\($m / 60 | floor) h \($m % 60) min"
       else "\($m / 1440 | floor) d \($m % 1440 / 60 | floor) h" end;

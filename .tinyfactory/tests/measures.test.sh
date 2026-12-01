@@ -341,6 +341,81 @@ expect_failure
 expect_output "measures.jsonl holds a line that could not be read, so the measures of 2026-W47 are not known."
 expect_no_output "| Measure"
 
+# with_agents <agent>:<turns>[:<ending>]...: a line given on stdin, with those sessions at $1.25 each.
+with_agents() {
+  jq -c '.agents = [$ARGS.positional[] | split(":") | {role: .[0], turns: (.[1] | tonumber), cost_usd: 1.25, terminal_reason: (.[2] // "completed")}]' --args "$@"
+}
+# Tickets #50 to #52 had a build by fred of 30, 40 and 50 turns, and #52 a review by adam of 10.
+usual_turns() {
+  mkdir -p "$T/record"
+  {
+    a_line 60 50 "2026-11-13T12:00:00Z" 1 1 0 600 0 | with_agents fred:30
+    a_line 61 51 "2026-11-14T12:00:00Z" 1 1 0 600 0 | with_agents fred:40
+    a_line 62 52 "2026-11-15T12:00:00Z" 1 1 0 600 0 | with_agents fred:50 adam:10
+  } > "$T/record/measures.jsonl"
+}
+unusual() { run env GH_TOKEN=workflow-token "$scripts/measures.sh" unusual <<<"$1"; }
+
+scenario "unusual: a session over twice the median turns of its agent's recorded sessions is named, with its cost"
+github; usual_turns
+unusual "$(its_line | with_agents fred:91 adam:12)"
+expect_status 0
+[ "$(grep -c . <<<"$out")" = 1 ] || fail "expected one session named, found: $out"
+expect_output '- **Unusual session:** `fred` took 91 turns and $1.25, more than twice the median of 45 turns over its 4 recorded sessions'
+expect_call "gh api repos/{owner}/{repo}/contents/measures.jsonl?ref=sessions"
+
+scenario "unusual: a session cut short at its turn limit is named, whatever its turns"
+github; usual_turns
+unusual "$(its_line | with_agents fred:35:max_turns)"
+expect_status 0
+[ "$(grep -c . <<<"$out")" = 1 ] || fail "expected one session named, found: $out"
+expect_output '- **Unusual session:** `fred` was cut short at its turn limit, after 35 turns and $1.25'
+
+scenario "unusual: sessions within twice their agent's median, or of an agent with no recorded session, name nothing"
+github; usual_turns
+unusual "$(its_line | with_agents fred:80 adam:20 rosa:200)"
+expect_status 0
+[ -z "$out" ] || fail "expected nothing, found: $out"
+
+scenario "unusual: the ticket's own recorded line counts once, as the line given"
+github; usual_turns
+its_line | with_agents fred:91 >> "$T/record/measures.jsonl"
+unusual "$(its_line | with_agents fred:91)"
+expect_status 0
+expect_output "more than twice the median of 45 turns over its 4 recorded sessions"
+
+scenario "unusual: a line recorded before sessions were recorded counts for no agent"
+github; usual_turns
+a_line 59 49 "2026-11-12T12:00:00Z" 1 1 0 600 0 >> "$T/record/measures.jsonl"
+unusual "$(its_line | with_agents fred:91)"
+expect_status 0
+expect_output "over its 4 recorded sessions"
+
+scenario "unusual: stops with a message, and names nothing, when the record cannot be downloaded"
+github; usual_turns
+echo "api repos/{owner}/{repo}/contents/measures.jsonl" > "$T/fail"
+unusual "$(its_line | with_agents fred:91)"
+expect_failure
+expect_output "Could not download measures.jsonl from the sessions branch, so whether the sessions of pull request #72 were unusual is not known."
+expect_no_output "Unusual session"
+
+scenario "unusual: stops with a message, and names nothing, when a line of the record cannot be read"
+github; usual_turns
+echo '{"pr":81,"issue":66' >> "$T/record/measures.jsonl"
+unusual "$(its_line | with_agents fred:91)"
+expect_failure
+expect_output "measures.jsonl holds a line that could not be read, so whether the sessions of pull request #72 were unusual is not known."
+expect_no_output "Unusual session"
+
+for given in "" "not json" "$(its_line)"; do
+  scenario "unusual: refuses figures that are not a merged ticket's with its sessions, with no call to GitHub: ${given:-nothing}"
+  github
+  unusual "$given"
+  expect_failure
+  expect_output "The figures on stdin are not those of a merged ticket, so whether its sessions were unusual is not known."
+  expect_no_call "gh "
+done
+
 # a_transcript <folder> <agent> <run> <session> <request>...: a transcript saved in that folder of the record, each request
 # "<id>:<tokens read>" printed twice, as Claude Code prints a message for each block of one reply.
 a_transcript() {
@@ -407,6 +482,6 @@ for words in "" "--week" "--week 2026-47" "--week 2026-W54" "--month" "--month 2
   # shellcheck disable=SC2086
   table $words
   expect_failure
-  expect_output "Usage: measures.sh record | --week <yyyy>-W<ww> [sessions-dir] | --month <yyyy-mm> [sessions-dir]"
+  expect_output "Usage: measures.sh record | unusual | --week <yyyy>-W<ww> [sessions-dir] | --month <yyyy-mm> [sessions-dir]"
   expect_no_call "gh "
 done

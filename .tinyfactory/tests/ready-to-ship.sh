@@ -119,6 +119,8 @@ ready_to_ship() {
       "api repos/{owner}/{repo}/issues/7/events?per_page=100 "*) json "[]" "$@" ;;
       # What start-waiting.sh reads: $T/ready.json holds the tickets that wait with ready, and nothing else is in flight.
       "api repos/{owner}/{repo}/contents/usage-limit?ref=sessions "*) hold_on_github ;;
+      # What measures.sh unusual reads: the record measures.sh pushed, and any line a scenario recorded before.
+      "api repos/{owner}/{repo}/contents/measures.jsonl?ref=sessions "*) git --git-dir="$T/github/owner/myapp.git" show sessions:measures.jsonl ;;
       "api repos/{owner}/{repo}/issues?state=open&labels=ready&per_page=100 "*) json "$(cat "$T/ready.json" 2>/dev/null || echo "[]")" "$@" ;;
       "api repos/{owner}/{repo}/issues?state=open&labels=in-progress&per_page=100 --paginate --jq "*) json "[]" "$@" ;;
       # GitHub still lists as open the ticket this merge closed.

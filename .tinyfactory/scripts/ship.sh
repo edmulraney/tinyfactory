@@ -513,12 +513,13 @@ for pr in $shipped; do
   if [ -n "$issue" ]; then
     if figures=$("$script_dir/ticket-cost.sh" --json "$pr"); then
       "$script_dir/measures.sh" record <<<"$figures" || echo "the measures of ticket #$issue were not recorded" >&2
-      cost=$("$script_dir/ticket-cost.sh" --comment <<<"$figures") && retry gh issue comment "$issue" --body "$cost" >/dev/null \
+      unusual=$("$script_dir/measures.sh" unusual <<<"$figures") || unusual=""
+      cost=$("$script_dir/ticket-cost.sh" --comment <<<"$figures") && retry gh issue comment "$issue" --body "$(printf '%s\n%s' "$cost" "$unusual")" >/dev/null \
         || echo "what ticket #$issue cost could not be posted on it" >&2
-      # After the comment, which tells the retro what the pull request went over.
+      # After the comment, which tells the retro what the pull request went over and which session was unusual.
       over=$("$script_dir/ticket-cost.sh" --over-budget <<<"$figures") || over=""
-      if [ -n "$over" ] && [ ! -e "$state/$pr.retro" ]; then
-        gh workflow run retro.yml -f pr="$pr" || unfinished "$pr" "the retro of a pull request over its budget could not be started"
+      if [ -n "$over$unusual" ] && [ ! -e "$state/$pr.retro" ]; then
+        gh workflow run retro.yml -f pr="$pr" || unfinished "$pr" "the retro of a pull request over its budget or with an unusual session could not be started"
       fi
     else
       echo "what ticket #$issue cost could not be worked out, so it was not posted on it and its measures were not recorded" >&2

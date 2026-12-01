@@ -153,6 +153,8 @@ jobs:
             echo "Give a pull request number or a workflow run id."; exit 1
           fi
           jq . .sessions/facts.json
+          jq -r '"sessions=" + ([.agents[]? | select(.unreadable | not) | "`\(.role)` \(.turns) turns, " + (if .cost_usd == null then "no cost given" else "$\(.cost_usd * 100 | round / 100)" end)] | join("; ") | if . == "" then "none" else . end)' \
+            .sessions/facts.json >> "$GITHUB_OUTPUT"
 
       # The session may not list issues, and one read here costs nothing; without it the retro files as before.
       # Before it, three retros in one night filed the same proposal (#196, #208, #214).
@@ -185,6 +187,7 @@ jobs:
             The facts are in .sessions/facts.json. Transcripts are under .sessions/ at the paths the facts list.
             Earlier lessons are the JSON files in .sessions/lessons/.
             The open tickets are in .sessions/tickets.json, unless they could not be listed.
+            Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
             --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
@@ -214,6 +217,7 @@ jobs:
             The facts are in .sessions/facts.json. Transcripts are under .sessions/ at the paths the facts list.
             Earlier lessons are the JSON files in .sessions/lessons/.
             The open tickets are in .sessions/tickets.json, unless they could not be listed.
+            Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
             --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
@@ -244,6 +248,7 @@ jobs:
             The facts are in .sessions/facts.json. Transcripts are under .sessions/ at the paths the facts list.
             Earlier lessons are the JSON files in .sessions/lessons/.
             The open tickets are in .sessions/tickets.json, unless they could not be listed.
+            Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
             --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"

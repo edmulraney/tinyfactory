@@ -130,6 +130,8 @@ cost_of() {
       sessions: ($read | map(.session_id // .file) | unique | length),
       unread: (($facts.agents | length) - ($read | length)),
       models: ($read | map(.model // empty) | unique),
+      # The agent, turns, cost and ending of each session: measures.sh records them, and compares each session with the earlier ones of its agent.
+      agents: ($read | map({role, turns, cost_usd, terminal_reason})),
       minutes: ($billed | map(.minutes) | add // 0),
       runs: ($billed | map(.run) | unique | length),
       fix_rounds: $facts.fix_rounds, owner_rounds: $facts.owner_rounds,

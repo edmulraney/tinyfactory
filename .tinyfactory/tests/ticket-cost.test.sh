@@ -126,6 +126,8 @@ expect_status 0
 [ "$(grep -c . <<<"$out")" = 1 ] || fail "expected one line"
 [ "$(jq -c '[.pr, .issue, .title, .merged_at, .cost_usd, .sessions, .minutes, .runs, .fix_rounds, .owner_rounds, .seconds, .stops]' <<<"$out")" \
   = '[72,57,"feat: test with main","2026-11-16T09:12:00Z",10.21,3,11,2,0,0,4320,0]' ] || fail "expected the figures of the four lines"
+[ "$(jq -c '.agents | sort_by(.role)' <<<"$out")" = '[{"role":"adam","turns":20,"cost_usd":1.84,"terminal_reason":null},{"role":"fred","turns":20,"cost_usd":6.82,"terminal_reason":null},{"role":"ryan","turns":20,"cost_usd":1.55,"terminal_reason":null}]' ] \
+  || fail "expected each session's agent, turns, cost and ending, found: $(jq -c .agents <<<"$out")"
 figures="$out"
 : > "$T/calls"
 run "$scripts/ticket-cost.sh" --comment <<<"$figures"
