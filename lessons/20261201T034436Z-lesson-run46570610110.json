@@ -1,0 +1,76 @@
+{
+  "pr": 852,
+  "issue": 816,
+  "facts": {
+    "run": 46569652323,
+    "workflow": "retro",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46569652323",
+    "conclusion": "success",
+    "pr": 852,
+    "issue": 816,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.4,
+    "turns": 15,
+    "changed_by": {
+      "pr": 855,
+      "issue": 805,
+      "title": "feat: Give reviews and retros their own effort setting",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson",
+        "conclusion": "success"
+      },
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson, second try",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson, third try",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "retro",
+        "step": "Rewrite a proposal the ticket template refuses",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "PR #855's change did what it claimed: the retro's agent step ran with the new `--effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }}` argument and finished normally, so nothing needs doing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #855 replaced `vars.AGENT_EFFORT || 'medium'` with `vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium'` in each of the retro agent's four `--effort` arguments in `retro.yml`, and with `AGENT_EFFORT_REVIEW` first in `ci.yml`'s review step. In run 46569652323, the first changed step, \"Find the cause and write the lesson\", succeeded. Its session used claude-opus-5-5, ran 15 turns in 46 seconds for $0.40, and ended with `terminal_reason` `completed` and no API errors. It wrote a valid lesson for PR #852. The second try, the third try and the rewrite step were skipped because the first try succeeded, so they had nothing to do. Their arguments are the same expression. The Claude CLI would have rejected an `--effort` it could not parse, so the expression gave a valid level. The log does not show which variable supplied that level. Reviewers Adam and Ryan recorded no assumptions.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46569652323",
+      "https://github.com/edmulraney/tinyfactory/pull/855"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing: the changed step ran and completed in 46 seconds for $0.40, and that session bought this run's lesson.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: no fault to prevent.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
