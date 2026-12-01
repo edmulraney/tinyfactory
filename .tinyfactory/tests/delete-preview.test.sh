@@ -31,18 +31,31 @@ neon() {
 limit() { echo "$1" > "$T/limit"; }
 # changes <file>...: the files the pull request changes; by default none that a page is made of.
 changes() { printf '%s\n' "$@" | jq -R '{filename: .}' | jq -s . > "$T/files"; }
-# github <head sha>: the pull request's head is that commit, and the open pull requests, updated longest ago first, are
-# those of feat/598 and feat/2, or those $T/open lists.
+# pull <number> <head sha> <git branch>: an open pull request.
+pull() { jq -n --argjson number "$1" --arg sha "$2" --arg ref "$3" '{number: $number, head: {sha: $sha, ref: $ref}}' >> "$T/pulls"; }
+# comment <number> <time> <body> [<author>]: a comment on that pull request, by github-actions[bot] unless named.
+comment() {
+  jq -n --arg time "$2" --arg body "$3" --arg login "${4:-github-actions[bot]}" \
+    '{created_at: $time, body: $body, user: {login: $login}}' >> "$T/comments-$1"
+}
+# github <head sha>: the pull request's head is that commit. Unless pull has listed others, the open pull requests are
+# this one, #7 on feat/598, and #2 on feat/2, whose head sha2's tests passed.
 github() {
   [ -f "$T/files" ] || changes apps/web/src/domain/waitlist/join.ts
-  [ -f "$T/open" ] || printf '%s\n' feat/598-race-label feat/2-other > "$T/open"
-  stub gh "$fails
-  case \"\$*\" in
-    *pulls/7/files*) json \"\$(cat \"\$T/files\")\" \"\$@\" ;;
-    *pulls/7*) echo $1 ;;
-    *pulls?state=open*) cat \"\$T/open\" ;;
+  if [ ! -f "$T/pulls" ]; then
+    pull 7 "$1" feat/598-race-label
+    pull 2 sha2 feat/2-other
+    comment 2 2026-11-26T00:00:00Z "End-to-end tests passed for sha2 against https://preview."
+  fi
+  echo "$1" > "$T/head"
+  stub gh "$fails"'
+  case "$*" in
+    *pulls/7/files*) json "$(cat "$T/files")" "$@" ;;
+    *pulls/7*) cat "$T/head" ;;
+    *pulls?state=open*) json "$(jq -s . "$T/pulls")" "$@" ;;
+    *issues/*/comments*) n="$*"; n=${n#*issues/}; n=${n%%/*}; json "$(jq -s . "$T/comments-$n" 2>/dev/null || echo "[]")" "$@" ;;
     *) exit 1 ;;
-  esac"
+  esac'
 }
 # As GitHub runs a step that names no shell: bash -e, without pipefail.
 step_runs() {
@@ -107,27 +120,52 @@ expect_calls 1 "$(deleted br-closed)"
 expect_output "deleted preview/feat/1-closed: Neon held 4 of the 4 branches it allows"
 expect_output "kept preview/feat/598-race-label: the pull request changes a page"
 
-scenario "with no closed pull request's branch at the limit, the branch of the open pull request updated longest ago goes, and not one in tests"
-neon; limit 4
-# feat/3-early's branch is listed first and made first, and its pull request was pushed last.
-echo '{"branches":[{"id":"br-production","name":"main","default":true,"created_at":"2026-11-01T00:00:00Z"},{"id":"br-early","name":"preview/feat/3-early","default":false,"created_at":"2026-11-02T00:00:00Z"},{"id":"br-preview","name":"preview/feat/598-race-label","default":false,"created_at":"2026-11-20T00:00:00Z"},{"id":"br-idle","name":"preview/feat/4-idle","default":false,"created_at":"2026-11-10T00:00:00Z"}]}' > "$T/branches"
+scenario "with no closed pull request's branch at the limit, the branch kept longest ago goes, and never one in tests"
+neon; limit 5
+# Each branch is listed and made in the order opposite to the one in which it was kept.
+echo '{"branches":[{"id":"br-production","name":"main","default":true,"created_at":"2026-11-01T00:00:00Z"},{"id":"br-testing","name":"preview/feat/3-testing","default":false,"created_at":"2026-11-02T00:00:00Z"},{"id":"br-later","name":"preview/feat/4-later","default":false,"created_at":"2026-11-03T00:00:00Z"},{"id":"br-early","name":"preview/feat/5-early","default":false,"created_at":"2026-11-04T00:00:00Z"},{"id":"br-preview","name":"preview/feat/598-race-label","default":false,"created_at":"2026-11-20T00:00:00Z"}]}' > "$T/branches"
 changes apps/web/src/app/page.tsx
-printf '%s\n' feat/4-idle feat/598-race-label feat/3-early > "$T/open"
+pull 3 new3 feat/3-testing
+pull 4 sha4 feat/4-later
+pull 5 sha5 feat/5-early
+pull 7 head123 feat/598-race-label
+# #3's tests passed on an earlier commit, and a person, not e2e, wrote the line for its head: it is in tests.
+comment 3 2026-11-21T00:00:00Z "End-to-end tests passed for old3 against https://preview."
+comment 3 2026-11-21T01:00:00Z "End-to-end tests passed for new3 against https://preview." someone
+comment 4 2026-11-28T00:00:00Z "End-to-end tests passed for sha4 against https://preview."
+comment 5 2026-11-22T00:00:00Z "Fix round 1 of 3"
+comment 5 2026-11-23T00:00:00Z "End-to-end tests were skipped for sha5. This repository holds no apps folder."
 github head123
 step_runs "$tested"
 expect_status 0
 expect_calls 1 "-X DELETE"
-expect_calls 1 "$(deleted br-idle)"
+expect_calls 1 "$(deleted br-early)"
+expect_output "deleted preview/feat/5-early: Neon held 5 of the 5 branches it allows"
 expect_output "kept preview/feat/598-race-label"
 
-scenario "a failed list of open pull requests at the limit fails the step and deletes nothing"
+scenario "at the limit, with every other preview's pull request in tests, nothing is deleted and the page's branch is kept"
 neon; limit 4
+echo '{"branches":[{"id":"br-production","name":"main","default":true,"created_at":"2026-11-01T00:00:00Z"},{"id":"br-testing","name":"preview/feat/3-testing","default":false,"created_at":"2026-11-02T00:00:00Z"},{"id":"br-other","name":"preview/feat/2-other","default":false,"created_at":"2026-11-03T00:00:00Z"},{"id":"br-preview","name":"preview/feat/598-race-label","default":false,"created_at":"2026-11-20T00:00:00Z"}]}' > "$T/branches"
 changes apps/web/src/app/page.tsx
+pull 2 sha2 feat/2-other
+pull 3 sha3 feat/3-testing
+pull 7 head123 feat/598-race-label
 github head123
-broken "pulls?state=open"
 step_runs "$tested"
-[ "$status" -ne 0 ] || fail "expected the step to fail, got status 0"
+expect_status 0
 expect_no_call "-X DELETE"
+expect_output "kept preview/feat/598-race-label"
+
+for broken in "pulls?state=open" "issues/2/comments"; do
+  scenario "a failed read at the limit ($broken) fails the step and deletes nothing"
+  neon; limit 4
+  changes apps/web/src/app/page.tsx
+  github head123
+  broken "$broken"
+  step_runs "$tested"
+  [ "$status" -ne 0 ] || fail "expected the step to fail, got status 0"
+  expect_no_call "-X DELETE"
+done
 
 scenario "a page's branch kept with Neon at its limit and no other preview's branch deletes nothing"
 neon; limit 2
