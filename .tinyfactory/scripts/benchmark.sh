@@ -9,11 +9,14 @@
 #        or all. A case whose diff does not fit in the prompt is left out of no-tools, as its session could not read it.
 #        A case is .tinyfactory/benchmark/<pull request>.json: {commit, ticket: {title, body}, problems: [{problem, files, pattern}]}.
 #        Prints a Markdown table, a row for each known problem saying whether each reviewer found it, then one with what
-#        each reviewer found and missed, and one with what each session cost, how long it took and how many turns.
+#        each reviewer found, missed and raised that matches no known problem, and one with what each session cost,
+#        how long it took and how many turns.
 #        With a line-file, also writes the run's line there as JSON: the date, the workflow run's id ($GITHUB_RUN_ID,
 #        or null), the commit, the Claude Code version, the model, effort, variant, cases reviewed and left out, each
-#        reviewer's found and missed, and each session's cost in all and turns in all.
-#        benchmark.sh record < line-file   adds that line to benchmark.jsonl on the `sessions` branch.
+#        reviewer's found, missed and unmatched, each session's cost in all and turns in all, and in unmatched_findings
+#        the findings that match no known problem, each with its pull request and reviewer.
+#        benchmark.sh record < line-file   adds that line, less unmatched_findings, to benchmark.jsonl on the `sessions`
+#                                          branch, and those findings to benchmark/<run>.jsonl there, one a line.
 #                                          Needs GH_TOKEN (contents: write) and GITHUB_REPOSITORY.
 set -euo pipefail
 
@@ -21,17 +24,21 @@ usage="Usage: benchmark.sh <model> <effort> <two-sessions|one-session|no-tools> 
 die() { echo "$1" >&2; exit 1; }
 
 if [ $# -eq 1 ] && [ "$1" = record ]; then
-  line=$(jq -ce 'select((.run | type) == "number" and (.model | type) == "string" and (.reviewers | type) == "array")' 2>/dev/null) \
+  line=$(jq -ce 'select((.run | type) == "number" and (.model | type) == "string" and (.reviewers | type) == "array"
+    and (.unmatched_findings | type) == "array")' 2>/dev/null) \
     || die "The line on stdin is not a benchmark run's, with its run's id, so nothing is recorded."
   run=$(jq -r .run <<<"$line")
   [ -n "${GH_TOKEN:-}" ] && [ -n "${GITHUB_REPOSITORY:-}" ] \
     || die "GH_TOKEN and GITHUB_REPOSITORY are not both set, so benchmark run $run is not recorded."
   . "$(dirname "$0")/sessions-branch.sh"
   # add_line <clone>: what push_to_sessions runs in each fresh clone of the branch.
-  add_line() { printf '%s\n' "$line" >> "$1/benchmark.jsonl"; }
+  add_line() {
+    jq -c 'del(.unmatched_findings)' <<<"$line" >> "$1/benchmark.jsonl" \
+      && mkdir -p "$1/benchmark" && jq -c '.unmatched_findings[]' <<<"$line" > "$1/benchmark/$run.jsonl"
+  }
   push_to_sessions "benchmark: run $run" add_line \
     || die "Benchmark run $run could not be written to benchmark.jsonl on the sessions branch: its result is only in the run's summary."
-  echo "recorded benchmark run $run in benchmark.jsonl on the sessions branch"
+  echo "recorded benchmark run $run in benchmark.jsonl, and its unmatched findings in benchmark/$run.jsonl, on the sessions branch"
   exit 0
 fi
 
@@ -117,6 +124,7 @@ work=$(mktemp -d) || die "Could not make a folder for the checkouts with mktemp.
 trap 'rm -rf "$work"' EXIT
 : > "$work/problems"
 : > "$work/sessions"
+: > "$work/unmatched"
 left_out=0
 
 # stopped <name>: a review cut short found nothing and missed nothing, so the benchmark stops.
@@ -217,18 +225,23 @@ $given" --max-turns "$turns" "${tools_given[@]}"
     fi
   fi
   rm -rf "$work/tree"
-  # Found by a reviewer when one of its findings is in a file of the problem and in the case's words.
-  jq -c --slurpfile findings "$work/findings" --argjson reviewers "$reviewers" '
+  # A finding matches a known problem when it is in a file of the problem and in the case's words.
+  matches='def matches($known): (.file | ltrimstr("./")) as $file
+    | ($known.files | index($file)) != null and ("\(.problem) \(.fix)" | gsub("\n"; " ") | test($known.pattern; "i"));'
+  jq -c --slurpfile findings "$work/findings" --argjson reviewers "$reviewers" "$matches"'
     .problems[] | . as $known
-    | def found($reviewer): any($findings[]; .reviewer == $reviewer and ((.file | ltrimstr("./")) as $file
-          | ($known.files | index($file)) != null and ("\(.problem) \(.fix)" | gsub("\n"; " ") | test($known.pattern; "i"))));
+    | def found($reviewer): any($findings[]; .reviewer == $reviewer and matches($known));
       {problem} + ([$reviewers[] | {(.): found(.)}] | add)' "$case" > "$work/results"
+  # Each finding that matches no known problem, which may be a false alarm and may cost a fix round.
+  jq -c --slurpfile findings "$work/findings" --argjson pr "$pr" "$matches"'
+    .problems as $problems | $findings[] | select(. as $finding | any($problems[]; . as $known | $finding | matches($known)) | not)
+    | {pr: $pr} + .' "$case" >> "$work/unmatched"
   jq -r --arg pr "$pr" --argjson reviewers "$reviewers" '. as $row
     | "| #\($pr) | \(.problem) | \($reviewers | map(if $row[.] then "found" else "missed" end) | join(" | ")) |"' "$work/results"
   cat "$work/results" >> "$work/problems"
 done
 
-jq -rs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
+jq -rs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatched" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
   --argjson cases "$(($# - left_out))" --argjson left_out "$left_out" --argjson reviewers "$reviewers" '
   def dollars: (. * 100 | round) as $cents
     | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
@@ -237,10 +250,10 @@ jq -rs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "
   | "",
     "\($model), effort \($effort), \($variant), \($cases) case\(if $cases == 1 then "" else "s" end)\(if $left_out > 0 then " and \($left_out) left out, whose diff does not fit in the prompt" else "" end): \($problems | map(select(. as $row | any($reviewers[]; $row[.]))) | length) of \($known) known problems found by \(if ($reviewers | length) > 1 then "either reviewer" else $reviewers[0] end), \(map(.cost) | add // 0 | dollars) in all.",
     "",
-    "| Reviewer | Found | Missed |",
-    "|---|---|---|",
+    "| Reviewer | Found | Missed | Matching no known problem |",
+    "|---|---|---|---|",
     ($reviewers[] as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
-      | "| \($reviewer) | \($found) | \($known - $found) |"),
+      | "| \($reviewer) | \($found) | \($known - $found) | \($unmatched | map(select(.reviewer == $reviewer)) | length) |"),
     "",
     "| Session | Cost a session | Time a session | Turns a session | Cost in all |",
     "|---|---|---|---|---|",
@@ -248,14 +261,16 @@ jq -rs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "
       | "| \(.[0].session) | \(mean(.cost) | dollars) | \(mean(.ms) / 1000 | round) s | \(mean(.turns) * 10 | round / 10) | \(map(.cost) | add | dollars) |")' "$work/sessions"
 
 [ -n "$line_file" ] || exit 0
-jq -cs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
+jq -cs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatched" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
   --argjson cases "$(($# - left_out))" --argjson left_out "$left_out" --arg head "$head" \
   --arg claude_code "$claude_code" --arg date "$(date -u +%F)" --arg run "${GITHUB_RUN_ID:-}" --argjson reviewers "$reviewers" '
   {date: $date, run: ($run | tonumber? // null), commit: $head, claude_code: $claude_code, model: $model,
    effort: $effort, variant: $variant, cases: $cases, left_out: $left_out,
    reviewers: [$reviewers[] as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
-     | {reviewer: $reviewer, found: $found, missed: (($problems | length) - $found)}],
+     | {reviewer: $reviewer, found: $found, missed: (($problems | length) - $found),
+        unmatched: ($unmatched | map(select(.reviewer == $reviewer)) | length)}],
    sessions: [group_by(.session)[]
-     | {session: .[0].session, cost: (map(.cost) | add * 100 | round / 100), turns: (map(.turns) | add)}]}' \
+     | {session: .[0].session, cost: (map(.cost) | add * 100 | round / 100), turns: (map(.turns) | add)}],
+   unmatched_findings: $unmatched}' \
   "$work/sessions" > "$line_file" \
   || die "The run's line could not be written to $line_file, so it will not be recorded; its tables are printed above."
