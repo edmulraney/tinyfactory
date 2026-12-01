@@ -1,0 +1,73 @@
+{
+  "pr": 896,
+  "issue": 893,
+  "facts": {
+    "pr": 896,
+    "issue": 893,
+    "title": "feat: Give a build the files its ticket names in its prompt",
+    "branch": "feat/893-files-in-build-prompt",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T17:58:58Z",
+    "fix_rounds": 2,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 2
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": [
+          {
+            "assumes": "GitHub's toJson leaves non-ASCII characters as UTF-8 and does not escape them as \\uXXXX.",
+            "if_wrong": "Each 3-byte character grows to 6 bytes in ALL_INPUTS. A ticket naming a file of non-English text near the budget then fails with E2BIG on every build of that ticket."
+          }
+        ]
+      }
+    },
+    "cost_usd": 6.41,
+    "turns": 116
+  },
+  "lesson": {
+    "summary": "Remove the word count on review fields: it threw away Adam's first review of #896 ($0.61) over one 42-word field that the schema's 300-character limit had already accepted. As a result, his design finding reached Fred one fix round late.",
+    "title": "Drop the word count that refuses a review's verdict",
+    "cause": "process",
+    "detail": "Adam's first review found that ticket-files.sh copies review.sh's prompt-file mechanism, and that some edits fell outside the ticket. long-fields.sh counted 42 words in finding 2's `problem`, which was under the schema's 300-character maxLength. continue-session.sh resumed Adam twice to cut it, and each rewrite still came to 42 words. post-verdict.sh then refused the whole verdict: nothing was posted and the job failed. Fix round 1 therefore answered only Ryan's finding. Fred had noted the quote-dense escaping edge in his own draft and left it out; Ryan caught it, which was a judgement call by Fred. Adam's duplication finding came back in round 2, where Fred rebutted it and Adam accepted the rebuttal. Round 2 also fixed one wording finding, on a sentence that round 1 had added.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46702912007",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46703809106",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46705497709",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46706728588",
+      "https://github.com/edmulraney/tinyfactory/pull/896"
+    ],
+    "change": {
+      "kind": "check",
+      "target": ".tinyfactory/scripts/post-verdict.sh",
+      "proposal": "Delete long-fields.sh and the word-count refusal it feeds in post-verdict.sh and continue-session.sh's `answer` case. The review schemas' maxLength of 300 characters in ci.yml becomes the one limit on a field, and the 40-word guidance stays in the schema descriptions and the review-code skill. The standard solution is to validate output against its schema where it is generated, and the action already holds the model to maxLength. A word count checked afterwards refused a 42-word field of under 300 characters on #896, after two continuations failed to cut it, and threw away a review that found something real.",
+      "removes": "long-fields.sh, the refusal of a verdict with a field over 40 words in post-verdict.sh, and the word-count continuation in continue-session.sh"
+    },
+    "cost": {
+      "amount": "$0.61 in Adam's three sessions (16 turns, 77 seconds) that posted nothing, and his design finding reached the engineer one fix round late",
+      "minutes": 1.3,
+      "kind": [
+        "lost-money"
+      ]
+    },
+    "saves": "$0.61 of refused review on #896, and Adam's findings would have reached fix round 1 rather than round 2 (round 2 and its reviews cost $0.84)",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
