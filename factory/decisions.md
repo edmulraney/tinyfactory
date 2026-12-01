@@ -2,7 +2,7 @@
 
 - One row per decision that `CLAUDE.md` says to record, and nothing else: no paragraph, list or note. This file holds only the sections; `factory/scripts/decisions.sh <this file>` prints the whole record.
 - **File:** a ticket's rows go in `decisions/<ticket>.md` beside this file (`setup.md` for a Source of `setup`), as tables with a section's columns and no heading. A pull request adds its own file and edits no shared one.
-- **ID:** the section's letter and the number of the ticket adding the row (`T62`), with a letter after it when the ticket adds several to one section (`A69a`, `A69b`); never renumbered or reused. Rows numbered in order (`T4`) came first and keep their IDs. Everything cites a decision by its ID.
+- **ID:** the section's letter and the number of the ticket adding the row (`T62`), with a letter after it when the ticket adds several to one section (`A69a`, `A69b`); never renumbered or reused. Rows numbered in order (`M3`) came first and keep their IDs. Everything cites a decision by its ID.
 - **Decision:** what is true now, in one present-tense sentence of 25 words or fewer. **Why:** the evidence or event that forced the choice, in 30 words or fewer.
 - **Tradeoffs:** what the choice costs and what it gains, technically and for users or the business, in 40 words or fewer; never empty.
 - **Rejected:** an alternative that was really tried, measured or weighed, and what happened, in 30 words or fewer; empty when there was none.

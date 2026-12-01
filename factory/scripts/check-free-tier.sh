@@ -10,7 +10,8 @@ if [ ! -f "$file" ]; then
 fi
 folder="${file%.md}"
 
-# main says which numbered entries are new. When main cannot be read, that one rule is skipped with a note.
+# main says which numbered entries are new; it is fetched, as a pull request's `checks` job holds none. When main cannot be
+# read, as in a new project before its first push, that one rule is skipped with a note, so scaffold.sh's lint passes (#105).
 branch="${GITHUB_BASE_REF:-main}"
 tip=""
 if git rev-parse --git-dir >/dev/null 2>&1 \

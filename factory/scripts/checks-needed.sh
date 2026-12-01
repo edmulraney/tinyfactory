@@ -13,6 +13,8 @@ factory="^(factory/|\.claude/|\.github/|$both)"
 emit() { echo "$3" >&2; echo "app=$1"; echo "factory=$2"; exit 0; }
 
 # A read that fails runs every check, and the exit is still 0: a needless check costs minutes, and a wrongly skipped one lets a broken change merge.
+# From git, not GitHub's list of the pull request's files: the test of a group runs unmerged code and holds no token
+# (decisions M833).
 # No renames, so a moved file is listed under both its names: one moved out of the app changes the app too.
 # Paths as they are: git would put one with a letter outside ASCII in quotes, and it would match neither list.
 files=$(git -c core.quotePath=false diff --name-only --no-renames "$main" HEAD) \

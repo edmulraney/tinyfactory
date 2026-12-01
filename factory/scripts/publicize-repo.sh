@@ -123,6 +123,7 @@ set_if "$protection" enabled "push protection" gh api -X PATCH 'repos/{owner}/{r
   <<<'{"security_and_analysis":{"secret_scanning_push_protection":{"status":"enabled"}}}'
 set_if "$approval" all_external_contributors "approval before an outside contributor's workflow run" \
   gh api -X PUT 'repos/{owner}/{repo}/actions/permissions/fork-pr-contributor-approval' -f approval_policy=all_external_contributors
+# The way to report a vulnerability: private and free, where a published email address would draw spam.
 set_if "$reporting" true "private vulnerability reporting" gh api -X PUT 'repos/{owner}/{repo}/private-vulnerability-reporting'
 set_if "$pinning" true "the rule that every action is pinned to a commit" \
   gh api -X PUT 'repos/{owner}/{repo}/actions/permissions' -F enabled=true -f allowed_actions="$allowed" -F sha_pinning_required=true

@@ -328,7 +328,8 @@ else
   elif [ -n "$behind" ]; then test_again 1 "pull request #$stopped, before them in the group, did not merge" $behind
   fi
 
-  # The merges must make the tree that was tested; a group of one that its own checks tested names no tree.
+  # The merges must make the tree that was tested: GitHub makes each squash itself. Pushing the tested commits instead
+  # would not close the pull requests. A group of one that its own checks tested names no tree.
   tree=$(jq -r '.tree // empty' "$result")
   if [ -n "$shipped" ] && [ -z "$stopped" ] && [ -n "$tree" ] && [ -n "$(of "$last" commit)" ]; then
     if ! holds=$(retry gh api "repos/{owner}/{repo}/commits/$(of "$last" commit)" --jq .commit.tree.sha); then

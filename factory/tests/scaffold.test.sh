@@ -210,6 +210,8 @@ expect_output "scaffold: could not read the sha512 checksum of pnpm@$pnpm_versio
 expect_no_call "pnpm install"
 [ ! -e package.json ] || fail "expected no package.json"
 
+# A new import in eslint.config.mjs once failed `pnpm lint` in every new project (#638). The factory's own
+# apps/web/package.json is not the list: it holds packages scaffold.sh never installs. A real scaffold in CI would cost minutes on every push.
 scenario "installs each package that a file the manifest copies into the app imports"
 create_next_app_titled "Create Next App"
 run "$scaffold" demo

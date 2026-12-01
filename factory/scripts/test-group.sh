@@ -35,7 +35,8 @@ for pull in "$@"; do
 done
 
 # apply <pr> <head>: adds it to the checkout as one squashed commit, as its merge would, or sets
-# $detail and leaves the checkout as it was.
+# $detail and leaves the checkout as it was. A workflow source main or an earlier pull request changed is joined like
+# any file: the installer installs each merge in order, so both changes install. Left out, #437 cost #438 a round.
 apply() {
   local settled code=0
   settled=$("$script_dir/settle-conflict.sh" HEAD "$2") || code=$?

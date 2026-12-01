@@ -186,6 +186,8 @@ while read -r workflow job; do
     /^        if: .*(failure\(\)|always\(\)|!cancelled\(\))/ { print step "\t" $0 }' > "$T/after-failure"
   while IFS=$'\t' read -r step runs_if; do
     case "$runs_if" in
+      # The step fails its job, so the red run shows the owner why nothing happened. Not `== 'success'`: a failed
+      # checkout would then start no retro.
       "        if: steps.trusted.outcome != 'failure' && "*) ;;
       # Its condition needs what a later step wrote, and no later step ran.
       "        if: always() && steps."*".outputs."*) ;;

@@ -21,7 +21,9 @@ tree() {
     --jq "if .truncated then error(\"truncated\") else .tree[] | select(.type == \"$2\") | \"\(.sha) \(.path)\" end"
 }
 
-# fetch <folder>: downloads the transcripts of that folder of the sessions branch, if the branch holds it.
+# fetch <folder>: downloads the transcripts of that folder of the sessions branch, if the branch holds it. Two folders
+# through gh, not the whole branch, which added about 26 seconds to each merge, nor a `git clone`, which needs a token the
+# owner's shell lacks.
 fetch() {
   local folder="$1" sha files path
   sha=$(awk -v folder="$folder" '$2 == folder { print $1 }' <<<"$folders")
@@ -65,7 +67,8 @@ cost_of() {
   branch=$(jq -r .branch <<<"$facts")
   issue=$(jq -r '.issue // ""' <<<"$facts")
 
-  # The runs for the pull request's branch, and those its transcripts name.
+  # The runs for the pull request's branch, and those its transcripts name: GitHub's list of runs names a branch but no
+  # ticket, and a build or fix round runs for main.
   listed=$(gh api --method GET "repos/{owner}/{repo}/actions/runs" -f branch="$branch" -f per_page=100 --paginate \
       --jq '.workflow_runs[].id') \
     || die "Could not list the workflow runs of $branch, so the Actions minutes of pull request #$pr are not known."
@@ -112,7 +115,8 @@ cost_of() {
        | {type: .[0], minutes: (.[1] | tonumber), cost_usd: (.[2] | tonumber)}] as $budget
     # Unreadable, or ended with no result: run-facts.sh gives neither a cost.
     | ($facts.agents | map(select(.cost_usd != null))) as $read
-    # A whole minute for each job, and one still running counted to now.
+    # A whole minute for each job, as GitHub bills it, and one still running counted to now: the merging job writes the
+    # comment before it ends. Not the run-usage endpoint, which GitHub is closing down.
     # A job cancelled while it waited for a runner has a start and an end, and no runner: it is billed nothing.
     # So is a job on a runner the owner keeps, which stays here for the time it ran.
     | [$jobs | split("\n")[] | select(. != "") | split("\t") | select(.[3] != "skipped" and .[1] != "" and .[5] != "0")

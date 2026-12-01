@@ -108,6 +108,8 @@ page='
      | "", "## \(.title)", "", .what, "",
        if .rows == [] then "No week holds this measure yet."
        else
+         # GitHub draws a Mermaid chart in a Markdown file on any branch, so the page needs no host, image or library.
+         # GitHub shows the source of an HTML page instead of drawing it.
          "```mermaid", "xychart-beta",
          "  x-axis [\(.rows | map("\"\(.week)\"") | join(", "))]",
          "  y-axis \"\(.unit)\" 0 --> \(.rows | map(.value) | max | if . == 0 then 1 else . end)",

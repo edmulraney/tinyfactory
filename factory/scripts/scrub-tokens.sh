@@ -3,7 +3,7 @@
 # Usage: scrub-tokens.sh <file-or-folder>...   rewrites each file in place; a path that is not there is skipped.
 set -euo pipefail
 
-# A prefix alone stays readable.
+# A prefix alone stays readable. No word boundary before `gh`: it misses a token after an escaped newline (`\nghp_`) in JSON.
 script='
   s/sk-ant-[A-Za-z0-9_-]{20,}/sk-ant-[REDACTED]/g;
   s/github_pat_[A-Za-z0-9_]{20,}/github_pat_[REDACTED]/g;

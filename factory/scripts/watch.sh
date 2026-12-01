@@ -33,7 +33,8 @@ look() {
   later=$(printf '%s\n%s\n' "$proposals" "$proofs" | grep -v '^$' || true)
   open=$(gh pr list --state open --limit 100 --json headRefName --jq '.[].headRefName') \
     || die "The branches with an open pull request could not be read from GitHub, so the watch stopped. Run it again."
-  # Asked for one ending at a time, so that each keeps its own 20 newest.
+  # Asked for one ending at a time, so that each keeps its own 20 newest. Not `cancelled`: every run a person stops ends so,
+  # and a job past its timeout-minutes, which also ends `cancelled` (decisions A463), gets a retro (#166).
   for ended in failure timed_out startup_failure; do
     runs=$(gh run list --status "$ended" --limit "$window" --json databaseId,workflowDatabaseId,workflowName,headBranch,event,startedAt,displayTitle \
       --jq '.[] | "\(.databaseId)\t\(.workflowDatabaseId)\t\(.headBranch)\t\(.event)\t\(.startedAt)\tfailed run: \(.databaseId) \(.workflowName) on \(.headBranch): \(.displayTitle)"') \
@@ -83,6 +84,8 @@ printf '%s\n' "$state"
 [ -z "$later" ] || printf '%s\n' "$later"
 echo "watching: looking again every $interval seconds, until a line changes that is not one to read when convenient"
 
+# It ends at a change, and never prints one and carries on: a session's background command wakes the session only by
+# ending (#120).
 while [ "$events" = "$before" ]; do
   sleep "$interval"
   look

@@ -20,7 +20,8 @@ retry git fetch --quiet ${whole[@]+"${whole[@]}"} origin "refs/pull/$pr/head" \
 # A moved file is listed at the path it left too: to the installer, a workflow moved away is a workflow change.
 base=$(git merge-base HEAD "$head") && files=$(git diff --no-renames --name-only "$base" "$head") \
   || not_merged "Git could not list the files this pull request changes, so whether it needs a person is not known"
-# Any end of protected-paths.sh but a clean "none" is a change to the factory's files.
+# Any end of protected-paths.sh but a clean "none" is a change to the factory's files. In a script, so that it is tested:
+# written in a workflow, a file list GitHub failed to give read as no protected path (#67).
 if protected=$("$script_dir/protected-paths.sh" <<<"$files"); then touches=false; else touches=true; fi
 # The installer that runs is the installed copy, and an older one rejects what nobody approved.
 behind=false
@@ -34,7 +35,8 @@ reviews=$(retry gh pr view "$pr" --json reviews) \
 # The commit the owner's latest review approved, if it approves. The gate runs again for a commit already approved.
 approved=$(jq -r --arg owner "$owner" \
   '[.reviews[] | select(.author.login == $owner)] | last | select(.state == "APPROVED") | .commit.oid // ""' <<<"$reviews")
-# An approval stands over commits that only merge main, unless an older installer runs.
+# An approval stands over commits that only merge main, unless an older installer runs: the owner otherwise approved
+# one unchanged change again after each fix round that merged main (#409, #422).
 # stale: why an approval of an older commit does not stand, for the owner who is asked again.
 stale=""
 if [ -n "$approved" ] && [ "$approved" != "$head" ] && [ "$behind" = false ]; then
@@ -57,7 +59,8 @@ sent_back=$(jq -r --arg owner "$owner" \
 issue=$(retry "$script_dir/linked-issue.sh" "$pr") \
   || not_merged "GitHub did not return this pull request's description, so the ticket it closes is not known"
 # undoes_button_merge: whether the pull request only restores what main held before a merge the owner made with
-# GitHub's merge button, which needs no approval. The installer runs the same test.
+# GitHub's merge button, which needs no approval: it restores what the rules already let onto main, and waiting for the
+# owner would leave main failing meanwhile. The installer runs the same test.
 undoes_button_merge() {
   local ticket taken merge commit paths path
   [ -n "$issue" ] || return 1
