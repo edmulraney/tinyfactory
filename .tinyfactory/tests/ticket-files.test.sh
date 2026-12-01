@@ -75,6 +75,16 @@ run "$scripts/ticket-files.sh" "$T/ticket"
 expect_status 0
 grep -qx "big.md:" "$T/outputs" || fail "expected big.md, which fits exactly, in the prompt"
 
+scenario "a file under 100000 bytes that JSON escaping takes past them is named, not put in the prompt"
+a_checkout
+for i in $(seq 4000); do printf '{"id":"a","v":"b"}\n'; done > data.json
+git add . && git commit -q -m "more"
+echo "Change data.json." > "$T/ticket"
+run "$scripts/ticket-files.sh" "$T/ticket"
+expect_status 0
+[ "$(files)" = "The ticket also names files too long or not text for this prompt: read data.json yourself." ] \
+  || fail "expected data.json, 76000 bytes and 112000 escaped, named, got: $(files)"
+
 scenario "a binary file the ticket names is named, not put in the prompt"
 a_checkout
 printf 'PNG\0\1\2' > mock.png

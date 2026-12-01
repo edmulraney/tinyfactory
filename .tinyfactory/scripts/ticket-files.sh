@@ -3,8 +3,8 @@
 # Usage: ticket-files.sh <ticket-text>
 #          Run in the checkout the build starts from. <ticket-text> is the ticket as thread.sh printed it.
 #          Writes `files` to GITHUB_OUTPUT: each file git tracks whose path the ticket names, in the order it first
-#          names them, whole while 100000 bytes in all allow, each between lines that hold a number made new each run,
-#          then a line naming the rest. It writes nothing when the ticket names no file. Exits 1 with a message, and
+#          names them, whole while 100000 bytes in all, counted as JSON escapes them, allow, each between lines that
+#          hold a number made new each run, then a line naming the rest. It writes nothing when the ticket names no file. Exits 1 with a message, and
 #          writes nothing, when the ticket text or git cannot be read.
 set -uo pipefail
 
@@ -31,6 +31,9 @@ given=""
 named=()
 while IFS= read -r path; do
   size=$(wc -c < "$path") || die "could not read $path, so the build reads the files the ticket names itself."
+  # JSON escapes each quote, backslash, newline, carriage return and tab as two bytes.
+  escaped=$(tr -cd '"\\\n\r\t' < "$path" | wc -c) || die "could not read $path, so the build reads the files the ticket names itself."
+  size=$((size + escaped))
   # A binary file would put bytes in the prompt that no reader can use.
   if [ "$size" -gt "$left" ] || { [ "$size" -gt 0 ] && ! grep -Iq '' -- "$path"; }; then
     named+=("$path")
