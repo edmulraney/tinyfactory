@@ -1,0 +1,64 @@
+{
+  "pr": 886,
+  "issue": 884,
+  "facts": {
+    "pr": 886,
+    "issue": 884,
+    "title": "feat: Keep the benchmark findings that match no known problem",
+    "branch": "feat/884-keep-unmatched-benchmark-findings",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T15:41:51Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 4.62,
+    "turns": 56
+  },
+  "lesson": {
+    "summary": "Build #883, which raises the `factory` budget to 75 Actions minutes. #886 merged clean in 70 minutes, and it is the fifth clean factory pull request whose overrun of the 60-minute budget started a retro that found nothing.",
+    "title": "Raise the factory ticket's Actions budget to 75 minutes",
+    "cause": "process",
+    "detail": "#886 merged with no fix rounds. Adam and Ryan each passed it on their first review and listed no assumptions. Claude usage was $4.62 against a $12 budget. Actions used 70 minutes in 6 runs, 10 over the `factory` line of 60 in `.tinyfactory/budget.txt`, so ship.sh started this retro. Fred's session was a normal build: 23 minutes and 37 turns spent reading benchmark.sh, editing it and its test, checking that each new test fails without the change, running the full test suite once, and running a draft review. CI, the two reviews and the merge used the remaining 47 minutes. Lessons on #858 (33-minute build, 70 minutes), #875 (67), #871 (27-minute build, 69) and #882 (19-minute build, 69) found the same thing. The lesson on #882 proposed 75 minutes, and #883 is that change, still open.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/886",
+      "https://github.com/edmulraney/tinyfactory/issues/884",
+      "https://github.com/edmulraney/tinyfactory/issues/883"
+    ],
+    "change": {
+      "kind": "check",
+      "target": ".tinyfactory/budget.txt",
+      "proposal": "Change the `factory` line from `factory 60 12` to `factory 75 12`, as #883 already proposes. A clean factory pull request uses 67 to 70 Actions minutes: about 20 to 33 for the build and the rest for CI, two reviews and the merge queue. A 60-minute budget therefore starts a retro on a run that has no friction. There is no standard engineering fix beyond setting the threshold above the normal clean cost. A run that goes over 75 minutes still starts a retro.",
+      "removes": "The 60-minute Actions budget for a `factory` ticket, which starts a retro on every clean factory pull request."
+    },
+    "cost": {
+      "amount": "10 Actions minutes over the 60-minute budget (70 used), which started one retro on a pull request with no friction: 0 fix rounds, and $4.62 of a $12 budget",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "This retro run: 70 Actions minutes is under 75, so ship.sh would not have started it. The same holds for the four earlier clean pull requests (#858, #875, #871, #882), which used 67 to 70 minutes.",
+    "repeats": [
+      "20261201T135712Z-lesson-run46661403060.json",
+      "20261201T121440Z-lesson-run46643629813.json",
+      "20261201T115428Z-lesson-run46640593778.json",
+      "20261201T040444Z-lesson-run46572822994.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 883
+  }
+}
