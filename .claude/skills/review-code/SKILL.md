@@ -17,6 +17,7 @@ Read the pull request's text, its ticket's (`Closes #<n>`) and its diff: what yo
 - **Personal data:** name each piece the change writes to a table, log or file. One nothing reads or needs is a `bug` (#636).
 - **A provider's number:** the rule in `TASTE.md`, which a finding may cite.
 - **Tests:** a test that would pass without the behaviour it names: an acceptance test that asserts less than its criterion, a test in `.tinyfactory/tests/` that passes when its script is wrong. Ask for no other test.
+- **A browser test a Vitest test could replace:** a new test under `apps/web/e2e/` that proves none of the ticket's key behaviours, and checks a rule with other inputs or a screen's detail, is a `bug`: it lengthens every later `e2e` job. The fix moves it to a Vitest test of its use case or component.
 - **A stale document:** the list your instructions give, or else `.tinyfactory/scripts/stale-documents.sh origin/main HEAD`, lists each document line that names what the pull request changes. A line the change makes false is a `bug`; one you cannot judge is no finding.
 - **Left for after the merge:** a step code could do, such as a backfill, is a `bug`. One code cannot do, such as the owner's login, stands only when the description's "Needs from the owner after merging" line names it.
 
