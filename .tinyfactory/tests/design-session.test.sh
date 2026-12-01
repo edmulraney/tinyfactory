@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests that refine.yml runs Dara only for a proposal with a screen, what she may write or run, and what a design holds.
+# Tests when refine.yml runs Dara, what she may write or run, and the rule a design follows.
 . "$(dirname "$0")/helpers.sh"
 
 workflow="$root/.tinyfactory/workflows/refine.yml"
@@ -53,7 +53,7 @@ expect_output "showed no design on idea #12"
 run bash -c "ISSUE=12; $(sed -n '/run: |/,$p' <<<"$check" | sed 1d)"
 expect_status 0
 
-scenario "a design, and the screen built from it, holds no sentence narrating the interface"
+scenario "the design skill and the seed DESIGN.md forbid a sentence narrating the interface"
 rule="no sentence explains how the screen works, where its data comes from or what a control will do"
 for file in .claude/skills/design/SKILL.md .claude/skills/bootstrap/templates/DESIGN.md; do
   grep -qiF "$rule" "$root/$file" || fail "expected $file to hold the rule: $rule"
