@@ -552,7 +552,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          # The version claude-code-action v1.0.286 installs, so that the builds and the reviews run one Claude Code.
+          # Pinned, so that a new release reaches a reviewer only through a pull request: the version the pinned claude-code-action installs.
           curl -fsSL https://claude.ai/install.sh | bash -s -- 2.1.330
           "$HOME/.local/bin/claude" --version
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"

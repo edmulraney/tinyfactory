@@ -165,7 +165,7 @@ for file in $workflows; do
     failed=1
   fi
 done
-# The review job installed Claude Code's latest release, so a new one changed a reviewer with no pull request (#807).
+# The review job installed Claude Code's latest release, so a new release could change a reviewer with no pull request (#807).
 # shellcheck disable=SC2086
 found=$([ -z "$workflows" ] || awk '
   /^[ \t]*#/ { next }
