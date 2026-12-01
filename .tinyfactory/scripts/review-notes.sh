@@ -48,6 +48,7 @@ Apply the reviewers' notes: each is in a comment on this ticket headed by a revi
 ## How we will know it works
 - \`pnpm lint\` and \`pnpm test\` pass.
 - Every note is applied, or answered in that comment."
+      # A `factory` ticket: one ticket has one engineer, and only Fred may change the factory's files a note names.
       url=$(gh issue create --title "$titled$((10#$(date -u +%V)))" --label factory --body "$body") \
         || die "The notes of $reviewer on pull request #$pr were not kept: the ticket for them could not be made."
       ticket=${url##*/}

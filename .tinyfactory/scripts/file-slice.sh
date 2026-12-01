@@ -66,7 +66,8 @@ number="${url##*/}"
 # The idea is what Peta's next run reads, so a run cut short files no slice twice.
 gh issue comment "$idea" --body "Filed #$number: $title" >/dev/null \
   || die "Filed #$number, but could not say so on idea #$idea. Do not file \"$title\" again."
-# The idea then lists its slices, and close-idea.sh closes it with the last of them.
+# The idea then lists its slices, and close-idea.sh closes it with the last of them. Not a task list in the idea:
+# Peta would need `gh issue edit`, which also adds `ready`.
 if ! { id=$(gh api "repos/{owner}/{repo}/issues/$number" --jq .id) \
     && gh api --method POST "repos/{owner}/{repo}/issues/$idea/sub_issues" -F sub_issue_id="$id" >/dev/null; }; then
   echo "Filed #$number, but GitHub did not add it to idea #$idea as a sub-issue." >&2

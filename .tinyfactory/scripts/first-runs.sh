@@ -41,6 +41,7 @@ for pr in $waiting; do
     [[ "$file" =~ ^[A-Za-z0-9._-]+\.ya?ml$ ]] || { echo "pull request #$pr: \"$file\" is not a workflow file's name; not looked for"; continue; }
     marker="<!-- factory:first-run $file -->"
     if jq -se --arg marker "$marker" 'any(.[]; .body | startswith($marker))' <<<"$comments" >/dev/null; then continue; fi
+    # A removed workflow's runs answer 404 for ever, which failed every merge's run after six retries (#701).
     if ! grep -qxF "$file" <<<"$installed"; then
       echo "pull request #$pr changed $file, which has since been removed: no first run to look for"
       continue

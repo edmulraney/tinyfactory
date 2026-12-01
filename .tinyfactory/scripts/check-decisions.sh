@@ -8,14 +8,15 @@ set -euo pipefail
 # The header every record carries under its title, word for word.
 header='- One row per decision that `CLAUDE.md` says to record, and nothing else: no paragraph, list or note. This file holds only the sections; `.tinyfactory/scripts/decisions.sh <this file>` prints the whole record.
 - **File:** a ticket'"'"'s rows go in `decisions/<ticket>.md` beside this file (`setup.md` for a Source of `setup`), as tables with a section'"'"'s columns and no heading. A pull request adds its own file and edits no shared one.
-- **ID:** the section'"'"'s letter and the number of the ticket adding the row (`T62`), with a letter after it when the ticket adds several to one section (`A69a`, `A69b`); never renumbered or reused. Rows numbered in order (`T4`) came first and keep their IDs. Everything cites a decision by its ID.
+- **ID:** the section'"'"'s letter and the number of the ticket adding the row (`T62`), with a letter after it when the ticket adds several to one section (`A69a`, `A69b`); never renumbered or reused. Rows numbered in order (`M3`) came first and keep their IDs. Everything cites a decision by its ID.
 - **Decision:** what is true now, in one present-tense sentence of 25 words or fewer. **Why:** the evidence or event that forced the choice, in 30 words or fewer.
 - **Tradeoffs:** what the choice costs and what it gains, technically and for users or the business, in 40 words or fewer; never empty.
 - **Rejected:** an alternative that was really tried, measured or weighed, and what happened, in 30 words or fewer; empty when there was none.
 - **Source:** the tickets that hold the story (`#47`), or `setup`. A row that adds a check links here to the failure the check prevents: the ticket or pull request where it happened. The row alone gives the reason; a row over a limit is several decisions, so split it.
 - A changed decision is rewritten in the file it lives in and keeps its ID; its old choice goes in Rejected. "To revisit" rows (Idea, Parked because, Revisit when) take 25, 30 and 30 words.'
 
-# main is fetched where the checkout holds none, and --depth would cut a full clone short.
+# main is fetched where the checkout holds none, as a pull request's `checks` job holds none, and --depth would cut a full
+# clone short. A new project has no origin until its first push, so one rule is skipped there and scaffold.sh's lint passes (#105).
 branch="${GITHUB_BASE_REF:-main}"
 tip=""
 if git rev-parse --git-dir >/dev/null 2>&1 \
@@ -145,6 +146,8 @@ for record in "$@"; do
       table = 2
       next
     }
+    # Two pull requests adding rows to one table change the same lines: GitHub refused the second, four times in ten
+    # minutes, and its merge ignores `merge=union` (#130).
     FILENAME == record {
       problem("a row goes in the file of the ticket that adds it, " folder "/<ticket>.md, and this file holds only the sections")
       next
