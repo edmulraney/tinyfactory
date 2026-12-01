@@ -223,7 +223,6 @@ jobs:
     outputs:
       run: ${{ steps.needed.outputs.run }}   # `false` when no app code changed
       review: ${{ steps.reviewable.outputs.review }}   # `false` for a build's empty first commit alone
-      code: ${{ steps.reviewable.outputs.code }}   # `false` for Markdown files alone, which Ryan does not review
       users: ${{ steps.users.outputs.count }}   # the accounts in production's database, or nothing when they could not be counted
       attempt: ${{ github.run_attempt }}   # the attempt whose tests these are, which names their artifact
       runner: ${{ steps.runner.outputs.label }}   # the runner `review` runs on, or nothing for GitHub's
@@ -504,17 +503,21 @@ jobs:
         run: .tinyfactory/scripts/carry-review.sh "Adam (architecture and taste)" "$PR" "$HEAD_SHA" "origin/$BASE"
       - name: Carry Ryan's earlier pass forward when the push only merged main
         id: carry-ryan
-        if: needs.e2e.outputs.code != 'false'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE: ${{ github.base_ref }}
         run: .tinyfactory/scripts/carry-review.sh "Ryan (correctness)" "$PR" "$HEAD_SHA" "origin/$BASE"
-      # Ryan reviews unless his pass was carried, or the pull request changes Markdown files alone (decisions A824).
+      # The base's copy of the script, which no pull request can change to leave Ryan out of its own review.
+      # It never fails: needs-ryan.sh answers `true` when unsure.
       - name: Does Ryan review?
         id: ryan
-        run: echo "reviews=${{ needs.e2e.outputs.code != 'false' && steps.carry-ryan.outputs.carried != 'true' }}" >> "$GITHUB_OUTPUT"
+        if: steps.carry-ryan.outputs.carried != 'true'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE: ${{ github.base_ref }}
+        run: .tinyfactory/scripts/needs-ryan.sh "origin/$BASE" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
       # No review starts while the Claude usage limit holds every agent; held, the job fails and is run again.
       - name: Wait while the Claude usage limit holds every agent
         id: limit
