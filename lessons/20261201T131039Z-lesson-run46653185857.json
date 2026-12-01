@@ -1,0 +1,66 @@
+{
+  "pr": 870,
+  "issue": 811,
+  "facts": {
+    "pr": 870,
+    "issue": 811,
+    "title": "fix: Cancel a pull request's run when a newer commit arrives",
+    "branch": "fix/811-cancel-superseded-runs",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T13:05:54Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 6.28,
+    "turns": 120
+  },
+  "lesson": {
+    "summary": "Nothing needs changing: #870's one fix round ($1.05, about 10 minutes) fixed two ways a cancelled or re-run ci run could misreport, which the CI review caught but Fred's draft review missed. No earlier lesson has the same cause.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "Fred built #811 by adding `cancel-in-progress` to ci's concurrency group. His draft reviewers found one bug, a review cancelled near its time limit being read as a timeout, and he fixed it before marking the pull request ready. CI's Ryan then failed the original code on two other effects of cancellation. First, re-running an older commit's run (usage-limit.sh resume, rerun-refused.sh) would cancel the current head's run. Second, the `always()` step that links the visual proof would post on a cancelled e2e job. Fred had read both rerun scripts during the build, so nothing was missing from his context. The same review skill found different edge cases on two passes over a change with many interactions. Neither bug came from code written after the draft review, so the #864/#865 lessons do not apply. One fix round fixed both, and both reviewers passed the new commit. The later wait of about one hour for the owner was the intended hold: the change edits the `start-fix` condition, which decides when a paid fix round starts. Ryan's first session took 19 turns because it found and wrote up the two bugs.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/870",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46638051394",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46639152797",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46640821076",
+      "https://github.com/edmulraney/tinyfactory/issues/811"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None. A reviewer catching an edge case on a subtle workflow change is what the review is for, and the fix round fixed it. No standard engineering check would have caught how a rerun interacts with cancel-in-progress.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round: fred-fix $0.59 over 578 s, plus re-reviews by adam ($0.22, 14 s) and ryan ($0.24, 21 s), about $1.05 and 10 minutes in total",
+      "minutes": 10,
+      "kind": []
+    },
+    "saves": "Nothing is proposed. The most a change could save is the $1.05 and 10 minutes of the fix round.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
