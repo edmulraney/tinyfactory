@@ -1,0 +1,72 @@
+{
+  "pr": 857,
+  "issue": 809,
+  "facts": {
+    "pr": 857,
+    "issue": 809,
+    "title": "feat: State a verdict's limits in its schema",
+    "branch": "feat/809-verdict-limits-in-schema",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T03:52:03Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": [
+          {
+            "assumes": "Claude Code 2.1.330 checks the `--json-schema` answer against `maxItems` and `maxLength` and asks the model again in the same session, as its structured-output documentation says for schema mismatches.",
+            "if_wrong": "A verdict with four assumptions is posted without any warning, because `long-fields.sh` no longer counts assumptions."
+          }
+        ]
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 6.18,
+    "turns": 113
+  },
+  "lesson": {
+    "summary": "Nothing to change yet: ticket #809's acceptance line asked for a test that the schema rejects a verdict, which Claude Code's validator does and not this repository's code. Fred met it by writing a JSON Schema validator in jq, and Adam failed that as a tautological test. One fix round cost $1.00 and 8 minutes.",
+    "title": "",
+    "cause": "ticket",
+    "detail": "Ticket #809's \"How we will know it works\" asked for two things: a test that both review schemas hold `maxItems` and `maxLength`, and a test that \"a verdict over them is rejected by the schema before `long-fields.sh` reads it\". Rejecting the verdict is the job of Claude Code's `--json-schema` validator, and no test in this repository can watch that validator run. Fred searched the runner for a validator (`ajv`, Python `jsonschema`) and found none he chose to use. He then wrote `refused` in `long-fields.test.sh`, a jq function that applies the schema's limits, and the two rejection scenarios only tested that function against itself. Adam failed the pull request under TASTE's ban on tautological tests and asked to keep only the scenario that reads the limits from the schemas. One fix round deleted the jq validator, and both reviewers passed the next commit. Fred did what the ticket asked, so the cause is the ticket's acceptance line, not the agent. No earlier lesson has `ticket` as its cause. Adam's assumption is still unverified: that Claude Code 2.1.330 enforces `maxItems` and `maxLength` and asks the model again. If it does not, a verdict with four assumptions is posted unflagged, because `long-fields.sh` no longer counts assumptions. The 30 November lesson (run 46526061797) checked a different Claude Code behaviour, `@` imports. The next review that returns more than three assumptions will settle it. The run lost no work and did not stop for a person. The fix round's extra runs add to the 92 Actions minutes, against a budget of 60.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/857",
+      "https://github.com/edmulraney/tinyfactory/issues/809",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46566577665",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46568425986",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46569274589",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46570241187"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "One fix round cost $1.00 over 480 seconds. Fred's fix session cost $0.39 over 441 s. The second reviews cost $0.61 over 39 s: Adam $0.40 over 31 s and Ryan $0.21 over 8 s. The pull request cost $6.18 in total. Part of Fred's $3.64 build session also went into the jq validator that the fix deleted.",
+      "minutes": 8,
+      "kind": []
+    },
+    "saves": "Nothing is proposed. A change could have saved at most this round's $1.00 and 8 minutes, plus the part of Fred's $3.64 build spent on the jq validator.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
