@@ -1269,6 +1269,20 @@ expect_call "Its engineer merges \`main\` into the branch and fixes what is show
 expect_call "gh workflow run fix.yml -f pr=8"
 expect_no_call "gh pr edit 8"
 
+scenario "one left out because its checks failed with main, with no fix round left, waits for a person, who is asked for a review and is given no command"
+a_group
+production_runs "$merged"
+echo "[$round,$round,$round]" > "$T/rounds-8"
+found passed "7:$head" "8:$head_8"
+left_out 8 failed "lint failed"
+run "$scripts/ship.sh" "$T/result.json" "7:$head" "8:$head_8"
+expect_status 0
+expect_first_line "gh pr comment 8 --body <!-- factory:merge-queue removed $head_8 -->Submit a \"Request changes\" review saying what to change, or close this pull request: a review starts a fix round that is not one of the three, and its engineer is given what is shown" "below."
+expect_no_call "git fetch"
+expect_call "It gets no fix round, because it has used its three fix rounds."
+expect_call "gh pr edit 8 --add-label needs-human"
+expect_no_call "gh workflow run fix.yml"
+
 scenario "one left out whose head already had its round for a conflict waits for a person"
 a_group
 production_runs "$merged"

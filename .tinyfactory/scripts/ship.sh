@@ -175,7 +175,7 @@ merge() {
 
 # send_back <pr> <head> <result>: it waits to merge no longer, and gets the fix round for a conflict.
 send_back() {
-  local pr="$1" head="$2" why detail before author person="" body
+  local pr="$1" head="$2" why detail rounds before author person="" body
   if [ "$3" = conflict ]; then
     why="it does not fit \`$base\` with the pull requests merged before it"
   else
@@ -185,7 +185,7 @@ send_back() {
   # Empty when the test passed it and GitHub rejected its merge.
   [ -n "$detail" ] || detail=$(of "$pr" detail)
   # gh names the app that opens the factory's pull requests `app/claude`.
-  if ! before=$(retry "$script_dir/fix-rounds.sh" "$pr" conflict "$head") \
+  if ! rounds=$(retry "$script_dir/fix-rounds.sh" "$pr") || ! before=$(retry "$script_dir/fix-rounds.sh" "$pr" conflict "$head") \
     || ! author=$(retry gh pr view "$pr" --json author --jq .author.login); then
     test_again "$((try + 1))" "pull request #$pr was left out, because $why, and its fix rounds and who opened it could not be read from GitHub" "$pr:$head"
     return
@@ -193,6 +193,8 @@ send_back() {
     person="Merge \`$base\` into this pull request's branch and fix what is shown below: the new commit is checked and merged like any other.
 
 Not merged: $why. It gets no fix round, because the factory did not open it."
+  # Checks that failed with the base are failed checks, which the three bound; a conflict is not (#815).
+  elif [ "$3" != conflict ] && [ "$rounds" -ge 3 ]; then person="it has used its three fix rounds"
   elif [ "$before" -gt 0 ]; then person="a fix round for a conflict already ran at ${head:0:7}"
   fi
   if [ -z "$person" ]; then

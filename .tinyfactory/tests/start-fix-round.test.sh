@@ -66,7 +66,7 @@ start
 expect_status 0
 expect_calls 1 "gh workflow run fix.yml -f pr=7"
 expect_output "pull request #7 has used its three fix rounds, and no job failed: fix.yml was started for the round for a conflict"
-expect_no_call "needs-human"
+expect_no_call "--add-label needs-human"
 expect_no_call "gh pr comment"
 expect_no_call "retro.yml"
 [ -z "$(find "$T/tmp" -mindepth 1)" ] || fail "expected no file left in the temporary directory"
@@ -78,13 +78,31 @@ expect_status 0
 expect_no_call "fix.yml"
 expect_call "gh pr edit 7 --add-label needs-human"
 
+scenario "three rounds used, and a failed job beside a conflict, when it was stopped already: starts nothing and stops it no second time"
+used 3; in_conflict
+echo '{"state":"OPEN","author":{"login":"app/claude"},"headRefName":"feat/12-export-forecast-csv","baseRefName":"main","labels":[{"name":"needs-human"}]}' > "$T/pull"
+start
+expect_status 0
+expect_output "pull request #7 has used its three fix rounds, a job failed, and it waits for a person: no fix round was started"
+expect_no_call "gh workflow run"
+expect_no_call "gh pr edit"
+expect_no_call "gh pr comment"
+
+scenario "three rounds used, and a failed job with no conflict, when it was stopped already: stops it again, as before"
+used 3
+echo '{"state":"OPEN","author":{"login":"app/claude"},"headRefName":"feat/12-export-forecast-csv","baseRefName":"main","labels":[{"name":"needs-human"}]}' > "$T/pull"
+start
+expect_status 0
+expect_call "gh pr edit 7 --add-label needs-human"
+expect_call "gh workflow run retro.yml -f pr=7"
+
 scenario "three rounds used, and only a conflict: stops with a message when fix.yml could not be started"
 used 3; in_conflict; nothing_failed
 echo "workflow run fix.yml" > "$T/fail"
 start
 expect_status 1
 expect_output "The fix round for a conflict of pull request #7 could not be started: GitHub did not start fix.yml."
-expect_no_call "needs-human"
+expect_no_call "--add-label needs-human"
 
 scenario "three rounds used, and checks failed because the workflows on main had not settled: starts fix.yml, and does not stop it"
 used 3; not_settled
@@ -92,7 +110,7 @@ start
 expect_status 0
 expect_call "gh workflow run fix.yml -f pr=7"
 expect_output "which no engineer can fix: fix.yml was started to run them again, and no fix round is used"
-expect_no_call "needs-human"
+expect_no_call "--add-label needs-human"
 expect_no_call "gh pr comment"
 expect_no_call "retro.yml"
 
@@ -111,7 +129,7 @@ start
 expect_status 0
 expect_call "gh workflow run fix.yml -f pr=7"
 expect_output "fix.yml was started for the round that gets it a fresh run, and none of the three is used"
-expect_no_call "needs-human"
+expect_no_call "--add-label needs-human"
 expect_no_call "gh pr comment"
 expect_no_call "retro.yml"
 
@@ -120,7 +138,7 @@ used 3; reviews_behind
 start
 expect_status 0
 expect_call "gh workflow run fix.yml -f pr=7"
-expect_no_call "needs-human"
+expect_no_call "--add-label needs-human"
 expect_no_call "retro.yml"
 
 scenario "three rounds used: stops it when the run is an install behind again after its round for a fresh run"

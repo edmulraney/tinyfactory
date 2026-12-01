@@ -120,6 +120,15 @@ in_conflict
 begin
 expect_written "counted=conflict"
 
+scenario "a pull request a merge left out because its checks failed with main, with no conflict, has no round after three"
+checks_failed
+echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"}]}' > "$T/jobs"
+echo "[$round,$round,$round]" > "$T/comments.json"
+left_out "Not merged: its checks failed when it was tested with \`main\` and the pull requests merged before it."
+begin
+expect_status 0
+expect_stopped
+
 scenario "a pull request a merge left out at an earlier commit, with nothing failed on the one that is there, gets no round"
 checks_failed
 echo '{"jobs":[{"id":30,"name":"checks","conclusion":"success"}]}' > "$T/jobs"
