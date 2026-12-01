@@ -58,7 +58,8 @@ done
 work=$(mktemp -d) || die "Could not make a folder for the checkouts with mktemp."
 trap 'rm -rf "$work"' EXIT
 
-# review <name> <NAME>: one review of the case checked out in $work/tree, its findings added to $work/findings.
+# review <name> <NAME> <skill>: one review of the case checked out in $work/tree, given the skill as that commit has it
+# in its system prompt, as review.sh gives it; its findings are added to $work/findings.
 review() {
   local answer prompt schema opening turns tools
   reviewer "$2"
@@ -72,7 +73,7 @@ This pull request is a replay, so use no \`gh\`. For the diff, run \`git diff $b
 
 $(jq -r .ticket.body "$case")"
   answer=$(cd "$work/tree" && claude -p "$prompt" --model "$model" --effort "$effort" --max-turns "$turns" \
-    --allowedTools "$tools" --disallowedTools "Bash(gh:*)" \
+    --append-system-prompt-file "$3" --allowedTools "$tools" --disallowedTools "Bash(gh:*)" \
     --setting-sources project --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
     --json-schema "$schema" --output-format json) || true
   # A review cut short found nothing and missed nothing.
@@ -94,8 +95,8 @@ for case in "$@"; do
     && git -C "$work/tree" checkout --quiet --detach FETCH_HEAD \
     || die "Could not check out the commit of $case, so it cannot be reviewed."
   : > "$work/findings"
-  review Adam ADAM
-  review Ryan RYAN
+  review Adam ADAM .claude/skills/review-architecture/SKILL.md
+  review Ryan RYAN .claude/skills/review-code/SKILL.md
   rm -rf "$work/tree"
   # Found by either reviewer, in a file of the problem and in the case's words.
   jq -r --arg pr "$pr" --slurpfile findings "$work/findings" '
