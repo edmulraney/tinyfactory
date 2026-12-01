@@ -26,9 +26,9 @@ const misplaced = (files, ignores, message) => ({
 });
 
 const useTheClient =
-  "Call outboundFetch in src/lib/outbound, which sets a time limit. fetch itself may only ask one of the app's own routes, by a path such as /api/races.";
+  "Call outboundFetch in src/lib/outbound, which sets a time limit. fetch itself may only ask one of the app's own routes, by a path such as /api/items.";
 
-// One leading slash ("/api/races", `/api/races?query=${text}`) is the app's own server; "//host" is another host.
+// One leading slash ("/api/items", `/api/items?query=${text}`) is the app's own server; "//host" is another host.
 const ownRoute = (node) => {
   const start = node?.type === "Literal" ? node.value : node?.type === "TemplateLiteral" ? node.quasis[0].value.cooked : null;
   return typeof start === "string" && start.startsWith("/") && !start.startsWith("//");

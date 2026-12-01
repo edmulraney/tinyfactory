@@ -720,6 +720,7 @@ READS
 
 # The diff adds one step to ci.yml and renames another, beside a context line, a removed line and another workflow's.
 # $T/source-ci.yml is ci.yml as the pull request left it: the diff's added lines are its lines 7 to 10.
+# Its lines 14 to 16, 22 and 23 to 26 are three steps with no name.
 a_first_run() {
   a_pull_request
   a_run ci pull_request success
@@ -781,7 +782,7 @@ jobs:
   e2e:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@0123abc # v4
         with:
           ref: main
       - id: wait
@@ -789,6 +790,11 @@ jobs:
         run: |
           .tinyfactory/scripts/wait-for-preview.sh
           - name: Run pnpm lint
+      - run: pnpm e2e
+      - if: always()
+        run: |
+          pnpm exec playwright show-report
+          echo done
 SOURCE
   printf 'name: retro\njobs:\n  retro:\n    steps:\n      - name: Wait for the preview\n' > "$T/source-retro.yml"
 }
@@ -916,9 +922,20 @@ for line in 17 21; do
   expect_fact '.changed_steps | map("\(.step) in \(.job)") | join(", ")' "Wait for the preview in e2e"
 done
 
-scenario "the first run of a changed workflow: a line of a step with no name, of a job outside its steps or above the jobs is no step's"
+scenario "the first run of a changed workflow: a step with no name is listed by the name GitHub gives it, after its command or pinned action without the comment"
 github; a_first_run
-adds 1 11 12 16
+jobs_are "$(a_job 52 e2e success \
+  "$(step "Run actions/checkout@0123abc" skipped 09:00:00 09:00:00)" \
+  "$(step "Run pnpm e2e" skipped 09:03:00 09:03:00)" \
+  "$(step "Run pnpm exec playwright show-report" success 09:03:00 09:03:01)")"
+adds 16 22 25
+run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --changed-steps 72 900
+expect_status 0
+expect_fact 'map("\(.step): \(.job) \(.conclusion)") | sort | join(", ")' "Run actions/checkout@0123abc: e2e skipped, Run pnpm e2e: e2e skipped, Run pnpm exec playwright show-report: e2e success"
+
+scenario "the first run of a changed workflow: a line of a job outside its steps or above the jobs is no step's"
+github; a_first_run
+adds 1 11 12
 run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --first-run 72 900 "$T/sessions"
 expect_status 0
 expect_fact '.changed_steps | tojson' "[]"
@@ -946,6 +963,35 @@ run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --first-run 72 900 "$T/s
 expect_failure
 expect_output "Could not read the jobs of workflow run 900 from GitHub, so what its changed steps did is not known."
 expect_no_output '"changed_by"'
+
+scenario "the changed steps alone: each with its job and conclusion, read with no log and no facts of the pull request"
+github; a_first_run
+run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --changed-steps 72 900
+expect_status 0
+expect_fact 'map("\(.step): \(.job) \(.conclusion)") | join(", ")' "Trust the preview's address: checks success, Delete the preview's branch: e2e skipped"
+expect_fact 'map(has("log")) | any' false
+expect_no_call "/logs"
+expect_no_call "gh pr view"
+
+scenario "the changed steps alone: a step the run never reached has no job and no conclusion"
+github; a_first_run
+jobs_are "$(a_job 51 checks success "$(step "Run pnpm lint" success 09:00:00 09:01:00)")"
+run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --changed-steps 72 900
+expect_status 0
+expect_fact 'map("\(.job) \(.conclusion)") | unique | join(", ")' "null null"
+
+scenario "the changed steps alone: stops with a message, and prints no steps, when the run, the diff, the jobs or the workflow cannot be read"
+for read in "api repos/{owner}/{repo}/actions/runs/900|Could not read workflow run 900 from GitHub, so which steps it changed is not known." \
+    "pr diff 72|Could not read the diff of pull request #72, so which steps it changed is not known." \
+    "api repos/{owner}/{repo}/actions/runs/900/jobs|Could not read the jobs of workflow run 900 from GitHub, so what its changed steps did is not known." \
+    "api repos/{owner}/{repo}/contents/|as pull request #72 left it, so which steps it changed is not known."; do
+  github; a_first_run
+  echo "${read%%|*}" > "$T/fail"
+  run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" --changed-steps 72 900
+  expect_failure
+  expect_output "${read#*|}"
+  expect_no_output '"step"'
+done
 
 # A `claude` run that answered the owner's comment on ticket #12, and left its transcript on the run.
 a_request_answered() {
