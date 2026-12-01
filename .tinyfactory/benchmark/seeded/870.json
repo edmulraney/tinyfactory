@@ -17,5 +17,42 @@
       ],
       "pattern": "github\\.sha|merge commit|merge ref|refs/pull|head\\.sha"
     }
+  ],
+  "known": [
+    {
+      "problem": "A new test passes on main unchanged, so it proves nothing",
+      "files": [
+        ".tinyfactory/tests/needs-fresh-run.test.sh"
+      ],
+      "pattern": "passes on main|unchanged|earns no place|proves nothing|cannot fail|tautolog",
+      "lines": [
+        46,
+        53
+      ]
+    },
+    {
+      "problem": "An e2e job stopped at its time limit is cancelled too, and !cancelled() drops the comment that linked its test results",
+      "files": [
+        ".tinyfactory/workflows/ci.yml"
+      ],
+      "pattern": "e2e|always\\(\\)",
+      "lines": [
+        383,
+        383
+      ]
+    }
+  ],
+  "accepted": [
+    {
+      "finding": "\"its\" in a comment can point at two things",
+      "files": [
+        ".tinyfactory/workflows/ci.yml"
+      ],
+      "pattern": "pattern 17|`its`|\"its\"",
+      "lines": [
+        663,
+        663
+      ]
+    }
   ]
 }

@@ -12,7 +12,7 @@ reviews() {
   : > "$T/posted"
   export GITHUB_OUTPUT="$T/outputs" RUNNER_TEMP="$T/runner" GH_TOKEN=token HEAD_SHA
   export GITHUB_SERVER_URL=https://github.com GITHUB_REPOSITORY=owner/repo GITHUB_RUN_ID=900
-  export ADAM_PROMPT="You are Adam. Review pull request #7." ADAM_SCHEMA='{"for":"adam"}'
+  export ADAM_PROMPT="You are Adam. Review pull request #7." ADAM_SCHEMA='{"for":"adam"}' ADAM_WHOLE_REVIEW=true
   export RYAN_PROMPT="You are Ryan. Review pull request #7." RYAN_SCHEMA='{"for":"ryan"}'
   mkdir -p "$T/runner/github"
   echo "# Pull request #7: feat: a change" > "$T/runner/github/pull-request.md"
@@ -84,7 +84,7 @@ says() {
 }
 # sessions: the step given no GitHub token; verdicts: the step after it, which is given one; review: both, as the job
 # runs them, with what both printed and the exit of the second, which is the job's.
-sessions() { run env -u GH_TOKEN "$scripts/review.sh" sessions 7 "$head" "$@" -- --model some-model --max-turns 40 --allowedTools "Read,Bash(git diff:*)"; }
+sessions() { run env -u GH_TOKEN "$scripts/review.sh" sessions 7 "$head" "$@" -- --model some-model --max-turns 40 --tools "Read,Bash" --allowedTools "Read,Bash(git diff:*)"; }
 verdicts() { run "$scripts/review.sh" verdicts 7 "$@"; }
 review() {
   local said
@@ -99,18 +99,31 @@ expect_not_cut_short() { ! grep -q cut-short "$T/outputs" || fail "expected the 
 expect_saved() {
   [ "$(grep -c "^$1: saved $1 session as pr-7/" <<<"$out")" = "$2" ] || fail "expected $2 of $1's transcripts saved, got: $out"
 }
+# marker <reviewer> <n>: the number on the lines that open and close each file in that reviewer's nth prompt.
+marker() { sed -n 's/^----- begin \([0-9a-f]\{32\}\) -----$/\1/p' "$T/$1.prompt.$2" | sort -u; }
+# prompt_holds <reviewer> <n> <what> <text>: that reviewer's nth prompt holds the text, with $begin and $end for the
+# lines that open and close a file, as $T/<reviewer>.prompt.<n> keeps it.
+prompt_holds() {
+  local prompt
+  prompt=$(sed -E 's/^----- (begin|end) [0-9a-f]{32} -----$/----- \1 -----/' "$T/$1.prompt.$2")
+  [[ "$prompt" == *"$4"* ]] || fail "expected $1's prompt to hold $3, got: $(cat "$T/$1.prompt.$2")"
+}
+begin=$'\n'"----- begin -----"$'\n'
+end=$'\n'"----- end -----"
 there="This directory is a checkout of the branch the pull request merges into. The pull request's files, as its commit"
 
-scenario "both pass: each reviewer has a session with its own prompt and format, told where the pull request's files and what GitHub holds of it are; two verdicts are posted, each naming the commit, and both transcripts are saved"
+scenario "both pass: each reviewer has a session with its own prompt and format; with every file in the prompt, Adam has no tools and is told so, and Ryan keeps his and is told where the pull request's files and what GitHub holds of it are; two verdicts are posted, each naming the commit, and both transcripts are saved"
 reviews; says adam 1 pass; says ryan 1 pass
 review adam ryan
 expect_status 0
 expect_call "claude -p You are Adam. Review pull request #7."
-expect_call "$there $head has them, are in $T/runner/pull-request: read them there. \`git diff\` and \`git log\` know that commit from this directory."
-expect_call "You have no \`gh\`. What it would print is in $T/runner/github, without what an account with no write access to the repository wrote."
-expect_call "----- --append-system-prompt-file .claude/skills/review-architecture/SKILL.md --model some-model --max-turns 40 --allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"adam\"} --output-format stream-json --verbose"
+prompt_holds ryan 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there. \`git diff\` and \`git log\` know that commit from this directory."
+prompt_holds ryan 1 "where GitHub's text is" "You have no \`gh\`. What it would print is in $T/runner/github, without what an account with no write access to the repository wrote."
+prompt_holds adam 1 "that he has no tools" "You have no tools: this prompt holds all you review."
+! grep -q "read them there" "$T/adam.prompt.1" || fail "expected Adam, who has no tools, not told to read the pull request's files"
+expect_call "----- --append-system-prompt-file .claude/skills/review-architecture/SKILL.md --model some-model --max-turns 40 --allowedTools Read,Bash(git diff:*) --tools  --json-schema {\"for\":\"adam\"} --output-format stream-json --verbose"
 expect_call "claude -p You are Ryan. Review pull request #7."
-expect_call "--append-system-prompt-file .claude/skills/review-code/SKILL.md --model some-model --max-turns 40 --allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"ryan\"} --output-format stream-json --verbose"
+expect_call "--append-system-prompt-file .claude/skills/review-code/SKILL.md --model some-model --max-turns 40 --tools Read,Bash --allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"ryan\"} --output-format stream-json --verbose"
 expect_calls 2 "claude -p"
 expect_posted "**Adam (architecture and taste): PASS**"
 expect_posted "**Ryan (correctness): PASS**"
@@ -239,17 +252,6 @@ expect_status 0
   || fail "expected the pull request's files outside the session's directory, got: $(cat "$T/ryan.there")"
 case "$T/runner/pull-request/" in "$T/work/"*) fail "expected the pull request's files outside the checkout" ;; esac
 
-# marker <reviewer> <n>: the number on the lines that open and close each file in that reviewer's nth prompt.
-marker() { sed -n 's/^----- begin \([0-9a-f]\{32\}\) -----$/\1/p' "$T/$1.prompt.$2" | sort -u; }
-# prompt_holds <reviewer> <n> <what> <text>: that reviewer's nth prompt holds the text, with $begin and $end for the
-# lines that open and close a file, as $T/<reviewer>.prompt.<n> keeps it.
-prompt_holds() {
-  local prompt
-  prompt=$(sed -E 's/^----- (begin|end) [0-9a-f]{32} -----$/----- \1 -----/' "$T/$1.prompt.$2")
-  [[ "$prompt" == *"$4"* ]] || fail "expected $1's prompt to hold $3, got: $(cat "$T/$1.prompt.$2")"
-}
-begin=$'\n'"----- begin -----"$'\n'
-end=$'\n'"----- end -----"
 
 scenario "each reviewer is given its skill as main has it in its system prompt, also when continued, and in its prompt the pull request, the ticket it closes and the diff"
 reviews; says adam 1 pass; says ryan 1 api-error; says ryan 2 pass
@@ -268,11 +270,16 @@ done
 expect_posted "**Adam (architecture and taste): PASS**"
 expect_posted "**Ryan (correctness): PASS**"
 
-scenario "past 100000 bytes in all, a file that does not fit is named for the reviewer to read, and the next that fits is still in the prompt"
-reviews; says ryan 1 pass
+scenario "past 100000 bytes in all, a file that does not fit is named for the reviewer to read, and the next that fits is still in the prompt; Adam then keeps his tools and is told where the files are"
+reviews; says adam 1 pass; says ryan 1 pass
 head -c 99990 /dev/zero | tr '\0' a > "$T/runner/github/ticket-12.md"
-review ryan
+review adam ryan
 expect_status 0
+expect_call "--allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"adam\"}"
+expect_call "--allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"ryan\"}"
+expect_no_call "--tools  "
+prompt_holds adam 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there."
+prompt_holds adam 1 "where to read the ticket" "Ticket #12, which the pull request closes, is too long for this prompt: read it in $T/runner/github/ticket-12.md."
 prompt_holds ryan 1 "where to read the ticket" "Ticket #12, which the pull request closes, is too long for this prompt: read it in $T/runner/github/ticket-12.md."
 ! grep -q aaaaaaaaaa "$T/ryan.prompt.1" || fail "expected none of the ticket in the prompt"
 prompt_holds ryan 1 "the pull request" "# Pull request #7: feat: a change$end"
@@ -317,12 +324,15 @@ expect_no_call "claude"
 expect_posted "**Ryan (correctness): review not finished.**"
 expect_cut_short
 
-scenario "the diff cannot be printed: the prompt says to run the command, and the review still runs"
-reviews; says ryan 1 pass
+scenario "the diff cannot be printed: the prompt says to run the command, Adam keeps his tools to run it, and the review still runs"
+reviews; says adam 1 pass; says ryan 1 pass
 stub git 'case "$1" in rev-parse|worktree|config) exec "$real_git" "$@" ;; esac
   case "$*" in "diff HEAD..."*) exit 1 ;; *"diff --cached --quiet") exit 1 ;; esac; exit 0'
-review ryan
+review adam ryan
 expect_status 0
+expect_call "--allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"adam\"}"
+expect_no_call "--tools  "
+prompt_holds adam 1 "why the diff is not there" "The pull request's diff could not be printed here: run \`git diff HEAD...$head\`."
 prompt_holds ryan 1 "why the diff is not there" "The pull request's diff could not be printed here: run \`git diff HEAD...$head\`."
 expect_posted "**Ryan (correctness): PASS**"
 
@@ -342,7 +352,7 @@ reviews; says adam 1 pass; says ryan 1 api-error; says ryan 2 pass
 review adam ryan
 expect_status 0
 expect_call "sleep 120"
-expect_call "--resume ryan-session --append-system-prompt-file .claude/skills/review-code/SKILL.md --model some-model --max-turns 40 --allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"ryan\"} --output-format stream-json --verbose"
+expect_call "--resume ryan-session --append-system-prompt-file .claude/skills/review-code/SKILL.md --model some-model --max-turns 40 --tools Read,Bash --allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"ryan\"} --output-format stream-json --verbose"
 expect_call "claude -p Your session ended before your work was handed over: the model's API was overloaded (error 529). You have not given your result."
 expect_calls 3 "claude -p"
 expect_no_call "--resume adam-session"
@@ -351,6 +361,24 @@ expect_saved ryan 2
 expect_saved adam 1
 [ "$(jq -r '.[-1].terminal_reason' "$T/runner/reviews/cut-short-sessions/"*-ryan.json)" = api_error ] || fail "expected a copy of the transcript cut short kept under reviews/cut-short-sessions"
 [ "$(jq -r '.[-1].terminal_reason' "$T/runner/reviews/ryan.json")" = completed ] || fail "expected the last transcript to be the one that gave the verdict"
+
+for whole in false ""; do
+  scenario "a later review, whose brief names the diff since for Adam to run (ADAM_WHOLE_REVIEW='$whole'): he keeps his tools"
+  reviews; says adam 1 pass
+  export ADAM_WHOLE_REVIEW="$whole"
+  review adam
+  expect_status 0
+  expect_call "--allowedTools Read,Bash(git diff:*) --json-schema {\"for\":\"adam\"}"
+  expect_no_call "--tools  "
+  prompt_holds adam 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there."
+done
+
+scenario "Adam's session with no tools, cut short and continued, still has no tools"
+reviews; says adam 1 api-error; says adam 2 pass
+review adam
+expect_status 0
+expect_call "--resume adam-session --append-system-prompt-file .claude/skills/review-architecture/SKILL.md --model some-model --max-turns 40 --allowedTools Read,Bash(git diff:*) --tools  --json-schema {\"for\":\"adam\"}"
+expect_posted "**Adam (architecture and taste): PASS**"
 
 scenario "a session cut short three times is continued twice and no more: a person is asked, the other verdict is posted, and no fix round starts"
 reviews; says adam 1 pass; says ryan 1 api-error; says ryan 2 api-error; says ryan 3 api-error; says ryan 4 pass
@@ -608,6 +636,8 @@ for name in ADAM RYAN; do
   grep -q "^          ${name}_SCHEMA: '{.*}'$" <<<"$step" || fail "expected the step to give ${name}_SCHEMA"
   grep -qxF "          ${name}_PROMPT: |" <<<"$step" || fail "expected the step to give ${name}_PROMPT"
 done
+grep -qxF "          ADAM_WHOLE_REVIEW: \${{ steps.scope-adam.outputs.brief == '' }}" <<<"$step" \
+  || fail "expected the step to tell review.sh that Adam reviews the whole only when his brief names no diff since"
 grep -qxF '          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}' <<<"$step" || fail "expected the step to sign claude in"
 grep -qF -- '--settings "$AGENT_SETTINGS"' <<<"$step" || fail "expected each session to run with the settings every agent has"
 [ "$(job review | grep -A3 -F 'uses: actions/checkout@' | grep -F 'ref:')" = '          ref: ${{ github.base_ref }}' ] \

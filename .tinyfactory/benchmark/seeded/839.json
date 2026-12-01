@@ -28,5 +28,29 @@
       ],
       "pattern": "tautolog|cannot fail|can never fail|itself wrote|it wrote|its own (fixture|transcript|stub)|reads back|restates"
     }
+  ],
+  "known": [
+    {
+      "problem": "A comment in a test that is copied to every project names a pull request only this repository has",
+      "files": [
+        ".tinyfactory/tests/run-facts.test.sh"
+      ],
+      "pattern": "756|only this repository|every project|manifest",
+      "lines": [
+        653,
+        653
+      ]
+    },
+    {
+      "problem": "A continuation whose result reports less than the earlier transcript's gets a negative cost",
+      "files": [
+        ".tinyfactory/scripts/run-facts.sh"
+      ],
+      "pattern": "negative|less than the earlier|zeroed",
+      "lines": [
+        57,
+        57
+      ]
+    }
   ]
 }
