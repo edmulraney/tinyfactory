@@ -10,9 +10,12 @@ finish() {
     FAILED="${printed-FAILED .tinyfactory/tests/ship.test.sh: expected exit 0}" "$scripts/button-merge.sh" finish 7 "$@"
 }
 tested() { run env GH_TOKEN=workflow-token "$scripts/button-merge.sh" tested 7; }
-passed='{"verdict":"pass","findings":[],"assumptions":[]}'
-failed='{"findings":[{"file":"a.sh","kind":"misbehaves","problem":"Wrong.","fix":"Right it."}],"assumptions":[]}'
-unreviewed="gh pr comment 7 --body Merged with GitHub's merge button before both reviews had passed. The button counts as the owner's approval, so it ships like any other."
+unreviewed="gh pr comment 7 --body Merged with GitHub's merge button before its reviews had passed. The button counts as the owner's approval, so it ships like any other."
+# reviewed <conclusion>: how the review job of the head's ci run, run 900, ended.
+reviewed() {
+  jq --arg conclusion "$1" '.jobs += [{id: 31, name: "review", conclusion: $conclusion}]' "$T/jobs/900" > "$T/jobs/900.new"
+  mv "$T/jobs/900.new" "$T/jobs/900"
+}
 expect_shipped() {
   expect_call "gh issue edit 12 --remove-label in-progress --remove-label needs-human"
   expect_call "gh issue close 12"
@@ -35,64 +38,55 @@ expect_nothing_finished() {
 
 scenario "main passes: the factory finishes shipping and takes nothing back"
 ready_to_ship
-verdict "Adam (architecture and taste)" "$passed"
-verdict "Ryan (correctness)" "$passed"
+reviewed success
 finish success ""
 expect_status 0
 expect_shipped
 expect_nothing_taken_back
-expect_no_call "before both reviews had passed"
+expect_no_call "gh pr comment 7 --body Merged with"
 
-scenario "main passes and a reviewer had failed the pull request: the same, and one line says it merged without both reviews"
+scenario "main passes and the review job had failed: the same, and one line says it merged before its reviews passed"
 ready_to_ship
-verdict "Adam (architecture and taste)" "$passed"
-verdict "Ryan (correctness)" "$passed"
-verdict "Ryan (correctness)" "$failed"
+reviewed failure
 finish success ""
 expect_status 0
 expect_shipped
 expect_nothing_taken_back
 expect_calls 1 "$unreviewed"
 
-scenario "a reviewer that failed it and then passed it has passed it: no line"
+scenario "a pull request merged before its review job ran gets the line too"
 ready_to_ship
-verdict "Adam (architecture and taste)" "$passed"
-verdict "Ryan (correctness)" "$failed"
-verdict "Ryan (correctness)" "$passed"
-finish success ""
-expect_status 0
-expect_shipped
-expect_no_call "before both reviews had passed"
-
-scenario "a pull request merged before a reviewer gave any verdict gets the line too"
-ready_to_ship
-verdict "Adam (architecture and taste)" "$passed"
 finish success ""
 expect_status 0
 expect_shipped
 expect_calls 1 "$unreviewed"
+
+scenario "a pull request with no ci run gets the line too"
+ready_to_ship
+rm "$T/runs/$head"
+finish success ""
+expect_status 0
+expect_shipped
+expect_calls 1 "$unreviewed"
+
+scenario "asks about the review job of the ci run of the pull request's last commit"
+ready_to_ship
+reviewed success
+finish success ""
+expect_call "gh api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?per_page=100&head_sha=$head"
+expect_call "gh api repos/{owner}/{repo}/actions/runs/900/jobs"
 
 scenario "the line is not said a second time when the run is started again"
 ready_to_ship
-comment "Merged with GitHub's merge button before both reviews had passed. The button counts."
+comment "Merged with GitHub's merge button before its reviews had passed. The button counts."
 finish success ""
 expect_status 0
 expect_shipped
 expect_no_call "gh pr comment 7 --body Merged with GitHub's merge button before"
 
-scenario "a verdict in another account's comment is none: the line is said though a stranger's comments pass it"
-ready_to_ship
-verdict "Adam (architecture and taste)" "$passed"
-verdict "Ryan (correctness)" "$passed" stranger
-verdict "Ryan (correctness)" "$passed" github-actions
-finish success ""
-expect_status 0
-expect_shipped
-expect_calls 1 "$unreviewed"
-
 scenario "the line is said though another account's comment already holds it"
 ready_to_ship
-comment "Merged with GitHub's merge button before both reviews had passed. The button counts." stranger
+comment "Merged with GitHub's merge button before its reviews had passed. The button counts." stranger
 finish success ""
 expect_status 0
 expect_shipped
@@ -104,7 +98,21 @@ echo "api repos/{owner}/{repo}/issues/7/comments" > "$T/fail"
 finish success ""
 expect_status 1
 expect_nothing_finished
-expect_call "nothing that follows a merge was done: GitHub did not return this pull request's comments, so whether both reviews had passed is not known."
+expect_call "nothing that follows a merge was done: GitHub did not return this pull request's comments, so whether it was told that its reviews had not passed is not known."
+
+scenario "says so and fails, having finished nothing, when the ci run or its jobs cannot be read"
+ready_to_ship
+echo "api repos/{owner}/{repo}/actions/workflows/ci.yml/runs" > "$T/fail"
+finish success ""
+expect_status 1
+expect_nothing_finished
+expect_call "nothing that follows a merge was done: GitHub did not return the ci run for 5555555, so whether its reviews had passed is not known."
+ready_to_ship
+echo "api repos/{owner}/{repo}/actions/runs/900/jobs" > "$T/fail"
+finish success ""
+expect_status 1
+expect_nothing_finished
+expect_call "nothing that follows a merge was done: GitHub did not return the jobs of ci run 900, so whether its reviews had passed is not known."
 
 scenario "ships, then fails, when the line could not be posted"
 ready_to_ship
@@ -112,7 +120,7 @@ echo "pr comment 7 --body Merged with GitHub's merge button before" > "$T/fail"
 finish success ""
 expect_status 1
 expect_shipped
-expect_output "Pull request #7 could not be told that it merged before both reviews had passed."
+expect_output "Pull request #7 could not be told that it merged before its reviews had passed."
 
 scenario "main fails and passed before the merge: one take-back starts, and nothing that follows a merge is done"
 ready_to_ship
@@ -213,7 +221,7 @@ expect_nothing_taken_back
 
 scenario "does nothing, says so and fails when GitHub does not return the pull request"
 ready_to_ship
-echo "pr view 7 --json state,author,mergedBy" > "$T/fail"
+echo "pr view 7 --json state,author,mergedBy,headRefOid" > "$T/fail"
 finish failure success
 expect_status 1
 expect_nothing_taken_back
@@ -222,7 +230,7 @@ expect_call "nothing that follows a merge was done: GitHub did not return this p
 
 scenario "asks GitHub again for the pull request when it fails once"
 ready_to_ship
-echo "1 pr view 7 --json state,author,mergedBy" > "$T/flaky"
+echo "1 pr view 7 --json state,author,mergedBy,headRefOid" > "$T/flaky"
 finish success ""
 expect_status 0
 expect_shipped

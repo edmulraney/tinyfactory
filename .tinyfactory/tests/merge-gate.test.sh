@@ -78,7 +78,7 @@ expect_held_as_owners() {
   expect_status 0
   expect_no_call "gh workflow run merge-group.yml"
   expect_first_line "gh pr comment 7 --body" "Approve this pull request: it merges as soon as the repo owner approves."
-  expect_call "Both reviews passed, but this pull request changes what only the repo owner may decide:
+  expect_call "The reviews passed, but this pull request changes what only the repo owner may decide:
 
 \`\`\`
 $1
@@ -94,7 +94,7 @@ factory_change .tinyfactory/scripts/ship.sh .claude/skills/implement/SKILL.md .g
 gate
 expect_status 0
 expect_call "gh pr comment 7 --body <!-- factory:merge-queue added $head -->This pull request waits to merge at ${head:0:7}."
-expect_no_call "Both reviews passed"
+expect_no_call "The reviews passed"
 expect_no_call "--add-label needs-human"
 
 scenario "holds a product ticket's change to the theme for the owner, though Esme may make it"
@@ -200,7 +200,7 @@ taken_back() {
 expect_held_for_the_owner() {
   expect_status 0
   expect_no_call "gh pr merge"
-  expect_call "Both reviews passed, but this pull request changes what only the repo owner may decide:"
+  expect_call "The reviews passed, but this pull request changes what only the repo owner may decide:"
   expect_call "spend or limits: .tinyfactory/workflows/ci.yml: timeout-minutes: 20"
   expect_call "gh pr edit 7 --add-label needs-human"
 }
@@ -211,7 +211,7 @@ gate
 expect_status 0
 expect_call "gh pr comment 7 --body <!-- factory:merge-queue added $head -->"
 expect_calls 1 "gh workflow run merge-group.yml"
-expect_no_call "Both reviews passed"
+expect_no_call "The reviews passed"
 expect_no_call "--add-label needs-human"
 
 scenario "the same change waits for the owner when its ticket takes nothing back"
@@ -369,7 +369,7 @@ installer " as it was"
 gate
 expect_status 0
 expect_no_call "gh workflow run merge-group.yml"
-expect_call "Both reviews passed, but this pull request changes a workflow while the installer that runs is not yet the one \`main\` holds, and that one may refuse a change nobody approved:
+expect_call "The reviews passed, but this pull request changes a workflow while the installer that runs is not yet the one \`main\` holds, and that one may refuse a change nobody approved:
 
 \`\`\`
 .tinyfactory/workflows/ci.yml
@@ -457,7 +457,7 @@ change apps/web/src/app/page.tsx .tinyfactory/scripts/ship.sh CLAUDE.md
 gate
 expect_status 0
 expect_no_call "gh workflow run merge-group.yml"
-expect_call "Both reviews passed, but this pull request changes files only a \`factory\` ticket may change, and it closes none:"
+expect_call "The reviews passed, but this pull request changes files only a \`factory\` ticket may change, and it closes none:"
 expect_call ".tinyfactory/scripts/ship.sh"
 expect_first_line "gh pr comment 7 --body" "Approve this pull request: it merges as soon as the repo owner approves."
 expect_no_call "apps/web/src/app/page.tsx"
@@ -487,7 +487,7 @@ expect_call "gh pr comment 7 --body Approve this pull request: it merges as soon
 - **Ryan (correctness):** Assumes: A branch name has no space.
   If wrong: A build is skipped.
 
-Both reviews passed, but this pull request changes files only a \`factory\` ticket may change, and it closes none:"
+The reviews passed, but this pull request changes files only a \`factory\` ticket may change, and it closes none:"
 
 scenario "says nothing about assumptions when both reviewers' lists are empty"
 ready_to_ship
@@ -497,7 +497,7 @@ verdict "Adam (architecture and taste)" '{"verdict":"pass","findings":[],"assump
 verdict "Ryan (correctness)" '{"verdict":"pass","findings":[],"assumptions":[]}'
 gate
 expect_status 0
-expect_call "Both reviews passed, but this pull request changes files only a \`factory\` ticket may change, and it closes none:"
+expect_call "The reviews passed, but this pull request changes files only a \`factory\` ticket may change, and it closes none:"
 expect_no_call "could not check"
 
 scenario "says nothing about assumptions after reviews from before there was a list"
@@ -508,7 +508,7 @@ comment "**Adam (architecture and taste): PASS**"$'\n\n'"Fits."
 comment "**Ryan (correctness): PASS**"$'\n\n'"Correct."
 gate
 expect_status 0
-expect_call "Both reviews passed, but this pull request changes files only a \`factory\` ticket may change, and it closes none:"
+expect_call "The reviews passed, but this pull request changes files only a \`factory\` ticket may change, and it closes none:"
 expect_no_call "could not check"
 
 scenario "shows only each reviewer's latest list: an assumption settled in a fix round is gone"
@@ -559,7 +559,7 @@ expect_call "gh pr comment 7 --body Approve this pull request: it merges as soon
 - **Ryan (correctness):** Assumes: A fourth.
   If wrong: z
 
-Both reviews passed"
+The reviews passed"
 expect_no_call "No page."
 
 scenario "a comment that only quotes a hidden list adds nothing to the owner's comment, and a verdict that quotes one adds only its own assumption"
@@ -583,7 +583,7 @@ comment "**Ryan (correctness): PASS**"$'\n\n'"Correct."$'\n\n''<!-- factory:assu
 gate
 expect_failure
 expect_no_call "gh workflow run merge-group.yml"
-expect_no_call "Both reviews passed"
+expect_no_call "The reviews passed"
 expect_call "Not merged: The reviewers' assumptions could not be read from their verdicts"
 expect_call "gh pr edit 7 --add-label needs-human"
 
@@ -608,7 +608,7 @@ change .tinyfactory/decisions.md
 echo "api repos/{owner}/{repo}/issues/7/comments" > "$T/fail"
 gate
 expect_failure
-expect_no_call "Both reviews passed"
+expect_no_call "The reviews passed"
 expect_call "Not merged: GitHub did not return this pull request's comments, so the reviewers' assumptions cannot be shown to the owner"
 expect_call "gh pr edit 7 --add-label needs-human"
 
@@ -628,7 +628,7 @@ change .tinyfactory/decisions.md
 gate
 expect_status 0
 expect_calls 1 "gh workflow run merge-group.yml"
-expect_no_call "Both reviews passed"
+expect_no_call "The reviews passed"
 
 scenario "holds a protected pull request the owner approved at an older commit"
 ready_to_ship
@@ -653,8 +653,8 @@ expect_held_for_owner() {
   expect_status 0
   expect_no_call "gh workflow run merge-group.yml"
   expect_first_line "gh pr comment 7 --body" "Approve this pull request, or submit a \"Request changes\" review: an approval merges it, and a review sends it back to its engineer."
-  expect_call "Both reviews passed, but the repo owner asked for changes to this pull request, so only they can say it is now right."
-  expect_no_call "Both reviews passed, but this pull request"
+  expect_call "The reviews passed, but the repo owner asked for changes to this pull request, so only they can say it is now right."
+  expect_no_call "The reviews passed, but this pull request"
   expect_call "gh pr edit 7 --add-label needs-human"
   expect_call "gh issue edit 12 --remove-label in-progress --add-label needs-human"
 }
@@ -697,7 +697,7 @@ owner_said CHANGES_REQUESTED "$older" APPROVED
 gate
 expect_status 0
 expect_calls 1 "gh workflow run merge-group.yml"
-expect_no_call "Both reviews passed"
+expect_no_call "The reviews passed"
 
 scenario "adds to those that wait to merge one whose \"Request changes\" review the owner dismissed"
 ready_to_ship
@@ -746,7 +746,7 @@ expect_asked_again() {
   case "$1" in *": "*) expect_held_as_owners "$1" ;; *) expect_held_as_owners "this rule: $1" ;; esac
   expect_call "The owner approved an older commit, \`${approved:0:7}\`, and that approval does not count for \`${head:0:7}\`: $2.
 
-Both reviews passed"
+The reviews passed"
 }
 expect_waits_to_merge() {
   expect_status 0
@@ -790,7 +790,7 @@ echo three > apps.txt
 fix_round_pushed
 gate
 expect_waits_to_merge
-expect_no_call "Both reviews passed"
+expect_no_call "The reviews passed"
 
 scenario "it stands for the product's bar too, when main changed the approved file far from the change"
 ready_to_ship

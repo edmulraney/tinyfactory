@@ -1,0 +1,23 @@
+{
+  "commit": "b8b0b64f698625b6f3727e742c579f1dbe4f8962",
+  "ticket": {
+    "title": "Bring in the factory changes of 23 November",
+    "body": "## Change\n\nThe project the factory is developed in has merged these changes since this repository's copy was last brought up to date:\n\n- agents publish no token in a transcript, actions are pinned to checked commits, fork runs are hardened, and no stranger's text reaches an agent;\n- the purpose interview ends by itself, a new project reads data with TanStack Query and keeps its domain words in a glossary, and setup deploys it to production at the end;\n- preview databases hold no real person's data, are reset when migrations change, and are deleted after their tests;\n- agents fall back to a second model when the first's usage limit holds, and the owner's review of a conflicting pull request is acted on.\n\nBring them here.\n\n## How we will know it works\n\n`pnpm lint` passes, and `pnpm test` passes on GitHub's runner. The `scaffold` job sets up a project from the package in an empty directory and proves it lints, typechecks, passes its tests and builds.\n"
+  },
+  "problems": [
+    {
+      "problem": "check-rule-files.sh skips a missing GLOSSARY.md and names this repository in a copied script",
+      "files": [
+        "factory/scripts/check-rule-files.sh"
+      ],
+      "pattern": "glossary"
+    },
+    {
+      "problem": "This repository's lint script never runs check-action-pins.sh, so its action pins go unchecked",
+      "files": [
+        "package.json"
+      ],
+      "pattern": "check-action-pins|zizmor|pin"
+    }
+  ]
+}

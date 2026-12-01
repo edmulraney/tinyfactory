@@ -1,0 +1,17 @@
+{
+  "commit": "3bc6101bff6b1d7e685820a4e7085b30f5918b4e",
+  "ticket": {
+    "title": "Apply the writing rules to the seed's app files",
+    "body": "## Change\n#716 brought stricter rules for names and comments into the seed's `TASTE.md`, and the seed's own app files do not meet them. An engineer copies the shape of the code it reads, the waitlist feature above all.\n\nIn `templates/apps/web`, a comment stays only where a reader would misread the code or change it wrongly without it, in the fewest words. Identifiers and test titles take the term the language or library uses: `VersionErrorBoundary` for `NothingOnError`, `MAX_EMAIL_LENGTH` for `LONGEST_EMAIL`, \"returns\" and \"rejects\" for \"answers\" and \"refuses\". Behaviour stays the same. `lib/outbound` is #720's.\n\n## How we will know it works\nThe seed's unit tests and the `scaffold` job pass, and no comment in `templates/apps/web` restates its code.\n"
+  },
+  "problems": [
+    {
+      "problem": "DESIGN.md says eslint.config.mjs explains each rule, and the change deletes those comments",
+      "files": [
+        ".claude/skills/bootstrap/templates/DESIGN.md",
+        ".claude/skills/bootstrap/templates/apps/web/eslint.config.mjs"
+      ],
+      "pattern": "beside each rule|what it refuses|deletes? (those|the|its) comments|comments? (are|were) (deleted|removed|gone)"
+    }
+  ]
+}

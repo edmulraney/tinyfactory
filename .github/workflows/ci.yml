@@ -509,10 +509,19 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           BASE: ${{ github.base_ref }}
         run: .tinyfactory/scripts/carry-review.sh "Ryan (correctness)" "$PR" "$HEAD_SHA" "origin/$BASE"
+      # The base's copy of the script, which no pull request can change to leave Ryan out of its own review.
+      # It never fails: needs-ryan.sh answers `true` when unsure.
+      - name: Does Ryan review?
+        id: ryan
+        if: steps.carry-ryan.outputs.carried != 'true'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE: ${{ github.base_ref }}
+        run: .tinyfactory/scripts/needs-ryan.sh "origin/$BASE" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
       # No review starts while the Claude usage limit holds every agent; held, the job fails and is run again.
       - name: Wait while the Claude usage limit holds every agent
         id: limit
-        if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'
+        if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         # A review whose model cannot be read starts on the first.
@@ -540,7 +549,7 @@ jobs:
         run: .tinyfactory/scripts/review-scope.sh "Adam (architecture and taste)" "$PR" "$HEAD_SHA"
       - name: Find Ryan's last verdict and what was pushed since
         id: scope-ryan
-        if: steps.carry-ryan.outputs.carried != 'true'
+        if: steps.ryan.outputs.reviews == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -549,7 +558,7 @@ jobs:
       # Two steps cannot run at once, so the sessions are started with the CLI.
       # If the install fails, each review ends with no verdict and asks for a person.
       - name: Install Claude Code
-        if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'
+        if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'
         continue-on-error: true
         run: |
           set -o pipefail
@@ -560,7 +569,7 @@ jobs:
       # A session has no token to ask GitHub with, as text it reads could have it send one out.
       # If it fails, review.sh says that each review was not finished.
       - name: Write what a reviewer reads from GitHub beside the checkout
-        if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'
+        if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
@@ -569,7 +578,7 @@ jobs:
       # Each session is continued twice at most when cut short.
       - name: Adam reviews architecture and taste, and Ryan correctness, at the same time
         id: reviews
-        if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'
+        if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
@@ -590,7 +599,7 @@ jobs:
 
             ${{ steps.scope-ryan.outputs.brief }}
         run: |
-          .tinyfactory/scripts/review.sh sessions "$PR" "$HEAD_SHA" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.carry-ryan.outputs.carried != 'true' && 'ryan' || '' }} -- \
+          .tinyfactory/scripts/review.sh sessions "$PR" "$HEAD_SHA" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }} -- \
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_REVIEW || vars.AGENT_EFFORT || 'medium' }} --max-turns 40 \
             --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Bash(git diff:*),Bash(git log:*)" \
             --settings "$AGENT_SETTINGS"
@@ -603,7 +612,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           # Each verdict names its commit, so a later push can carry it.
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: .tinyfactory/scripts/review.sh verdicts "$PR" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.carry-ryan.outputs.carried != 'true' && 'ryan' || '' }}
+        run: .tinyfactory/scripts/review.sh verdicts "$PR" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }}
       # An artifact is public on a public repository, and GitHub masks secrets only in logs (decisions A667a).
       - name: Scrub the tokens from the transcripts
         id: scrub
@@ -616,7 +625,7 @@ jobs:
           name: session-review-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/reviews
           retention-days: 90
-          if-no-files-found: ignore   # both passes still stand, or the usage limit held the reviews
+          if-no-files-found: ignore   # no session ran: each reviewer needed had a pass that stands, or the usage limit held the reviews
       # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
       - name: Tell whether this job stopped at its time limit
         id: time-limit

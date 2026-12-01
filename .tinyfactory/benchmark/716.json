@@ -1,0 +1,16 @@
+{
+  "commit": "ed27528d966de030ef2886718f259a2b808de07b",
+  "ticket": {
+    "title": "Bring in stricter rules for names, comments and docs",
+    "body": "## Change\n\nA project built with the factory found its agents still wrote made-up names, comments that restate the code, and documents that repeat each other. Bring in its fixes:\n\n- `TASTE.md` seed: one names rule (a domain concept takes its `GLOSSARY.md` name, anything else its language's or library's term), \"A comment earns its place\", a document says only what its reader needs, and a change rewrites every line it makes wrong;\n- `CLAUDE.md` seed: a commit message is the title alone;\n- `GLOSSARY.md` seed: no word budget, a row stays while its term is used and needed;\n- `ARCHITECTURE.md` seed: what is kept only for the running deployment is removed by a follow-up ticket;\n- `implement` and `review-architecture` apply those rules.\n\n## How we will know it works\n\n`pnpm lint` passes with `GLOSSARY.md` gone from `factory/rule-files.txt`, and the `scaffold` job sets up a project whose `TASTE.md`, `CLAUDE.md`, `GLOSSARY.md` and `ARCHITECTURE.md` hold the new lines.\n"
+  },
+  "problems": [
+    {
+      "problem": "A line the ticket did not ask for reaches every project's CLAUDE.md",
+      "files": [
+        ".claude/skills/bootstrap/templates/CLAUDE.md"
+      ],
+      "pattern": "not ask|unasked|beyond|outside|scope|design is up to|design skill"
+    }
+  ]
+}

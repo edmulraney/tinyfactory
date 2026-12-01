@@ -1,0 +1,30 @@
+{
+  "commit": "dc5ee01e018d155f2449239f0ba9772b03d31818",
+  "ticket": {
+    "title": "Prune the decision rows of tickets 574 to 629",
+    "body": "## Change\nAfter #759\n\nBatch 8 of the pass that #759 began. Every row in `factory/decisions/574.md` to `629.md` (39 files, 115 rows) is read against the rule in `CLAUDE.md`, \"Decisions are written down\", with deletion the default. A row that passes is rewritten in the six cells, plainly. A reason for one line of code becomes that line's comment. Every citation of a deleted row in a document, a skill, a test or a script's comment is removed or reworded so its sentence stands alone. Citations in `factory/workflows/` wait for the last batch.\n\n## How we will know it works\n`pnpm lint` passes, every row left in the batch's files is one of the rule's five kinds, and no citation outside `factory/workflows/` points at a deleted row.\n"
+  },
+  "problems": [
+    {
+      "problem": "M15 drops why its exception after refine.yml's trust check is safe",
+      "files": [
+        "factory/decisions/39.md"
+      ],
+      "pattern": "M15|trust check|refine|main's"
+    },
+    {
+      "problem": "Rows that workflows still cite are deleted",
+      "files": [
+        "factory/decisions/612.md"
+      ],
+      "pattern": "cite|A574a|M605a|M608|M612"
+    },
+    {
+      "problem": "'three named this one (#614)' says neither what the three were nor what this one is",
+      "files": [
+        "factory/scripts/check-inventory.sh"
+      ],
+      "pattern": "three|this one|614|pattern (7|17)"
+    }
+  ]
+}

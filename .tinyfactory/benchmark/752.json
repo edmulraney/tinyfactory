@@ -1,0 +1,30 @@
+{
+  "commit": "b14748f592486c987e9e04b0eebf378787894cb9",
+  "ticket": {
+    "title": "Start a sandboxed agent runner with `pnpm runner`",
+    "body": "## Change\n`AGENT_RUNNER` sends the agent jobs to the owner's runner (#426), but its setup asks for a spare Linux machine and was never run. `pnpm runner` runs `factory/scripts/runner.sh`: it registers runners in Docker containers that hold nothing of the machine's, one job each, sets `AGENT_RUNNER`, and on stopping clears it and removes them. It trusts one image, `ghcr.io/actions/actions-runner`, and installs `gh` from `cli.github.com`.\n\nIt must never run for a public repository, where a stranger's pull request could name the runner. The script refuses one and checks again before each job, `publicize-repo.sh` removes every runner first, and the workflows read `AGENT_RUNNER` only when GitHub says the repository is private.\n\n## How we will know it works\nIn a private project, a ticket marked `ready` while `pnpm runner` runs is built on the machine and billed no minutes (`minutes.sh`); once it is stopped, the next is built on GitHub's runner. A factory test runs the script for a public repository and finds it registers nothing.\n"
+  },
+  "problems": [
+    {
+      "problem": "A failed gh call under set -e ends a runner slot for good, and jobs wait for a runner that is gone",
+      "files": [
+        "factory/scripts/runner.sh"
+      ],
+      "pattern": "token=|while private|ends? (the|a|its) slot|slots? (ends|dies|exits)|for good"
+    },
+    {
+      "problem": "stop ends early under set -e when a cleanup command fails, and leaves containers running and runners registered",
+      "files": [
+        "factory/scripts/runner.sh"
+      ],
+      "pattern": "trap|docker kill|left running|still running|stays? registered|deregist"
+    },
+    {
+      "problem": "Each container runs on Docker's default network, so an agent can reach the owner's home network and the host",
+      "files": [
+        "factory/scripts/runner.sh"
+      ],
+      "pattern": "default network|--network|host\\.docker\\.internal|private (address|range|network)|home network|owner's network|local network|\\blan\\b"
+    }
+  ]
+}

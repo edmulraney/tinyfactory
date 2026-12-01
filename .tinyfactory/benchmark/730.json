@@ -1,0 +1,16 @@
+{
+  "commit": "8b2b0e011049d14ea24dc3a8e6c6a37db5c85670",
+  "ticket": {
+    "title": "Let a call to an external service set its own timeout",
+    "body": "## Change\nThe seed's `outboundFetch` gives every call a fixed 5 seconds: #712 removed the per-call limit because no seed code passed one. Two projects built with the factory then needed more. One's model calls take longer than 5 seconds, and both wrote their own wrapper to give Neon's SDK a timeout.\n\n`outboundFetch` takes `timeoutMs`, which defaults to `DEFAULT_TIMEOUT_MS`. A timeout throws `OutboundTimeout`, a kind of `OutboundError`. `outboundCall(service, promise, timeoutMs)` gives an SDK's call the same timeout. Identifiers take standard names (`controller`, `timeoutMs`) in place of `giveUp` and `ANSWER_WITHIN_MS`. `templates/ARCHITECTURE.md`, \"External services\", says so.\n\n## How we will know it works\nThe seed's unit tests cover the default, a call given its own timeout, `OutboundTimeout` and `outboundCall`, and the `scaffold` job passes.\n"
+  },
+  "problems": [
+    {
+      "problem": "outboundCall races a promise that has already started, so a timeout stops the wait and not the request",
+      "files": [
+        ".claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.ts"
+      ],
+      "pattern": "abort|signal|cancel|already started|keeps (sending|running)|not the request"
+    }
+  ]
+}

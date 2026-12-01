@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Has Adam and Ryan review each known case again with one model, and prints which known problems they found.
+# Has Adam and Ryan review each known case again with one model, and prints which known problems each found.
 # Usage: benchmark.sh <model> <effort>   (from the repo root of a clone, with the `claude` CLI signed in)
 #        A case is .tinyfactory/benchmark/<pull request>.json: {commit, ticket: {title, body}, problems: [{problem, files, pattern}]}.
-#        Prints a Markdown table, a row for each known problem, then what a review cost and how long it took.
+#        Prints a Markdown table, a row for each known problem saying whether each reviewer found it, then one with what
+#        each reviewer found and missed, and what its reviews cost and how long they took.
 set -euo pipefail
 
 die() { echo "$1" >&2; exit 1; }
@@ -62,7 +63,7 @@ work=$(mktemp -d) || die "Could not make a folder for the checkouts with mktemp.
 trap 'rm -rf "$work"' EXIT
 
 # review <name> <NAME> <skill>: one review of the case checked out in $work/tree, given the skill as that commit has it
-# in its system prompt, as review.sh gives it; its findings are added to $work/findings.
+# in its system prompt, as review.sh gives it; its findings are added to $work/findings, each with the reviewer's name.
 review() {
   local answer prompt schema opening turns tools
   reviewer "$2"
@@ -83,12 +84,12 @@ $(jq -r .ticket.body "$case")"
   jq -e '(.structured_output.findings | type == "array")
     and (.total_cost_usd | type == "number") and (.duration_ms | type == "number")' <<<"$answer" >/dev/null 2>&1 \
     || die "$1's review of pull request #$pr ended with no findings, so the benchmark stopped: its table holds only the cases before this one. claude printed: ${answer:-nothing}"
-  jq -c '.structured_output.findings[]' <<<"$answer" >> "$work/findings"
-  jq -c '{cost: .total_cost_usd, ms: .duration_ms}' <<<"$answer" >> "$work/reviews"
+  jq -c --arg reviewer "$1" '.structured_output.findings[] | .reviewer = $reviewer' <<<"$answer" >> "$work/findings"
+  jq -c --arg reviewer "$1" '{reviewer: $reviewer, cost: .total_cost_usd, ms: .duration_ms}' <<<"$answer" >> "$work/reviews"
 }
 
-echo "| Pull request | Known problem | $model, effort $effort |"
-echo "|---|---|---|"
+echo "| Pull request | Known problem | Adam | Ryan |"
+echo "|---|---|---|---|"
 for case in "$@"; do
   pr=$(basename "$case" .json)
   base=$(awk -v pr="$pr" '$1 == pr { print $2 }' <<<"$bases")
@@ -101,18 +102,25 @@ for case in "$@"; do
   review Adam ADAM .claude/skills/review-architecture/SKILL.md
   review Ryan RYAN .claude/skills/review-code/SKILL.md
   rm -rf "$work/tree"
-  # Found by either reviewer, in a file of the problem and in the case's words.
-  jq -r --arg pr "$pr" --slurpfile findings "$work/findings" '
+  # Found by a reviewer when one of its findings is in a file of the problem and in the case's words.
+  jq -c --slurpfile findings "$work/findings" '
     .problems[] | . as $known
-    | (if any($findings[]; (.file | ltrimstr("./")) as $file
-          | ($known.files | index($file)) != null and ("\(.problem) \(.fix)" | gsub("\n"; " ") | test($known.pattern; "i")))
-       then "found" else "missed" end) as $result
-    | "| #\($pr) | \(.problem) | \($result) |"' "$case" | tee -a "$work/rows"
+    | def found($reviewer): any($findings[]; .reviewer == $reviewer and ((.file | ltrimstr("./")) as $file
+          | ($known.files | index($file)) != null and ("\(.problem) \(.fix)" | gsub("\n"; " ") | test($known.pattern; "i"))));
+      {problem, Adam: found("Adam"), Ryan: found("Ryan")}' "$case" > "$work/results"
+  jq -r --arg pr "$pr" 'def result: if . then "found" else "missed" end;
+    "| #\($pr) | \(.problem) | \(.Adam | result) | \(.Ryan | result) |"' "$work/results"
+  cat "$work/results" >> "$work/problems"
 done
 
-jq -rs --rawfile rows "$work/rows" '
+jq -rs --slurpfile problems "$work/problems" --arg model "$model" --arg effort "$effort" '
   def dollars: (. * 100 | round) as $cents
     | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
-  ($rows | split("\n") | map(select(. != ""))) as $problems
+  ($problems | length) as $known
   | "",
-    "\($problems | map(select(endswith("| found |"))) | length) of \($problems | length) known problems found. \(length) reviews: \(map(.cost) | add / length | dollars) and \(map(.ms) | add / length / 1000 | round) s a review, \(map(.cost) | add | dollars) in all."' "$work/reviews"
+    "\($model), effort \($effort): \($problems | map(select(.Adam or .Ryan)) | length) of \($known) known problems found by either reviewer, \(map(.cost) | add | dollars) in all.",
+    "",
+    "| Reviewer | Found | Missed | Cost a review | Time a review | Cost in all |",
+    "|---|---|---|---|---|---|",
+    (group_by(.reviewer)[] | .[0].reviewer as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
+      | "| \($reviewer) | \($found) | \($known - $found) | \(map(.cost) | add / length | dollars) | \(map(.ms) | add / length / 1000 | round) s | \(map(.cost) | add | dollars) |")' "$work/reviews"

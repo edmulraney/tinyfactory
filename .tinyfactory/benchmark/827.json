@@ -1,0 +1,23 @@
+{
+  "commit": "1681e112a959f0993f87974878a93f242588db5d",
+  "ticket": {
+    "title": "Apply the writing rules to the skills and factory docs",
+    "body": "## Change\n#716 and #753 changed what a written line must earn, and the factory's own skills and documents were written before them. Each line of the skills `operate`, `factory-engineer`, `retro`, `research` and `implement` stays (the other skills and documents are sliced into their own tickets) only when an agent or the owner needs it to act, in the fewest words that stay clear, with the word an engineer would say out loud. Nothing an agent depends on is cut: a skill's steps, a command and a limit stay.\n\n## How we will know it works\nEach file is under its word budget, `pnpm lint` passes, and every factory test passes unchanged.\n"
+  },
+  "problems": [
+    {
+      "problem": "'wait for a queue slot' gives queue a second meaning and slot a new name",
+      "files": [
+        ".claude/skills/operate/SKILL.md"
+      ],
+      "pattern": "queue|slot|pattern 4"
+    },
+    {
+      "problem": "'each run it leaves' drops 'refused', so a driver reruns a build that failed for a real reason",
+      "files": [
+        ".claude/skills/operate/SKILL.md"
+      ],
+      "pattern": "refused|real reason|each run"
+    }
+  ]
+}

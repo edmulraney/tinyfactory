@@ -19,9 +19,9 @@ exec awk '
   function whole(path) {
     # Git quotes a path it had to escape, and no rule below would know it.
     if (path ~ /^"/) unread("names a path git had to quote")
-    # The gate, the approval and the installer. Only the installer writes an installed copy: a pull request runs
+    # The gate, who reviews, the approval and the installer. Only the installer writes an installed copy: a pull request runs
     # a workflow it changes there with every secret of the repository.
-    if (path ~ "^\\.tinyfactory/scripts/(owner-decides|protected-paths|merge-gate|approve-merge|only-merged-main)\\.sh$" ||
+    if (path ~ "^\\.tinyfactory/scripts/(owner-decides|protected-paths|merge-gate|needs-ryan|approve-merge|only-merged-main)\\.sh$" ||
         path ~ "^\\.tinyfactory/workflows/(install-workflows|approve-merge)\\.yml$" || path ~ "^\\.github/workflows/")
       hold("this rule", path)
     # The scripts that make or store a credential, that a merge runs with one (apply-setup.sh), or that grant a session a write.
@@ -52,7 +52,7 @@ exec awk '
           low ~ /^[ \t]*[a-z-]+:[ \t]*(read|write|none)[ \t]*(#.*)?$/)
         hold("secrets or permissions", said)
       # Whose rules a job runs (`ref:`), who the owner is, the scripts that decide, and the jobs and the author
-      # a job waits for: the `merge` job asks for both reviews there.
+      # a job waits for: the `merge` job waits for the reviews there.
       if (low ~ /(^|[^a-z_])ref:|owner|merge-gate|approve-merge|install-workflows/ ||
           low ~ /^[ \t]*needs:|needs\.[a-z0-9_-]+\.result|user\.login/)
         hold("this rule", said)

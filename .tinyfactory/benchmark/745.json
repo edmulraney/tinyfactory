@@ -1,0 +1,23 @@
+{
+  "commit": "a0477a9bfaf74b5170a32cb1d2e6b7f1c6099abd",
+  "ticket": {
+    "title": "Give a new project's local run its own database branch",
+    "body": "## Change\n\nA new project's `pnpm dev` has no database or sign-in, so the product cannot be run locally. A project built with the factory solved this in `apps/web/src/db/dev-branch.mts`: the first `pnpm dev` pulls the Vercel project's Development variables, makes a Neon branch `dev/<username>` with its own Neon Auth, writes `.env.development.local`, and runs the migrations. A key in `.env.local` wins.\n\nBring it into the seed. It finds the Vercel project in `.vercel/project.json`, which setup's `database.sh` already writes. A clone with no link links by the directory's name under the signed-in account, as `database.sh` does. A Hobby account has no team members, so no team is recorded.\n\n## How we will know it works\n\nIn a project set up by the factory, the first `pnpm dev` serves the app on the branch `dev/<username>`, a second run reuses that branch, and the `scaffold` job still passes.\n"
+  },
+  "problems": [
+    {
+      "problem": "dev-branch.mts reads NEON_API_KEY, which setup never puts in Vercel's Development variables",
+      "files": [
+        ".claude/skills/bootstrap/templates/apps/web/src/db/dev-branch.mts"
+      ],
+      "pattern": "NEON_API_KEY|api key|speculative|dead code"
+    },
+    {
+      "problem": "The limits row says a developer's branch takes a preview slot, and its headroom still allows 9 previews",
+      "files": [
+        "factory/free-tier/limits.md"
+      ],
+      "pattern": "headroom|slot|contradict"
+    }
+  ]
+}

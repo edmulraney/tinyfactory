@@ -19,9 +19,9 @@ You bring a Claude subscription. Nothing else costs anything.
 
 tinyfactory is for a technical founder, or a tiny team, with an idea. AI agents refine the idea into tickets, then build, review and ship each one. You stay near the loop instead of in it: you decide what gets built, and the factory asks you only for the decisions that are yours.
 
-Its one job is to get an MVP validated with real users at zero cost, without the slow decay into slop that agents produce when they build a product alone. It is not an enterprise factory. If the idea gets traction, you carry on building in the same factory, on the same stack.
+Its one job is to get an MVP validated with real users at zero cost, without the slow decay into slop that agents produce when they build a product alone. It is not an enterprise factory. If the idea gets traction, you can carry on building in the same factory, on the same stack.
 
-> **Status: an early version, not yet ready for real work.** tinyfactory is built with tinyfactory: it grew inside one private project in November 2026, where it has merged 280 pull requests. The factory also runs here, on its own pull requests. Build, review and ship work. Refine and design are new. Observe is not built yet. [The first post about it](https://emul.dev/posts/introducing-tinyfactory/) says what it is for and how it is built.
+> **Status: an early version being actively built.** tinyfactory is built with tinyfactory: it grew inside one private project in November 2026, where it has merged ~500 pull requests. [Learn more about it in the introductory blog post](https://emul.dev/posts/introducing-tinyfactory/).
 
 ## The loop
 
@@ -68,9 +68,9 @@ Every agent reads the purpose and its ticket first, so the engineer knows why a 
 
 **A stated structure.** A project's code lives in five folders: `domain` holds what the product knows and does, as one module for each concept behind a single `index.ts`; `components` holds the design system; `app` holds the screens; `lib` and `db` hold the rest. Lint fails an import that crosses a boundary, and `ARCHITECTURE.md` names one reference feature that the engineer reads before every build.
 
-**Two reviewers with different jobs.** Adam judges whether the approach fits the codebase's architecture and design rules. Ryan checks that the change does what its ticket asks and that it works.
+**Two reviewers with different jobs.** Adam judges whether the approach fits the codebase's architecture and design rules. Ryan checks that the change does what its ticket asks and that it works. A pull request of Markdown files alone has no behaviour for Ryan to check, so Adam alone reviews it.
 
-**As few pull requests as possible wait for you.** A pull request that passes its checks and both reviews merges by itself, unless it changes one of these:
+**As few pull requests as possible wait for you.** A pull request that passes its checks and its reviews merges by itself, unless it changes one of these:
 
 - **spend or limits:** a model, a timeout, how many tickets run at once;
 - **secrets or permissions:** a token, a workflow's permissions, the tools an agent may use;

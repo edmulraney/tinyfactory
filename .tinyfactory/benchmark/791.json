@@ -1,0 +1,16 @@
+{
+  "commit": "730ceebebc844e4f19d5d28fd777ae29550af73d",
+  "ticket": {
+    "title": "Prune the decision rows of tickets 283 to 393",
+    "body": "## Change\nAfter #759\n\nBatch 5 of the pass that #759 began. Every row in `factory/decisions/283.md` to `393.md` (44 files, 115 rows) is read against the rule in `CLAUDE.md`, \"Decisions are written down\", with deletion the default. A row that passes is rewritten in the six cells, plainly. A reason for one line of code becomes that line's comment. Every citation of a deleted row in a document, a skill, a test or a script's comment is removed or reworded so its sentence stands alone. Citations in `factory/workflows/` wait for the last batch.\n\n## How we will know it works\n`pnpm lint` passes, every row left in the batch's files is one of the rule's five kinds, and no citation outside `factory/workflows/` points at a deleted row.\n"
+  },
+  "problems": [
+    {
+      "problem": "A353e chooses --permission-mode default and then calls auto mode the action's default mode",
+      "files": [
+        "factory/decisions/353.md"
+      ],
+      "pattern": "auto mode|default mode"
+    }
+  ]
+}

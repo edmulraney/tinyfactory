@@ -196,7 +196,7 @@ expect_output "secrets or permissions: .tinyfactory/workflows/build.yml: permiss
 expect_output 'secrets or permissions: .tinyfactory/workflows/build.yml: claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}'
 
 # This rule.
-for path in .tinyfactory/scripts/owner-decides.sh .tinyfactory/scripts/protected-paths.sh .tinyfactory/scripts/merge-gate.sh \
+for path in .tinyfactory/scripts/owner-decides.sh .tinyfactory/scripts/protected-paths.sh .tinyfactory/scripts/merge-gate.sh .tinyfactory/scripts/needs-ryan.sh \
     .tinyfactory/scripts/approve-merge.sh .tinyfactory/scripts/only-merged-main.sh .tinyfactory/workflows/install-workflows.yml \
     .tinyfactory/workflows/approve-merge.yml .github/workflows/ci.yml; do
   scenario "holds any change to $path, as this rule"

@@ -1,0 +1,31 @@
+{
+  "commit": "ec2cbb51fb7e1b31e26eaa296da95af2874e60ff",
+  "ticket": {
+    "title": "Prune the decision rows of tickets 185 to 281",
+    "body": "## Change\nAfter #759\n\nBatch 4 of the pass that #759 began. Every row in `factory/decisions/185.md` to `281.md` (32 files, 114 rows) is read against the rule in `CLAUDE.md`, \"Decisions are written down\", with deletion the default. A row that passes is rewritten in the six cells, plainly. A reason for one line of code becomes that line's comment. Every citation of a deleted row in a document, a skill, a test or a script's comment is removed or reworded so its sentence stands alone. Citations in `factory/workflows/` wait for the last batch.\n\n## How we will know it works\n`pnpm lint` passes, every row left in the batch's files is one of the rule's five kinds, and no citation outside `factory/workflows/` points at a deleted row.\n"
+  },
+  "problems": [
+    {
+      "problem": "Two comments lost their only reason and now say what, not why",
+      "files": [
+        "factory/scripts/checks-needed.sh",
+        "factory/scripts/needs-review.sh"
+      ],
+      "pattern": "reason|why|what,? not|H7|restat"
+    },
+    {
+      "problem": "ticket-cost.sh copies GitHub's search cap of 1,000 results into a comment",
+      "files": [
+        "factory/scripts/ticket-cost.sh"
+      ],
+      "pattern": "1,?000|cap|limit"
+    },
+    {
+      "problem": "W3 no longer records that the installer refuses a merge the gate did not make",
+      "files": [
+        "factory/decisions/40.md"
+      ],
+      "pattern": "W3|W272|gate|condition"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "commit": "8b6aea967d55893cdc695e4e26882028c4736d1d",
+  "ticket": {
+    "title": "Apply the writing rules to script and workflow comments",
+    "body": "## Change\nThe scripts of `factory/scripts/` from `a` to `l` hold about 900 comment lines (scripts `m` to `z` and the workflows have their own tickets), written before #716's rule that a comment earns its place. A comment stays only when a reader would misread the code or change it wrongly without it, in the fewest words; one that restates the line below it goes. A comment that cites a decision the pruning deleted stands alone or goes. No workflow is edited, and no line of code changes, so every test passes unchanged.\n\n## How we will know it works\n`pnpm lint` and every factory test pass, and the diff changes comment lines only."
+  },
+  "problems": [
+    {
+      "problem": "apply-setup.sh cites H7 for the files endpoint, which H7 does not give",
+      "files": [
+        "factory/scripts/apply-setup.sh"
+      ],
+      "pattern": "H7|cite|files endpoint"
+    },
+    {
+      "problem": "Cutting 'It becomes the commit on main' removes why the 72-character limit applies to a PR title",
+      "files": [
+        "factory/scripts/check-pr-conventions.sh"
+      ],
+      "pattern": "commit on main|squash|72"
+    }
+  ]
+}

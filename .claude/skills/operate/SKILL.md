@@ -36,7 +36,7 @@ Between events, read what the watch prints as "to read when convenient": the ope
 - **A retro proposal:** if an open ticket already covers its subject, add what is new as a comment there and close the proposal as a duplicate. Otherwise, if the owner wants it, put it in the queue.
 - **A proof ticket:** when you see what it asks about happen, comment with the evidence (the run, the pull request) and tell the owner, who closes it.
 
-**A pull request waits for the owner.** Tell them its number and title, in a sentence what it changes, that both reviews passed, and what it assumes that the reviewers could not check (the comment that held it starts with that list).
+**A pull request waits for the owner.** Tell them its number and title, in a sentence what it changes, that its reviews passed, and what it assumes that the reviewers could not check (the comment that held it starts with that list).
 
 **A merge.** Check that:
 
