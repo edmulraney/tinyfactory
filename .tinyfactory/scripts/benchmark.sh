@@ -16,7 +16,8 @@
 #        reviewer's found, missed and unmatched, each session's cost in all and turns in all, and in unmatched_findings
 #        the findings that match no known problem, each with its pull request and reviewer.
 #        benchmark.sh record < line-file   adds that line, less unmatched_findings, to benchmark.jsonl on the `sessions`
-#                                          branch, and those findings to benchmark/<run>.jsonl there, one a line.
+#                                          branch, and those findings to benchmark/<run>.jsonl there, one a line. Run
+#                                          again, it adds them again: two attempts of a run share its id.
 #                                          Needs GH_TOKEN (contents: write) and GITHUB_REPOSITORY.
 set -euo pipefail
 
@@ -34,7 +35,7 @@ if [ $# -eq 1 ] && [ "$1" = record ]; then
   # add_line <clone>: what push_to_sessions runs in each fresh clone of the branch.
   add_line() {
     jq -c 'del(.unmatched_findings)' <<<"$line" >> "$1/benchmark.jsonl" \
-      && mkdir -p "$1/benchmark" && jq -c '.unmatched_findings[]' <<<"$line" > "$1/benchmark/$run.jsonl"
+      && mkdir -p "$1/benchmark" && jq -c '.unmatched_findings[]' <<<"$line" >> "$1/benchmark/$run.jsonl"
   }
   push_to_sessions "benchmark: run $run" add_line \
     || die "Benchmark run $run could not be written to benchmark.jsonl on the sessions branch: its result is only in the run's summary."
@@ -232,7 +233,7 @@ $given" --max-turns "$turns" "${tools_given[@]}"
     .problems[] | . as $known
     | def found($reviewer): any($findings[]; .reviewer == $reviewer and matches($known));
       {problem} + ([$reviewers[] | {(.): found(.)}] | add)' "$case" > "$work/results"
-  # Each finding that matches no known problem, which may be a false alarm and may cost a fix round.
+  # Each finding that matches no known problem: a possible false alarm, and each false alarm can cost a fix round.
   jq -c --slurpfile findings "$work/findings" --argjson pr "$pr" "$matches"'
     .problems as $problems | $findings[] | select(. as $finding | any($problems[]; . as $known | $finding | matches($known)) | not)
     | {pr: $pr} + .' "$case" >> "$work/unmatched"

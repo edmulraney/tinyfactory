@@ -691,6 +691,10 @@ expect_status 0
 [ "$(on_github show sessions:benchmark/46643595226.jsonl)" = "$first"$'\n'"$second" ] \
   || fail "expected the two findings, found: $(on_github show sessions:benchmark/46643595226.jsonl)"
 [ "$(benchmarks)" = "$(jq -c 'del(.unmatched_findings)' <<<"$line")" ] || fail "expected the line without its findings, found: $(benchmarks)"
+record <<<"$(a_run 46643595226 "$first")"
+expect_status 0
+[ "$(on_github show sessions:benchmark/46643595226.jsonl)" = "$first"$'\n'"$second"$'\n'"$first" ] \
+  || fail "expected a second attempt of the run to add its finding after the first's, found: $(on_github show sessions:benchmark/46643595226.jsonl)"
 record <<<"$(a_run 2)"
 expect_status 0
 [ -z "$(on_github show sessions:benchmark/2.jsonl)" ] || fail "expected an empty file for a run with no unmatched finding"
