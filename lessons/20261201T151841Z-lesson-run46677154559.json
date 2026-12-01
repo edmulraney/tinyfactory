@@ -1,0 +1,86 @@
+{
+  "pr": 861,
+  "issue": 810,
+  "facts": {
+    "pr": 861,
+    "issue": 810,
+    "title": "feat: Stop a session at its pull request's budget",
+    "branch": "feat/810-stop-session-at-budget",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T15:14:40Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": [
+          {
+            "assumes": "A crash's `error_during_execution` result zeroes only the cost fields the docs list (`usage`, `total_cost_usd`, `modelUsage`) and keeps `num_turns`. The docs also say \"zeroed totals\" and call it a synthetic result, which leaves `num_turns` unclear.",
+            "if_wrong": "A crash that ran turns reports 0 turns and $0. continue-session.sh then gives the resumed session the whole BUDGET, up to twice what was left, and nothing reports it. Counting `assistant` messages in the file would settle it."
+          },
+          {
+            "assumes": "A session ended by an API error (one that wrote a result) counts as a normal exit. Claude Code then saves its totals, so the resumed session's `total_cost_usd` includes them and the second look's limit takes them off.",
+            "if_wrong": "The second resume is given BUDGET minus only the first resume's cost. The job then spends past the ticket's budget, and no check reports it."
+          },
+          {
+            "assumes": "A session ended by an API error that wrote a result counts as a normal exit, so Claude Code saves its totals. The resumed session's `total_cost_usd` then includes them, which the second look's limit relies on.",
+            "if_wrong": "The second resume gets BUDGET minus only the first resume's cost. The job then spends past the ticket's budget, and no check reports it."
+          }
+        ]
+      }
+    },
+    "cost_usd": 10.9,
+    "turns": 152
+  },
+  "lesson": {
+    "summary": "Build #749 so that Fred reads a provider's documentation before he relies on its behaviour. In #861 he never opened Claude Code's cost-tracking page, which says a crashed session's result may report `total_cost_usd` as 0, and Ryan's review found that gap and cost one fix round.",
+    "title": "Base a check on a provider's behaviour on its documentation",
+    "cause": "skill-missing",
+    "detail": "Ticket #810 gives each build and fix session `--max-budget-usd` set to what its budget has left. `continue-session.sh` works out the spend from the result's `total_cost_usd`. Fred learned the result's subtypes from the schema bundled in the CLI and fetched no documentation page. Claude Code's cost-tracking docs say a crashed session's `error_during_execution` result may report zeroed totals. Ryan searched for that page and found it, which is why his first review took 23 turns, against a median of 7.5. He failed the pull request: a crash read as $0 spent hands the resumed session the whole budget again. Fred's fix round treated that case as unknown spend, and the second reviews passed. Two of Ryan's assumptions about Claude Code's result fields after a crash or an API error stayed unverified and went to the owner. Earlier runs left the same kind unverified: `num_turns` in a `--resume`d session, and `--json-schema` retries. The factory-engineer skill has no step that sends Fred to a provider's documentation, and #749 adds that step.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/861",
+      "https://github.com/edmulraney/tinyfactory/issues/810",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46574825282",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46575688179",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46576706160",
+      "https://github.com/edmulraney/tinyfactory/issues/749"
+    ],
+    "change": {
+      "kind": "skill",
+      "target": ".claude/skills/factory-engineer/SKILL.md",
+      "proposal": "Build #749 as it is written. Under step 5 (Verify it), a step that judges by how an outside service behaves cites that service's documentation in its decision row. When the documentation does not settle it, Fred builds the rest and files a ticket for that step. The standard engineering solution is to read the vendor's documentation or run a contract test against the real service. A crashed Claude Code session cannot be produced on demand, so the documentation is the contract here. The wording already covers Claude Code's result fields as well as Neon and GitHub, so #749 needs no edit.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round: $1.35 over 560 s, made up of Fred's fix at $0.40 (479 s), Adam at $0.31 (8 s) and Ryan at $0.64 (73 s). Ryan's first review also ran to 23 turns and $1.50 looking up the docs Fred skipped, and the ticket used 95 Actions minutes against its budget of 60.",
+      "minutes": 9.3,
+      "kind": []
+    },
+    "saves": "The fix round's $1.35 and 9.3 minutes of sessions, and part of Ryan's $1.50 first review, which went into finding the cost-tracking page. Fred reading that page himself costs a turn or two of his $7.03 build.",
+    "repeats": [
+      "20261130T154555Z-lesson-run46453736517.json",
+      "20261201T025211Z-lesson-run46564050919.json",
+      "20261201T115428Z-lesson-run46640593778.json",
+      "20261201T120254Z-lesson-run46642004541.json",
+      "20261201T035541Z-lesson-run46571820678.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 749
+  }
+}
