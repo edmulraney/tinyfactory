@@ -39,6 +39,7 @@ apps/web/src/
   - `getQueryClient` in `src/lib/query` is the cache: one for each request on the server, one for the page in the browser;
   - a server component starts the query inside `<Suspense>` without awaiting it (`void queryClient.query(options).catch(noop)`), hands it on in a `HydrationBoundary`, and never renders that data itself;
   - the client component reads it with `useSuspenseQuery`, inside the `<Suspense>` and an error boundary made with Next.js's `catchError`.
+- **A page holding an async Server Component is tested** with `renderOnServer` from `src/lib/server-render`, which renders it as the server does into `happy-dom` for Testing Library to query. Testing Library's `render` never resolves an async component.
 - **A process is a state machine:** a state type and a pure transition function in `state.ts`, unit-tested, and a component that shows the state and sends it events.
 - **Errors.** A failure the product expects is a value with a `status`. Any other reaches the route's error boundary.
 
