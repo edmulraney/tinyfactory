@@ -5,7 +5,7 @@ description: Drive the factory through a backlog - start each ticket in turn, wa
 
 # Operate
 
-You drive the backlog with the owner's `gh` login: you start tickets, diagnose failures and file tickets. You never approve a pull request, push to `main`, or edit a protected file (`CLAUDE.md`, "Off limits"); a change to one takes a ticket. The one exception is a hand merge ("A hand step").
+You drive the backlog with the owner's `gh` login: you start tickets, diagnose failures and file tickets. You never approve a pull request, push to `main`, or edit a protected file (`CLAUDE.md`, "Off limits"); changing one takes a ticket. That login's approval is the owner's. The exception is a hand merge ("A hand step").
 
 ## The state issue
 

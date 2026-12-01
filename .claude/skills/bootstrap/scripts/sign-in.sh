@@ -45,7 +45,8 @@ if ! has_package "$(cat apps/web/package.json)"; then
     cp "$seed/$file" "$file"
   done
   echo "copied the account module to $module"
-  # The version the module was tested with.
+  # The version the module was tested with: the package is in beta, and a newer one may change `getSession()` or its
+  # middleware under a module no project has checked.
   pnpm --filter web add "@neondatabase/auth@0.7.0-beta"
 fi
 if has_first_commit; then

@@ -29,7 +29,8 @@ for spec in "${files[@]}"; do
   fi
 done
 for ac in $criteria; do
-  # Only a plain test(...) counts.
+  # Only a plain test(...) counts: `skip` and `fixme` never run, `fail` passes while the behaviour is broken, `only` silences
+  # every other test, and `describe` is a group, no test.
   if grep -qE "test\([[:space:]]*[\"'\`]$ac:" "${files[@]}"; then
     continue
   fi

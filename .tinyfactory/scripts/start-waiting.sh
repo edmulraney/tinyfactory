@@ -5,7 +5,8 @@
 #        and no build is started for it or for any ticket behind it, and exit 3 says that no place was left for it.
 #        Exit 4 says that it waits for a ticket its body names, and was told so.
 #        A ticket whose body has a line `After #<n>` is not started while issue or pull request #<n> is open: it
-#        keeps `ready`, and one comment tells it which ticket it waits for.
+#        keeps `ready`, and one comment tells it which ticket it waits for. Built before that work merged, a ticket is
+#        built against the old main, as #314's first session was. GitHub's blocked-by relation is not read: no body sets it.
 #        --closed names the ticket of a pull request ship.sh has just merged, which counts as closed and holds
 #        no place though GitHub may still list it as open and in flight.
 #        Needs GH_TOKEN (issues: write; pull requests: read; actions: write) and GITHUB_REPOSITORY.

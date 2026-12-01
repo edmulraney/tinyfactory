@@ -62,7 +62,8 @@ if [ "$held" -gt 0 ]; then
   echo "the lesson names issue #$held, which the open tickets in $tickets do not show: the proposal is filed" >&2
 fi
 
-# The owner's rule: a fault seen before that cost time starts its build unasked.
+# The owner's rule: a fault seen before that cost time starts its build unasked. Read as a number: the facts give
+# seconds, and #401's lesson, which said "723 seconds", failed a pattern for the word minutes (#402).
 accepted=$(jq -r '.lesson.cost.minutes | type == "number" and . > 0' "$lesson") \
   && cited=$(jq -r '.lesson.repeats // [] | .[] | tostring | split("\n")[0] // ""' "$lesson") \
   || die "Whether the lesson in $saved repeats an earlier one could not be read, so nothing is filed."

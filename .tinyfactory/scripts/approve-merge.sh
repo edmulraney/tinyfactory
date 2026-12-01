@@ -28,7 +28,8 @@ run=$(retry "$script_dir/ci-run.sh" "$head" databaseId,conclusion) \
   || not_merged "GitHub did not return the checks for ${head:0:7}, so nothing shows they passed"
 id="${run%% *}"; checks="${run#* }"
 
-# No ci run of the commit ran its jobs, so a second approval would find none either.
+# No ci run of the commit ran its jobs, so a second approval would find none either (#532). Running the skipped run again
+# skips again: it keeps the event that says draft.
 # A draft is still being built, and a fix round runs only for a pull request the factory opened.
 if [ -z "$run" ] && [ "$(jq -r '"\(.isDraft) \(.author.login)"' <<<"$view")" = "false app/claude" ]; then
   unrun="no ci run of ${head:0:7} ran its jobs"

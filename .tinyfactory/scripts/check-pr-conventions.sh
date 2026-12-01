@@ -2,8 +2,9 @@
 # Checks a pull request's title, branch name and description against the conventions in CLAUDE.md.
 # Usage: check-pr-conventions.sh "<pr title>" "<branch name>" [<pr-number> | <description-file>]
 #        <pr-number>         an open pull request: its description is read from GitHub.
-#        <description-file>  before the pull request exists. Fails once when the branch's ticket was edited after
-#                            its first commit.
+#        <description-file>  before the pull request exists, as engineers run it: ci runs again only on a push, so a
+#                            description it fails costs a fix round with nothing to push. Fails once when the branch's
+#                            ticket was edited after its first commit.
 #        With neither, only the title and the branch are checked. A pull request number needs `gh` and a login that
 #        can read this repo's pull requests and issues (GH_TOKEN in a workflow).
 set -euo pipefail
@@ -38,6 +39,8 @@ if [ -z "$what" ]; then
   exit "$ok"
 fi
 
+# Read from GitHub as it is now: the event that started a run holds the description as it was, so a run started again
+# after a correction would judge the old text.
 if [[ "$what" =~ ^[0-9]+$ ]]; then
   body=$(gh pr view "$what" --json body --jq '.body // ""') \
     || die "Could not read the description of pull request #$what from GitHub, so it was not checked. Run this check again."
@@ -46,8 +49,8 @@ elif [ -f "$what" ]; then
 else
   die "\"$what\" is neither a pull request number nor a description file."
 fi
-# Only at hand-over, and once for each edit: the engineer can still read the ticket again. On #317 an edit to the
-# ticket after the branch began went unread (#325).
+# Only at hand-over, and once for each edit: no script sees the engineer read the ticket, and one failure makes it read
+# again. A commit newer than the edit proves nothing: on #317 the work was committed after the edit, unread (#325).
 if [ -f "$what" ] && [[ "$branch" =~ ^[a-z]+/([0-9]+)- ]]; then
   ticket="${BASH_REMATCH[1]}"
   reported="${TMPDIR:-/tmp}/check-pr-conventions-reported"

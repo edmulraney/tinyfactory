@@ -34,7 +34,8 @@ session() {
     | ($all | reverse) as $back
     # Behind the result sits the message the session ended on; the retries are behind that.
     | ($back | lead(.type == "result" or .type == "assistant")) as $skip
-    | {role: $role, file: $file, model: (first($all[] | select(.type == "system" and .subtype == "init") | .model) // null),
+    | (first($all[] | select(.type == "system" and .subtype == "init")) // {}) as $init
+    | {role: $role, file: $file, model: ($init.model // null), session_id: ($init.session_id // null),
        # A transcript that ends with no result has no cost to give: null, which is not a cost of nothing.
        cost_usd: $end.total_cost_usd, turns: ($end.num_turns // 0),
        seconds: ((($end.duration_ms // 0) / 1000) | round), error: ($end.is_error // false),
@@ -44,12 +45,19 @@ session() {
     || jq -nc --arg role "$role" --arg file "${file#"$sessions"/}" '{role: $role, file: $file, unreadable: true}'
 }
 
+# Claude Code reports a continued session's running total, so a transcript that continues an earlier one's session is
+# given only the cost it added. A transcript's name begins with when it was saved.
 sessions_of() {
   local sessions="$1" file; shift
   for file in "$@"; do
     [ -f "$file" ] || continue
     session "$file" "$sessions"
-  done | jq -sc .
+  done | jq -sc '
+    reduce (to_entries | sort_by((.value.file | split("/") | last), .key))[] as $entry ({list: ., spent: {}};
+      $entry.value as $session
+      | if $session.session_id == null or $session.cost_usd == null then .
+        else .list[$entry.key].cost_usd -= (.spent[$session.session_id] // 0) | .spent[$session.session_id] = $session.cost_usd end)
+    | .list'
 }
 
 # Spliced into the jq programs below, where $agents is jq's.
