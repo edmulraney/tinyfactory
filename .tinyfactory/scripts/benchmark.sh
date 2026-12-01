@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Has Adam and Ryan review cases again, with one model and one variant of the review, and prints what each found.
 # Usage: benchmark.sh <model> <effort> <variant> <reviewer> <set> <cases> [line-file]   (from the repo root of a clone, with the `claude` CLI signed in)
-#        <variant> is two-sessions, the two sessions ci.yml runs, Adam's with no tools when the diff fits; one-session,
-#        one session that holds both reviewers' skills and gives both verdicts; or no-tools, the two sessions with no tools, answering from the prompt alone.
+#        <variant> is one-session, the one session review.sh runs for both reviewers, which holds both skills and gives
+#        both verdicts; two-sessions, a session for each, as review.sh ran them before decisions A908, Adam's with no tools
+#        when the diff fits; or no-tools, the two sessions with no tools, answering from the prompt alone.
 #        <reviewer> is both, adam or ryan: a run for one reviewer starts only its sessions and prints only its columns.
 #        one-session takes both.
 #        <set> is past, the cases of .tinyfactory/benchmark/, or seeded, those of .tinyfactory/benchmark/seeded/.
@@ -262,7 +263,7 @@ $diff"
   if [ "$variant" = one-session ]; then
     { cat "$work/tree/$adam_skill" && echo && cat "$work/tree/$ryan_skill"; } > "$work/skills.md" \
       || die "The commit of $case holds no $adam_skill or no $ryan_skill, so one session cannot be given both."
-    # Both reviews' turns, in one session.
+    # Both reviews' turns, in one session, as review.sh gives it.
     session "Adam and Ryan" "$work/skills.md" \
       "$(jq -cn --argjson adam "$adam_schema" --argjson ryan "$ryan_schema" \
         '{type: "object", properties: {adam: $adam, ryan: $ryan}, required: ["adam", "ryan"], additionalProperties: false}')" \

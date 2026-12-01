@@ -45,6 +45,17 @@ printf '%s\n' "{\"type\":\"result\",\"subtype\":\"success\",\"is_error\":false,\
 OUTPUT="" verdict_only "$T/session.json"
 expect_verdict "$pass"
 
+scenario "one session's verdict for both reviewers, each under its name, is read from the file whole"
+both="{\"adam\":$fail,\"ryan\":$pass}"
+finished 30 "$both"
+OUTPUT="" verdict_only "$T/session.json"
+expect_verdict "$(jq -c . <<<"$both")"
+
+scenario "one session's answer that lacks a reviewer's findings has no saved verdict"
+finished 30 "{\"adam\":$pass}"
+OUTPUT="" verdict_only "$T/session.json"
+expect_verdict ""
+
 scenario "a session out of turns has no saved verdict"
 # Not marked as an error, and holding a verdict, so that the subtype alone is what refuses it.
 session "{\"type\":\"result\",\"subtype\":\"error_max_turns\",\"is_error\":false,\"terminal_reason\":\"max_turns\",\"num_turns\":40,\"structured_output\":$pass}"

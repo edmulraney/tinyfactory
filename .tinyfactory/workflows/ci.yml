@@ -577,7 +577,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: .tinyfactory/scripts/review-scope.sh "Ryan (correctness)" "$PR" "$HEAD_SHA"
-      # Two steps cannot run at once, so the sessions are started with the CLI.
+      # review.sh starts the session with the CLI, so that one session can give both verdicts.
       # If the install fails, each review ends with no verdict and asks for a person.
       - name: Install Claude Code
         if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'
@@ -597,8 +597,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: .tinyfactory/scripts/review.sh context "$PR"
       # Given no GitHub token, which review.sh checks before it starts a session.
-      # Each session is continued twice at most when cut short.
-      - name: Adam reviews architecture and taste, and Ryan correctness, at the same time
+      # The session is continued twice at most when cut short.
+      - name: Adam reviews architecture and taste and Ryan correctness, in one session when both review
         id: reviews
         if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'
         env:

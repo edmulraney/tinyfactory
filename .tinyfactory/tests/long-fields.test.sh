@@ -59,3 +59,9 @@ for name in ADAM RYAN; do
     (.assumptions.items.properties | .assumes, .if_wrong | .maxLength)]')" = '[3,300,300,300,300,300]' ] || fail "expected ${name}_SCHEMA to hold the limits, got: $(schema "$name")"
 done
 
+
+scenario "one session's verdict for both reviewers: each long field is named with its reviewer"
+OUTPUT="{\"adam\":{\"findings\":[{\"file\":\"a.ts\",\"problem\":\"$(words 41)\",\"fix\":\"Right it.\"}],\"assumptions\":[]},\"ryan\":{\"findings\":[],\"assumptions\":[{\"assumes\":\"$(words 42)\",\"if_wrong\":\"It breaks.\"}]}}" \
+  run "$scripts/long-fields.sh"
+expect_status 0
+expect_said 'Adam'"'"'s finding 1'"'"'s `problem` is 41 words; Ryan'"'"'s assumption 1'"'"'s `assumes` is 42 words'
