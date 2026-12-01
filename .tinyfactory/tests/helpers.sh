@@ -7,6 +7,8 @@
 #        expect_status 0
 #        expect_call "gh pr merge 7 --squash --delete-branch --match-head-commit abc123"
 #        real pnpm node                                          # only for a scenario that needs the machine's own
+#        A file prints `ok - <n> scenarios passed` when every scenario passes, which test-factory.sh counts, and
+#        otherwise `not ok - <name>` for each failed scenario, with what it expected and what the script printed and called.
 set -u
 
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -35,9 +37,7 @@ export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
 
 _close() {
   [ -n "$_name" ] || return 0
-  if [ -z "$_problems" ]; then
-    echo "ok - $_name"
-  else
+  if [ -n "$_problems" ]; then
     _failed=1
     echo "not ok - $_name"
     printf '%s' "$_problems" | sed 's/^/    /'
@@ -50,7 +50,9 @@ _close() {
 }
 
 # A test file that broke half-way (an unset variable, a typo) keeps its exit code, so it does not read as passed.
-trap '_code=$?; _close; cd /; rm -rf "$_base"; [ "$_code" -eq 0 ] || exit "$_code"; exit "$_failed"' EXIT
+# A passed scenario prints nothing: an agent reads every line a test file prints again on each later turn.
+trap '_code=$?; _close; cd /; rm -rf "$_base"; [ "$_code" -eq 0 ] || exit "$_code"
+  [ "$_failed" -ne 0 ] || [ "$_count" -eq 0 ] || echo "ok - $_count scenarios passed"; exit "$_failed"' EXIT
 
 # The only real commands a scenario reaches unasked: none opens a window, signs in or calls a
 # service when a script gives it no address.

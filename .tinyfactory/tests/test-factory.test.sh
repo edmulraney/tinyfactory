@@ -14,13 +14,19 @@ repo_with() {
 }
 
 scenario "passes and prints how many tests ran, in how many files"
-repo_with one.test.sh 'echo "ok - first"; echo "ok - second"' two.test.sh 'echo "ok - third"'
+repo_with one.test.sh 'echo "ok - 2 scenarios passed"' two.test.sh 'echo "ok - 1 scenarios passed"'
 run "$scripts/test-factory.sh"
 expect_status 0
 expect_output "factory tests ok: 3 passed in 2 files"
 
+scenario "counts the scenarios of a test file that sources helpers.sh, which prints one line for them"
+repo_with one.test.sh ". '$root/.tinyfactory/tests/helpers.sh'; scenario first; scenario second"
+run "$scripts/test-factory.sh"
+expect_status 0
+expect_output "factory tests ok: 2 passed in 1 files"
+
 scenario "fails on a failing test, naming its file and the test, and still runs the other files"
-repo_with one.test.sh 'echo "ok - first"; echo "not ok - lets TASTE.md through"; echo "    expected exit 1, got 0"; exit 1' \
+repo_with one.test.sh 'echo "not ok - lets TASTE.md through"; echo "    expected exit 1, got 0"; exit 1' \
   two.test.sh 'echo "not ok - another"; exit 1'
 run "$scripts/test-factory.sh"
 expect_status 1
@@ -28,7 +34,6 @@ expect_output "FAILED .tinyfactory/tests/one.test.sh: lets TASTE.md through"
 expect_output "    expected exit 1, got 0"
 expect_output "FAILED .tinyfactory/tests/two.test.sh: another"
 expect_no_output "factory tests ok"
-expect_no_output "ok - first"
 
 scenario "fails on a failing test even when its file exits 0"
 repo_with one.test.sh 'echo "not ok - lets TASTE.md through"'
@@ -37,7 +42,7 @@ expect_status 1
 expect_output "FAILED .tinyfactory/tests/one.test.sh: lets TASTE.md through"
 
 scenario "fails on a test file that stopped before finishing: its tests did not pass"
-repo_with one.test.sh 'echo "ok - first"; echo "no such command" >&2; exit 127'
+repo_with one.test.sh 'echo "ok - 1 scenarios passed"; echo "no such command" >&2; exit 127'
 run "$scripts/test-factory.sh"
 expect_status 1
 expect_output "FAILED .tinyfactory/tests/one.test.sh: it stopped with exit 127 before finishing"
@@ -51,13 +56,13 @@ expect_status 1
 expect_output "FAILED .tinyfactory/tests/one.test.sh: it ran no test"
 
 scenario "does not run a file in the folder that is not a test, such as the helper"
-repo_with one.test.sh 'echo "ok - first"' helpers.sh 'echo "not ok - the helper was run as a test"'
+repo_with one.test.sh 'echo "ok - 1 scenarios passed"' helpers.sh 'echo "not ok - the helper was run as a test"'
 run "$scripts/test-factory.sh"
 expect_status 0
 expect_output "factory tests ok: 1 passed in 1 files"
 
 scenario "does not lint: a script that does not parse fails no test"
-repo_with one.test.sh 'echo "ok - first"'
+repo_with one.test.sh 'echo "ok - 1 scenarios passed"'
 printf '#!/usr/bin/env bash\nif true; then\n' > .tinyfactory/scripts/broken.sh
 git add .
 run "$scripts/test-factory.sh"
@@ -66,7 +71,7 @@ expect_output "factory tests ok: 1 passed in 1 files"
 
 scenario "stops with a message outside a git repository: that is not a folder with no test in it"
 mkdir -p .tinyfactory/tests
-printf '#!/usr/bin/env bash\necho "ok - first"\n' > .tinyfactory/tests/one.test.sh
+printf '#!/usr/bin/env bash\necho "ok - 1 scenarios passed"\n' > .tinyfactory/tests/one.test.sh
 # The ceiling keeps git from finding a repository above the scenario, wherever TMPDIR points.
 run env GIT_CEILING_DIRECTORIES="$T" "$scripts/test-factory.sh"
 expect_status 1
@@ -76,7 +81,7 @@ expect_no_output "factory tests ok"
 
 scenario "runs the files at the same time: each of two waits for the other to have started"
 # shellcheck disable=SC2016
-meet='touch "$MEET/$1"; for _ in $(seq 100); do [ -e "$MEET/$2" ] && echo "ok - met" && exit 0; sleep 0.1; done; echo "not ok - the other file never started"'
+meet='touch "$MEET/$1"; for _ in $(seq 100); do [ -e "$MEET/$2" ] && echo "ok - 1 scenarios passed" && exit 0; sleep 0.1; done; echo "not ok - the other file never started"'
 repo_with one.test.sh "set -- one two; $meet" two.test.sh "set -- two one; $meet"
 mkdir "$T/meet"
 stub getconf 'echo 2'
@@ -87,7 +92,7 @@ expect_output "factory tests ok: 2 passed in 2 files"
 scenario "runs as many files at once as the machine has processors: with one, a file never sees another running"
 # Marks itself before it looks, so files started together always see each other.
 # shellcheck disable=SC2016
-alone='touch "$MEET/$$"; sleep 0.3; [ "$(ls "$MEET")" = "$$" ] || echo "not ok - another file was running"; rm "$MEET/$$"; echo "ok - alone"'
+alone='touch "$MEET/$$"; sleep 0.3; [ "$(ls "$MEET")" = "$$" ] || echo "not ok - another file was running"; rm "$MEET/$$"; echo "ok - 1 scenarios passed"'
 repo_with one.test.sh "$alone" two.test.sh "$alone" three.test.sh "$alone"
 mkdir "$T/meet"
 stub getconf 'echo 1'
@@ -108,8 +113,8 @@ FAILED .tinyfactory/tests/b.test.sh: quick
 
 scenario "prints each file's result to standard error as it finishes: a slow file sees a quick one's result"
 # shellcheck disable=SC2016
-slow='for _ in $(seq 100); do grep -q "^FAILED .tinyfactory/tests/b.test.sh$" "$PROGRESS" && echo "ok - saw it" && exit 0; sleep 0.1; done; echo "not ok - no result of the quick file while this one ran"'
-repo_with a.test.sh "$slow" b.test.sh 'echo "not ok - quick"' c.test.sh 'echo "ok - early"; exit 3' d.test.sh 'exit 0'
+slow='for _ in $(seq 100); do grep -q "^FAILED .tinyfactory/tests/b.test.sh$" "$PROGRESS" && echo "ok - 1 scenarios passed" && exit 0; sleep 0.1; done; echo "not ok - no result of the quick file while this one ran"'
+repo_with a.test.sh "$slow" b.test.sh 'echo "not ok - quick"' c.test.sh 'echo "ok - 1 scenarios passed"; exit 3' d.test.sh 'exit 0'
 stub getconf 'echo 4'
 status=0
 PROGRESS="$T/progress" "$scripts/test-factory.sh" > "$T/report" 2> "$T/progress" || status=$?
@@ -121,13 +126,13 @@ ok .tinyfactory/tests/a.test.sh" ] || fail "expected one line for each file on s
 [ "$(grep -c '.tinyfactory/tests/' "$T/report")" = 3 ] || fail "expected the report to name only the three failed files, once each, got: $(cat "$T/report")"
 
 scenario "leaves nothing behind, passing or failing"
-repo_with one.test.sh 'echo "ok - first"' two.test.sh 'echo "not ok - second"'
+repo_with one.test.sh 'echo "ok - 1 scenarios passed"' two.test.sh 'echo "not ok - 1 scenarios passed"'
 run "$scripts/test-factory.sh"
 expect_status 1
 [ -z "$(ls -A "$TMPDIR")" ] || fail "expected an empty temporary folder, found: $(ls -A "$TMPDIR")"
 
 scenario "stops with a message when the processors cannot be counted"
-repo_with one.test.sh 'echo "ok - first"'
+repo_with one.test.sh 'echo "ok - 1 scenarios passed"'
 stub getconf 'exit 1'
 run "$scripts/test-factory.sh"
 expect_status 1
@@ -136,7 +141,7 @@ expect_no_output "factory tests ok"
 [ -z "$(ls -A "$TMPDIR")" ] || fail "expected an empty temporary folder, found: $(ls -A "$TMPDIR")"
 
 scenario "stops with a message when it cannot make a folder for the output"
-repo_with one.test.sh 'echo "ok - first"'
+repo_with one.test.sh 'echo "ok - 1 scenarios passed"'
 stub mktemp 'exit 1'
 run "$scripts/test-factory.sh"
 expect_status 1
@@ -144,7 +149,7 @@ expect_output "could not make a folder for the test files' output"
 expect_no_output "factory tests ok"
 
 scenario "stops with a message when the files cannot be run, and leaves nothing behind"
-repo_with one.test.sh 'echo "ok - first"'
+repo_with one.test.sh 'echo "ok - 1 scenarios passed"'
 stub xargs 'exit 127'
 run "$scripts/test-factory.sh"
 expect_status 1
@@ -153,7 +158,7 @@ expect_no_output "factory tests ok"
 [ -z "$(ls -A "$TMPDIR")" ] || fail "expected an empty temporary folder, found: $(ls -A "$TMPDIR")"
 
 scenario "fails a file whose output was never written: its tests did not pass"
-repo_with one.test.sh 'echo "ok - first"' two.test.sh 'echo "ok - second"'
+repo_with one.test.sh 'echo "ok - 1 scenarios passed"' two.test.sh 'echo "ok - 1 scenarios passed"'
 # Runs only the first file, as an xargs that lost one would.
 stub xargs 'read -r number file; shift 6; bash -c "$1" "$2" "$number" "$file"'
 run "$scripts/test-factory.sh"
@@ -180,7 +185,7 @@ changed() {
     echo 'grep -q lesson "$root/.claude/skills/retro/SKILL.md"' > .tinyfactory/scripts/retro-lesson.sh
     echo 'echo each file' > .tinyfactory/scripts/test-factory.sh
     for script in shipping ship approve-merge watch re-ship retro-lesson test-factory; do
-      printf '. "$(dirname "$0")/helpers.sh"\n: "$scripts/%s.sh"\ntouch "$RAN/%s"\necho "ok - %s"\n' "$script" "$script" "$script" \
+      printf '. "$(dirname "$0")/helpers.sh"\n: "$scripts/%s.sh"\ntouch "$RAN/%s"\necho "ok - 1 scenarios passed"\n' "$script" "$script" \
         > ".tinyfactory/tests/$script.test.sh"
     done
   }
@@ -218,7 +223,7 @@ expect_ran "approve-merge ship"
 
 scenario "a changed script starts the test file named after it, also when that file does not name the script"
 changed
-printf 'touch "$RAN/watch"\necho "ok - watch"\n' > .tinyfactory/tests/watch.test.sh
+printf 'touch "$RAN/watch"\necho "ok - 1 scenarios passed"\n' > .tinyfactory/tests/watch.test.sh
 git commit -q -a -m "a test that names nothing"
 echo "# changed" >> .tinyfactory/scripts/watch.sh
 git commit -q -a -m "the change"
@@ -258,8 +263,8 @@ package_json() {
   # shellcheck disable=SC2016
   {
     # The path is put in by %s, so this file is not itself one that reads the root's package.json.
-    printf 'jq -r .scripts.lint "$root/%s" > /dev/null\ntouch "$RAN/reads-package"\necho "ok - reads-package"\n' package.json > .tinyfactory/tests/reads-package.test.sh
-    printf '# Not "$root/%s".\necho "{}" > package.json\ntouch "$RAN/own-package"\necho "ok - own-package"\n' package.json > .tinyfactory/tests/own-package.test.sh
+    printf 'jq -r .scripts.lint "$root/%s" > /dev/null\ntouch "$RAN/reads-package"\necho "ok - 1 scenarios passed"\n' package.json > .tinyfactory/tests/reads-package.test.sh
+    printf '# Not "$root/%s".\necho "{}" > package.json\ntouch "$RAN/own-package"\necho "ok - 1 scenarios passed"\n' package.json > .tinyfactory/tests/own-package.test.sh
   }
   git add .
   git commit -q -m "main with a package.json"
@@ -360,7 +365,7 @@ expect_output "factory tests ok: 0 passed in 0 files"
 scenario "a changed script with a letter outside ASCII in its name is read as it is, and starts its test file"
 changed
 echo 'echo deployed' > ".tinyfactory/scripts/déploy.sh"
-printf 'touch "$RAN/déploy"\necho "ok - déploy"\n' > ".tinyfactory/tests/déploy.test.sh"
+printf 'touch "$RAN/déploy"\necho "ok - 1 scenarios passed"\n' > ".tinyfactory/tests/déploy.test.sh"
 git add .
 git commit -q -m "a script"
 RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
@@ -371,7 +376,7 @@ changed
 # shellcheck disable=SC2016
 {
   echo '. "$(dirname "$0")/shipping.sh"' > ".tinyfactory/scripts/déploy.sh"
-  printf ': "$scripts/déploy.sh"\ntouch "$RAN/déploy"\necho "ok - déploy"\n' > ".tinyfactory/tests/déploy.test.sh"
+  printf ': "$scripts/déploy.sh"\ntouch "$RAN/déploy"\necho "ok - 1 scenarios passed"\n' > ".tinyfactory/tests/déploy.test.sh"
 }
 git add .
 git commit -q -m "a script"

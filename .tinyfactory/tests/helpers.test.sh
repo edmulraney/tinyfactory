@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for helpers.sh: replace_first, the parse check in stub, a scenario's PATH and HOME.
+# Tests for helpers.sh: what a test file prints, replace_first, the parse check in stub, a scenario's PATH and HOME.
 . "$(dirname "$0")/helpers.sh"
 
 text='## Why
@@ -63,6 +63,38 @@ refused=$_problems
 _problems=""
 [[ "$refused" == "the stand-in for gh does not parse: "* ]] || fail "the scenario was not failed: $refused"
 
+# test_file <bash>: runs the bash as a test file of its own, which sources helpers.sh.
+test_file() {
+  printf '%s\n' ". '$root/.tinyfactory/tests/helpers.sh'" "$1" > "$T/own.test.sh"
+  run bash "$T/own.test.sh"
+}
+
+scenario "a test file whose scenarios all pass prints one line, with their count"
+test_file 'scenario "first"
+run echo said
+expect_output said
+scenario "second"
+scenario "third"'
+expect_status 0
+[ "$out" = "ok - 3 scenarios passed" ] || fail "expected only the line \`ok - 3 scenarios passed\`, got: $out"
+
+scenario "a test file with failed scenarios prints each of them and what its script printed, and nothing for one that passed"
+test_file 'scenario "passes quietly"
+scenario "fails first"
+run echo "the first script printed this"
+expect_output "something else"
+scenario "fails second"
+fail "the second problem"'
+expect_status 1
+expect_output "not ok - fails first
+    expected the output to hold: something else
+    the script exited 0 and printed:
+      the first script printed this"
+expect_output "not ok - fails second
+    the second problem"
+expect_no_output "passes quietly"
+expect_no_output "scenarios passed"
+
 # on_a_machine_with_claude <bash>: runs the bash as a test file's scenario, on a machine that has `claude` and `open`:
 # each says that it really ran, and leaves $T/really-ran.
 on_a_machine_with_claude() {
@@ -102,7 +134,7 @@ expect_status 0
 expect_output "with a stand-in: the stand-in ran"
 expect_output "with real, exit 0: the real open ran: a-file"
 expect_output "real found no no-such-command on this machine"
-expect_output "ok - inside"
+expect_output "ok - 1 scenarios passed"
 
 scenario "a scenario's HOME is an empty folder of its own"
 [ "$HOME" = "$T/home" ] && [ -z "$(ls -A "$HOME")" ] || fail "expected an empty HOME inside the scenario's folder, got: $HOME"
