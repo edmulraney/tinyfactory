@@ -1,0 +1,1388 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "tools": [
+      "Bash",
+      "Glob",
+      "Grep",
+      "Read",
+      "StructuredOutput",
+      "WebFetch",
+      "WebSearch"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "c3d23159-cfed-4918-be9b-43207f15c11d",
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/3665.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbQNMRqy7VDUaTKLw5i",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSoQUKEAgUGAI4AUIIdGhpbmtpbmcSDCa4mqaUMuSEGED1eBoMQcwR95g6cTrnVB1AIjBSynQCkCkxOs6kmh0Fv5UzuuKIQEX7Ax245RTaTQWropq78m12pFurB4mtrcAHkEcqvgQDxmJ3iba+ZiGj6Q89P1MJ5OZpbQnSeKq9QD/ATEnJig8Teex+BZtNIvLwd7qRZB1b8f66GNu3aMwnA0KPMzhC/iTVEWH5TkoCgdrzrWX1y+MRjz5FIQ/TEnX+bEY6Jd5OjayqK82/gEcncHcpcIzMMa3t5695dLEa34s7gvItAumpR9+pfOw68O7Ffq+XpGaW/TjD70S678OpdAx/QQIFMZK21YlhiLT1KmI4Xvuyu2wQ9sea7AsWYrwap/fJnWISES0TQPP3a71XWOgcclBXiPWSydgEoLLFQKIjt16yJ7z+Lfpn4c5QfYLbtMTmRI/tQucFP4Lpr8ZqlJYEPJSgfZxQfwokkwE9m+QyoGRfQqBmsedCCSoLHjXs1Y4U2PmSmxbX5cgXQf1KAWEet3Ld3lZkZ1i0oCxYky5FmLc5HuYizg8W4bdWmMsiN6vf/hErkS/iuUq9GOsEBK2xkzrK/NyUVpJLJ5hoCIzQ/saKX3Hr8dFsMuBnRRPTEg9sWEDHeqxaUg38Yx+xOUmJMb7osEt9Wa/WIAnN54uLrNXUc7Ht745SCY6uYJDqbbGmOr5JyncpL/QSQSogBes59Ouf06IXlC1Z4S7iE2c/HyFUsUaiB/4/AUmOe5zT8Ou7zfJ5D/HBc7SGSl46sudaIaIvZeYFjNDNR128jXsgaXZ3n+BOq5Al7Yy39TN4cGq+D1yXY5prAnQoVmZfzAF+hmdqdxDbpfERexPJ5ay/qE6WkxWVe3UvvNwKDXNhSgM5GAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 19647,
+        "cache_read_input_tokens": 8336,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 19647
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "4680a781-9f2b-4d17-8de1-b04a128f8902",
+    "timestamp": "2026-12-01T19:55:44.036Z",
+    "request_id": "req_011ChbbQNA1wpj6PE6mHP75N",
+    "thinking_duration_ms": 468,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbQNMRqy7VDUaTKLw5i",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01R8bmEenMSCpabLeEtWP82S",
+          "name": "Bash",
+          "input": {
+            "command": "git diff adf26d44ecf98e4d7d2708c982dda87e2c6840fa 5fa9a3e83848aaebfc3e4e7930c116e8da0057f5",
+            "description": "Show changes pushed since last review"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 19647,
+        "cache_read_input_tokens": 8336,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 19647
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "488a3d9f-ecfb-4e7f-91fa-731bfb93d6d6",
+    "timestamp": "2026-12-01T19:55:45.248Z",
+    "request_id": "req_011ChbbQNA1wpj6PE6mHP75N",
+    "wire_tool_inputs": {
+      "toolu_01R8bmEenMSCpabLeEtWP82S": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && git diff adf26d44ecf98e4d7d2708c982dda87e2c6840fa 5fa9a3e83848aaebfc3e4e7930c116e8da0057f5",
+        "description": "Show changes pushed since last review"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01R8bmEenMSCpabLeEtWP82S": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed_warning",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.56,
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.56,
+          "resetsAt": 1796641200,
+          "status": "allowed"
+        }
+      }
+    },
+    "uuid": "c462dbf1-8018-40b1-874f-3db5c65c5025",
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01R8bmEenMSCpabLeEtWP82S",
+          "type": "tool_result",
+          "content": "diff --git a/.tinyfactory/owner-guide.md b/.tinyfactory/owner-guide.md\nindex bed806a..d6dc53a 100644\n--- a/.tinyfactory/owner-guide.md\n+++ b/.tinyfactory/owner-guide.md\n@@ -27,4 +27,4 @@ The `ready` label starts a build. Dragging a card starts nothing: GitHub starts\n 1. **Report a defect you meet using the product:** file it as a Bug. A retro finds the tickets that let it through, and proposes what would have caught it.\n 1. **Ask for help** in a comment that holds `@claude`, on a ticket or pull request that an account with write access opened. An agent replies ([A372a](decisions/372.md)), and a retro proposes what would have made the request unneeded.\n 1. **Open an Idea.** Peta says whether it should be built and proposes slices. Dara shows each screen the slices add or change as pictures in a comment. Adding the `ready` label accepts the proposal and the designs, and Peta files the slices unstarted; a comment changes a decision first. The idea stays open and lists its slices under \"Sub-issues\"; the factory closes it when the last of them closes.\n-1. **Run the `benchmark` workflow before changing a model or an effort for good,** once with today's and once with the new one. It prints which known or planted problems Adam and Ryan each found and missed, how many of their findings match none, how many of their reviews were cut short, ending with no list of findings as one that reaches the turn limit does, and what each session cost and how many turns it took. A review cut short counts as neither found nor missed, and the run fails only when every review was cut short. Each run adds its result to `benchmark.jsonl` on the `sessions` branch, and the text of the findings that match no known or planted problem and no accepted finding to `benchmark/<run>.jsonl` beside it, for you to judge which were false alarms. Its `variant` tries a cheaper review than the two sessions `ci.yml` runs: one session for both reviewers, or no tools. Its `reviewer` runs Adam or Ryan alone, so a question about one does not pay for the other. Its `set` takes the past cases, whose problems past reviews raised, or the seeded ones, merged pull requests with problems planted in them, where a finding that matches no planted or known problem and no accepted finding is noise. Its `cases` reviews only that many cases, the same ones each run. A `factory` ticket adds each problem both reviewers missed, and each finding you judge true: as a known problem, or as an accepted finding when it is too small to count as found or missed.\n+1. **Run the `benchmark` workflow before changing a model or an effort for good,** once with today's and once with the new one. It prints which known or planted problems Adam and Ryan each found and missed, how many of their findings match none, how many of their reviews were cut short, and what each session cost and how many turns it took. A review is cut short when it ends with no list of findings, as at the turn limit; it counts as neither found nor missed, and the run fails only when every review was cut short. Each run adds its result to `benchmark.jsonl` on the `sessions` branch, and the text of the findings that match no known or planted problem and no accepted finding to `benchmark/<run>.jsonl` beside it, for you to judge which were false alarms. Its `variant` tries a cheaper review than the two sessions `ci.yml` runs: one session for both reviewers, or no tools. Its `reviewer` runs Adam or Ryan alone, so a question about one does not pay for the other. Its `set` takes the past cases, whose problems past reviews raised, or the seeded ones, merged pull requests with problems planted in them, where a finding that matches no planted or known problem and no accepted finding is noise. Its `cases` reviews only that many cases, the same ones each run. A `factory` ticket adds each problem both reviewers missed, and each finding you judge true: as a known problem, or as an accepted finding when it is too small to count as found or missed.\ndiff --git a/.tinyfactory/scripts/benchmark.sh b/.tinyfactory/scripts/benchmark.sh\nindex 11908af..af2df1f 100755\n--- a/.tinyfactory/scripts/benchmark.sh\n+++ b/.tinyfactory/scripts/benchmark.sh\n@@ -300,7 +300,7 @@ $given\" --max-turns \"$turns\" \"${tools_given[@]}\"\n   jq -c --slurpfile findings \"$work/findings\" --slurpfile cut \"$work/cut\" --argjson pr \"$pr\" --argjson reviewers \"$reviewers\" \"$matches\"'\n     (.problems + (.known // []))[] | . as $known\n     | def found($reviewer): if any($cut[]; .pr == $pr and .reviewer == $reviewer) then \"cut short\"\n-        else any($findings[]; .reviewer == $reviewer and matches($known)) end;\n+        elif any($findings[]; .reviewer == $reviewer and matches($known)) then \"found\" else \"missed\" end;\n       {problem} + ([$reviewers[] | {(.): found(.)}] | add)' \"$case\" > \"$work/results\"\n   # Each finding that matches no problem or accepted finding: noise in a seeded case, a possible false alarm in a past\n   # one. Each false alarm can cost a fix round.\n@@ -308,7 +308,7 @@ $given\" --max-turns \"$turns\" \"${tools_given[@]}\"\n     (.problems + (.known // []) + (.accepted // [])) as $problems | $findings[] | select(. as $finding | any($problems[]; . as $known | $finding | matches($known)) | not)\n     | {pr: $pr} + .' \"$case\" >> \"$work/unmatched\"\n   jq -r --arg pr \"$pr\" --argjson reviewers \"$reviewers\" '. as $row\n-    | \"| #\\($pr) | \\(.problem) | \\($reviewers | map(if $row[.] == \"cut short\" then \"cut short\" elif $row[.] then \"found\" else \"missed\" end) | join(\" | \")) |\"' \"$work/results\"\n+    | \"| #\\($pr) | \\(.problem) | \\($reviewers | map($row[.]) | join(\" | \")) |\"' \"$work/results\"\n   cat \"$work/results\" >> \"$work/problems\"\n done\n \n@@ -318,14 +318,14 @@ jq -rs --slurpfile problems \"$work/problems\" --slurpfile unmatched \"$work/unmatc\n   def dollars: (. * 100 | round) as $cents\n     | \"$\\($cents / 100 | floor).\\($cents % 100 | tostring | if length < 2 then \"0\" + . else . end)\";\n   def mean(f): map(f) | add / length;\n-  ($problems | length) as $known\n+  ($problems | map(select(. as $row | any($reviewers[]; $row[.] != \"cut short\"))) | length) as $known\n   | \"\",\n-    \"\\($model), effort \\($effort), \\($variant), \\($cases) \\($set) case\\(if $cases == 1 then \"\" else \"s\" end)\\(if $left_out > 0 then \" and \\($left_out) left out, whose diff does not fit in the prompt\" else \"\" end): \\($problems | map(select(. as $row | any($reviewers[]; $row[.] == true))) | length) of \\($known) \\($kind) problems found by \\(if ($reviewers | length) > 1 then \"either reviewer\" else $reviewers[0] end), \\(map(.cost) | add // 0 | dollars) in all.\",\n+    \"\\($model), effort \\($effort), \\($variant), \\($cases) \\($set) case\\(if $cases == 1 then \"\" else \"s\" end)\\(if $left_out > 0 then \" and \\($left_out) left out, whose diff does not fit in the prompt\" else \"\" end): \\($problems | map(select(. as $row | any($reviewers[]; $row[.] == \"found\"))) | length) of \\($known) \\($kind) problems found by \\(if ($reviewers | length) > 1 then \"either reviewer\" else $reviewers[0] end), \\(map(.cost) | add // 0 | dollars) in all.\",\n     \"\",\n     \"| Reviewer | Found | Missed | \\($noise) | Cut short |\",\n     \"|---|---|---|---|---|\",\n     ($reviewers[] as $reviewer\n-      | \"| \\($reviewer) | \\($problems | map(select(.[$reviewer] == true)) | length) | \\($problems | map(select(.[$reviewer] == false)) | length) | \\($unmatched | map(select(.reviewer == $reviewer)) | length) | \\($cut | map(select(.reviewer == $reviewer)) | length) |\"),\n+      | \"| \\($reviewer) | \\($problems | map(select(.[$reviewer] == \"found\")) | length) | \\($problems | map(select(.[$reviewer] == \"missed\")) | length) | \\($unmatched | map(select(.reviewer == $reviewer)) | length) | \\($cut | map(select(.reviewer == $reviewer)) | length) |\"),\n     \"\",\n     \"| Session | Cost a session | Time a session | Turns a session | Cost in all |\",\n     \"|---|---|---|---|---|\",\n@@ -342,8 +342,8 @@ jq -cs --slurpfile problems \"$work/problems\" --slurpfile unmatched \"$work/unmatc\n   {date: $date, run: ($run | tonumber? // null), commit: $head, claude_code: $claude_code, model: $model,\n    effort: $effort, variant: $variant, set: $set, cases: $cases, left_out: $left_out,\n    reviewers: [$reviewers[] as $reviewer\n-     | {reviewer: $reviewer, found: ($problems | map(select(.[$reviewer] == true)) | length),\n-        missed: ($problems | map(select(.[$reviewer] == false)) | length),\n+     | {reviewer: $reviewer, found: ($problems | map(select(.[$reviewer] == \"found\")) | length),\n+        missed: ($problems | map(select(.[$reviewer] == \"missed\")) | length),\n         unmatched: ($unmatched | map(select(.reviewer == $reviewer)) | length),\n         cut_short: ($cut | map(select(.reviewer == $reviewer)) | length)}],\n    sessions: [group_by(.session)[]\ndiff --git a/.tinyfactory/tests/benchmark.test.sh b/.tinyfactory/tests/benchmark.test.sh\nindex bb2e7ec..15a9601 100644\n--- a/.tinyfactory/tests/benchmark.test.sh\n+++ b/.tinyfactory/tests/benchmark.test.sh\n@@ -499,6 +499,20 @@ expect_status 0\n expect_output \"| #7 | The query has no time limit | missed | cut short |\"\n expect_output \"| Ryan | 0 | 0 | 0 | 1 |\"\n \n+scenario \"every reviewer is cut short on a case: its problem counts in neither the found nor the known problems\"\n+repo\n+pull_request 8\n+a_case 8 '{\"problem\": \"An unused export\", \"files\": [\"src/out.ts\"], \"pattern\": \"export\"}'\n+cut_short 2.34 > \"$T/short\"\n+stub claude '\n+  if [ \"$1\" = --version ]; then cat \"$T/version\"; exit; fi\n+  case \"$*\" in *\"pull request #8 \"*) cat \"$T/short\"; exit 1 ;; *) cat \"$T/ryan\" ;; esac'\n+benchmark claude-fable-5-2 medium two-sessions ryan\n+expect_status 0\n+expect_output \"| #8 | An unused export | cut short |\"\n+expect_output \"2 past cases: 0 of 1 known problems found by Ryan,\"\n+expect_output \"| Ryan | 0 | 1 | 0 | 1 |\"\n+\n scenario \"every review is cut short: fails and says so after printing the tables, and writes no line\"\n repo\n pull_request 12",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "4b994f2f-ad89-49d6-92da-05f4c2cea853",
+    "timestamp": "2026-12-01T19:55:45.610Z",
+    "tool_use_result": {
+      "stdout": "diff --git a/.tinyfactory/owner-guide.md b/.tinyfactory/owner-guide.md\nindex bed806a..d6dc53a 100644\n--- a/.tinyfactory/owner-guide.md\n+++ b/.tinyfactory/owner-guide.md\n@@ -27,4 +27,4 @@ The `ready` label starts a build. Dragging a card starts nothing: GitHub starts\n 1. **Report a defect you meet using the product:** file it as a Bug. A retro finds the tickets that let it through, and proposes what would have caught it.\n 1. **Ask for help** in a comment that holds `@claude`, on a ticket or pull request that an account with write access opened. An agent replies ([A372a](decisions/372.md)), and a retro proposes what would have made the request unneeded.\n 1. **Open an Idea.** Peta says whether it should be built and proposes slices. Dara shows each screen the slices add or change as pictures in a comment. Adding the `ready` label accepts the proposal and the designs, and Peta files the slices unstarted; a comment changes a decision first. The idea stays open and lists its slices under \"Sub-issues\"; the factory closes it when the last of them closes.\n-1. **Run the `benchmark` workflow before changing a model or an effort for good,** once with today's and once with the new one. It prints which known or planted problems Adam and Ryan each found and missed, how many of their findings match none, how many of their reviews were cut short, ending with no list of findings as one that reaches the turn limit does, and what each session cost and how many turns it took. A review cut short counts as neither found nor missed, and the run fails only when every review was cut short. Each run adds its result to `benchmark.jsonl` on the `sessions` branch, and the text of the findings that match no known or planted problem and no accepted finding to `benchmark/<run>.jsonl` beside it, for you to judge which were false alarms. Its `variant` tries a cheaper review than the two sessions `ci.yml` runs: one session for both reviewers, or no tools. Its `reviewer` runs Adam or Ryan alone, so a question about one does not pay for the other. Its `set` takes the past cases, whose problems past reviews raised, or the seeded ones, merged pull requests with problems planted in them, where a finding that matches no planted or known problem and no accepted finding is noise. Its `cases` reviews only that many cases, the same ones each run. A `factory` ticket adds each problem both reviewers missed, and each finding you judge true: as a known problem, or as an accepted finding when it is too small to count as found or missed.\n+1. **Run the `benchmark` workflow before changing a model or an effort for good,** once with today's and once with the new one. It prints which known or planted problems Adam and Ryan each found and missed, how many of their findings match none, how many of their reviews were cut short, and what each session cost and how many turns it took. A review is cut short when it ends with no list of findings, as at the turn limit; it counts as neither found nor missed, and the run fails only when every review was cut short. Each run adds its result to `benchmark.jsonl` on the `sessions` branch, and the text of the findings that match no known or planted problem and no accepted finding to `benchmark/<run>.jsonl` beside it, for you to judge which were false alarms. Its `variant` tries a cheaper review than the two sessions `ci.yml` runs: one session for both reviewers, or no tools. Its `reviewer` runs Adam or Ryan alone, so a question about one does not pay for the other. Its `set` takes the past cases, whose problems past reviews raised, or the seeded ones, merged pull requests with problems planted in them, where a finding that matches no planted or known problem and no accepted finding is noise. Its `cases` reviews only that many cases, the same ones each run. A `factory` ticket adds each problem both reviewers missed, and each finding you judge true: as a known problem, or as an accepted finding when it is too small to count as found or missed.\ndiff --git a/.tinyfactory/scripts/benchmark.sh b/.tinyfactory/scripts/benchmark.sh\nindex 11908af..af2df1f 100755\n--- a/.tinyfactory/scripts/benchmark.sh\n+++ b/.tinyfactory/scripts/benchmark.sh\n@@ -300,7 +300,7 @@ $given\" --max-turns \"$turns\" \"${tools_given[@]}\"\n   jq -c --slurpfile findings \"$work/findings\" --slurpfile cut \"$work/cut\" --argjson pr \"$pr\" --argjson reviewers \"$reviewers\" \"$matches\"'\n     (.problems + (.known // []))[] | . as $known\n     | def found($reviewer): if any($cut[]; .pr == $pr and .reviewer == $reviewer) then \"cut short\"\n-        else any($findings[]; .reviewer == $reviewer and matches($known)) end;\n+        elif any($findings[]; .reviewer == $reviewer and matches($known)) then \"found\" else \"missed\" end;\n       {problem} + ([$reviewers[] | {(.): found(.)}] | add)' \"$case\" > \"$work/results\"\n   # Each finding that matches no problem or accepted finding: noise in a seeded case, a possible false alarm in a past\n   # one. Each false alarm can cost a fix round.\n@@ -308,7 +308,7 @@ $given\" --max-turns \"$turns\" \"${tools_given[@]}\"\n     (.problems + (.known // []) + (.accepted // [])) as $problems | $findings[] | select(. as $finding | any($problems[]; . as $known | $finding | matches($known)) | not)\n     | {pr: $pr} + .' \"$case\" >> \"$work/unmatched\"\n   jq -r --arg pr \"$pr\" --argjson reviewers \"$reviewers\" '. as $row\n-    | \"| #\\($pr) | \\(.problem) | \\($reviewers | map(if $row[.] == \"cut short\" then \"cut short\" elif $row[.] then \"found\" else \"missed\" end) | join(\" | \")) |\"' \"$work/results\"\n+    | \"| #\\($pr) | \\(.problem) | \\($reviewers | map($row[.]) | join(\" | \")) |\"' \"$work/results\"\n   cat \"$work/results\" >> \"$work/problems\"\n done\n \n@@ -318,14 +318,14 @@ jq -rs --slurpfile problems \"$work/problems\" --slurpfile unmatched \"$work/unmatc\n   def dollars: (. * 100 | round) as $cents\n     | \"$\\($cents / 100 | floor).\\($cents % 100 | tostring | if length < 2 then \"0\" + . else . end)\";\n   def mean(f): map(f) | add / length;\n-  ($problems | length) as $known\n+  ($problems | map(select(. as $row | any($reviewers[]; $row[.] != \"cut short\"))) | length) as $known\n   | \"\",\n-    \"\\($model), effort \\($effort), \\($variant), \\($cases) \\($set) case\\(if $cases == 1 then \"\" else \"s\" end)\\(if $left_out > 0 then \" and \\($left_out) left out, whose diff does not fit in the prompt\" else \"\" end): \\($problems | map(select(. as $row | any($reviewers[]; $row[.] == true))) | length) of \\($known) \\($kind) problems found by \\(if ($reviewers | length) > 1 then \"either reviewer\" else $reviewers[0] end), \\(map(.cost) | add // 0 | dollars) in all.\",\n+    \"\\($model), effort \\($effort), \\($variant), \\($cases) \\($set) case\\(if $cases == 1 then \"\" else \"s\" end)\\(if $left_out > 0 then \" and \\($left_out) left out, whose diff does not fit in the prompt\" else \"\" end): \\($problems | map(select(. as $row | any($reviewers[]; $row[.] == \"found\"))) | length) of \\($known) \\($kind) problems found by \\(if ($reviewers | length) > 1 then \"either reviewer\" else $reviewers[0] end), \\(map(.cost) | add // 0 | dollars) in all.\",\n     \"\",\n     \"| Reviewer | Found | Missed | \\($noise) | Cut short |\",\n     \"|---|---|---|---|---|\",\n     ($reviewers[] as $reviewer\n-      | \"| \\($reviewer) | \\($problems | map(select(.[$reviewer] == true)) | length) | \\($problems | map(select(.[$reviewer] == false)) | length) | \\($unmatched | map(select(.reviewer == $reviewer)) | length) | \\($cut | map(select(.reviewer == $reviewer)) | length) |\"),\n+      | \"| \\($reviewer) | \\($problems | map(select(.[$reviewer] == \"found\")) | length) | \\($problems | map(select(.[$reviewer] == \"missed\")) | length) | \\($unmatched | map(select(.reviewer == $reviewer)) | length) | \\($cut | map(select(.reviewer == $reviewer)) | length) |\"),\n     \"\",\n     \"| Session | Cost a session | Time a session | Turns a session | Cost in all |\",\n     \"|---|---|---|---|---|\",\n@@ -342,8 +342,8 @@ jq -cs --slurpfile problems \"$work/problems\" --slurpfile unmatched \"$work/unmatc\n   {date: $date, run: ($run | tonumber? // null), commit: $head, claude_code: $claude_code, model: $model,\n    effort: $effort, variant: $variant, set: $set, cases: $cases, left_out: $left_out,\n    reviewers: [$reviewers[] as $reviewer\n-     | {reviewer: $reviewer, found: ($problems | map(select(.[$reviewer] == true)) | length),\n-        missed: ($problems | map(select(.[$reviewer] == false)) | length),\n+     | {reviewer: $reviewer, found: ($problems | map(select(.[$reviewer] == \"found\")) | length),\n+        missed: ($problems | map(select(.[$reviewer] == \"missed\")) | length),\n         unmatched: ($unmatched | map(select(.reviewer == $reviewer)) | length),\n         cut_short: ($cut | map(select(.reviewer == $reviewer)) | length)}],\n    sessions: [group_by(.session)[]\ndiff --git a/.tinyfactory/tests/benchmark.test.sh b/.tinyfactory/tests/benchmark.test.sh\nindex bb2e7ec..15a9601 100644\n--- a/.tinyfactory/tests/benchmark.test.sh\n+++ b/.tinyfactory/tests/benchmark.test.sh\n@@ -499,6 +499,20 @@ expect_status 0\n expect_output \"| #7 | The query has no time limit | missed | cut short |\"\n expect_output \"| Ryan | 0 | 0 | 0 | 1 |\"\n \n+scenario \"every reviewer is cut short on a case: its problem counts in neither the found nor the known problems\"\n+repo\n+pull_request 8\n+a_case 8 '{\"problem\": \"An unused export\", \"files\": [\"src/out.ts\"], \"pattern\": \"export\"}'\n+cut_short 2.34 > \"$T/short\"\n+stub claude '\n+  if [ \"$1\" = --version ]; then cat \"$T/version\"; exit; fi\n+  case \"$*\" in *\"pull request #8 \"*) cat \"$T/short\"; exit 1 ;; *) cat \"$T/ryan\" ;; esac'\n+benchmark claude-fable-5-2 medium two-sessions ryan\n+expect_status 0\n+expect_output \"| #8 | An unused export | cut short |\"\n+expect_output \"2 past cases: 0 of 1 known problems found by Ryan,\"\n+expect_output \"| Ryan | 0 | 1 | 0 | 1 |\"\n+\n scenario \"every review is cut short: fails and says so after printing the tables, and writes no line\"\n repo\n pull_request 12",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01R8bmEenMSCpabLeEtWP82S",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "36fd4c50-b150-4d4d-b621-56e97f25a6ea"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "b2fc9ce7-1a10-4673-ba43-40458273c3bb"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 312,
+    "estimated_tokens_delta": 162,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "9ef0df5d-40a6-43c4-a10d-fda3c78e5245"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbQfWo46annbUuSjxga",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS1wkKEAgUGAI4AUIIdGhpbmtpbmcSDDVGksJVaXGQ1FPU2hoMexYo5CTyXTi7DXf4IjDgWd/cUse2zAhVV8w7c0dRg12YoXHMYsM2joShxpJPoqbV/61ZY2Uwl3y7XO8vQMkq9AjufpNI56yzIxcFZyVpLE8DJqHKWl/VaPy0Uu3rlWtXEoxpa8V1wytRONyvjhWpsdwvWpVzVqtK4czwynqAyLlmQZ9/3JEGjAG6Nr39K01I9IuJDQxTi34GUywhElIBhUZfg65E4HZJH8EO8kgznBYydOd/y5dzOkXr5+VGKjyfSLo72eMQ4Jj4+EYs48V7WHNPvsDYXqP/2E0LnAkuy7XnFxU6qOhV0PF5dedNyv3y/gQ2HSkic/Ho8SxNkmTbbDrH4zTTeCzoNsXmPjECQGRzfBTVRkjNxazz9mpTBtDuZ6itj10FNKXfIwsf1KtNADyDkYlCbyTLRIACGZHPRod4l3XVJkZjWMPjSFUJ31QmV9zlVSZD4F4ZfKXqaCfSrxtpb1yqwO3lAZ1HXxJYpKUzlnRz/QoGlhzOGXrmWSta8cqZb6AX3NvLaC9p5pPiHU3LYjxitf8HKG/QToAFMeLg2xEN/aOAgSrWh5J5ZE9xuor/4HI1ZvfLe0BPYd2PF8fqwgDOJhqQCNOxgf/1+9Xo3Pz1MFCLi8IZjuvIbDXX04fIsH7W2bFzWF9pvBdnkk5bgR6QHOxDqLuM2GHqwSW0p6VTfMPRygcC6CP0P66++SbAc+q1DJpxyMzED1gpP80vLn6vuOAL+p/fluu1IVuCuM8dd0E8nufOuFiA52PpQiiBJkRQwQWTbEkVVzKjJsg/QlMJcMG//K8zxEUN5u4d1Iq9u7TI2dpdeXd24XBwqNCaT3EoOaq74LkMUC4LP54lnoKDprQ61YFePB0sh9Ulyu4yd0Xrk+1Fpy7iFRU7L0zd662cukZLYjOlLri6cxkJZ0HUv+6Axq22GT8Rk45O/UyWwW9yQSTmo3XI4jWS8hqDVGOznt0+gNNo9IU/eu1ll0Db72AKri01qFVH6tmP9qZk4LoyWUOXMwLxUPmptdwm/Wf0Tj8+x3KXrOokoHTY0Ll/Ktqo2hvlHbEE75MfPQHkCPDB4m/Wlb3vDXPZAV0GJSYPIqC4B8xzLrbzEa2YbwzXU1r/94sGg5mVwEK2M+YUsxkjLLcyKOrOhOBzSgJ8q+4BPixSeetMQg27EORNhqpaTlC7Np0rUsdcDaGyifRA0OREueTpp02OxUfnxAU4EQo3+LAAFUp/QPf3QinGEAwZaOfjsqzShLQslGhdVGPoHHRLYA/uVVp7+V5ZvMYRx5AG7liHSyUky1lZwDxW4+jj8c48iV6Cp5xQn7zNPYVvESjI4Hbk1YlSgCTMdeiJ07NfnD/9xS/pN7P/KCKUUTf318mABJxDcfsPsZQojw5qQtVazuEAXt0/okQGyYZAqlaxeSYsP1/8nEKbPsfjwMR1snXfKQdx6v55+SCaiCQtJtery6+TlthWpZRIXKyOYk7DLcDDgyzC1DUFzmBSlpIH0P735T+r8VNIkUe4P/tE+TpqZKvbLGqpPome2iFPDrP7G5QTmVKj0q2TWWvsH88m6OoiH1Kcylum0CunjK+T6AtlpRSU20dzwTsE7eBxVnkYAQ=="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4206,
+        "cache_read_input_tokens": 27983,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4206
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "52404243-61f0-4e7f-bdba-c5d3611c2156",
+    "timestamp": "2026-12-01T19:55:49.236Z",
+    "request_id": "req_011ChbbQfNNGjA5jNNzQYeg1",
+    "thinking_duration_ms": 2569,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbQfWo46annbUuSjxga",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01KMX5HABvcvRV9LdoEvsbyA",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/_temp/pull-request && grep -n '^benchmark()\\|^repo()\\|T/ryan\"\\|^answer()' -A6 .tinyfactory/tests/benchmark.test.sh | head -80",
+            "description": "Read test helpers for default answers"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4206,
+        "cache_read_input_tokens": 27983,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4206
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "159000e2-da78-47bd-ba5f-9b530a1a658f",
+    "timestamp": "2026-12-01T19:55:50.288Z",
+    "request_id": "req_011ChbbQfNNGjA5jNNzQYeg1",
+    "wire_tool_inputs": {
+      "toolu_01KMX5HABvcvRV9LdoEvsbyA": {
+        "command": "cd /home/runner/work/_temp/pull-request && grep -n '^benchmark()\\|^repo()\\|T/ryan\"\\|^answer()' -A6 .tinyfactory/tests/benchmark.test.sh | head -80",
+        "description": "Read test helpers for default answers"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01KMX5HABvcvRV9LdoEvsbyA",
+    "decision_reason_type": "subcommandResults",
+    "message": "This Bash command contains multiple operations. The following part requires approval: cd /home/runner/work/_temp/pull-request && grep -n '^benchmark()\\|^repo()\\|T/ryan\"\\|^answer()' -A6 .tinyfactory/tests/benchmark.test.sh",
+    "uuid": "302845df-2ccf-477f-92e9-af063a4e3b82",
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This Bash command contains multiple operations. The following part requires approval: cd /home/runner/work/_temp/pull-request && grep -n '^benchmark()\\|^repo()\\|T/ryan\"\\|^answer()' -A6 .tinyfactory/tests/benchmark.test.sh",
+          "is_error": true,
+          "tool_use_id": "toolu_01KMX5HABvcvRV9LdoEvsbyA"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "a5ce34a0-a636-4b13-951b-5af700d2fd8e",
+    "timestamp": "2026-12-01T19:55:50.308Z",
+    "tool_use_result": "Error: This Bash command contains multiple operations. The following part requires approval: cd /home/runner/work/_temp/pull-request && grep -n '^benchmark()\\|^repo()\\|T/ryan\"\\|^answer()' -A6 .tinyfactory/tests/benchmark.test.sh",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01KMX5HABvcvRV9LdoEvsbyA",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbR1Wpr9x7wTrUDa5bh",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_013YchGXgvHXjEYFC4vHZR7t",
+          "name": "Grep",
+          "input": {
+            "pattern": "^(benchmark|repo|answer)\\(\\)",
+            "path": "/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh",
+            "output_mode": "content",
+            "-A": 25
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 516,
+        "cache_read_input_tokens": 32189,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 516
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "338e6575-0fb1-4953-a97a-2a90fc78e82f",
+    "timestamp": "2026-12-01T19:55:52.191Z",
+    "request_id": "req_011ChbbR1RsKKsUjH4VbFVgu",
+    "wire_tool_inputs": {
+      "toolu_013YchGXgvHXjEYFC4vHZR7t": {
+        "pattern": "^(benchmark|repo|answer)\\(\\)",
+        "path": "/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh",
+        "output_mode": "content",
+        "-A": 25
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_013YchGXgvHXjEYFC4vHZR7t",
+          "type": "tool_result",
+          "content": "9:repo() {\n10-  git init -q -b main .\n11-  mkdir -p .tinyfactory/workflows .tinyfactory/benchmark .claude/skills/review-architecture .claude/skills/review-code\n12-  echo \"Adam's skill.\" > .claude/skills/review-architecture/SKILL.md\n13-  echo \"Ryan's skill.\" > .claude/skills/review-code/SKILL.md\n14-  cat > .tinyfactory/workflows/ci.yml <<'CI'\n15-# Checks.\n16-jobs:\n17-  checks:\n18-    env:\n19-      ADAM_SCHEMA: '{\"for\":\"nobody\"}'\n20-    steps:\n21-      - run: echo --max-turns 5 --allowedTools \"Read\"\n22-  review:\n23-    steps:\n24-      - env:\n25-          # Why.\n26-          ADAM_SCHEMA: '{\"kinds\":[\"design\"]}'\n27-          RYAN_SCHEMA: '{\"kinds\":[\"bug\"]}'\n28-          ADAM_PROMPT: |\n29-            You are Adam. Follow the review-architecture skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.\n30-\n31-            ${{ steps.scope-adam.outputs.brief }}\n32-          RYAN_PROMPT: |\n33-            You are Ryan. Follow the review-code skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.\n34-        run: |\n--\n82:answer() {\n83-  local who=\"$1\" cost=\"$2\" ms=\"$3\"\n84-  shift 3\n85-  printf '%s\\n' \"$@\" | jq -sc --argjson cost \"$cost\" --argjson ms \"$ms\" \\\n86-    '{is_error: false, total_cost_usd: $cost, duration_ms: $ms, num_turns: 9, structured_output: {findings: ., assumptions: []}}' > \"$T/$who\"\n87-}\n88-# both <cost> <milliseconds> <Adam's findings> <Ryan's findings>: what one session for both reviewers prints.\n89-both() {\n90-  jq -nc --argjson cost \"$1\" --argjson ms \"$2\" --argjson adam \"$3\" --argjson ryan \"$4\" \\\n91-    '{is_error: false, total_cost_usd: $cost, duration_ms: $ms, num_turns: 12, structured_output: {adam: {findings: $adam}, ryan: {findings: $ryan}}}' > \"$T/both\"\n92-}\n93-finding() {  # finding <file> <problem> [fix]\n94-  jq -nc --arg file \"$1\" --arg problem \"$2\" --arg fix \"${3:-Change it.}\" '{file: $file, line: 9, kind: \"bug\", problem: $problem, fix: $fix}'\n95-}\n96-at() {  # at <line> <finding>: the finding, at that line.\n97-  jq -c --argjson line \"$1\" '.line = $line' <<<\"$2\"\n98-}\n99:benchmark() { run \"$scripts/benchmark.sh\" \"${1-claude-fable-5-2}\" \"${2-medium}\" \"${3-two-sessions}\" \"${4-both}\" past \"${5-all}\"; }\n100-# Nothing the script made is left: its checkouts are in the temporary folder.\n101-expect_nothing_left() {\n102-  [ -z \"$(ls -A \"$T/tmp\")\" ] || fail \"expected nothing left in the temporary folder\"\n103-}\n104-\n105-scenario \"found: a finding names the problem's file and matches the case's pattern, and counts for its reviewer alone\"\n106-repo\n107-answer ryan 0.50 80000 \"$(finding src/health.ts \"The query has no time limit, so the check never ends.\")\"\n108-benchmark\n109-expect_status 0\n110-expect_output \"| Pull request | Known problem | Adam | Ryan |\"\n111-expect_output \"| #7 | The query has no time limit | missed | found |\"\n112-expect_output \"claude-fable-5-2, effort medium, two-sessions, 1 past case: 1 of 1 known problems found by either reviewer\"\n113-expect_output \"| Adam | 0 | 1 |\"\n114-expect_output \"| Ryan | 1 | 0 |\"\n115-expect_nothing_left\n116-\n117-scenario \"missed: the finding matches the pattern and names another file\"\n118-repo\n119-answer ryan 0.50 80000 \"$(finding src/route.ts \"The query has no time limit, so the check never ends.\")\"\n120-benchmark\n121-expect_status 0\n122-expect_output \"| #7 | The query has no time limit | missed | missed |\"\n123-expect_output \"0 of 1 known problems found by either reviewer\"\n124-"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "36597f97-1056-4b30-aea9-15d05cf17d32",
+    "timestamp": "2026-12-01T19:55:52.223Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "9:repo() {\n10-  git init -q -b main .\n11-  mkdir -p .tinyfactory/workflows .tinyfactory/benchmark .claude/skills/review-architecture .claude/skills/review-code\n12-  echo \"Adam's skill.\" > .claude/skills/review-architecture/SKILL.md\n13-  echo \"Ryan's skill.\" > .claude/skills/review-code/SKILL.md\n14-  cat > .tinyfactory/workflows/ci.yml <<'CI'\n15-# Checks.\n16-jobs:\n17-  checks:\n18-    env:\n19-      ADAM_SCHEMA: '{\"for\":\"nobody\"}'\n20-    steps:\n21-      - run: echo --max-turns 5 --allowedTools \"Read\"\n22-  review:\n23-    steps:\n24-      - env:\n25-          # Why.\n26-          ADAM_SCHEMA: '{\"kinds\":[\"design\"]}'\n27-          RYAN_SCHEMA: '{\"kinds\":[\"bug\"]}'\n28-          ADAM_PROMPT: |\n29-            You are Adam. Follow the review-architecture skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.\n30-\n31-            ${{ steps.scope-adam.outputs.brief }}\n32-          RYAN_PROMPT: |\n33-            You are Ryan. Follow the review-code skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.\n34-        run: |\n--\n82:answer() {\n83-  local who=\"$1\" cost=\"$2\" ms=\"$3\"\n84-  shift 3\n85-  printf '%s\\n' \"$@\" | jq -sc --argjson cost \"$cost\" --argjson ms \"$ms\" \\\n86-    '{is_error: false, total_cost_usd: $cost, duration_ms: $ms, num_turns: 9, structured_output: {findings: ., assumptions: []}}' > \"$T/$who\"\n87-}\n88-# both <cost> <milliseconds> <Adam's findings> <Ryan's findings>: what one session for both reviewers prints.\n89-both() {\n90-  jq -nc --argjson cost \"$1\" --argjson ms \"$2\" --argjson adam \"$3\" --argjson ryan \"$4\" \\\n91-    '{is_error: false, total_cost_usd: $cost, duration_ms: $ms, num_turns: 12, structured_output: {adam: {findings: $adam}, ryan: {findings: $ryan}}}' > \"$T/both\"\n92-}\n93-finding() {  # finding <file> <problem> [fix]\n94-  jq -nc --arg file \"$1\" --arg problem \"$2\" --arg fix \"${3:-Change it.}\" '{file: $file, line: 9, kind: \"bug\", problem: $problem, fix: $fix}'\n95-}\n96-at() {  # at <line> <finding>: the finding, at that line.\n97-  jq -c --argjson line \"$1\" '.line = $line' <<<\"$2\"\n98-}\n99:benchmark() { run \"$scripts/benchmark.sh\" \"${1-claude-fable-5-2}\" \"${2-medium}\" \"${3-two-sessions}\" \"${4-both}\" past \"${5-all}\"; }\n100-# Nothing the script made is left: its checkouts are in the temporary folder.\n101-expect_nothing_left() {\n102-  [ -z \"$(ls -A \"$T/tmp\")\" ] || fail \"expected nothing left in the temporary folder\"\n103-}\n104-\n105-scenario \"found: a finding names the problem's file and matches the case's pattern, and counts for its reviewer alone\"\n106-repo\n107-answer ryan 0.50 80000 \"$(finding src/health.ts \"The query has no time limit, so the check never ends.\")\"\n108-benchmark\n109-expect_status 0\n110-expect_output \"| Pull request | Known problem | Adam | Ryan |\"\n111-expect_output \"| #7 | The query has no time limit | missed | found |\"\n112-expect_output \"claude-fable-5-2, effort medium, two-sessions, 1 past case: 1 of 1 known problems found by either reviewer\"\n113-expect_output \"| Adam | 0 | 1 |\"\n114-expect_output \"| Ryan | 1 | 0 |\"\n115-expect_nothing_left\n116-\n117-scenario \"missed: the finding matches the pattern and names another file\"\n118-repo\n119-answer ryan 0.50 80000 \"$(finding src/route.ts \"The query has no time limit, so the check never ends.\")\"\n120-benchmark\n121-expect_status 0\n122-expect_output \"| #7 | The query has no time limit | missed | missed |\"\n123-expect_output \"0 of 1 known problems found by either reviewer\"\n124-",
+      "numLines": 70,
+      "totalLines": 70
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_013YchGXgvHXjEYFC4vHZR7t",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "67db46a9-ace2-44d2-a45e-a439edbafc4b"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 221,
+    "estimated_tokens_delta": 171,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "682fcef0-ce91-400e-a8d8-c49fd1b9aaa1"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbR9iSocoSrj42tDLVJ",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS6wYKEAgUGAI4AUIIdGhpbmtpbmcSDOyA++o5YD/V2/MKQRoMhmay/k6VnDOJ/gFoIjAKqWEPA/Dz5HUBSlmrRrdIq6mAyXmHABie1g8j3nPRZ/DaBdSL00bfH2iBhT4xso4qiAYT9DiVeVSsFRDe6PY1jD1xnXuANtN2WTaZfwcNkpMf5/lVwKwmar+tT183v2tvq4Sd+UO/gfbWSOteI5FpDbORgjEizeoYF3i7j/R1hrezsBKbc3oE1gH8f0B9La28g6MTPHfnr1qzqF1Zh7V+NpiynMKeNOwyv1nC14FIBG+LKb5btOlQohLjAk3J/JgAFoKmAP+LR2U4xePwRAdMoamnqrz8Jsb/w71awbpX5wfcfvzBJfao8pJQ2BZj/ILZ+XwS+OiuIrwDKPMQ2EcMj9xuWbsWEiyhf7bHriLoHTs8IGQs6DfKU3N8REpKlJax2WNX+YDxMqil5kbD28nbd/tYHcuLeF3FdGMcyHpr2/GATHfWj8LxeULQxLJOhnturaV8k81mY/BHAE67lEVrllPJYNHnYmXUM0cJly6rn8Ot9fc517wafcnGeNWOTrkVx22rr2blxzEFI6D10n0MPAGypSnGSh44ODAZzQ4fkqregqRky/CzuK5Fax9+M7SHxkr9gNa4uvqaGGqNVkjm0YivHA08eQzSmwOBWwAMEQjp+FkFUTMVLUEVHuBS1HXxznioxY+YzNuRQjt7/PRZ5HbNORvXB5X/VqJsfJbtNXQZJbMlMNqMsNu58gbGlCHcg8VfdfCp2t+sY2icxOPDJsu9/WlbSwB7mASs11dAp5k6Ern4gJ2EeMjB+szJyB/vqvTOvOstp8HZIZHYqwvKogMtPrq8gVWfrhiZ11UjY+PkQe0gvtOd8M5BXh75cGS1yVjHsg9hRbYiR9UeQ5Cf7e9dB2yja6trI+wNbUrLhOvpPu00uWi3pmiQNQeXDO/4emj6q8I2eo9+UQwaYBpEipTeVyCNJFogJIYHOfpYP00pftEPamxf9Qk6F7qasfKdNRNaJq5DLqn7450rs98evFTlwyFazR3an0jFfqvPYw27c7YIunkzVXPn9UA7jvONlt+Q5SyeJavuHpT7JmWiAG0Hnvd4iS7tSwfuqKkwNu5DPaGGs3du9ax8Bt5WFdcoSM09A0RwD0wKIxgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1789,
+        "cache_read_input_tokens": 32705,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1789
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "e8fd2d36-602a-45be-aac7-5f34740fba65",
+    "timestamp": "2026-12-01T19:55:54.231Z",
+    "request_id": "req_011ChbbR9czQ4embDCLD413R",
+    "thinking_duration_ms": 994,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbR9iSocoSrj42tDLVJ",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01UwTBSPYLZq89BJBU8QkcFH",
+          "name": "Grep",
+          "input": {
+            "pattern": "^scenario\\(\\)|T/ryan|T/adam",
+            "path": "/home/runner/work/_temp/pull-request/.tinyfactory/tests",
+            "output_mode": "content",
+            "-A": 8,
+            "head_limit": 60
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1789,
+        "cache_read_input_tokens": 32705,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1789
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "2bf31bc7-59dc-441b-a575-9619969ed8d5",
+    "timestamp": "2026-12-01T19:55:55.322Z",
+    "request_id": "req_011ChbbR9czQ4embDCLD413R",
+    "wire_tool_inputs": {
+      "toolu_01UwTBSPYLZq89BJBU8QkcFH": {
+        "pattern": "^scenario\\(\\)|T/ryan|T/adam",
+        "path": "/home/runner/work/_temp/pull-request/.tinyfactory/tests",
+        "output_mode": "content",
+        "-A": 8,
+        "head_limit": 60
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01UwTBSPYLZq89BJBU8QkcFH",
+          "type": "tool_result",
+          "content": "/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:7:# The stand-in for claude answers one session for both from $T/both, Adam from $T/adam and Ryan from $T/ryan, and notes\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-8-# the commit it was run in, the commits it can reach, the refs it holds and the system prompt it was given.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-9-repo() {\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-10-  git init -q -b main .\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-11-  mkdir -p .tinyfactory/workflows .tinyfactory/benchmark .claude/skills/review-architecture .claude/skills/review-code\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-12-  echo \"Adam's skill.\" > .claude/skills/review-architecture/SKILL.md\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-13-  echo \"Ryan's skill.\" > .claude/skills/review-code/SKILL.md\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-14-  cat > .tinyfactory/workflows/ci.yml <<'CI'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-15-# Checks.\n--\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:61:      *\"You are Adam.\"*) cat \"$T/adam\" ;; *\"You are Ryan.\"*) cat \"$T/ryan\" ;; *) exit 1 ;;\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-62-    esac'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-63-}\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-64-# pull_request <number>: a commit only origin's refs/pull/<number>/head holds; sets $commit.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-65-pull_request() {\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-66-  git checkout -q --detach main\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-67-  echo \"$1\" > change.txt\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-68-  git add change.txt && git commit -q -m \"pull request $1\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-69-  commit=$(git rev-parse HEAD)\n--\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:164:  case \"$*\" in *\"pull request #12 \"*) cat \"$T/adam\" ;; *\"You are Adam.\"*) cat \"$T/adam\" ;; *) cat \"$T/ryan\" ;; esac'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-165-benchmark\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-166-expect_status 0\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-167-[ \"$(grep -c '^| #' <<<\"$out\")\" = 3 ] || fail \"expected three rows\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-168-expect_output \"| #7 | An unused export | missed | found |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-169-expect_output \"| #7 | A relative address throws | missed | missed |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-170-expect_output \"| #12 | A second unused export | missed | missed |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-171-expect_output \"1 of 3 known problems found by either reviewer, \\$3.50 in all.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-172-expect_output \"2 past cases: 1 of 3\"\n--\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:186:    *\"You are Adam.\"*\"pull request #7 \"*) cat \"$T/adam\" ;;\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:187:    *\"You are Ryan.\"*\"pull request #7 \"*) cat \"$T/ryan\" ;;\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:188:    *\"You are Adam.\"*) cat \"$T/adam12\" ;;\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:189:    *) cat \"$T/ryan12\" ;;\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-190-  esac'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-191-answer adam 1.00 60000 \"$(finding src/out.ts \"A relative address throws.\")\" \"$(finding src/out.ts \"The name is unclear.\")\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-192-answer ryan 0.50 80000 \"$(finding src/out.ts \"LIMIT is exported and nothing imports it.\")\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:193:cp \"$T/adam\" \"$T/adam12\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-194-answer ryan12 0.50 80000 \"$(finding src/out.ts \"LIMIT is exported and nothing imports it.\")\" \"$(finding src/route.ts \"The route has no test.\")\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-195-run \"$scripts/benchmark.sh\" claude-fable-5-2 medium two-sessions both past all \"$T/line\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-196-expect_status 0\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-197-expect_output \"| Adam | 1 | 2 | 3 |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-198-expect_output \"| Ryan | 2 | 1 | 1 |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-199-[ \"$(jq -c '.reviewers | map([.reviewer, .unmatched])' \"$T/line\")\" = '[[\"Adam\",3],[\"Ryan\",1]]' ] \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-200-  || fail \"expected Adam's three unmatched findings and Ryan's one, found: $(cat \"$T/line\")\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-201-[ \"$(jq -c '.unmatched_findings | map([.pr, .reviewer, .file, .problem, .fix])' \"$T/line\")\" = '[[7,\"Adam\",\"src/out.ts\",\"The name is unclear.\",\"Change it.\"],[12,\"Adam\",\"src/out.ts\",\"A relative address throws.\",\"Change it.\"],[12,\"Adam\",\"src/out.ts\",\"The name is unclear.\",\"Change it.\"],[12,\"Ryan\",\"src/out.ts\",\"LIMIT is exported and nothing imports it.\",\"Change it.\"]]' ] \\\n--\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:227:jq -c '.num_turns = 1' \"$T/ryan\" > \"$T/answer\" && mv \"$T/answer\" \"$T/ryan\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-228-benchmark claude-opus-5-5 high\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-229-expect_output \"claude-opus-5-5, effort high, two-sessions, 1 past case: 0 of 1 known problems found by either reviewer, \\$1.50 in all.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-230-expect_output \"| Reviewer | Found | Missed | Matching no known problem |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-231-expect_output \"| Adam | 0 | 1 |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-232-expect_output \"| Session | Cost a session | Time a session | Turns a session | Cost in all |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-233-expect_output \"| Adam | \\$1.00 | 60 s | 9 | \\$1.00 |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-234-expect_output \"| Ryan | \\$0.50 | 80 s | 1 | \\$0.50 |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-235-\n--\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:335:jq -c '.num_turns = 1' \"$T/adam\" > \"$T/answer\" && mv \"$T/answer\" \"$T/adam\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-336-benchmark claude-fable-5-2 medium no-tools\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-337-expect_status 0\n\n[Showing results with pagination = limit: 60]"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "be2d165a-4cac-4a06-90ac-bc3bb61acd75",
+    "timestamp": "2026-12-01T19:55:55.349Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:7:# The stand-in for claude answers one session for both from $T/both, Adam from $T/adam and Ryan from $T/ryan, and notes\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-8-# the commit it was run in, the commits it can reach, the refs it holds and the system prompt it was given.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-9-repo() {\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-10-  git init -q -b main .\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-11-  mkdir -p .tinyfactory/workflows .tinyfactory/benchmark .claude/skills/review-architecture .claude/skills/review-code\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-12-  echo \"Adam's skill.\" > .claude/skills/review-architecture/SKILL.md\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-13-  echo \"Ryan's skill.\" > .claude/skills/review-code/SKILL.md\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-14-  cat > .tinyfactory/workflows/ci.yml <<'CI'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-15-# Checks.\n--\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:61:      *\"You are Adam.\"*) cat \"$T/adam\" ;; *\"You are Ryan.\"*) cat \"$T/ryan\" ;; *) exit 1 ;;\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-62-    esac'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-63-}\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-64-# pull_request <number>: a commit only origin's refs/pull/<number>/head holds; sets $commit.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-65-pull_request() {\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-66-  git checkout -q --detach main\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-67-  echo \"$1\" > change.txt\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-68-  git add change.txt && git commit -q -m \"pull request $1\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-69-  commit=$(git rev-parse HEAD)\n--\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:164:  case \"$*\" in *\"pull request #12 \"*) cat \"$T/adam\" ;; *\"You are Adam.\"*) cat \"$T/adam\" ;; *) cat \"$T/ryan\" ;; esac'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-165-benchmark\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-166-expect_status 0\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-167-[ \"$(grep -c '^| #' <<<\"$out\")\" = 3 ] || fail \"expected three rows\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-168-expect_output \"| #7 | An unused export | missed | found |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-169-expect_output \"| #7 | A relative address throws | missed | missed |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-170-expect_output \"| #12 | A second unused export | missed | missed |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-171-expect_output \"1 of 3 known problems found by either reviewer, \\$3.50 in all.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-172-expect_output \"2 past cases: 1 of 3\"\n--\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:186:    *\"You are Adam.\"*\"pull request #7 \"*) cat \"$T/adam\" ;;\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:187:    *\"You are Ryan.\"*\"pull request #7 \"*) cat \"$T/ryan\" ;;\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:188:    *\"You are Adam.\"*) cat \"$T/adam12\" ;;\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:189:    *) cat \"$T/ryan12\" ;;\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-190-  esac'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-191-answer adam 1.00 60000 \"$(finding src/out.ts \"A relative address throws.\")\" \"$(finding src/out.ts \"The name is unclear.\")\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-192-answer ryan 0.50 80000 \"$(finding src/out.ts \"LIMIT is exported and nothing imports it.\")\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:193:cp \"$T/adam\" \"$T/adam12\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-194-answer ryan12 0.50 80000 \"$(finding src/out.ts \"LIMIT is exported and nothing imports it.\")\" \"$(finding src/route.ts \"The route has no test.\")\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-195-run \"$scripts/benchmark.sh\" claude-fable-5-2 medium two-sessions both past all \"$T/line\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-196-expect_status 0\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-197-expect_output \"| Adam | 1 | 2 | 3 |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-198-expect_output \"| Ryan | 2 | 1 | 1 |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-199-[ \"$(jq -c '.reviewers | map([.reviewer, .unmatched])' \"$T/line\")\" = '[[\"Adam\",3],[\"Ryan\",1]]' ] \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-200-  || fail \"expected Adam's three unmatched findings and Ryan's one, found: $(cat \"$T/line\")\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-201-[ \"$(jq -c '.unmatched_findings | map([.pr, .reviewer, .file, .problem, .fix])' \"$T/line\")\" = '[[7,\"Adam\",\"src/out.ts\",\"The name is unclear.\",\"Change it.\"],[12,\"Adam\",\"src/out.ts\",\"A relative address throws.\",\"Change it.\"],[12,\"Adam\",\"src/out.ts\",\"The name is unclear.\",\"Change it.\"],[12,\"Ryan\",\"src/out.ts\",\"LIMIT is exported and nothing imports it.\",\"Change it.\"]]' ] \\\n--\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:227:jq -c '.num_turns = 1' \"$T/ryan\" > \"$T/answer\" && mv \"$T/answer\" \"$T/ryan\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-228-benchmark claude-opus-5-5 high\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-229-expect_output \"claude-opus-5-5, effort high, two-sessions, 1 past case: 0 of 1 known problems found by either reviewer, \\$1.50 in all.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-230-expect_output \"| Reviewer | Found | Missed | Matching no known problem |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-231-expect_output \"| Adam | 0 | 1 |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-232-expect_output \"| Session | Cost a session | Time a session | Turns a session | Cost in all |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-233-expect_output \"| Adam | \\$1.00 | 60 s | 9 | \\$1.00 |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-234-expect_output \"| Ryan | \\$0.50 | 80 s | 1 | \\$0.50 |\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-235-\n--\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh:335:jq -c '.num_turns = 1' \"$T/adam\" > \"$T/answer\" && mv \"$T/answer\" \"$T/adam\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-336-benchmark claude-fable-5-2 medium no-tools\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh-337-expect_status 0",
+      "numLines": 60,
+      "totalLines": 232,
+      "appliedLimit": 60
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01UwTBSPYLZq89BJBU8QkcFH",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbRPEo2Em6s1dCQQdeZ",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSugUKEAgUGAI4AUIIdGhpbmtpbmcSDATs09GJTUnaARgZ8xoM1necYOqBwZVub79oIjA0K3l3yIEsOhvEkDjObyFqBOq2lOtJU3b7Yetj4/voxoNvztY6B383P1ENdL1zPnsq1wQ6ZJSsN2GOifr6Re+FRxHtmH8/MhQnWwaeR+awOZYr8gM8xRxIl3U1h2mUi31/Y4bV6dUV4q+TIxQq6QGRpzVpc5WRCZ8G6LWUYhKUmu1nc9m/wTCC2wrjVm1ZsICRc/nPcxH+H0/JLni5Q+Z3GGSb/1uyUEtWm7+XdbVVJNI5Sq2Sq1K0RdWPDYJTHXm/TO3Dwib06/sMJjgowEwWaWzih/N/Z7MrIgY3TJm009OEEaqyzeY/LXfOSYVzlPa4qx0AQLb8NMeGkDMPlDxn2le4OSLrobWW0XoqoQ1Iuo9vTBUcMG9Px43qJxxJqoNJlZfuwCU0kWsO4soJkWv5apt3KKkNOs103svEAENdVq+iOsdeIC7XbRz0qt7RRd1lp/NcSnCqUfvwCaunSrggzHLeUdqzJGRNNWfEgw7hhU/iQVnqcalONl8BP4zRA8lZByJSpGdyTtfHJQRehRRlCouSg3d/lwfF6xmFJZbHSFVEjqZ5VO1yiBhEzVgFwPq99/JkOgaW6UxZKtZ37W5plwNalTw8UuWvkv3fhxqWiDTE6EghY/5XCcYtVpsOeSpuyfTGhJHwjd1orxL/qjl4zPnG2I1OyjLgRKUrGCrw6HlitwkpushAijNpvycBkLRGAMuiinrXljHRh0PCswb3BaNJ1bpCHdZ450sAINV8FhDoD5PF5fLmHqmrhVLJ9uy5DrUx/qefS0Lvb1h7aX640M9yLQ6vDPOZ3UeHRAyFZNx1u5aEy7ujut+JNKJPjPXBZxVOGR/SvSWO361Hj+N0kg7EkqS6RsnMcxgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4207,
+        "cache_read_input_tokens": 34494,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4207
+        },
+        "output_tokens": 2,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "c974e227-83d3-40bd-aec0-91eb472ee092",
+    "timestamp": "2026-12-01T19:55:56.988Z",
+    "request_id": "req_011ChbbRPB4q7VS8ziroxBcZ",
+    "thinking_duration_ms": 649,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbRPEo2Em6s1dCQQdeZ",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_018LHpoFvXkgXcmgshG9yqDS",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh",
+            "offset": 40,
+            "limit": 25
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4207,
+        "cache_read_input_tokens": 34494,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4207
+        },
+        "output_tokens": 2,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "929cf8b1-558b-4da1-bf1a-5bd3489590b3",
+    "timestamp": "2026-12-01T19:55:57.525Z",
+    "request_id": "req_011ChbbRPB4q7VS8ziroxBcZ",
+    "wire_tool_inputs": {
+      "toolu_018LHpoFvXkgXcmgshG9yqDS": {
+        "file_path": "/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh",
+        "offset": 40,
+        "limit": 25
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_018LHpoFvXkgXcmgshG9yqDS",
+          "type": "tool_result",
+          "content": "40\t  git add . && git commit -q -m \"main\"\n41\t  base=$(git rev-parse HEAD)\n42\t  git init -q --bare \"$T/origin\"\n43\t  git remote add origin \"$T/origin\"\n44\t  git push -q origin main\n45\t  pull_request 7\n46\t  git fetch -q origin\n47\t  a_case 7 '{\"problem\": \"The query has no time limit\", \"files\": [\"src/health.ts\"], \"pattern\": \"time limit|hangs\"}'\n48\t  answer adam 1.00 60000\n49\t  answer ryan 0.50 80000\n50\t  both 2.00 90000 '[]' '[]'\n51\t  echo \"2.1.330 (Claude Code)\" > \"$T/version\"\n52\t  stub claude '\n53\t    if [ \"$1\" = --version ]; then cat \"$T/version\"; exit; fi\n54\t    git rev-parse HEAD >> \"$T/heads\"\n55\t    git log --all --format=%s >> \"$T/reachable\"\n56\t    git for-each-ref >> \"$T/refs\"\n57\t    given=\"$*\"\n58\t    while [ $# -gt 0 ]; do [ \"$1\" != --append-system-prompt-file ] || cat \"$2\" >> \"$T/system\"; shift; done\n59\t    case \"$given\" in\n60\t      *\"One session gives both reviews\"*) cat \"$T/both\" ;;\n61\t      *\"You are Adam.\"*) cat \"$T/adam\" ;; *\"You are Ryan.\"*) cat \"$T/ryan\" ;; *) exit 1 ;;\n62\t    esac'\n63\t}\n64\t# pull_request <number>: a commit only origin's refs/pull/<number>/head holds; sets $commit."
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "4faa3f9c-9a22-4cf1-bb5c-ffdaecd9ad41",
+    "timestamp": "2026-12-01T19:55:57.547Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/_temp/pull-request/.tinyfactory/tests/benchmark.test.sh",
+        "content": "  git add . && git commit -q -m \"main\"\n  base=$(git rev-parse HEAD)\n  git init -q --bare \"$T/origin\"\n  git remote add origin \"$T/origin\"\n  git push -q origin main\n  pull_request 7\n  git fetch -q origin\n  a_case 7 '{\"problem\": \"The query has no time limit\", \"files\": [\"src/health.ts\"], \"pattern\": \"time limit|hangs\"}'\n  answer adam 1.00 60000\n  answer ryan 0.50 80000\n  both 2.00 90000 '[]' '[]'\n  echo \"2.1.330 (Claude Code)\" > \"$T/version\"\n  stub claude '\n    if [ \"$1\" = --version ]; then cat \"$T/version\"; exit; fi\n    git rev-parse HEAD >> \"$T/heads\"\n    git log --all --format=%s >> \"$T/reachable\"\n    git for-each-ref >> \"$T/refs\"\n    given=\"$*\"\n    while [ $# -gt 0 ]; do [ \"$1\" != --append-system-prompt-file ] || cat \"$2\" >> \"$T/system\"; shift; done\n    case \"$given\" in\n      *\"One session gives both reviews\"*) cat \"$T/both\" ;;\n      *\"You are Adam.\"*) cat \"$T/adam\" ;; *\"You are Ryan.\"*) cat \"$T/ryan\" ;; *) exit 1 ;;\n    esac'\n}\n# pull_request <number>: a commit only origin's refs/pull/<number>/head holds; sets $commit.",
+        "numLines": 25,
+        "startLine": 40,
+        "totalLines": 989
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_018LHpoFvXkgXcmgshG9yqDS",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "8a088da4-3eee-4510-8c75-70fb87404a06"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 243,
+    "estimated_tokens_delta": 193,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "38110cf5-410d-4cb6-a552-507f9095affe"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbRYW9Xf27bpkvVVyAS",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSwgcKEAgUGAI4AUIIdGhpbmtpbmcSDIjVg6iGkB+NRGi6lRoMdbss0WmTRv4nbArnIjDj0oaCqiQ8k4EQbFMOsxsJRB3UBJ34TLRcD0tnUWDDMvu+sgmh5jOsafl5EumhXUIq3wZ846UbP2i2LvDtZzAnr0TCZu5SEUqxdfw1J3sSCo1xmvo8Q8IF8ge5/ws6x6qKsQCbFE+9xiw/zoBox3FWCG17xi/HCuUUSoZnzA9TL90YspfXBST3E0+0qh/VmfD0chx6NsWp36Hg9MfZW05shNhP5tv2VdYM4xhNLlg+3vc48F+LdOhxssG2zL8SylOIbYDEglRQRqnH4V45v3SygeX/to4FNAAArFCklu7eblfS+lVnJblULx4algnR0goFmlCZC7+29fmaUGn+fkOMyHziAtqvIuZT//Jnj3Q+2QxxzRfg4l066yd5y3WuAik1MatnUPJerJ0rCqYZ+uQ8gUe8IfzWz4Ebq42K+GfrI56Tj7/Zbo3Z3j3YOOUGet+n2uuJarrPDBrh9XInQ2pSRTWBpAFGJXTu+vShnOoTm7LbPj9fN3Fn6cTJhsiMjXaONWVi8/fJAavtdXoau6aYCslqRcZ7CeEA4t8rODNRRHXhDeO+EXAy2Tu+zZc9OzGHW7XFrD8Vp9Ke9eWTQSqnAua48lXeYp77uT5X1qK+m0/w5hQbISZyKd1KJTfcWsOrCIiDtpjIHOLOZJMFO8CmSYf+QCu22POnPBE24PkRVChWX5Elr9t/d0MZus0Jw3O52Uio92w0Ari9GZJ7su4MdfilZSDSkqqyC7/+6ENY1kUAweie0gN4dQcsHq1vBySgDT6bSbp/k39JQUgWkfYoI/NzghElCA5bgjVC/8KwoU/yBj1oOFhQ/G6vXoFB6ztbZrgR97BMTjVG5GRvUzbneyjoYyojevO3i3TEuJGkfLSpIGUSnxJ/qhHIatplzxMvimjbuCKyz4gLASftFehTwukoiYchwPDQCFQPT4fDwdAgcnxbdig63IZ+VfZ4/AG520yQaqrapZEqPWsLWJNUTJAzV6Dfekv9MYxsBzO/Q6P/1mNcmj7ldXeVKwRJPYY3CJpqddNfy9cqssMxxoiXsI2j8dKwawbcfhhEbbh3Dq+Do3FxuJ5rVcRWYiWqvSiSy/GNXraC8N8+6k3Npc+ePN+pFtSu+TCiDFUOPlD/Urjz1ArWS9mXZyMPX5e+RnaYdjfNZOPvpXA9Q51EPOrCOGS1p8ftREIT0FejwoilYgXWwoswD9la0xxG2IVfMZ9VkhgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 758,
+        "cache_read_input_tokens": 38701,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 758
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "e7b0743b-3746-4927-aeb3-a6bd78086eb4",
+    "timestamp": "2026-12-01T19:56:02.982Z",
+    "request_id": "req_011ChbbRYQhFGXr9PzRLrnbR",
+    "thinking_duration_ms": 4631,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 4,
+    "estimated_tokens_delta": 4,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "fb5ccdf5-eac0-476f-ab46-c1a19296914f"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 5,
+    "estimated_tokens_delta": 1,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "dc49b45e-8910-45b6-93ce-f24f1820826f"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 11,
+    "estimated_tokens_delta": 6,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "2dd8e7b6-cb93-4719-b9c1-2c3f6603b87d"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 17,
+    "estimated_tokens_delta": 6,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "25930716-faf0-4a97-bf1f-0d4c50a1aac8"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 18,
+    "estimated_tokens_delta": 1,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "c08cb199-4783-4291-94c6-7ecffedf9ec5"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 21,
+    "estimated_tokens_delta": 3,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "f630653f-5352-45d6-8c42-f9952e47d35a"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 28,
+    "estimated_tokens_delta": 7,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "0cc1a50a-0478-4f61-87e1-6ec94a62c38a"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 33,
+    "estimated_tokens_delta": 5,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "18244e84-e766-47c2-8e43-4ad08f62472e"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 35,
+    "estimated_tokens_delta": 2,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "6fff9b3a-5497-45d9-96b6-a3bb55e56c21"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 36,
+    "estimated_tokens_delta": 1,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "b26100f9-5c8c-41d8-9838-3eed7ebf0bbf"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 38,
+    "estimated_tokens_delta": 2,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "136da9c5-a25f-4331-b0d3-582d0fa8fb44"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 40,
+    "estimated_tokens_delta": 2,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "8747bfa8-cd88-47f2-a053-a3cbea039c34"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 42,
+    "estimated_tokens_delta": 2,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "0e0d6bad-6ad4-42ab-b43c-6bdeda2fcaee"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 44,
+    "estimated_tokens_delta": 2,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "8e8e564f-4655-4ac4-bdae-d6a79c000f55"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 52,
+    "estimated_tokens_delta": 8,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "8bfd6709-2f79-4690-b390-b499809c8624"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 54,
+    "estimated_tokens_delta": 2,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "fdecc326-b872-4ab5-9e88-eaf25291461f"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 57,
+    "estimated_tokens_delta": 3,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "8ef7c52b-cfb4-4b77-8bb1-a984aafd5d88"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 58,
+    "estimated_tokens_delta": 1,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "44baa4a3-ab00-48f7-b534-8426e36d4b71"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 319,
+    "estimated_tokens_delta": 261,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "8d8f2235-bf09-4ac5-adfb-aee07234d4de"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbRYW9Xf27bpkvVVyAS",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "Ryan's review of #909 passes: the earlier finding is fixed and the later push adds no new problem. I'm checking the found() change and its words against the table, summary, headline and run line next.\n\n",
+          "signature": "CAQS8gkKEQgUGAI4AUIJbmFycmF0aW9uEgxhDm/6TmQULvfmJf0aDPmmVAFABKOsUXb5/SIwyZ+M2kGB+RzZFIIPP8QA44qP+4aEKE81zcg5uJY08ZbpKLpa2n/Mk0B5AqZYsuTWKo4JayakPSWcYb6mbv2X0JSixqb2vVTQVtkaegK/JKkdiLQtNNOq0RV+EBMbcNKgghVR6whbHJiM2hQFMWTTSTNMiZmfjBoJnZM9LiEfAo+wJC9QcXggByeoTdPgWlDePgIMwO6BX91ZgLP00sj3WwB4mLQ5Dlp0zdCcVzmnttzePtB2NmGjdlNsD7MuhSWgXV5nzXMw771TdBfSm/4LfML7rj+MUJyqGaJAYqGbHmkvq+q+pXsiOnPu2IdKm3/VjKs4VPbVuGLl8w07K3OdqL+6T3xJFekEJkIcxk7Ew95+FJKsHJqkfO6NPOm3BkyrrSMS/I/jDOKMIaS50JyqTYc1h2JMbgkd6FDErrw1ldMtEb9+Lf2r6JckjySq+kJItNy4xsAsmouBFV5rdkC5JWAY3nF6Nev/7k5+19c/6qec9FSMrdLXOlp7quWJd38SCl9CMFu0h9jEoSL6VxmDWb+rZPjsiCiUVkqEOvcGSU+4A6BQgK8/mshc0bORMqh8RrhBJ9kfyE8CrcTszvEx/E9zvGGpLKvs9u3pxkY75pZo2pf9JK2SgF6k4P3kisZjvoIJ34lVsUNN5a/JtItNwpwRNJQrBwEWQQT7Fr5jC9j2lMhQxrI+6znYzZbUN/ON6ft0CKDo7ad5MrJqGy/BCTsJ2ZhJlhykXbs1PCdzNG5BBD7pCe4Z20TOYCpX7W3ux0stFupNB3oexZEoYb1T371kL227WToRG74eKsjsQzz768y98VqztHue428uDpPP6qNMi0dg7IOd9fzWNdqWXPMzQpafuHkV1IrTJn5bM5DuEXG7sWMqM5RcyD1wDZ+xh+CDMHhC2Ch95dCWatHjSBLAqKaej++N2O7BAEhxn5kBzMOF5ucCOdHqJcWzoMOvUhX3o9qUfUy2HpI7g7RXI/pWUC/vyiRwGo3aqKAfMu/XBHe8DH3gnJ4FNMb3OiQXf+iyGliorGXn+xDT4NzBfprFu46fmKeuM9HhfWdmPYtutz9Qj07iZ91HNn5C9vjKhAXQWPnV11/LAvgQP2j4HS2gwqWAM+Sk0hFPcWGebAiGXH8M0NnQ50y8p8LQOjnhGdvOQj77zIcrqX3rlse57aENyksIXdQbf17GxIV2VIw64BpdbeFcvf4H6WuzOkBt39cqxmJTCjGsEnDAaBfdbeSWxKBHTSXJwRWvNL5rMkPZX34MSrq6WfnrqEZQqqrfERGMGJ8NzIssz3L5Rl4KFKxBU/vEPw41dzTEDtSIrSFCzhbkWYT32U05dDp6RRzu6GA7BoO/7obx4XUKGyFL3/XEbY4xzR7ePeJuhdVwI+qvPc3LFH1yRmJ8rRKWJG3v2vBJFr7G2QrXvUsg9fldMI1l9Bk0hxk1/Rv+YkYOOaoTykSaslFqIxPgq097y84SJpSULyKnZNuZz/qis//ANRo4Xz5LhEsV1I8CW7Z4E3dhwYCbKPBEl+HwkvrnqDhsn2gTCGzxqHqtJx9i0dPo/EdhZHHKMC4HbBgtB4i7PbDvJbGnyhhT7+JYze0r/aydcKz8e7CS84tMhiL7uBVRQJMYAQ=="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 758,
+        "cache_read_input_tokens": 38701,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 758
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "516ac36a-2146-4844-bb19-eaf29c7ebd5b",
+    "timestamp": "2026-12-01T19:56:02.984Z",
+    "request_id": "req_011ChbbRYQhFGXr9PzRLrnbR",
+    "narration_block_indexes": [
+      0
+    ],
+    "thinking_duration_ms": 2,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbRYW9Xf27bpkvVVyAS",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01ELtWnm9zmrA9B7qBJ1krXA",
+          "name": "StructuredOutput",
+          "input": {
+            "findings": [],
+            "assumptions": [
+              {
+                "assumes": "A session ending on an API or billing error, such as low credit, prints no total_cost_usd, duration_ms or num_turns, so it stops the run instead of counting as a review cut short.",
+                "if_wrong": "If low credit partway through prints those fields, every later review is labelled cut short. The run keeps paying for the remaining cases and reports billing failures as reviews cut short."
+              }
+            ]
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 758,
+        "cache_read_input_tokens": 38701,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 758
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "f54db331-82a2-4308-bb87-760b2946d0e5",
+    "timestamp": "2026-12-01T19:56:03.448Z",
+    "request_id": "req_011ChbbRYQhFGXr9PzRLrnbR",
+    "wire_tool_inputs": {
+      "toolu_01ELtWnm9zmrA9B7qBJ1krXA": {
+        "findings": [],
+        "assumptions": [
+          {
+            "assumes": "A session ending on an API or billing error, such as low credit, prints no total_cost_usd, duration_ms or num_turns, so it stops the run instead of counting as a review cut short.",
+            "if_wrong": "If low credit partway through prints those fields, every later review is labelled cut short. The run keeps paying for the remaining cases and reports billing failures as reviews cut short."
+          }
+        ]
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01ELtWnm9zmrA9B7qBJ1krXA",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "uuid": "7614bb88-de3c-4642-a06e-f722f1c45109",
+    "timestamp": "2026-12-01T19:56:03.454Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01ELtWnm9zmrA9B7qBJ1krXA",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 21482,
+    "stop_reason": "tool_use",
+    "session_id": "33067615-7929-45b1-bfa1-c1a778f19852",
+    "total_cost_usd": 0.31893360000000004,
+    "usage": {
+      "input_tokens": 12,
+      "cache_creation_input_tokens": 31123,
+      "cache_read_input_tokens": 174408,
+      "output_tokens": 1751,
+      "output_tokens_details": {
+        "thinking_tokens": 518
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 31123,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 558,
+          "cache_read_input_tokens": 38701,
+          "cache_creation_input_tokens": 758,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 758
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-opus-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 1751,
+        "cacheReadInputTokens": 174408,
+        "cacheCreationInputTokens": 31123,
+        "webSearchRequests": 0,
+        "costUSD": 0.31893360000000004,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 518,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 31123,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01KMX5HABvcvRV9LdoEvsbyA",
+        "tool_input": {
+          "command": "cd /home/runner/work/_temp/pull-request && grep -n '^benchmark()\\|^repo()\\|T/ryan\"\\|^answer()' -A6 .tinyfactory/tests/benchmark.test.sh | head -80",
+          "description": "Read test helpers for default answers"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 7,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"findings\":[],\"assumptions\":[{\"assumes\":\"A session ending on an API or billing error, such as low credit, prints no total_cost_usd, duration_ms or num_turns, so it stops the run instead of counting as a review cut short.\",\"if_wrong\":\"If low credit partway through prints those fields, every later review is labelled cut short. The run keeps paying for the remaining cases and reports billing failures as reviews cut short.\"}]}",
+    "structured_output": {
+      "findings": [],
+      "assumptions": [
+        {
+          "assumes": "A session ending on an API or billing error, such as low credit, prints no total_cost_usd, duration_ms or num_turns, so it stops the run instead of counting as a review cut short.",
+          "if_wrong": "If low credit partway through prints those fields, every later review is labelled cut short. The run keeps paying for the remaining cases and reports billing failures as reviews cut short."
+        }
+      ]
+    },
+    "ttft_ms": 2656,
+    "type": "result",
+    "duration_ms": 22093,
+    "uuid": "39bd8bc2-0436-4df0-8061-dad147ba21dc",
+    "ttft_stream_ms": 2187,
+    "time_to_request_ms": 209,
+    "first_content_frame_ms": 2187,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-opus-5-5": {
+        "inputTokens": 12,
+        "outputTokens": 1751,
+        "cacheReadInputTokens": 174408,
+        "cacheCreationInputTokens": 31123,
+        "webSearchRequests": 0,
+        "costUSD": 0.31893360000000004,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 518,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 31123,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
