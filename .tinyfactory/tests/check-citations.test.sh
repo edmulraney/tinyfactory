@@ -22,6 +22,9 @@ repo
 echo 'No token (decisions [M9](.tinyfactory/decisions/setup.md)); see [entry 8](.tinyfactory/free-tier/entry-8.md).' > README.md
 echo 'Ask nothing ([A62a](../../../.tinyfactory/decisions/62.md), [D7](../../../product/decisions/7.md)).' > .claude/skills/ticket/SKILL.md
 echo 'It is skipped ([entry #62a](62.md)).' > .tinyfactory/free-tier/entry-9.md
+# Built with %s, so that this file's own lines cite nothing.
+printf '#!/bin/sh\n# No token (decisions %s).\n' 'M9, A62a' > tool.sh
+printf '// One number (decisions %s).\n' D7 > chart.ts
 check
 expect_status 0
 expect_output "citations ok: 5 links in 8 Markdown files"
@@ -45,6 +48,39 @@ expect_status 1
 expect_output '.tinyfactory/README/gaps.md:1: "entry 8" is not a link: write [entry 8](../free-tier/entry-8.md)'
 expect_output '.tinyfactory/README/gaps.md:2: "entry #62a" is not a link: write [entry #62a](../free-tier/62.md)'
 expect_output '.tinyfactory/README/gaps.md:2: "Entry 8" is not a link: write [Entry 8](../free-tier/entry-8.md)'
+
+scenario "fails a document and a script that each cite a row no decision file holds, naming both lines, also with --fix"
+repo
+mkdir -p .tinyfactory/workflows
+printf 'A title.\n\nNo token ([M404](.tinyfactory/decisions/setup.md)).\n' > README.md
+printf '#!/bin/sh\n# No token (decisions %s).\n' 'M9, M405' > tool.sh
+printf 'on: push\n# Asks nothing (decisions %s).\n' A406 > .tinyfactory/workflows/build.yml
+printf 'const a = 1; // One number (decisions %s).\n' D407 > chart.ts
+check
+expect_status 1
+expect_output 'README.md:3: M404 is cited, and no decision file holds it'
+expect_output 'tool.sh:2: M405 is cited, and no decision file holds it'
+expect_output '.tinyfactory/workflows/build.yml:2: A406 is cited, and no decision file holds it'
+expect_output 'chart.ts:1: D407 is cited, and no decision file holds it'
+expect_no_output 'M9 is cited'
+expect_output "Cite the row that holds the choice now"
+expect_no_output "citations ok"
+check --fix
+expect_status 1
+expect_output 'README.md:3: M404 is cited, and no decision file holds it'
+expect_output 'tool.sh:2: M405 is cited, and no decision file holds it'
+
+scenario "leaves an ID that a line holds as data, a link to no decision file, and a file deleted from the working tree"
+repo
+printf 'echo "No token (decisions M404)."\necho "(decisions M411)" # No token (decisions %s).\nA=M405 # %s\n' M9 \
+  'decisions-M406 and redecisions M407, decisions M408xy, decisions M410-b' > tool.sh
+printf 'const a = "(decisions M412)"; // One number (decisions %s).\n' D7 > chart.ts
+echo 'A [M404 chart](.tinyfactory/decisions/setup.md), [M405](m405.md), and ![M406](decisions/shot.md).' > README.md
+printf '# No token (decisions %s).\n' M409 > old.sh
+git add old.sh
+rm old.sh
+check
+expect_status 0
 
 scenario "fails a link that names another file than the one that holds the row or entry"
 repo
@@ -210,6 +246,14 @@ else
   expect_no_output "citations ok"
 fi
 chmod u+w README.md
+
+scenario "fails with a message when git cannot search the files that are not Markdown"
+repo
+stub git 'if [ "$3" = grep ]; then exit 128; fi; PATH=${PATH#*:} exec git "$@"'
+check
+expect_status 1
+expect_output "could not search the files that are not Markdown"
+expect_no_output "citations ok"
 
 scenario "passes a repo that holds no Markdown file"
 git init --quiet --initial-branch=main .
