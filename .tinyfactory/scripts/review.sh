@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs a pull request's reviews as Claude sessions side by side, and posts each verdict after.
+# Runs a pull request's review as one Claude session, and posts each reviewer's verdict after.
 # Usage: review.sh context <pr-number>
 #          Writes what a reviewer reads from GitHub to $RUNNER_TEMP/github, as thread.sh prints it: the pull request's
 #          title, description, comments and reviews as pull-request.md, and the text and comments of each ticket it
@@ -13,16 +13,17 @@
 #          one whole while 100000 bytes in all allow, or else named for the reviewer to read. Each file in the prompt
 #          sits between lines that hold a number made new each run, and the prompt calls that text a record. When every
 #          file is whole in the prompt and ADAM_WHOLE_REVIEW is true, adam's session is given no tools; ryan's always
-#          keeps them.
+#          keeps them. Both named, one session reviews for both: its system prompt holds both skills, its prompt both
+#          prompts, its format both formats under adam and ryan (join-reviews.sh), and it keeps the tools.
 #          Needs `claude` with CLAUDE_CODE_OAUTH_TOKEN, and no GitHub token: with GH_TOKEN or GITHUB_TOKEN set, or
 #          a token in the checkout's git config, it starts no session and exits 1, with
 #          workflow-behind.sh's sentence in a run whose ci.yml main no longer holds or is about to replace, which
 #          gives it a token as an earlier ci.yml did. Keeps the transcripts in
-#          $RUNNER_TEMP/reviews: each reviewer's last as <name>.json, one cut short under cut-short-sessions/.
+#          $RUNNER_TEMP/reviews: the last as <adam|ryan>.json, or review.json for both, one cut short under cut-short-sessions/.
 #          When no session could start it says why, and keeps none.
 #        review.sh verdicts <pr-number> <adam|ryan>...
-#          Posts the verdict of each reviewer's transcript in $RUNNER_TEMP/reviews, and saves the transcripts there;
-#          a reviewer with no transcript is said to be unfinished.
+#          Posts the verdict of each reviewer's transcript in $RUNNER_TEMP/reviews, or its part of review.json's, and saves
+#          each transcript there once; a reviewer with neither is said to be unfinished.
 #          Needs GH_TOKEN, GITHUB_REPOSITORY and HEAD_SHA as post-verdict.sh and save-session.sh do.
 #          Exits 1 when a review failed or was not finished, and writes cut-short=true to GITHUB_OUTPUT when one
 #          was not finished and none failed: no fix round starts then.
@@ -35,7 +36,7 @@ usage="Usage: review.sh context <pr-number>
 die() { echo "$1" >&2; exit 2; }
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 
-# given <role> PROMPT|SCHEMA: what that reviewer was given, as ADAM_PROMPT.
+# given <role> PROMPT|SCHEMA: what that reviewer was given, as ADAM_PROMPT, or for review what sessions joined.
 given() {
   local name
   name="$(tr '[:lower:]' '[:upper:]' <<<"$1")_$2"
@@ -111,12 +112,13 @@ if [ "$mode" = sessions ]; then
   fi
 fi
 
-# skill <role>: the reviewer's skill, as the base has it. Named here, not in ci.yml: until the installer copies a merged
-# ci.yml in, main's review.sh runs under the ci.yml before it.
+# skill <role>: the reviewer's skill, as the base has it, or both joined for review. Named here, not in ci.yml: until
+# the installer copies a merged ci.yml in, main's review.sh runs under the ci.yml before it.
 skill() {
   case "$1" in
     adam) echo .claude/skills/review-architecture/SKILL.md ;;
     ryan) echo .claude/skills/review-code/SKILL.md ;;
+    review) echo "$work/review/skills.md" ;;
   esac
 }
 
@@ -180,8 +182,6 @@ session() {
 review() {
   local role="$1" file="$kept/$1.json" wait tools=() where
   mkdir -p "$work/$role"
-  rm -f "$file"
-  [ -f "$(skill "$role")" ] || { echo "review.sh: this checkout holds no $(skill "$role"), so $role has no skill to review with, and did not review." >&2; return; }
   where="This directory is a checkout of the branch the pull request merges into. The pull request's files, as its commit $head has them, are in $files: read them there. \`git diff\` and \`git log\` know that commit from this directory.
 
 You have no \`gh\`. What it would print is in $github, without what an account with no write access to the repository wrote."
@@ -208,28 +208,32 @@ $(cat "$work/given-files")"
   done
 }
 
-# verdict <role>: its verdict posted and its transcripts saved; its outcome is left in a file.
+# verdict <role>: its verdict posted; its outcome is left in a file.
 verdict() {
-  local role="$1" name file status=0
+  local role="$1" name file="$kept/$1.json" status=0
   case "$role" in
     adam) name="Adam (architecture and taste)" ;;
     ryan) name="Ryan (correctness)" ;;
   esac
   mkdir -p "$work/$role"
   : > "$work/$role/outputs"
-  GITHUB_OUTPUT="$work/$role/outputs" "$script_dir/post-verdict.sh" "$name" "$pr" "$kept/$role.json" || status=$?
-  for file in "$kept"/cut-short-sessions/*-"$role".json "$kept/$role.json"; do
-    [ ! -f "$file" ] || "$script_dir/save-session.sh" "$role" "pr-$pr" "$file"
-  done
+  if [ ! -f "$file" ] && [ -f "$kept/review.json" ]; then
+    file="$work/$role/review.json"
+    # The transcript as post-verdict.sh reads one reviewer's: the answer is the part under that reviewer's name.
+    jq --arg role "$role" 'if (.[-1].structured_output | type) == "object" then .[-1].structured_output |= .[$role] else . end' \
+      "$kept/review.json" > "$file" || rm -f "$file"
+  fi
+  GITHUB_OUTPUT="$work/$role/outputs" "$script_dir/post-verdict.sh" "$name" "$pr" "$file" || status=$?
   if [ "$status" -eq 0 ]; then echo pass
   elif grep -qx 'cut-short=true' "$work/$role/outputs"; then echo cut-short
   else echo fail
   fi > "$work/$role/outcome"
 }
 
-# sessions: each reviewer's session, at the same time. When none can start it says why, and no transcript is kept.
+# sessions: one session for both reviewers, or for the one named or with a skill. When none can start it says why, and
+# no transcript is kept.
 sessions() {
-  local role
+  local role runs=()
   # A session starts in the base's files, and the pull request's are outside its directory (decisions A427e).
   files="$temp/pull-request"
   git rev-parse --quiet --verify "$head^{commit}" > /dev/null || {
@@ -256,11 +260,24 @@ sessions() {
   }
   named=""
   given_files > "$work/given-files"
+  rm -f "$kept/adam.json" "$kept/ryan.json" "$kept/review.json"
   for role in "${roles[@]}"; do
-    # Each line says whose it is: the two write to one log as they go.
-    review "$role" 2>&1 | while IFS= read -r line; do printf '%s: %s\n' "$role" "$line"; done &
+    if [ -f "$(skill "$role")" ]; then runs+=("$role")
+    else echo "$role: review.sh: this checkout holds no $(skill "$role"), so $role has no skill to review with, and did not review." >&2
+    fi
   done
-  wait
+  # Both reviewers in one session (decisions A908).
+  if [ "${#runs[@]}" -eq 2 ]; then
+    "$script_dir/join-reviews.sh" "$(skill adam)" "$(skill ryan)" "$work/review" \
+      && REVIEW_SCHEMA=$(cat "$work/review/schema.json") && REVIEW_PROMPT=$(cat "$work/review/prompt.md") || {
+      echo "review.sh: the reviewers' skills or formats could not be joined for one session, so no review ran." >&2
+      return
+    }
+    runs=(review)
+  fi
+  for role in ${runs[@]+"${runs[@]}"}; do
+    review "$role" 2>&1 | while IFS= read -r line; do printf '%s: %s\n' "$role" "$line"; done
+  done
 }
 
 if [ "$mode" = sessions ]; then
@@ -277,6 +294,12 @@ for role in "${roles[@]}"; do
     # A verdict that left no outcome counts as failed, as a failed step of its job did.
     *) failed=yes ;;
   esac
+done
+# Each transcript once: two copies of the one session's would count its cost twice.
+for role in review "${roles[@]}"; do
+  for file in "$kept"/cut-short-sessions/*-"$role".json "$kept/$role.json"; do
+    [ ! -f "$file" ] || "$script_dir/save-session.sh" "$role" "pr-$pr" "$file" 2>&1 | while IFS= read -r line; do printf '%s: %s\n' "$role" "$line"; done
+  done
 done
 [ -n "$failed" ] || [ -z "$cut_short" ] || echo "cut-short=true" >> "${GITHUB_OUTPUT:-/dev/null}"
 [ -z "$failed$cut_short" ]
