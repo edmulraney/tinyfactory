@@ -1,0 +1,98 @@
+{
+  "pr": 860,
+  "issue": 766,
+  "facts": {
+    "run": 46574790112,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46574790112",
+    "conclusion": "failure",
+    "pr": 860,
+    "issue": 766,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 2.2,
+    "turns": 38,
+    "changed_by": {
+      "pr": 859,
+      "issue": 797,
+      "title": "chore: Pin GitHub's own actions by commit in this repository",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "e2e",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      },
+      {
+        "job": "e2e",
+        "step": "Upload screenshots and the test results",
+        "conclusion": "success"
+      },
+      {
+        "job": "checks",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      },
+      {
+        "job": "checks",
+        "step": "Upload the record of which main this passed with",
+        "conclusion": "success"
+      },
+      {
+        "job": "review",
+        "step": "Fetch the screenshots the end-to-end tests took",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "review",
+        "step": "Keep a second copy of the transcripts on this run",
+        "conclusion": "success"
+      },
+      {
+        "job": "review",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      },
+      {
+        "job": "start-fix",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Nothing to change: PR #859's change worked in run 46574790112. The SHA-pinned actions/checkout, actions/setup-node and actions/upload-artifact all ran and succeeded. The run failed only because Ryan found a bug in PR #860's own code.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #859 replaced the `@v4` tags in the factory's workflows and setup action with commit SHAs: checkout 11d5960 (v4.4.0), setup-node 49933ea (v4.4.0), upload-artifact ea165f8 (v4.6.2) and download-artifact d3f86a1 (v4.3.0). In this ci run on PR #860, the pinned checkout succeeded in the e2e, checks, review and start-fix jobs. Pinned upload-artifact uploaded the tested-with-main artifact and the review transcripts, and pinned setup-node ran its post step. The review job skipped the download-artifact step, \"Fetch the screenshots the end-to-end tests took\", because PR #860 needed no end-to-end tests, so that pin was not exercised. The job failed at `review.sh verdicts` with exit code 1 because Ryan's finding was a bug: flag-idle.sh reruns a stranded ci run without checking its head SHA. Adam's only finding was out of scope. start-fix then began a fix round as designed. That failure belongs to PR #860's own code, not to the workflow change.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46574790112",
+      "https://github.com/edmulraney/tinyfactory/pull/859",
+      "https://github.com/edmulraney/tinyfactory/pull/860#issuecomment-7300675226",
+      "https://github.com/edmulraney/tinyfactory/pull/860#issuecomment-7300671393"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "$0: the $2.20 of review sessions (38 turns) reviewed PR #860 and found a real bug, so no money was lost to the workflow change",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the change worked, so there is no fault to prevent.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
