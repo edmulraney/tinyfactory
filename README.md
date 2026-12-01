@@ -19,7 +19,7 @@ You bring a Claude subscription. Nothing else costs anything.
 
 tinyfactory is for a technical founder, or a tiny team, with an idea. AI agents refine the idea into tickets, then build, review and ship each one. You stay near the loop instead of in it: you decide what gets built, and the factory asks you only for the decisions that are yours.
 
-Its one job is to get an MVP validated with real users at zero cost, without the slow decay into slop that agents produce when they build a product alone. It is not an enterprise factory. If the idea gets traction, you carry on building in the same factory, on the same stack.
+Its one job is to get an MVP validated with real users at zero cost, without the slow decay into slop that agents produce when they build a product alone. It is not an enterprise factory. If the idea gets traction, you can carry on building in the same factory, on the same stack.
 
 > **Status: an early version being actively built.** tinyfactory is built with tinyfactory: it grew inside one private project in November 2026, where it has merged ~500 pull requests. [Learn more about it in the introductory blog post](https://emul.dev/posts/introducing-tinyfactory/).
 
