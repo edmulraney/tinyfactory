@@ -4,7 +4,8 @@
 #        measures.sh --week <yyyy>-W<ww> [sessions-dir]           the tickets merged in that ISO week (UTC)
 #        measures.sh --month <yyyy-mm> [sessions-dir]             the tickets merged in that month (UTC), and how many
 #                                                                 tickets were opened in it to cut each rule file
-#        sessions-dir is a checkout of the sessions branch; without one the record alone is downloaded.
+#        sessions-dir is a checkout of the sessions branch; without one the record alone is downloaded. With one, a
+#        second table gives each agent's sessions, the mean turns of a session and the mean tokens a turn read.
 #        Needs GH_TOKEN (contents and issues: read); record needs contents: write, and GITHUB_REPOSITORY.
 set -euo pipefail
 
@@ -127,3 +128,48 @@ jq -rs --arg period "$period" --arg found "$found" --argjson conflict_rounds "$c
       + ($all | map(select(.bugs != []) | (.bugs | map("#\(.)") | join(", ")) + " to #\(.issue)") | if . == [] then "" else ": " + join("; ") end) + " |"
 ' <<<"$lines"
 [ -z "$cuts" ] || printf '\nTickets opened in %s to cut a rule file to its word budget:\n\n%s\n' "$period" "$(sed -E 's/^([0-9]+) (.*)$/- `\2`: \1/' <<<"$cuts")"
+
+# What drives an agent's cost: its sessions, the turns of each and the tokens each turn read (principle 2).
+if [ -z "$sessions" ]; then
+  printf '\nEach agent'\''s sessions, turns and tokens are read from the transcripts: give a checkout of the sessions branch to see them.\n'
+  exit 0
+fi
+requests=""; unread=0
+for folder in $(jq -r '"pr-\(.pr)", "issue-\(.issue)"' <<<"$lines" | sort -u); do
+  for file in "$sessions/$folder"/*.json; do
+    [ -f "$file" ] || continue
+    agent=$(basename "$file" | sed -E 's/^[0-9TZ]+-(.*)-run[0-9a-z]+\.json$/\1/')
+    # A line for the session, then one for each request to the model, which can print several messages with its usage.
+    # A transcript that continues an earlier session holds the same session id.
+    more=$(jq -c --arg agent "$agent" --arg file "$file" '
+      (if type == "array" then . else [.] end) as $all
+      | (first($all[] | select(.type == "system" and .subtype == "init") | .session_id) // $file) as $session
+      | {agent: $agent, session: $session},
+        ($all[] | select(.type == "assistant" and .message.usage != null)
+         | {agent: $agent, session: $session, id: .message.id,
+            read: (.message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0))})' \
+      "$file" 2>/dev/null) && [ -n "$more" ] || { unread=$((unread + 1)); continue; }
+    requests+="$more"$'\n'
+  done
+done
+if [ -z "$requests" ]; then
+  printf '\nNo transcript of a ticket merged in %s is saved in %s, so what drove each agent'\''s cost is not known.\n' "$period" "$sessions"
+  exit 0
+fi
+printf '\n'
+jq -rs --arg period "$period" --argjson unread "$unread" '
+  def plural(word): "\(.) \(word)" + (if . == 1 then "" else "s" end);
+  def tenth: (. * 10 | round) / 10;
+  group_by(.agent)
+  | map((map(.session) | unique | length) as $sessions
+        | (map(select(.id != null)) | unique_by([.session, .id])) as $turns
+        | {agent: .[0].agent, sessions: $sessions, turns: ($turns | length), read: ($turns | map(.read) | add // 0)})
+  # The agent whose turns read the most tokens costs the most, so it comes first.
+  | sort_by(-.read)
+  | "What drove each agent'\''s cost in \($period): its sessions, the turns of a session and the tokens a turn read, from the transcripts of the tickets merged in it"
+      + (if $unread == 0 then "" else "; \($unread | plural("transcript")) could not be read and \(if $unread == 1 then "is" else "are" end) left out" end) + ":",
+    "",
+    "| Agent | Sessions | Turns a session | Tokens a turn read |",
+    "|---|---|---|---|",
+    (.[] | "| \(.agent) | \(.sessions) | \(.turns / .sessions | tenth) | \(if .turns == 0 then 0 else .read / .turns | round end) |")
+' <<<"$requests"
