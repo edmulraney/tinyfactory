@@ -344,27 +344,9 @@ expect_written "session=c22ab626"
 expect_no_call "sleep"
 expect_kept_unsaved
 prompt=$(sed -n 's/^prompt=//p' "$T/outputs")
-[[ "$prompt" == *"Your verdict was refused, because a field holds 40 words at most and a verdict 3 assumptions: finding 1's \`fix\` is 41 words. Give it again"* ]] || fail "expected the prompt to name the field, got: $prompt"
+[[ "$prompt" == *"Your verdict was refused, because a field holds 40 words at most: finding 1's \`fix\` is 41 words. Give it again"* ]] || fail "expected the prompt to name the field, got: $prompt"
 [[ "$prompt" != *"You have not given your result."* ]] || fail "expected the prompt not to say the result is missing"
 [ "$(grep -c '^prompt=' "$T/outputs")" = 1 ] && [ "$(wc -l < "$T/outputs" | tr -d ' ')" = 3 ] || fail "expected the prompt on one line, got: $(cat "$T/outputs")"
-
-scenario "a review whose verdict has a fourth assumption is continued, and told to keep the three that cost most"
-ended completed
-OUTPUT=$(jq -nc '{findings: [], assumptions: [range(4) | {assumes: "It holds.", if_wrong: "It breaks."}]}') run "$scripts/continue-session.sh" answer "$T/session.json" 120 adam 7
-expect_status 0
-expect_written "continue=true"
-expect_written "session=c22ab626"
-expect_kept_unsaved
-prompt=$(sed -n 's/^prompt=//p' "$T/outputs")
-[[ "$prompt" == *"Your verdict was refused, because a field holds 40 words at most and a verdict 3 assumptions: it gives 4 assumptions, and 3 is the most. Give it again with each such field cut to 40 words or fewer, only the 3 assumptions whose failure would cost most, and nothing else changed."* ]] || fail "expected the prompt to say there is one too many, got: $prompt"
-
-scenario "a review whose verdict has three assumptions is not continued"
-ended completed
-OUTPUT=$(jq -nc '{findings: [], assumptions: [range(3) | {assumes: "It holds.", if_wrong: "It breaks."}]}') run "$scripts/continue-session.sh" answer "$T/session.json" 120 adam 7
-expect_status 0
-expect_written "continue=false"
-expect_output "the agent returned its result"
-expect_nothing_saved
 
 scenario "a key of the reviewer's own, with a newline in its name, writes no output of its own"
 ended completed
@@ -374,7 +356,7 @@ expect_status 0
 expect_written "session=c22ab626"
 expect_not_written "session=stolen"
 [ "$(wc -l < "$T/outputs" | tr -d ' ')" = 3 ] || fail "expected three outputs, got: $(cat "$T/outputs")"
-[[ "$(sed -n 's/^prompt=//p' "$T/outputs")" == *"3 assumptions: finding 1's \`fix\` is 41 words. Give it again"* ]] || fail "expected the prompt to name the schema's field alone"
+[[ "$(sed -n 's/^prompt=//p' "$T/outputs")" == *"at most: finding 1's \`fix\` is 41 words. Give it again"* ]] || fail "expected the prompt to name the schema's field alone"
 
 scenario "a review whose verdict has a field of 40 words is not continued"
 ended completed
@@ -405,7 +387,7 @@ OUTPUT="" run "$scripts/continue-session.sh" answer "$T/session.json" 120 ryan 7
 expect_status 0
 expect_written "continue=true"
 expect_written "session=c22ab626"
-[[ "$(sed -n 's/^prompt=//p' "$T/outputs")" == *"3 assumptions: finding 1's \`fix\` is 41 words. Give it again"* ]] || fail "expected the prompt to name the field"
+[[ "$(sed -n 's/^prompt=//p' "$T/outputs")" == *"at most: finding 1's \`fix\` is 41 words. Give it again"* ]] || fail "expected the prompt to name the field"
 
 scenario "a review past the limit that ended with no verdict is continued as before"
 past_limit null

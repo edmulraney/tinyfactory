@@ -53,7 +53,7 @@ case "$kind" in
       # A verdict post-verdict.sh would refuse is sent back to its reviewer.
       long=$("$script_dir/long-fields.sh")
       [ -n "$long" ] || skip "the agent returned its result"
-      missing="Your verdict was refused, because a field holds 40 words at most and a verdict 3 assumptions: $long. Give it again with each such field cut to 40 words or fewer, only the 3 assumptions whose failure would cost most, and nothing else changed."
+      missing="Your verdict was refused, because a field holds 40 words at most: $long. Give it again with each such field cut to 40 words or fewer, and nothing else changed."
     fi
     ;;
   *) echo "usage: continue-session.sh build|fix|answer <execution-file> <wait-seconds> <role> <number> [<head-before> [again]]" >&2; exit 2 ;;

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for .tinyfactory/scripts/long-fields.sh, which names what in a review's verdict is over a limit.
+# Tests for .tinyfactory/scripts/long-fields.sh, which names a verdict's fields over 40 words, and the schemas' limits.
 . "$(dirname "$0")/helpers.sh"
 
 words() { local n; for ((n = 1; n < $1; n++)); do printf 'word '; done; printf 'end.'; }
@@ -22,28 +22,6 @@ OUTPUT="{\"verdict\":\"pass\",\"findings\":[{\"file\":\"a.ts\",\"problem\":\"Wro
   run "$scripts/long-fields.sh"
 expect_status 0
 expect_said 'finding 1'"'"'s `fix` is 57 words; assumption 1'"'"'s `assumes` is 41 words; assumption 1'"'"'s `if_wrong` is 43 words'
-
-assuming() { jq -nc --argjson n "$1" '{findings: [], assumptions: [range($n) | {assumes: "It holds.", if_wrong: "It breaks."}]}'; }
-
-scenario "a verdict with three assumptions is within the limit"
-OUTPUT=$(assuming 3) run "$scripts/long-fields.sh"
-expect_status 0
-expect_said ""
-
-scenario "a fourth assumption is named, with how many there are"
-OUTPUT=$(assuming 4) run "$scripts/long-fields.sh"
-expect_status 0
-expect_said "it gives 4 assumptions, and 3 is the most"
-
-scenario "a fourth assumption and a long field are named on one line"
-OUTPUT=$(jq -c --arg text "$(words 41)" '.assumptions[1].if_wrong = $text' <<<"$(assuming 6)") run "$scripts/long-fields.sh"
-expect_status 0
-expect_said 'assumption 2'"'"'s `if_wrong` is 41 words; it gives 6 assumptions, and 3 is the most'
-
-scenario "a verdict in the format from before the install is not held to the new limits: its list is read as it was given"
-OUTPUT=$(jq -nc '{findings: [], unverified: [range(4) | {claim: "It holds.", why: "Not run.", risk: "It breaks."}]}') run "$scripts/long-fields.sh"
-expect_status 0
-expect_said ""
 
 scenario "words are counted across lines and runs of spaces, not by them"
 OUTPUT=$(jq -n --arg text "$(printf 'word  \n\n   %.0s' $(seq 40))" '{verdict: "fail", findings: [{file: "a.ts", problem: $text, fix: "Right it."}]}') \
@@ -71,3 +49,49 @@ for result in "" "not json" '"a string"' '[1,2]' '{"verdict":"pass"}' '{"finding
 done
 env -u OUTPUT "$scripts/long-fields.sh" > "$T/out" 2>&1 || fail "expected no error with OUTPUT unset"
 [ ! -s "$T/out" ] || fail "expected nothing printed with OUTPUT unset"
+
+# schema <NAME>: that reviewer's schema, as the review job in ci.yml gives it.
+schema() { sed -n "s/^          $1_SCHEMA: '\(.*\)'\$/\1/p" "$root/.tinyfactory/workflows/ci.yml"; }
+# refused <NAME> <verdict>: prints each limit of that reviewer's schema the verdict breaks, and where, or nothing.
+refused() {
+  python3 -c '
+import json, sys
+try:
+    from jsonschema import Draft7Validator
+except ImportError:
+    sys.exit("python3 has no jsonschema module to check a verdict against its schema: pip install jsonschema")
+schema = json.loads(sys.argv[1])
+Draft7Validator.check_schema(schema)
+for error in Draft7Validator(schema).iter_errors(json.loads(sys.argv[2])):
+    print(error.validator, "/".join(map(str, error.absolute_path)))
+' "$(schema "$1")" "$2"
+}
+# verdict <NAME> <assumptions> <text>: a verdict of that reviewer's kind, its finding's problem and each if_wrong the text.
+verdict() { jq -nc --arg kind "$([ "$1" = ADAM ] && echo design || echo bug)" --arg text "$3" --argjson n "$2" '{findings: [{file: "a.ts", kind: $kind, problem: $text, fix: "Right it."}], assumptions: [range($n) | {assumes: "It holds.", if_wrong: $text}]}'; }
+# The longest field of 40 words or fewer in past verdicts held 294 characters.
+long_words() { printf '%s ' $(seq -f 'abcdefg%g' 35) | head -c 286; printf 'end.end.'; }
+
+scenario "both reviewers' schemas hold at most 3 assumptions and 300 characters in each field long-fields.sh counts"
+for name in ADAM RYAN; do
+  [ "$(schema "$name" | jq -c '.properties | [.assumptions.maxItems, (.findings.items.properties | .file, .problem, .fix | .maxLength),
+    (.assumptions.items.properties | .assumes, .if_wrong | .maxLength)]')" = '[3,300,300,300,300,300]' ] || fail "expected ${name}_SCHEMA to hold the limits, got: $(schema "$name")"
+done
+
+scenario "a verdict within the limits is taken by both schemas: three assumptions, and a field of 40 words in 294 characters"
+text=$(long_words)
+[ "${#text}" = 294 ] && [ "$(wc -w <<<"$text" | tr -d ' ')" -le 40 ] || fail "expected a field of 40 words or fewer in 294 characters, got: $text"
+for name in ADAM RYAN; do
+  why=$(refused "$name" "$(verdict "$name" 3 "$text")") || fail "expected ${name}_SCHEMA to be read: $why"
+  [ -z "$why" ] || fail "expected ${name}_SCHEMA to take the verdict, got: $why"
+done
+
+scenario "a verdict over the limits is refused by both schemas before long-fields.sh reads it: a fourth assumption, or a field of 301 characters"
+for name in ADAM RYAN; do
+  why=$(refused "$name" "$(verdict "$name" 4 "It breaks.")") || fail "expected ${name}_SCHEMA to be read: $why"
+  [ "$why" = "maxItems assumptions" ] || fail "expected ${name}_SCHEMA to refuse a fourth assumption, got: $why"
+  for field in findings/0/file findings/0/problem findings/0/fix assumptions/0/assumes assumptions/0/if_wrong; do
+    why=$(refused "$name" "$(verdict "$name" 1 "It breaks." | jq -c --arg text "$(long_words)x.....z" --arg field "$field" 'setpath($field | split("/") | map(tonumber? // .); $text)')") \
+      || fail "expected ${name}_SCHEMA to be read: $why"
+    [ "$why" = "maxLength $field" ] || fail "expected ${name}_SCHEMA to refuse a \`$field\` of 301 characters, got: $why"
+  done
+done

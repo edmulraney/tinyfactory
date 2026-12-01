@@ -52,7 +52,7 @@ if [ -z "$verdict" ] || [ -n "$long" ]; then
   echo "cut-short=true" >> "${GITHUB_OUTPUT:-/dev/null}"
   refused="It is not posted, so no fix round starts, and this pull request does not merge until it has been reviewed."
   if [ -n "$long" ]; then
-    message="Its verdict was refused, because a field holds 40 words at most and a verdict 3 assumptions: $long. $refused"
+    message="Its verdict was refused, because a field holds 40 words at most: $long. $refused"
   elif [ -n "$unkind" ]; then
     message="Its verdict was refused, because each of its findings is \`$own\` or \`out-of-scope\`, and these are not: $unkind. $refused"
   else
