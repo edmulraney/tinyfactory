@@ -1,0 +1,1843 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "tools": [
+      "Task",
+      "Bash",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "DesignSync",
+      "Edit",
+      "EnterWorktree",
+      "ExitWorktree",
+      "Glob",
+      "Grep",
+      "ListAgents",
+      "Monitor",
+      "NotebookEdit",
+      "PushNotification",
+      "Read",
+      "RemoteTrigger",
+      "ReportFindings",
+      "ScheduleWakeup",
+      "SendMessage",
+      "Skill",
+      "StructuredOutput",
+      "TaskStop",
+      "ToolSearch",
+      "WebFetch",
+      "WebSearch",
+      "Workflow",
+      "Write"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "claude-code-guide",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "16316ef0-6dc3-414a-997b-58cacb76604c",
+    "memory_paths": {
+      "auto": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/memory/"
+    },
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/2751.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5o3o7rsSjzNeLk2yHg",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01LcjQfTStV4wivuw12cPrUr",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 10912,
+        "cache_read_input_tokens": 15722,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 10912
+        },
+        "output_tokens": 17,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "066fa38b-25b8-4ac4-97ea-64dbbfeabf3b",
+    "timestamp": "2026-12-01T13:27:26.518Z",
+    "request_id": "req_011Chb5o3ewApfHnpjpwKGQk",
+    "wire_tool_inputs": {
+      "toolu_01LcjQfTStV4wivuw12cPrUr": {
+        "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01LcjQfTStV4wivuw12cPrUr",
+          "type": "tool_result",
+          "content": "1\t---\n2\tname: retro\n3\tdescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n4\t---\n5\t\n6\t# Retro\n7\t\n8\tFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\n9\t\n10\t## What you are given\n11\t\n12\t- **The facts** as JSON, at the path the prompt gives. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n13\t- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n14\t- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n15\t- `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n16\t\n17\t## Steps\n18\t\n19\t1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session with many more turns than its agent's usual may show an agent that lacked context.\n20\t2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n21\t3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n22\t   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n23\t   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n24\t   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n25\t4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n26\t5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:\n27\t   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);\n28\t   2. a script, lint rule or check that fails earlier;\n29\t   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n30\t   4. removing or rewording an instruction in a skill;\n31\t   5. adding an instruction to a skill.\n32\t\n33\t   For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n34\t\n35\t   \"Nothing\" is a valid answer for a one-off the factory handled well.\n36\t6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:\n37\t   - `lost-work`: as in step 3;\n38\t   - `lost-money`: a session's cost bought nothing;\n39\t   - `stopped`: the run stopped for a person.\n40\t\n41\t## A changed workflow's first run, or a request for help\n42\t\n43\tIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n44\t\n45\t## A defect met in use\n46\t\n47\tIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n48\t\n49\t## When to propose\n50\t\n51\tFor every kind of retro, `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n52\t\n53\t- `cost.kind` is not empty;\n54\t- step 4 lists a lesson.\n55\t\n56\tA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n57\t\n58\t## Output\n59\t\n60\t- `summary`: one sentence a person can act on.\n61\t- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n62\t- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n63\t- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n64\t- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n65\t- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n66\t- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n67\t- `repeats`: the file names of step 4's lessons.\n68\t- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n69\t- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n70\t"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "654f0bfa-c85c-49dd-9c8d-91a8a454bb8b",
+    "timestamp": "2026-12-01T13:27:26.543Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md",
+        "content": "---\nname: retro\ndescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n---\n\n# Retro\n\nFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\n\n## What you are given\n\n- **The facts** as JSON, at the path the prompt gives. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n- `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n\n## Steps\n\n1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session with many more turns than its agent's usual may show an agent that lacked context.\n2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:\n   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);\n   2. a script, lint rule or check that fails earlier;\n   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n   4. removing or rewording an instruction in a skill;\n   5. adding an instruction to a skill.\n\n   For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n\n   \"Nothing\" is a valid answer for a one-off the factory handled well.\n6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:\n   - `lost-work`: as in step 3;\n   - `lost-money`: a session's cost bought nothing;\n   - `stopped`: the run stopped for a person.\n\n## A changed workflow's first run, or a request for help\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n\n## A defect met in use\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n\n## When to propose\n\nFor every kind of retro, `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n\n- `cost.kind` is not empty;\n- step 4 lists a lesson.\n\nA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n\n## Output\n\n- `summary`: one sentence a person can act on.\n- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n- `repeats`: the file names of step 4's lessons.\n- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n",
+        "numLines": 70,
+        "startLine": 1,
+        "totalLines": 70
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01LcjQfTStV4wivuw12cPrUr",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5o3o7rsSjzNeLk2yHg",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01LqGE4Asv2CcWsTeVrjv8ZS",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls -laR | head -50 && cat facts.json",
+            "description": "List sessions dir and show facts"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 10912,
+        "cache_read_input_tokens": 15722,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 10912
+        },
+        "output_tokens": 17,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "3902817d-187b-4844-bd11-44f56aef31dd",
+    "timestamp": "2026-12-01T13:27:27.297Z",
+    "request_id": "req_011Chb5o3ewApfHnpjpwKGQk",
+    "wire_tool_inputs": {
+      "toolu_01LqGE4Asv2CcWsTeVrjv8ZS": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls -laR | head -50 && cat facts.json",
+        "description": "List sessions dir and show facts"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.45,
+          "resetsAt": 1796641200,
+          "status": "allowed"
+        }
+      }
+    },
+    "uuid": "d17dcfa3-302e-4e59-a137-46e24b3e6bf9",
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01LqGE4Asv2CcWsTeVrjv8ZS",
+          "type": "tool_result",
+          "content": ".:\ntotal 696\ndrwxr-xr-x 158 runner runner  4096 Dec  1 13:27 .\ndrwxr-xr-x  10 runner runner  4096 Dec  1 13:26 ..\ndrwxr-xr-x   7 runner runner  4096 Dec  1 13:26 .git\ndrwxr-xr-x   3 runner runner  4096 Dec  1 13:26 apps\n-rw-r--r--   1 runner runner  1571 Dec  1 13:26 benchmark.jsonl\n-rw-r--r--   1 runner runner  1659 Dec  1 13:27 facts.json\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-564\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-567\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-592\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-626\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-627\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-680\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-718\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-721\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-722\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-723\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-724\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-735\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-737\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-738\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-740\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-741\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-758\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-763\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-766\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-767\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-768\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-769\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-784\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-789\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-790\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-797\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-799\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-801\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-803\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-804\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-805\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-806\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-807\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-808\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-809\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-810\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-811\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-813\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-814\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-815\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-816\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-817\n{\n  \"run\": 46654672225,\n  \"workflow\": \"ci\",\n  \"event\": \"pull_request\",\n  \"attempt\": 1,\n  \"url\": \"https://github.com/edmulraney/tinyfactory/actions/runs/46654672225\",\n  \"conclusion\": \"success\",\n  \"pr\": 880,\n  \"issue\": 879,\n  \"failed\": [],\n  \"factory_failure\": false,\n  \"agents\": [\n    {\n      \"role\": \"adam\",\n      \"file\": \"pr-880/20261201T131836Z-adam-run46654672225.json\",\n      \"model\": \"claude-opus-5-5\",\n      \"session_id\": \"ac68dfdd-89ba-4121-b228-4d1558c35f3a\",\n      \"cost_usd\": 0.5822084000000001,\n      \"turns\": 16,\n      \"seconds\": 39,\n      \"error\": false,\n      \"terminal_reason\": \"completed\",\n      \"api_error_status\": null,\n      \"api_retries\": 0,\n      \"result\": null\n    },\n    {\n      \"role\": \"ryan\",\n      \"file\": \"pr-880/20261201T131846Z-ryan-run46654672225.json\",\n      \"model\": \"claude-opus-5-5\",\n      \"session_id\": \"82388bab-bf00-4c06-904b-edcd74ed5bac\",\n      \"cost_usd\": 0.5763374,\n      \"turns\": 13,\n      \"seconds\": 51,\n      \"error\": false,\n      \"terminal_reason\": \"completed\",\n      \"api_error_status\": null,\n      \"api_retries\": 0,\n      \"result\": null\n    }\n  ],\n  \"cost_usd\": 1.16,\n  \"turns\": 29,\n  \"changed_by\": {\n    \"pr\": 870,\n    \"issue\": 811,\n    \"title\": \"fix: Cancel a pull request's run when a newer commit arrives\",\n    \"assumptions\": {\n      \"adam\": [],\n      \"ryan\": []\n    }\n  },\n  \"changed_steps\": [\n    {\n      \"job\": \"e2e\",\n      \"step\": \"Link the visual proof on the pull request\",\n      \"conclusion\": \"skipped\",\n      \"log\": null\n    },\n    {\n      \"job\": \"review\",\n      \"step\": \"Ask for a person when the reviews were stopped at the time limit\",\n      \"conclusion\": \"skipped\",\n      \"log\": null\n    }\n  ]\n}",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "5c7c5617-2a0f-4dce-a8eb-93effe79059b",
+    "timestamp": "2026-12-01T13:27:27.598Z",
+    "tool_use_result": {
+      "stdout": ".:\ntotal 696\ndrwxr-xr-x 158 runner runner  4096 Dec  1 13:27 .\ndrwxr-xr-x  10 runner runner  4096 Dec  1 13:26 ..\ndrwxr-xr-x   7 runner runner  4096 Dec  1 13:26 .git\ndrwxr-xr-x   3 runner runner  4096 Dec  1 13:26 apps\n-rw-r--r--   1 runner runner  1571 Dec  1 13:26 benchmark.jsonl\n-rw-r--r--   1 runner runner  1659 Dec  1 13:27 facts.json\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-564\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-567\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-592\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-626\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-627\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-680\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-718\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-721\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-722\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-723\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-724\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-735\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-737\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-738\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-740\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-741\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-758\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-763\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-766\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-767\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-768\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-769\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-784\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-789\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-790\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-797\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-799\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-801\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-803\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-804\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-805\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-806\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-807\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-808\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-809\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-810\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-811\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-813\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-814\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-815\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-816\ndrwxr-xr-x   2 runner runner  4096 Dec  1 13:26 issue-817\n{\n  \"run\": 46654672225,\n  \"workflow\": \"ci\",\n  \"event\": \"pull_request\",\n  \"attempt\": 1,\n  \"url\": \"https://github.com/edmulraney/tinyfactory/actions/runs/46654672225\",\n  \"conclusion\": \"success\",\n  \"pr\": 880,\n  \"issue\": 879,\n  \"failed\": [],\n  \"factory_failure\": false,\n  \"agents\": [\n    {\n      \"role\": \"adam\",\n      \"file\": \"pr-880/20261201T131836Z-adam-run46654672225.json\",\n      \"model\": \"claude-opus-5-5\",\n      \"session_id\": \"ac68dfdd-89ba-4121-b228-4d1558c35f3a\",\n      \"cost_usd\": 0.5822084000000001,\n      \"turns\": 16,\n      \"seconds\": 39,\n      \"error\": false,\n      \"terminal_reason\": \"completed\",\n      \"api_error_status\": null,\n      \"api_retries\": 0,\n      \"result\": null\n    },\n    {\n      \"role\": \"ryan\",\n      \"file\": \"pr-880/20261201T131846Z-ryan-run46654672225.json\",\n      \"model\": \"claude-opus-5-5\",\n      \"session_id\": \"82388bab-bf00-4c06-904b-edcd74ed5bac\",\n      \"cost_usd\": 0.5763374,\n      \"turns\": 13,\n      \"seconds\": 51,\n      \"error\": false,\n      \"terminal_reason\": \"completed\",\n      \"api_error_status\": null,\n      \"api_retries\": 0,\n      \"result\": null\n    }\n  ],\n  \"cost_usd\": 1.16,\n  \"turns\": 29,\n  \"changed_by\": {\n    \"pr\": 870,\n    \"issue\": 811,\n    \"title\": \"fix: Cancel a pull request's run when a newer commit arrives\",\n    \"assumptions\": {\n      \"adam\": [],\n      \"ryan\": []\n    }\n  },\n  \"changed_steps\": [\n    {\n      \"job\": \"e2e\",\n      \"step\": \"Link the visual proof on the pull request\",\n      \"conclusion\": \"skipped\",\n      \"log\": null\n    },\n    {\n      \"job\": \"review\",\n      \"step\": \"Ask for a person when the reviews were stopped at the time limit\",\n      \"conclusion\": \"skipped\",\n      \"log\": null\n    }\n  ]\n}",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01LqGE4Asv2CcWsTeVrjv8ZS",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5oGi1D5W999cPxLU3g",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Ak1aUz45eemvvvgHxcjag2",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 5056,
+        "cache_read_input_tokens": 26634,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5056
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "36c25921-417a-4962-86c8-346224eea9b2",
+    "timestamp": "2026-12-01T13:27:31.287Z",
+    "request_id": "req_011Chb5oGXLyTkXgdvNHAALB",
+    "wire_tool_inputs": {
+      "toolu_01Ak1aUz45eemvvvgHxcjag2": {
+        "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01Ak1aUz45eemvvvgHxcjag2",
+          "type": "tool_result",
+          "content": "1\t# The retro of a changed workflow's first run, or of a request for help\n2\t\n3\tIn place of steps 2 and 3 of the `retro` skill, follow the section for the run you were given.\n4\t\n5\t## A changed workflow's first run\n6\t\n7\tIn the facts, `changed_by` holds the pull request that changed the workflow and its reviewers' assumptions, and `changed_steps` holds each step its diff names in that workflow: its job, its conclusion and the end of its log, or none of them when the run never reached it.\n8\t\n9\tCompare what the pull request in `changed_by` claimed (`gh pr diff`) with what the run did (`changed_steps`). `summary` says whether it did, did not, or never reached the change. Only \"did not\" has a `change`. One that did has `cause` `one-off`, no `handling` and `retry` `not-applicable`.\n10\t\n11\t## A request for help\n12\t\n13\tIn the facts, `ask` holds the comment that asked `@claude` and its link.\n14\t\n15\tThe owner asked `@claude` for what the factory did not do by itself. Find what would have made the ask unneeded: the event that should have started the work, the script that should have done it, or what a comment should have told the owner. An ask that cost the owner time and is likely to come again has `cost.kind` `stopped`. A one-off, such as a setup step, has `cause` `one-off` and proposes nothing.\n16\t"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "fff35624-24c1-44ec-9657-3d91be1602fd",
+    "timestamp": "2026-12-01T13:27:31.300Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md",
+        "content": "# The retro of a changed workflow's first run, or of a request for help\n\nIn place of steps 2 and 3 of the `retro` skill, follow the section for the run you were given.\n\n## A changed workflow's first run\n\nIn the facts, `changed_by` holds the pull request that changed the workflow and its reviewers' assumptions, and `changed_steps` holds each step its diff names in that workflow: its job, its conclusion and the end of its log, or none of them when the run never reached it.\n\nCompare what the pull request in `changed_by` claimed (`gh pr diff`) with what the run did (`changed_steps`). `summary` says whether it did, did not, or never reached the change. Only \"did not\" has a `change`. One that did has `cause` `one-off`, no `handling` and `retry` `not-applicable`.\n\n## A request for help\n\nIn the facts, `ask` holds the comment that asked `@claude` and its link.\n\nThe owner asked `@claude` for what the factory did not do by itself. Find what would have made the ask unneeded: the event that should have started the work, the script that should have done it, or what a comment should have told the owner. An ask that cost the owner time and is likely to come again has `cost.kind` `stopped`. A one-off, such as a setup step, has `cause` `one-off` and proposes nothing.\n",
+        "numLines": 16,
+        "startLine": 1,
+        "totalLines": 16
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01Ak1aUz45eemvvvgHxcjag2",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5oGi1D5W999cPxLU3g",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01NiXYmjLVAV9mEY3rgfASCd",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory && ls .sessions/lessons | tail -30; ls .sessions/pr-880; cat .sessions/tickets.json | head -c 3000; git show 2>/dev/null --stat HEAD | head -5",
+            "description": "List lessons, PR session files, tickets"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 5056,
+        "cache_read_input_tokens": 26634,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5056
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "93352981-3806-4d39-a15f-79ab0e0ea324",
+    "timestamp": "2026-12-01T13:27:32.527Z",
+    "request_id": "req_011Chb5oGXLyTkXgdvNHAALB",
+    "wire_tool_inputs": {
+      "toolu_01NiXYmjLVAV9mEY3rgfASCd": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && ls .sessions/lessons | tail -30; ls .sessions/pr-880; cat .sessions/tickets.json | head -c 3000; git show 2>/dev/null --stat HEAD | head -5",
+        "description": "List lessons, PR session files, tickets"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01NiXYmjLVAV9mEY3rgfASCd",
+    "decision_reason_type": "other",
+    "decision_reason": "Redirect has multiple targets — post-redirect args swallowed",
+    "message": "Redirect has multiple targets — post-redirect args swallowed",
+    "uuid": "13b05c84-d9b6-4820-bc23-3f7d3f66194c",
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "Redirect has multiple targets — post-redirect args swallowed",
+          "is_error": true,
+          "tool_use_id": "toolu_01NiXYmjLVAV9mEY3rgfASCd"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "7de0c579-854d-4cf6-870d-2667a19f84b1",
+    "timestamp": "2026-12-01T13:27:32.538Z",
+    "tool_use_result": "Error: Redirect has multiple targets — post-redirect args swallowed",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01NiXYmjLVAV9mEY3rgfASCd",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5odoWK91TMgCd9c3w6",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Dqz1QaziugXBDkwdbCujJ5",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory; ls .sessions/lessons | tail -20; ls .sessions/pr-880; head -c 2000 .sessions/tickets.json",
+            "description": "List lessons, PR session files, tickets"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 791,
+        "cache_read_input_tokens": 31690,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 791
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "bc66702a-74a4-4f57-8df2-a50b55f0841a",
+    "timestamp": "2026-12-01T13:27:34.923Z",
+    "request_id": "req_011Chb5oddqvxZnaSKeEJvoL",
+    "wire_tool_inputs": {
+      "toolu_01Dqz1QaziugXBDkwdbCujJ5": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory; ls .sessions/lessons | tail -20; ls .sessions/pr-880; head -c 2000 .sessions/tickets.json",
+        "description": "List lessons, PR session files, tickets"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01Dqz1QaziugXBDkwdbCujJ5",
+          "type": "tool_result",
+          "content": "20261201T023751Z-lesson-run46562300416.json\n20261201T025211Z-lesson-run46564050919.json\n20261201T030504Z-lesson-run46565454201.json\n20261201T031146Z-lesson-run46566590348.json\n20261201T031330Z-lesson-run46566758307.json\n20261201T032302Z-lesson-run46567923610.json\n20261201T033653Z-lesson-run46569652323.json\n20261201T034436Z-lesson-run46570610110.json\n20261201T034635Z-lesson-run46570719964.json\n20261201T035541Z-lesson-run46571820678.json\n20261201T040444Z-lesson-run46572822994.json\n20261201T041308Z-lesson-run46573893609.json\n20261201T052555Z-lesson-run46582700966.json\n20261201T112209Z-lesson-run46635241328.json\n20261201T112209Z-lesson-run46635307805.json\n20261201T115428Z-lesson-run46640593778.json\n20261201T120254Z-lesson-run46642004541.json\n20261201T120555Z-lesson-run46642287855.json\n20261201T121440Z-lesson-run46643629813.json\n20261201T131039Z-lesson-run46653185857.json\n20261201T131836Z-adam-run46654672225.json\n20261201T131846Z-ryan-run46654672225.json\n[{\"labels\":[\"factory\"],\"number\":731,\"pull_request\":false,\"title\":\"Apply the review notes of week 49\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":749,\"pull_request\":false,\"title\":\"Base a check on a provider's behaviour on its documentation\"},{\"labels\":[\"factory\"],\"number\":762,\"pull_request\":false,\"title\":\"Rename the factory's invented identifiers to standard terms\"},{\"labels\":[\"factory\"],\"number\":764,\"pull_request\":false,\"title\":\"Bring in the general changes of the project it grew in\"},{\"labels\":[],\"number\":783,\"pull_request\":false,\"title\":\"Parked ideas removed from the decision record\"},{\"labels\":[\"needs-human\",\"factory\"],\"number\":810,\"pull_request\":false,\"title\":\"Stop a session at its pull request's budget\"},{\"labels\":[\"factory\"],\"number\":812,\"pull_request\":false,\"title\":\"Hold each repeated workflow block once\"},{\"labels\":[\"factory\"],\"number\":820,\"pull_request\":false,\"title\":\"Apply the writing rules to the numbered free-tier entries\"},{\"labels\":[\"factory\"],\"number\":821,\"pull_request\":false,\"title\":\"Apply the writing rules to the tickets' free-tier entries\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":856,\"pull_request\":false,\"title\":\"Allow the engineer to write the bootstrap templates\"},{\"labels\":[\"factory\"],\"number\":877,\"pull_request\":false,\"title\":\"Keep a preview database until merge when a page changes\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":878,\"pull_request\":false,\"title\":\"Recheck open retro tickets before filing a proposal\"},{\"labels\":[\"factory\",\"in-progress\"],\"number\":881,\"pull_request\":false,\"title\":\"Benchmark one reviewer alone\"}]",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "22bc7ceb-21d3-40e2-80db-059be7e10e4c",
+    "timestamp": "2026-12-01T13:27:34.979Z",
+    "tool_use_result": {
+      "stdout": "20261201T023751Z-lesson-run46562300416.json\n20261201T025211Z-lesson-run46564050919.json\n20261201T030504Z-lesson-run46565454201.json\n20261201T031146Z-lesson-run46566590348.json\n20261201T031330Z-lesson-run46566758307.json\n20261201T032302Z-lesson-run46567923610.json\n20261201T033653Z-lesson-run46569652323.json\n20261201T034436Z-lesson-run46570610110.json\n20261201T034635Z-lesson-run46570719964.json\n20261201T035541Z-lesson-run46571820678.json\n20261201T040444Z-lesson-run46572822994.json\n20261201T041308Z-lesson-run46573893609.json\n20261201T052555Z-lesson-run46582700966.json\n20261201T112209Z-lesson-run46635241328.json\n20261201T112209Z-lesson-run46635307805.json\n20261201T115428Z-lesson-run46640593778.json\n20261201T120254Z-lesson-run46642004541.json\n20261201T120555Z-lesson-run46642287855.json\n20261201T121440Z-lesson-run46643629813.json\n20261201T131039Z-lesson-run46653185857.json\n20261201T131836Z-adam-run46654672225.json\n20261201T131846Z-ryan-run46654672225.json\n[{\"labels\":[\"factory\"],\"number\":731,\"pull_request\":false,\"title\":\"Apply the review notes of week 49\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":749,\"pull_request\":false,\"title\":\"Base a check on a provider's behaviour on its documentation\"},{\"labels\":[\"factory\"],\"number\":762,\"pull_request\":false,\"title\":\"Rename the factory's invented identifiers to standard terms\"},{\"labels\":[\"factory\"],\"number\":764,\"pull_request\":false,\"title\":\"Bring in the general changes of the project it grew in\"},{\"labels\":[],\"number\":783,\"pull_request\":false,\"title\":\"Parked ideas removed from the decision record\"},{\"labels\":[\"needs-human\",\"factory\"],\"number\":810,\"pull_request\":false,\"title\":\"Stop a session at its pull request's budget\"},{\"labels\":[\"factory\"],\"number\":812,\"pull_request\":false,\"title\":\"Hold each repeated workflow block once\"},{\"labels\":[\"factory\"],\"number\":820,\"pull_request\":false,\"title\":\"Apply the writing rules to the numbered free-tier entries\"},{\"labels\":[\"factory\"],\"number\":821,\"pull_request\":false,\"title\":\"Apply the writing rules to the tickets' free-tier entries\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":856,\"pull_request\":false,\"title\":\"Allow the engineer to write the bootstrap templates\"},{\"labels\":[\"factory\"],\"number\":877,\"pull_request\":false,\"title\":\"Keep a preview database until merge when a page changes\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":878,\"pull_request\":false,\"title\":\"Recheck open retro tickets before filing a proposal\"},{\"labels\":[\"factory\",\"in-progress\"],\"number\":881,\"pull_request\":false,\"title\":\"Benchmark one reviewer alone\"}]",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01Dqz1QaziugXBDkwdbCujJ5",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "038659b0-2da7-449c-9ea9-476c638f4e72"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 216,
+    "estimated_tokens_delta": 166,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "cb97e462-954a-4cba-9f80-dfc63d367c49"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5opDaKs1MbyRTrNxvs",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS1QYKEAgUGAI4AUIIdGhpbmtpbmcSDBPplHlNMGKEz4nx6BoMPfEWdyFywcesFZYGIjB8eF/RRsw0LoAVY8htxUZpwfBqSOoXR1TjQKyhv5FvaYEBZ8Y0X+nlutbPs3bvpBUq8gVnbv2HeJ2KU1BEFQPvUwR40j2f4p1zAq9QZxJKNvJIe5969JrCyGoMfRzx9RC8V5CPxFRWWw1DpCC4J16lNG9NzvNisBkrk5jv7OR869kTul5ACuW8JkvTdXE9z8yHJOBFePJEwQ8WotrzQJox4qnSelcBaZlMN9/TC2ig9yMC1AtreQ/Y57POtcz/kr44flDlqT3IfxpeSlM+Ksg6baGf4oHaoxytxq9sT01jyYN/c+R8kNBhVraEF02fBODLSx7fMehv6Fl1QXqXEO/xiYNvoagWVpPgN/AL7ktOk4FtSomjPBCOUAB7ZO6SlEQ/3am3g0TsB9h3ZtjAnCsQHIG5ZgqRPRn1Q0ZZlr7VDoW3tjn8lJsagDsQDdn0bCUC4xHX6Xd51GtuxN9c74kxdtQiOTG284jOMoCzHC0XdtaG8qWtUFjCfoaEfIHd5u0Ah8fqPxFFd1qt2c3YysjDKIp9qpOLP95XBZu52hlzSsNUWZfXYnorwzcI7qgNKa//QMuiqF7wud730kxb70pmxEXN604v8CYZA5uu86N6gQFTgfFkCuhLJAFWGZnbzaJhC+OYpJcp3+EmFf5wYzTBOPnJmv79PTLbanOl5/SKzFhAkl4HVEyf4TFbhqd802fc/L1kuus+3b/qPzOeSBmj0BB0jn8KhaBz5orvLQjjYcU3k3FdQzuNkt6SQVhdr7jLVrApYpphBqAFgifwJzcyDfNMoFZj9XSepzfsjvIjPfEzjugByvoLePDyiDkAxsd0d6+Hu9WK9nLh87fuVntP4UPvcEzlpiCdKKD+31vDcTkpF6Skr+AFluAYEH+UoZhIA7OOQ7EP5PdIQI25R1zRlp968w3w7eSdJU+3ZvJfxU/CrAu0dc7gTvSCasnRelb0G8z22gFdMn72MrwkyQcRPIm6Oxud5qsOfTJIUNF6Ijfyp24LUYQezRL3ipZh1ulFxG+DbGM4v1tuhXh11OD2nC/eF4EEBlx6SYVqJ71iAr1aHqJ1GAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1288,
+        "cache_read_input_tokens": 32481,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1288
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "17935aa8-729a-44dc-b0d8-a53926bd9748",
+    "timestamp": "2026-12-01T13:27:37.799Z",
+    "request_id": "req_011Chb5op5dk7j7bjfTK8W6B",
+    "thinking_duration_ms": 413,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5opDaKs1MbyRTrNxvs",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01MBuPhuVZpJ6zLNp2BT1yaL",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory; gh pr diff 870 2>&1 | head -150; gh pr view 870 --json body,title -q '.title+\"\\n\"+.body'",
+            "description": "Show PR 870 diff and description"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1288,
+        "cache_read_input_tokens": 32481,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1288
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "825866fe-2c38-46c9-9e78-3243ecb72bf0",
+    "timestamp": "2026-12-01T13:27:38.746Z",
+    "request_id": "req_011Chb5op5dk7j7bjfTK8W6B",
+    "wire_tool_inputs": {
+      "toolu_01MBuPhuVZpJ6zLNp2BT1yaL": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory; gh pr diff 870 2>&1 | head -150; gh pr view 870 --json body,title -q '.title+\"\\n\"+.body'",
+        "description": "Show PR 870 diff and description"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01MBuPhuVZpJ6zLNp2BT1yaL",
+    "decision_reason_type": "subcommandResults",
+    "message": "This Bash command contains multiple operations. The following part requires approval: head -150; gh pr view 870 --json body,title -q '.title+\"\\n\"+.body'",
+    "uuid": "4dff28ba-4865-447f-b590-8c0deb3a5a46",
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This Bash command contains multiple operations. The following part requires approval: head -150; gh pr view 870 --json body,title -q '.title+\"\\n\"+.body'",
+          "is_error": true,
+          "tool_use_id": "toolu_01MBuPhuVZpJ6zLNp2BT1yaL"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "0ec54bdf-12d8-4261-a4bb-b3a3c029ad3c",
+    "timestamp": "2026-12-01T13:27:38.757Z",
+    "tool_use_result": "Error: This Bash command contains multiple operations. The following part requires approval: head -150; gh pr view 870 --json body,title -q '.title+\"\\n\"+.body'",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01MBuPhuVZpJ6zLNp2BT1yaL",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5p6StnjQYu8RAfZ8f4",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01VXPoSFwxcXK6Vt2EcGnRF2",
+          "name": "Bash",
+          "input": {
+            "command": "gh pr diff 870 --repo edmulraney/tinyfactory",
+            "description": "Show PR 870 diff"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 273,
+        "cache_read_input_tokens": 33769,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 273
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "4dbd5fc9-c50e-42cd-8ced-05ed5c43d87a",
+    "timestamp": "2026-12-01T13:27:40.344Z",
+    "request_id": "req_011Chb5p6GEHDPy3Lx6Pq2rw",
+    "wire_tool_inputs": {
+      "toolu_01VXPoSFwxcXK6Vt2EcGnRF2": {
+        "command": "gh pr diff 870 --repo edmulraney/tinyfactory",
+        "description": "Show PR 870 diff"
+      }
+    }
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5p6StnjQYu8RAfZ8f4",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Sa2LU43PTjA3mjTZp3X1VL",
+          "name": "Bash",
+          "input": {
+            "command": "gh pr view 870 --repo edmulraney/tinyfactory --json body,title",
+            "description": "Show PR 870 title and body"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 273,
+        "cache_read_input_tokens": 33769,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 273
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "17873151-578c-415f-adb7-860b7403aeef",
+    "timestamp": "2026-12-01T13:27:40.895Z",
+    "request_id": "req_011Chb5p6GEHDPy3Lx6Pq2rw",
+    "wire_tool_inputs": {
+      "toolu_01Sa2LU43PTjA3mjTZp3X1VL": {
+        "command": "gh pr view 870 --repo edmulraney/tinyfactory --json body,title",
+        "description": "Show PR 870 title and body"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01VXPoSFwxcXK6Vt2EcGnRF2",
+          "type": "tool_result",
+          "content": "diff --git a/.tinyfactory/tests/ci-job-order.test.sh b/.tinyfactory/tests/ci-job-order.test.sh\nindex 62f2c40..f902472 100755\n--- a/.tinyfactory/tests/ci-job-order.test.sh\n+++ b/.tinyfactory/tests/ci-job-order.test.sh\n@@ -17,14 +17,34 @@ scenario \"ci.yml lets a pull request merge only when every job passed, and start\n for last in merge start-fix; do\n   [ \"$(needs \"$last\")\" = \"[checks, e2e, review]\" ] || fail \"expected $last to need every other job, got: $(needs \"$last\")\"\n done\n-# With a status function it would have to name each job's result, or run after one that failed or was skipped.\n+# With a status function it would have to name each job's result, or run after one that failed, was skipped or was\n+# cancelled by a newer push.\n ! job merge | grep '^    if:' | grep -qE 'always\\(|cancelled\\(|failure\\(|success\\(' \\\n-  || fail \"expected merge to carry no status function, so that a job that failed or was skipped skips it\"\n+  || fail \"expected merge to carry no status function, so that a job that failed, was skipped or was cancelled skips it\"\n fix=$(job start-fix | sed -n '/^    if: >-$/,/^    runs-on:/p')\n for failed in checks e2e review; do\n   grep -qF \"needs.$failed.result == 'failure'\" <<<\"$fix\" || fail \"expected start-fix to run when $failed failed\"\n done\n \n+# GitHub runs a job whose condition holds `always()` in a run that was cancelled.\n+scenario \"ci.yml starts no fix round in a run a newer push cancelled, though a job had failed before it\"\n+grep -q '^      !cancelled() && ' <<<\"$fix\" || fail \"expected start-fix to begin its condition with !cancelled(), got: $fix\"\n+! grep -q 'always()' <<<\"$fix\" || fail \"expected start-fix not to run on always(), which holds in a cancelled run\"\n+\n+# The pull request's number alone names the group, so the runs of two commits of one pull request share it (#746).\n+# A draft's run skips every job, and a push also marked ready can start it after the real one (#205). A rerun may be an\n+# older commit's.\n+scenario \"ci.yml cancels a pull request's run in progress when a newer commit's run starts, unless that run is a draft's or a rerun\"\n+group=$(sed -n '/^concurrency:$/,/^[a-z]/p' \"$root/.tinyfactory/workflows/ci.yml\")\n+grep -qxF '  group: ci-${{ github.event.pull_request.number }}' <<<\"$group\" || fail \"expected one group for each pull request, got: $group\"\n+grep -qxF \"  cancel-in-progress: \\${{ github.event.pull_request.draft == false && github.run_attempt == '1' }}\" <<<\"$group\" \\\n+  || fail \"expected a first attempt that is no draft's to cancel the run in progress, and a draft's or a rerun to cancel none, got: $group\"\n+\n+scenario \"ci.yml posts no end-to-end comment in a run a newer push cancelled\"\n+proof=$(job e2e | sed -n '/^      - name: Link the visual proof on the pull request$/,/^      - /s/^        if: //p')\n+grep -qF '!cancelled() && ' <<<\"$proof\" || fail \"expected the visual proof's comment to wait on !cancelled(), got: $proof\"\n+! grep -q 'always()' <<<\"$proof\" || fail \"expected the visual proof's comment not to run on always(), which holds in a cancelled run\"\n+\n scenario \"ci.yml runs nothing on a draft: each job that needs no other carries the condition\"\n for first in checks e2e; do\n   [ -z \"$(needs \"$first\")\" ] || fail \"expected $first to need no job, got: $(needs \"$first\")\"\ndiff --git a/.tinyfactory/tests/needs-fresh-run.test.sh b/.tinyfactory/tests/needs-fresh-run.test.sh\nindex 3fe55e5..00cd778 100644\n--- a/.tinyfactory/tests/needs-fresh-run.test.sh\n+++ b/.tinyfactory/tests/needs-fresh-run.test.sh\n@@ -43,6 +43,14 @@ echo \"not reviewed. $review_behind\" > \"$T/log-34\"\n fresh\n expect_result \"true $ci_yml\"\n \n+scenario \"true when a newer push cancelled the other jobs: a cancelled job was superseded, not failed\"\n+checks_failed; not_settled \"$stale_run\"\n+echo '{\"jobs\":[{\"id\":30,\"name\":\"checks\",\"conclusion\":\"failure\"},{\"id\":31,\"name\":\"e2e\",\"conclusion\":\"cancelled\"},{\"id\":33,\"name\":\"review\",\"conclusion\":\"cancelled\"}]}' > \"$T/jobs\"\n+echo \"##[error]The operation was canceled.\" > \"$T/log-31\"\n+echo \"##[error]The operation was canceled.\" > \"$T/log-33\"\n+fresh\n+expect_result \"true $ci_yml\"\n+\n scenario \"false when one of two failed jobs does not say the run is behind\"\n checks_failed; reviews_behind\n echo '{\"jobs\":[{\"id\":30,\"name\":\"checks\",\"conclusion\":\"success\"},{\"id\":33,\"name\":\"review\",\"conclusion\":\"failure\"},{\"id\":34,\"name\":\"verdicts\",\"conclusion\":\"failure\"}]}' > \"$T/jobs\"\ndiff --git a/.tinyfactory/tests/review.test.sh b/.tinyfactory/tests/review.test.sh\nindex 64459e1..96f5626 100644\n--- a/.tinyfactory/tests/review.test.sh\n+++ b/.tinyfactory/tests/review.test.sh\n@@ -30,6 +30,7 @@ reviews() {\n   echo '{\"mcpServers\":{}}' > .mcp.json; mkdir .husky; echo \"exit 0\" > .husky/pre-commit; echo \"a new skill\" > .claude/skills/new.md\n   \"$real_git\" add . && \"$real_git\" commit --quiet -m \"the pull request\"\n   HEAD_SHA=$(\"$real_git\" rev-parse HEAD); head=$HEAD_SHA\n+  echo \"$HEAD_SHA\" > \"$T/pr-head\"\n   \"$real_git\" checkout --quiet main\n   stub gh '\n     while IFS= read -r words; do\n@@ -39,6 +40,7 @@ reviews() {\n       \"pr comment 7 --body-file \"*) cat \"$5\" >> \"$T/posted\" ;;\n       \"pr comment 7 --body \"*) printf \"%s\\n\" \"$5\" >> \"$T/posted\" ;;\n       \"pr edit 7 --add-label needs-human\") ;;\n+      \"api repos/owner/repo/pulls/7 --jq .head.sha\") cat \"$T/pr-head\" ;;\n       \"pr view 7 --json closingIssuesReferences \"*) json \"{\\\"closingIssuesReferences\\\":[$(cat \"$T/closes\" 2>/dev/null)]}\" \"$@\" ;;\n       *) echo \"unexpected call: gh $*\" >&2; exit 1 ;;\n     esac'\n@@ -698,3 +700,22 @@ echo \"pr comment\" > \"$T/fail\"; : > \"$T/calls\"\n run env PR=7 bash -eo pipefail -c \"$(commands \"$asks\")\"\n expect_failure\n expect_no_call \"needs-human\"\n+\n+scenario \"ci.yml asks for no person when a newer push cancelled the review in its last minute\"\n+asks=$(step_named \"Ask for a person when the reviews were stopped at the time limit\")\n+grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' <<<\"$asks\" || fail \"expected the step to be given the commit under review\"\n+reviews\n+echo 6666666666666666666666666666666666666666 > \"$T/pr-head\"\n+run env PR=7 bash -eo pipefail -c \"$(commands \"$asks\")\"\n+expect_status 0\n+expect_output \"6666666 was pushed after ${HEAD_SHA:0:7} and cancelled this run\"\n+[ ! -s \"$T/posted\" ] || fail \"expected no comment, got: $(cat \"$T/posted\")\"\n+expect_no_call \"needs-human\"\n+\n+scenario \"ci.yml asks for a person when the review was stopped at its time limit and the pull request's head cannot be read\"\n+reviews\n+echo \"api repos/owner/repo/pulls/7\" > \"$T/fail\"\n+run env PR=7 bash -eo pipefail -c \"$(commands \"$asks\")\"\n+expect_status 0\n+expect_posted \"The review job was stopped at its time limit, so a verdict was not posted\"\n+expect_call \"gh pr edit 7 --add-label needs-human\"\ndiff --git a/.tinyfactory/workflows/ci.yml b/.tinyfactory/workflows/ci.yml\nindex 1ae93e5..5613c03 100644\n--- a/.tinyfactory/workflows/ci.yml\n+++ b/.tinyfactory/workflows/ci.yml\n@@ -8,6 +8,10 @@ on:\n \n concurrency:\n   group: ci-${{ github.event.pull_request.number }}\n+  # A newer push cancels the run of the commit it replaces, so no tests or paid reviews are spent on that commit (#746). A draft's\n+  # run, which skips every job, cancels none: a push also marked ready starts two runs, and the draft's can start second (#205).\n+  # A rerun cancels none either: usage-limit.sh and rerun-refused.sh may rerun an older commit's run beside the head's.\n+  cancel-in-progress: ${{ github.event.pull_request.draft == false && github.run_attempt == '1' }}\n \n env:\n   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's\n@@ -374,8 +378,9 @@ jobs:\n           path: apps/web/test-results*\n           retention-days: 30\n           if-no-files-found: ignore\n+      # Not in a cancelled run: a newer push stops Playwright, and the comment would read as a failed run.\n       - name: Link the visual proof on the pull request\n-        if: always() && steps.proof.outputs.artifact-url != ''\n+        if: ${{ !cancelled() && steps.proof.outputs.artifact-url != '' }}\n         env:\n           GH_TOKEN: ${{ github.token }}\n           PREVIEW: ${{ steps.preview.outputs.url }}\n@@ -650,7 +655,14 @@ jobs:\n         if: cancelled() && steps.time-limit.outputs.reached == 'true'\n         env:\n           GH_TOKEN: ${{ github.token }}\n+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n         run: |\n+          # A newer push cancels a run in its last minute too, and that push's run reviews it. A head that cannot be read\n+          # asks for a person.\n+          if head=$(gh api \"repos/$GITHUB_REPOSITORY/pulls/$PR\" --jq .head.sha) && [ \"$head\" != \"$HEAD_SHA\" ]; then\n+            echo \"${head:0:7} was pushed after ${HEAD_SHA:0:7} and cancelled this run, whose review its own run does\"\n+            exit 0\n+          fi\n           gh pr comment \"$PR\" --body \"**Review not finished.** Run the cancelled job again in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID: each reviewer whose verdict is not on this pull request then reviews it.\n \n           The review job was stopped at its time limit, so a verdict was not posted, no fix round starts, and this pull request does not merge until it has been reviewed.\"\n@@ -694,10 +706,11 @@ jobs:\n           exit 1\n \n   start-fix:\n-    # It only starts fix.yml, and not for a review that ended with no verdict.\n+    # It only starts fix.yml, and not for a review that ended with no verdict, nor in a run a newer push cancelled: that\n+    # commit is no longer the one to fix.\n     needs: [checks, e2e, review]\n     if: >-\n-      always() && github.event.pull_request.user.login == 'claude[bot]' &&\n+      !cancelled() && github.event.pull_request.user.login == 'claude[bot]' &&\n       (needs.checks.result == 'failure' || needs.e2e.result == 'failure' ||\n       (needs.review.result == 'failure' && needs.review.outputs.cut-short != 'true'))\n     runs-on: ubuntu-latest",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "4e963bde-3009-4a84-bdeb-1158a47b5f39",
+    "timestamp": "2026-12-01T13:27:41.011Z",
+    "tool_use_result": {
+      "stdout": "diff --git a/.tinyfactory/tests/ci-job-order.test.sh b/.tinyfactory/tests/ci-job-order.test.sh\nindex 62f2c40..f902472 100755\n--- a/.tinyfactory/tests/ci-job-order.test.sh\n+++ b/.tinyfactory/tests/ci-job-order.test.sh\n@@ -17,14 +17,34 @@ scenario \"ci.yml lets a pull request merge only when every job passed, and start\n for last in merge start-fix; do\n   [ \"$(needs \"$last\")\" = \"[checks, e2e, review]\" ] || fail \"expected $last to need every other job, got: $(needs \"$last\")\"\n done\n-# With a status function it would have to name each job's result, or run after one that failed or was skipped.\n+# With a status function it would have to name each job's result, or run after one that failed, was skipped or was\n+# cancelled by a newer push.\n ! job merge | grep '^    if:' | grep -qE 'always\\(|cancelled\\(|failure\\(|success\\(' \\\n-  || fail \"expected merge to carry no status function, so that a job that failed or was skipped skips it\"\n+  || fail \"expected merge to carry no status function, so that a job that failed, was skipped or was cancelled skips it\"\n fix=$(job start-fix | sed -n '/^    if: >-$/,/^    runs-on:/p')\n for failed in checks e2e review; do\n   grep -qF \"needs.$failed.result == 'failure'\" <<<\"$fix\" || fail \"expected start-fix to run when $failed failed\"\n done\n \n+# GitHub runs a job whose condition holds `always()` in a run that was cancelled.\n+scenario \"ci.yml starts no fix round in a run a newer push cancelled, though a job had failed before it\"\n+grep -q '^      !cancelled() && ' <<<\"$fix\" || fail \"expected start-fix to begin its condition with !cancelled(), got: $fix\"\n+! grep -q 'always()' <<<\"$fix\" || fail \"expected start-fix not to run on always(), which holds in a cancelled run\"\n+\n+# The pull request's number alone names the group, so the runs of two commits of one pull request share it (#746).\n+# A draft's run skips every job, and a push also marked ready can start it after the real one (#205). A rerun may be an\n+# older commit's.\n+scenario \"ci.yml cancels a pull request's run in progress when a newer commit's run starts, unless that run is a draft's or a rerun\"\n+group=$(sed -n '/^concurrency:$/,/^[a-z]/p' \"$root/.tinyfactory/workflows/ci.yml\")\n+grep -qxF '  group: ci-${{ github.event.pull_request.number }}' <<<\"$group\" || fail \"expected one group for each pull request, got: $group\"\n+grep -qxF \"  cancel-in-progress: \\${{ github.event.pull_request.draft == false && github.run_attempt == '1' }}\" <<<\"$group\" \\\n+  || fail \"expected a first attempt that is no draft's to cancel the run in progress, and a draft's or a rerun to cancel none, got: $group\"\n+\n+scenario \"ci.yml posts no end-to-end comment in a run a newer push cancelled\"\n+proof=$(job e2e | sed -n '/^      - name: Link the visual proof on the pull request$/,/^      - /s/^        if: //p')\n+grep -qF '!cancelled() && ' <<<\"$proof\" || fail \"expected the visual proof's comment to wait on !cancelled(), got: $proof\"\n+! grep -q 'always()' <<<\"$proof\" || fail \"expected the visual proof's comment not to run on always(), which holds in a cancelled run\"\n+\n scenario \"ci.yml runs nothing on a draft: each job that needs no other carries the condition\"\n for first in checks e2e; do\n   [ -z \"$(needs \"$first\")\" ] || fail \"expected $first to need no job, got: $(needs \"$first\")\"\ndiff --git a/.tinyfactory/tests/needs-fresh-run.test.sh b/.tinyfactory/tests/needs-fresh-run.test.sh\nindex 3fe55e5..00cd778 100644\n--- a/.tinyfactory/tests/needs-fresh-run.test.sh\n+++ b/.tinyfactory/tests/needs-fresh-run.test.sh\n@@ -43,6 +43,14 @@ echo \"not reviewed. $review_behind\" > \"$T/log-34\"\n fresh\n expect_result \"true $ci_yml\"\n \n+scenario \"true when a newer push cancelled the other jobs: a cancelled job was superseded, not failed\"\n+checks_failed; not_settled \"$stale_run\"\n+echo '{\"jobs\":[{\"id\":30,\"name\":\"checks\",\"conclusion\":\"failure\"},{\"id\":31,\"name\":\"e2e\",\"conclusion\":\"cancelled\"},{\"id\":33,\"name\":\"review\",\"conclusion\":\"cancelled\"}]}' > \"$T/jobs\"\n+echo \"##[error]The operation was canceled.\" > \"$T/log-31\"\n+echo \"##[error]The operation was canceled.\" > \"$T/log-33\"\n+fresh\n+expect_result \"true $ci_yml\"\n+\n scenario \"false when one of two failed jobs does not say the run is behind\"\n checks_failed; reviews_behind\n echo '{\"jobs\":[{\"id\":30,\"name\":\"checks\",\"conclusion\":\"success\"},{\"id\":33,\"name\":\"review\",\"conclusion\":\"failure\"},{\"id\":34,\"name\":\"verdicts\",\"conclusion\":\"failure\"}]}' > \"$T/jobs\"\ndiff --git a/.tinyfactory/tests/review.test.sh b/.tinyfactory/tests/review.test.sh\nindex 64459e1..96f5626 100644\n--- a/.tinyfactory/tests/review.test.sh\n+++ b/.tinyfactory/tests/review.test.sh\n@@ -30,6 +30,7 @@ reviews() {\n   echo '{\"mcpServers\":{}}' > .mcp.json; mkdir .husky; echo \"exit 0\" > .husky/pre-commit; echo \"a new skill\" > .claude/skills/new.md\n   \"$real_git\" add . && \"$real_git\" commit --quiet -m \"the pull request\"\n   HEAD_SHA=$(\"$real_git\" rev-parse HEAD); head=$HEAD_SHA\n+  echo \"$HEAD_SHA\" > \"$T/pr-head\"\n   \"$real_git\" checkout --quiet main\n   stub gh '\n     while IFS= read -r words; do\n@@ -39,6 +40,7 @@ reviews() {\n       \"pr comment 7 --body-file \"*) cat \"$5\" >> \"$T/posted\" ;;\n       \"pr comment 7 --body \"*) printf \"%s\\n\" \"$5\" >> \"$T/posted\" ;;\n       \"pr edit 7 --add-label needs-human\") ;;\n+      \"api repos/owner/repo/pulls/7 --jq .head.sha\") cat \"$T/pr-head\" ;;\n       \"pr view 7 --json closingIssuesReferences \"*) json \"{\\\"closingIssuesReferences\\\":[$(cat \"$T/closes\" 2>/dev/null)]}\" \"$@\" ;;\n       *) echo \"unexpected call: gh $*\" >&2; exit 1 ;;\n     esac'\n@@ -698,3 +700,22 @@ echo \"pr comment\" > \"$T/fail\"; : > \"$T/calls\"\n run env PR=7 bash -eo pipefail -c \"$(commands \"$asks\")\"\n expect_failure\n expect_no_call \"needs-human\"\n+\n+scenario \"ci.yml asks for no person when a newer push cancelled the review in its last minute\"\n+asks=$(step_named \"Ask for a person when the reviews were stopped at the time limit\")\n+grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' <<<\"$asks\" || fail \"expected the step to be given the commit under review\"\n+reviews\n+echo 6666666666666666666666666666666666666666 > \"$T/pr-head\"\n+run env PR=7 bash -eo pipefail -c \"$(commands \"$asks\")\"\n+expect_status 0\n+expect_output \"6666666 was pushed after ${HEAD_SHA:0:7} and cancelled this run\"\n+[ ! -s \"$T/posted\" ] || fail \"expected no comment, got: $(cat \"$T/posted\")\"\n+expect_no_call \"needs-human\"\n+\n+scenario \"ci.yml asks for a person when the review was stopped at its time limit and the pull request's head cannot be read\"\n+reviews\n+echo \"api repos/owner/repo/pulls/7\" > \"$T/fail\"\n+run env PR=7 bash -eo pipefail -c \"$(commands \"$asks\")\"\n+expect_status 0\n+expect_posted \"The review job was stopped at its time limit, so a verdict was not posted\"\n+expect_call \"gh pr edit 7 --add-label needs-human\"\ndiff --git a/.tinyfactory/workflows/ci.yml b/.tinyfactory/workflows/ci.yml\nindex 1ae93e5..5613c03 100644\n--- a/.tinyfactory/workflows/ci.yml\n+++ b/.tinyfactory/workflows/ci.yml\n@@ -8,6 +8,10 @@ on:\n \n concurrency:\n   group: ci-${{ github.event.pull_request.number }}\n+  # A newer push cancels the run of the commit it replaces, so no tests or paid reviews are spent on that commit (#746). A draft's\n+  # run, which skips every job, cancels none: a push also marked ready starts two runs, and the draft's can start second (#205).\n+  # A rerun cancels none either: usage-limit.sh and rerun-refused.sh may rerun an older commit's run beside the head's.\n+  cancel-in-progress: ${{ github.event.pull_request.draft == false && github.run_attempt == '1' }}\n \n env:\n   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's\n@@ -374,8 +378,9 @@ jobs:\n           path: apps/web/test-results*\n           retention-days: 30\n           if-no-files-found: ignore\n+      # Not in a cancelled run: a newer push stops Playwright, and the comment would read as a failed run.\n       - name: Link the visual proof on the pull request\n-        if: always() && steps.proof.outputs.artifact-url != ''\n+        if: ${{ !cancelled() && steps.proof.outputs.artifact-url != '' }}\n         env:\n           GH_TOKEN: ${{ github.token }}\n           PREVIEW: ${{ steps.preview.outputs.url }}\n@@ -650,7 +655,14 @@ jobs:\n         if: cancelled() && steps.time-limit.outputs.reached == 'true'\n         env:\n           GH_TOKEN: ${{ github.token }}\n+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}\n         run: |\n+          # A newer push cancels a run in its last minute too, and that push's run reviews it. A head that cannot be read\n+          # asks for a person.\n+          if head=$(gh api \"repos/$GITHUB_REPOSITORY/pulls/$PR\" --jq .head.sha) && [ \"$head\" != \"$HEAD_SHA\" ]; then\n+            echo \"${head:0:7} was pushed after ${HEAD_SHA:0:7} and cancelled this run, whose review its own run does\"\n+            exit 0\n+          fi\n           gh pr comment \"$PR\" --body \"**Review not finished.** Run the cancelled job again in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID: each reviewer whose verdict is not on this pull request then reviews it.\n \n           The review job was stopped at its time limit, so a verdict was not posted, no fix round starts, and this pull request does not merge until it has been reviewed.\"\n@@ -694,10 +706,11 @@ jobs:\n           exit 1\n \n   start-fix:\n-    # It only starts fix.yml, and not for a review that ended with no verdict.\n+    # It only starts fix.yml, and not for a review that ended with no verdict, nor in a run a newer push cancelled: that\n+    # commit is no longer the one to fix.\n     needs: [checks, e2e, review]\n     if: >-\n-      always() && github.event.pull_request.user.login == 'claude[bot]' &&\n+      !cancelled() && github.event.pull_request.user.login == 'claude[bot]' &&\n       (needs.checks.result == 'failure' || needs.e2e.result == 'failure' ||\n       (needs.review.result == 'failure' && needs.review.outputs.cut-short != 'true'))\n     runs-on: ubuntu-latest",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01VXPoSFwxcXK6Vt2EcGnRF2",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01Sa2LU43PTjA3mjTZp3X1VL",
+    "decision_reason_type": "other",
+    "decision_reason": "This command requires approval",
+    "message": "This command requires approval",
+    "uuid": "f4d9c40f-e021-47aa-8fed-3c93c2b11f6c",
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This command requires approval",
+          "is_error": true,
+          "tool_use_id": "toolu_01Sa2LU43PTjA3mjTZp3X1VL"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "d54d386d-249c-48f1-881e-53d604a4c23e",
+    "timestamp": "2026-12-01T13:27:41.017Z",
+    "tool_use_result": "Error: This command requires approval",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01Sa2LU43PTjA3mjTZp3X1VL",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "a2a71ecd-525d-4725-90fa-ebe751f97fb7"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 100,
+    "estimated_tokens_delta": 50,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "d2c596a5-79b9-4bb1-8e06-4dc3f38e495a"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 200,
+    "estimated_tokens_delta": 100,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "7f42e0fd-98de-40ef-9cd5-c5d30847710b"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 396,
+    "estimated_tokens_delta": 196,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "53d24af4-76dd-489a-85d2-211cad58342d"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5pG26zTKjxMK9Qp9X6",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSpgwKEAgUGAI4AUIIdGhpbmtpbmcSDN49heDNWbgsC8xclBoM1LQy1Dq5UvxVr0rVIjCsJhWcF6EU7tKX3gBSHPzHft8HTlNGq7iganGKpYOtQKIQRURX8bv+sFYgxfESDjIqwwvF3HScyS4C4eInVNg+Q6X9ZmskRZtJW+nFiZmGTo5n4dWBSB3Fj7ZYQ8N578DeEwhBeEI0s6e/SrRVcZQrIz7XBi/OyhmYrnU4MmQnIg91t/z8s2ns77yMRyZ7EPtnsxe0rJ5CIFa4v/+CT0DKqr3I1gClskP9WYUBdLT0d7MP4KMaJ+f57HLSsKZROY9MCJ/8H7iX4e8dJMhKCQQbQmwTu87uyxa2mzj0FtEyRKundHywE5I86RGIzepmAshJxpn8lP1D9bx1cWZeDvOiQucDP5+6WMOVkh74igXm4MZM2KpDTOBAA++4osq3oto+32Es4Et4hFwENOdr2Oe0Lq3Tl0VfpKUxhvXUxVyH5aAcNIQeLpDHA3wqK8BZbc73SqCV6k4RUEq2BJ84a3B1UMN/Nml6w2xeSyJB3eJlxOCuUuDcq1Lwi2N+sSr0pEd7wIVAQQ9nukNX0WLArdAu8bJlNyXv/YyUc+thVTbkFatwleACEGM3RrQafk2HglE9ZvEkOlgf0gzcWm/xLslzivzSHV5wO/Qgmkbwd2zkVjnyEwUv1Ln/6sDixaaANz2MLadHH40bghojP01hsR/4KzMia2SJA5rQeUEGRoxqDt0nzNNYr3B9te2C0owoV4+riQ+o+8lMY1yY+/lW59S3BQX0HPAfIcBKMdL2L34iloegBTSVv9u3O5AgxttO/2+Fy1UpZ8vZpSDx5CY9p87cbQA+olbi43ypsI8BXpYullrIIqOs2h9YwnYYmm4diVwhjSt4fq8+DnM8qKwp88YS8xDkAiL+zgFHPIfnA3oflXpqHE+h68EknkcdrgwpEnatD7UB/KAE880gwAx+k8TvdZ0XVlEtVc0lwdm9weY8dlwnsCfcJaOf7s2+8xZ6XmERM7VcWSltQca22bJJbI5ki2Us2lnzTEeHMnL6a+eHvwdqgIMbz2V+SKZ1LaekkCwTvd6m8O8nZrFUiXko1GVK2B4m+Pz6bu8oAnBdUVgXjNUe/YYxUR93pnENgy8REMaKbJvbrjx2Ijc/LxwpqwGQgi7OGMbbM/+41s3C8f44vAQSr+AWGVoR79OKr8JoYA9FuGUkQg7QE4iwZH/2Qm4U5FbrheuKyLsgECOjEwdQXNPxKP9b7pXBwh3zfSYgtCf18R4En39U0VDhjKyzS35hSc0bOfJxRO3Oh3H7Zeq8pgddh6LctUB12EuKVVx5ftA95fX1gA9zrAqJcOzF4GIS0FLtzL7Kp2paA1hMXGkAuwPlut08WuialZZElxj9XNu2yATq908qSbgTmWBTt+V7/TmlBUGr09gMpDb7MO4Rrmm62HvtedaOA6Ic7YlXEaqhjf4HL5340kaPEHNdKsgK9xQV4C6xMLJTde5LFJN+y/uo/xwqsWXpZ/SyPRv5cOVJHHy8xZEg0rxqUb3sEJupf+50OMGE5XSlsEROzdNu8uLf5nogEbfsFNmV5Ymf6Wbx3r2PojzedrCHfAGPmxON1uttSCJNWdQrjzjwNHWVYPGZYxobUceJexSCZmUDCt9mSipondtEr7DNlM1yeMkpXF72kbbTlCH2PnEDhHBtIP9/LpiqdDFW+37mwPIvHowTQivDLh66tuZjmIDysBobojWUXVccFtSfTsxwNX2fLppiqvzq7SNXm0Md2UIpM0FwSzl7eWytoE0V/m2tNaTwWdHt9zW1VGtI55uqJFzITkmRCzF/yQGKQotCKJ3AIhDIUmHCeDFdkyHsE4QkeEd+yG8WqI4iOJzhrMPAiS5xf5c3rmgPmj6NFfYerAUnq1hSOXwuAbTbdOhuzIHnOO5rPJNSUzU6H2czRyRf4kGEbacSTihsprvdUJXHdn0uvc28RqiybBmNlI+xgSa/dcCpO6olqLWcwKc+Xwr+/X8RAfr4kxn+qESdJNOZ+9zbnofKA2ZTq6GvgWduhICgXkYTcixqUs8qGpFmaFPhR+Zs90owGBlKixgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4692,
+        "cache_read_input_tokens": 34042,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4692
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "01e35d84-302b-429c-899e-9dfb01d59495",
+    "timestamp": "2026-12-01T13:27:45.323Z",
+    "request_id": "req_011Chb5pFtBCXoxh9rgRPRCh",
+    "thinking_duration_ms": 2714,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5pG26zTKjxMK9Qp9X6",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Checking the run's jobs to see whether the changed steps were reached."
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4692,
+        "cache_read_input_tokens": 34042,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4692
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "535161fa-786b-4ed9-a657-f21c632125c2",
+    "timestamp": "2026-12-01T13:27:45.324Z",
+    "request_id": "req_011Chb5pFtBCXoxh9rgRPRCh"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5pG26zTKjxMK9Qp9X6",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_0128FQWTdqzMPpvjwRdntXKP",
+          "name": "Bash",
+          "input": {
+            "command": "gh run view 46654672225 --repo edmulraney/tinyfactory --json jobs --jq '.jobs[] | {name, conclusion, steps: [.steps[] | select(.name|test(\"visual proof|time limit|Run the end\")) | {name, conclusion}]}'",
+            "description": "Show run jobs and changed steps' conclusions"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4692,
+        "cache_read_input_tokens": 34042,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4692
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "d9367a3e-5bb0-4a12-a5d6-19fe6ca68ce4",
+    "timestamp": "2026-12-01T13:27:46.778Z",
+    "request_id": "req_011Chb5pFtBCXoxh9rgRPRCh",
+    "wire_tool_inputs": {
+      "toolu_0128FQWTdqzMPpvjwRdntXKP": {
+        "command": "gh run view 46654672225 --repo edmulraney/tinyfactory --json jobs --jq '.jobs[] | {name, conclusion, steps: [.steps[] | select(.name|test(\"visual proof|time limit|Run the end\")) | {name, conclusion}]}'",
+        "description": "Show run jobs and changed steps' conclusions"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_0128FQWTdqzMPpvjwRdntXKP",
+          "type": "tool_result",
+          "content": "{\"conclusion\":\"success\",\"name\":\"e2e\",\"steps\":[{\"conclusion\":\"skipped\",\"name\":\"Link the visual proof on the pull request\"}]}\n{\"conclusion\":\"success\",\"name\":\"checks\",\"steps\":[]}\n{\"conclusion\":\"success\",\"name\":\"review\",\"steps\":[{\"conclusion\":\"skipped\",\"name\":\"Tell whether this job stopped at its time limit\"},{\"conclusion\":\"skipped\",\"name\":\"Ask for a person when the reviews were stopped at the time limit\"}]}\n{\"conclusion\":\"skipped\",\"name\":\"delete-preview\",\"steps\":[]}\n{\"conclusion\":\"success\",\"name\":\"merge\",\"steps\":[]}\n{\"conclusion\":\"skipped\",\"name\":\"start-fix\",\"steps\":[]}",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "6ebcd2ca-a9dd-42bb-be3c-0335f283c652",
+    "timestamp": "2026-12-01T13:27:47.880Z",
+    "tool_use_result": {
+      "stdout": "{\"conclusion\":\"success\",\"name\":\"e2e\",\"steps\":[{\"conclusion\":\"skipped\",\"name\":\"Link the visual proof on the pull request\"}]}\n{\"conclusion\":\"success\",\"name\":\"checks\",\"steps\":[]}\n{\"conclusion\":\"success\",\"name\":\"review\",\"steps\":[{\"conclusion\":\"skipped\",\"name\":\"Tell whether this job stopped at its time limit\"},{\"conclusion\":\"skipped\",\"name\":\"Ask for a person when the reviews were stopped at the time limit\"}]}\n{\"conclusion\":\"skipped\",\"name\":\"delete-preview\",\"steps\":[]}\n{\"conclusion\":\"success\",\"name\":\"merge\",\"steps\":[]}\n{\"conclusion\":\"skipped\",\"name\":\"start-fix\",\"steps\":[]}",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_0128FQWTdqzMPpvjwRdntXKP",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5pG26zTKjxMK9Qp9X6",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01K4B2JGtbFoprjevJu2bq1v",
+          "name": "Bash",
+          "input": {
+            "command": "gh run list --repo edmulraney/tinyfactory --workflow ci --branch \"$(gh pr view 880 --repo edmulraney/tinyfactory --json headRefName --jq .headRefName)\" --json databaseId,conclusion,headSha,createdAt",
+            "description": "List CI runs on PR 880's branch"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4692,
+        "cache_read_input_tokens": 34042,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 4692
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "d4ae8ee2-2cad-4e53-95a8-433c80be04a3",
+    "timestamp": "2026-12-01T13:27:47.889Z",
+    "request_id": "req_011Chb5pFtBCXoxh9rgRPRCh",
+    "wire_tool_inputs": {
+      "toolu_01K4B2JGtbFoprjevJu2bq1v": {
+        "command": "gh run list --repo edmulraney/tinyfactory --workflow ci --branch \"$(gh pr view 880 --repo edmulraney/tinyfactory --json headRefName --jq .headRefName)\" --json databaseId,conclusion,headSha,createdAt",
+        "description": "List CI runs on PR 880's branch"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01K4B2JGtbFoprjevJu2bq1v",
+    "decision_reason_type": "other",
+    "decision_reason": "Quoted text in this command can't be checked before it runs",
+    "message": "Quoted text in this command can't be checked before it runs",
+    "uuid": "4557b623-6294-4cff-a70c-704b34e27f42",
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "Quoted text in this command can't be checked before it runs",
+          "is_error": true,
+          "tool_use_id": "toolu_01K4B2JGtbFoprjevJu2bq1v"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "d431d24b-fcfb-4add-ba8f-1d5cf881b9a0",
+    "timestamp": "2026-12-01T13:27:47.895Z",
+    "tool_use_result": "Error: Quoted text in this command can't be checked before it runs",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01K4B2JGtbFoprjevJu2bq1v",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5pmRRshXvKGq1ofpsC",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01QotWCiviHGRwAqUyEzHGnX",
+          "name": "Bash",
+          "input": {
+            "command": "gh run list --repo edmulraney/tinyfactory --workflow ci --limit 15 --json databaseId,conclusion,headBranch,event,createdAt",
+            "description": "List recent CI runs"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 949,
+        "cache_read_input_tokens": 38734,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 949
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "826af068-2e01-4e21-92f4-1cc6b8d4bf4b",
+    "timestamp": "2026-12-01T13:27:49.731Z",
+    "request_id": "req_011Chb5pmHVrKm2zSQ9XCrEd",
+    "wire_tool_inputs": {
+      "toolu_01QotWCiviHGRwAqUyEzHGnX": {
+        "command": "gh run list --repo edmulraney/tinyfactory --workflow ci --limit 15 --json databaseId,conclusion,headBranch,event,createdAt",
+        "description": "List recent CI runs"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01QotWCiviHGRwAqUyEzHGnX",
+    "decision_reason_type": "other",
+    "decision_reason": "This command requires approval",
+    "message": "This command requires approval",
+    "uuid": "9192cdd9-7a11-4eb4-bfc5-2d07ca8bac5f",
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This command requires approval",
+          "is_error": true,
+          "tool_use_id": "toolu_01QotWCiviHGRwAqUyEzHGnX"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "43ee44ba-d587-4546-b1e0-c8da7580c9ad",
+    "timestamp": "2026-12-01T13:27:49.738Z",
+    "tool_use_result": "Error: This command requires approval",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01QotWCiviHGRwAqUyEzHGnX",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "28e79e09-2a02-4f75-9fc0-d42918c15256"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "ce1d465b-5a17-47e5-a298-b5f1b673bbfa"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 372,
+    "estimated_tokens_delta": 222,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "39673a5b-a2b1-4055-ae2b-75151fc2e2e4"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5puKC7uY6fCfEZ9KQg",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSyQsKEAgUGAI4AUIIdGhpbmtpbmcSDEWC3rldyQLe1VpXoxoM9O3+cBDQl7Kc/+d/IjDd7Se+q0wKIdidHTSS2G/CfzyIDdbkkqpIImTtziNZfX1DwJyVen0DHlvkpWLp07kq5goTs7zjKNSzGjCY5dnk+lwD112eXDepgaA+6n7XFgfkkPYFswhslqPU0VKQ178iY+mHbOWnMy5idgCgceqwdFSv8QH/wIKwXv7LulkvfYb38F79uiLGci9DMXbKXo97WCYYix1YPSFefnxzslSOHqrHqmU58vu0ZoeWJFFJT/AEjBM9goTl9X8nOgL78DsKxgp2KpbAxIMgJ5UF7147z8PSLmM1nmpg97dynjds28RrjIWKyJGLUb1OjWs+wOT2D61A7bvlLx3C6Kx8m2P+jrg9Pt+Y5F6usuOUVvYKy1mhwR6D0B2RRqWnjwNLmvFpc3VhuwPwG0M2NB8/Ybd7ISNK0+XqYa3xKWT7gKFR93NGFyQGaUUmRLOerCugU0FTXgHDX+R0jy6L5Xk84owWf/w+gSk0hjykApIk0JDCJjY/wFI+eafqwB6mTb66kpcHEcXBPoIngsB8UyJmId0nlJX0gpQ5FVJgK2nPdlYYrzGF3lyPvpenrF4sIn6MbAVVihU68wkPlfdMxZPHe2Rumiar9TRULMuCphudnlySQToVGSJi7g9WRkMSZqGe+PNNs4XHhyGNomzMfDOkE2jE9ZQRVxFwQZVizdlKdXMjip9LWxF9X6NCj+JYaE+f4cilltXd7FNqA7p+yJHmPmMzmkCa404cAoYiVdibPT2zmtEKuxuSbKstBkPVzO0z0Z7LEPrEem3D4CF35MTvgQ3g3RobhVtVsMl1sB7ObbUsmDj1xT+fH8F4zOkZ1Rk1g6Z4Ff4mHNgIBfEd/2afU5DM1MTsZk3iz6fIfHpapY5hqzqcm6D3cqUU8ac/AGs7VNTzjs7BkWXAo+8Re1ZBVn0CuuRLHHTI2TJmw/jZuttB62p2XSEAwiV5jFstZDvqwmFG9ERSYQzy8345BychbWXNY+Ds8QrcrMEB/Y/l1/PDI3l5xXehEnzDTrIfn2cYFi/tVxjCeip38hU5CEyv5bnNVOHYAc7w98IN9UE+ff4xavWMg34nykq9JFq4/OFsMRR0AiTE7PapoD/ylgXme+5DSe25cwlxSN/uXEoCazKsrQ6TRjAhUhdcvidmHReVd6e8MXW5efIilK4jpmIQbPeQS5ZqTf804qWUSySSSYTM24MvmkLD64V1fxv+mYE9S+p+mq8mLzxQXOHQRSsIbnKjt94evoh4mpifKlvEPMDpqaJeax4VjzeChashUGD/hgsFMPiRxIZcTEEI2cihKbrOib0pqIG7NYxuZQpTgp02pSGhG/3T0uoApF6ipcOUzPv40F0aluWwd1mRKBH22hM8dHvn6hQ9WsA5iDF6pafhenuRNj6pSakFHAgovlCTMixeSI3vB7+fxYdLr/ogsWBTgtoTkV+YjC0RRYlV2uzMXYGTal+Edv5V9s5YYCZe2+V7/aBR4B3u6w+mORYfqjl3HlnnwU3ntogcL5nza6e06lJnRqj/PQW1ADC1RyPhpa3aQjJhNM+KMMbcCQofY7YzHII8Bfroql9lFCZKSqqEpVhNIPHmp+tprO8tAm+94A+XRIErveIpfewVA9W+/wmcbttMcr+cPbSRqgghWHHUTK2NkcyVSUFFGt8FK61d3dBfDTnn2w7HKx5QlVzjtizbnNmtAKwovqS99mcOadpnQghC1k0ghMsxiqL1Hn5c58RI7F57GW1p7GwjDciXKsscyMikP5mqExF8Q9R4i/MAOlM19PfYCDsMTvaiypm/o9ruAVcH66cQK5g66F6n+qMS4zHPF+MbVt8zpcm8vO5NL3fJ+WK4r6O5m/JHtBnI0/bZKBZJski6ybWGDItdXO1X8sn+MdIKeWJWlQWE79VUjItRvGqLsYW5BRgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 144,
+        "cache_read_input_tokens": 39683,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 144
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "0c4ba4c4-af61-49b3-b370-facc39740c04",
+    "timestamp": "2026-12-01T13:27:53.840Z",
+    "request_id": "req_011Chb5puB17HgWe2VfxoqgA",
+    "thinking_duration_ms": 2764,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chb5puKC7uY6fCfEZ9KQg",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01DffSgb8Z6Yrwm7h5ZZjX74",
+          "name": "StructuredOutput",
+          "input": {
+            "summary": "Run 46654672225 never reached #870's change: the pull request got no newer push mid-run, so nothing was cancelled, both changed steps were skipped as their conditions say, and the cancel path is still untested in a real run.",
+            "title": "",
+            "cause": "one-off",
+            "detail": "PR #870 added `cancel-in-progress` to ci.yml's concurrency group. It changed start-fix and the visual-proof comment from `always()` to `!cancelled()`, and it made the time-limit step check the pull request's head before asking for a person. The first run after it, on PR #880, had one commit and nothing cancelled it. Checks, e2e and review passed and merge ran. start-fix was skipped because nothing failed. \"Link the visual proof\" was skipped because there was no artifact URL. \"Ask for a person\" was skipped because the run was not cancelled. All of this matches the new conditions, but none of it tests the cancel path. That needs a push that arrives while a run of the same pull request is in progress.",
+            "evidence": [
+              "https://github.com/edmulraney/tinyfactory/actions/runs/46654672225",
+              "https://github.com/edmulraney/tinyfactory/pull/870",
+              "https://github.com/edmulraney/tinyfactory/pull/880"
+            ],
+            "change": {
+              "kind": "none",
+              "target": "",
+              "proposal": "",
+              "removes": ""
+            },
+            "cost": {
+              "amount": "Nothing: the run passed and its two reviews ($0.58 for 39 s and $0.58 for 51 s) were the normal ones for PR #880.",
+              "minutes": 0,
+              "kind": []
+            },
+            "saves": "Nothing: the run had no fault.",
+            "repeats": [],
+            "handling": [],
+            "retry": "not-applicable",
+            "propose": false,
+            "held_by": 0
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 144,
+        "cache_read_input_tokens": 39683,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 144
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "2010b37e-22f2-4831-9038-bd568da448d2",
+    "timestamp": "2026-12-01T13:28:00.547Z",
+    "request_id": "req_011Chb5puB17HgWe2VfxoqgA",
+    "wire_tool_inputs": {
+      "toolu_01DffSgb8Z6Yrwm7h5ZZjX74": {
+        "summary": "Run 46654672225 never reached #870's change: the pull request got no newer push mid-run, so nothing was cancelled, both changed steps were skipped as their conditions say, and the cancel path is still untested in a real run.",
+        "title": "",
+        "cause": "one-off",
+        "detail": "PR #870 added `cancel-in-progress` to ci.yml's concurrency group. It changed start-fix and the visual-proof comment from `always()` to `!cancelled()`, and it made the time-limit step check the pull request's head before asking for a person. The first run after it, on PR #880, had one commit and nothing cancelled it. Checks, e2e and review passed and merge ran. start-fix was skipped because nothing failed. \"Link the visual proof\" was skipped because there was no artifact URL. \"Ask for a person\" was skipped because the run was not cancelled. All of this matches the new conditions, but none of it tests the cancel path. That needs a push that arrives while a run of the same pull request is in progress.",
+        "evidence": [
+          "https://github.com/edmulraney/tinyfactory/actions/runs/46654672225",
+          "https://github.com/edmulraney/tinyfactory/pull/870",
+          "https://github.com/edmulraney/tinyfactory/pull/880"
+        ],
+        "change": {
+          "kind": "none",
+          "target": "",
+          "proposal": "",
+          "removes": ""
+        },
+        "cost": {
+          "amount": "Nothing: the run passed and its two reviews ($0.58 for 39 s and $0.58 for 51 s) were the normal ones for PR #880.",
+          "minutes": 0,
+          "kind": []
+        },
+        "saves": "Nothing: the run had no fault.",
+        "repeats": [],
+        "handling": [],
+        "retry": "not-applicable",
+        "propose": false,
+        "held_by": 0
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01DffSgb8Z6Yrwm7h5ZZjX74",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "uuid": "1a100950-fb4c-44ee-89b4-30f4057ad539",
+    "timestamp": "2026-12-01T13:28:00.552Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01DffSgb8Z6Yrwm7h5ZZjX74",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 36653,
+    "stop_reason": "tool_use",
+    "session_id": "168f93f2-df4a-4095-8568-499211c470da",
+    "total_cost_usd": 0.30022119999999997,
+    "usage": {
+      "input_tokens": 16,
+      "cache_creation_input_tokens": 24105,
+      "cache_read_input_tokens": 252755,
+      "output_tokens": 2831,
+      "output_tokens_details": {
+        "thinking_tokens": 569
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 24105,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1053,
+          "cache_read_input_tokens": 39683,
+          "cache_creation_input_tokens": 144,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 144
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1352,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001462,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-opus-5-5": {
+        "inputTokens": 16,
+        "outputTokens": 2831,
+        "cacheReadInputTokens": 252755,
+        "cacheCreationInputTokens": 24105,
+        "webSearchRequests": 0,
+        "costUSD": 0.300075,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 569,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 24105,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01NiXYmjLVAV9mEY3rgfASCd",
+        "tool_input": {
+          "command": "cd /home/runner/work/tinyfactory/tinyfactory && ls .sessions/lessons | tail -30; ls .sessions/pr-880; cat .sessions/tickets.json | head -c 3000; git show 2>/dev/null --stat HEAD | head -5",
+          "description": "List lessons, PR session files, tickets"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01MBuPhuVZpJ6zLNp2BT1yaL",
+        "tool_input": {
+          "command": "cd /home/runner/work/tinyfactory/tinyfactory; gh pr diff 870 2>&1 | head -150; gh pr view 870 --json body,title -q '.title+\"\\n\"+.body'",
+          "description": "Show PR 870 diff and description"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01Sa2LU43PTjA3mjTZp3X1VL",
+        "tool_input": {
+          "command": "gh pr view 870 --repo edmulraney/tinyfactory --json body,title",
+          "description": "Show PR 870 title and body"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01K4B2JGtbFoprjevJu2bq1v",
+        "tool_input": {
+          "command": "gh run list --repo edmulraney/tinyfactory --workflow ci --branch \"$(gh pr view 880 --repo edmulraney/tinyfactory --json headRefName --jq .headRefName)\" --json databaseId,conclusion,headSha,createdAt",
+          "description": "List CI runs on PR 880's branch"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01QotWCiviHGRwAqUyEzHGnX",
+        "tool_input": {
+          "command": "gh run list --repo edmulraney/tinyfactory --workflow ci --limit 15 --json databaseId,conclusion,headBranch,event,createdAt",
+          "description": "List recent CI runs"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 13,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"summary\":\"Run 46654672225 never reached #870's change: the pull request got no newer push mid-run, so nothing was cancelled, both changed steps were skipped as their conditions say, and the cancel path is still untested in a real run.\",\"title\":\"\",\"cause\":\"one-off\",\"detail\":\"PR #870 added `cancel-in-progress` to ci.yml's concurrency group. It changed start-fix and the visual-proof comment from `always()` to `!cancelled()`, and it made the time-limit step check the pull request's head before asking for a person. The first run after it, on PR #880, had one commit and nothing cancelled it. Checks, e2e and review passed and merge ran. start-fix was skipped because nothing failed. \\\"Link the visual proof\\\" was skipped because there was no artifact URL. \\\"Ask for a person\\\" was skipped because the run was not cancelled. All of this matches the new conditions, but none of it tests the cancel path. That needs a push that arrives while a run of the same pull request is in progress.\",\"evidence\":[\"https://github.com/edmulraney/tinyfactory/actions/runs/46654672225\",\"https://github.com/edmulraney/tinyfactory/pull/870\",\"https://github.com/edmulraney/tinyfactory/pull/880\"],\"change\":{\"kind\":\"none\",\"target\":\"\",\"proposal\":\"\",\"removes\":\"\"},\"cost\":{\"amount\":\"Nothing: the run passed and its two reviews ($0.58 for 39 s and $0.58 for 51 s) were the normal ones for PR #880.\",\"minutes\":0,\"kind\":[]},\"saves\":\"Nothing: the run had no fault.\",\"repeats\":[],\"handling\":[],\"retry\":\"not-applicable\",\"propose\":false,\"held_by\":0}",
+    "structured_output": {
+      "summary": "Run 46654672225 never reached #870's change: the pull request got no newer push mid-run, so nothing was cancelled, both changed steps were skipped as their conditions say, and the cancel path is still untested in a real run.",
+      "title": "",
+      "cause": "one-off",
+      "detail": "PR #870 added `cancel-in-progress` to ci.yml's concurrency group. It changed start-fix and the visual-proof comment from `always()` to `!cancelled()`, and it made the time-limit step check the pull request's head before asking for a person. The first run after it, on PR #880, had one commit and nothing cancelled it. Checks, e2e and review passed and merge ran. start-fix was skipped because nothing failed. \"Link the visual proof\" was skipped because there was no artifact URL. \"Ask for a person\" was skipped because the run was not cancelled. All of this matches the new conditions, but none of it tests the cancel path. That needs a push that arrives while a run of the same pull request is in progress.",
+      "evidence": [
+        "https://github.com/edmulraney/tinyfactory/actions/runs/46654672225",
+        "https://github.com/edmulraney/tinyfactory/pull/870",
+        "https://github.com/edmulraney/tinyfactory/pull/880"
+      ],
+      "change": {
+        "kind": "none",
+        "target": "",
+        "proposal": "",
+        "removes": ""
+      },
+      "cost": {
+        "amount": "Nothing: the run passed and its two reviews ($0.58 for 39 s and $0.58 for 51 s) were the normal ones for PR #880.",
+        "minutes": 0,
+        "kind": []
+      },
+      "saves": "Nothing: the run had no fault.",
+      "repeats": [],
+      "handling": [],
+      "retry": "not-applicable",
+      "propose": false,
+      "held_by": 0
+    },
+    "ttft_ms": 2135,
+    "type": "result",
+    "duration_ms": 36174,
+    "uuid": "a7266830-e819-40aa-8668-e12a0d21590a",
+    "ttft_stream_ms": 1569,
+    "time_to_request_ms": 190,
+    "first_content_frame_ms": 1569,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1352,
+        "outputTokens": 22,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0001462,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 0,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-opus-5-5": {
+        "inputTokens": 16,
+        "outputTokens": 2831,
+        "cacheReadInputTokens": 252755,
+        "cacheCreationInputTokens": 24105,
+        "webSearchRequests": 0,
+        "costUSD": 0.300075,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 569,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 24105,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
