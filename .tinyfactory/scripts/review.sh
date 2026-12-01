@@ -9,8 +9,9 @@
 #          From a checkout of the base that holds the commit <head-sha>, whose files it puts outside that checkout,
 #          in $RUNNER_TEMP/pull-request, and what stale-documents.sh prints for it in $RUNNER_TEMP/stale-documents.txt.
 #          Each reviewer named is given <NAME>_PROMPT and <NAME>_SCHEMA, as ADAM_PROMPT. Its system prompt holds its
-#          skill, as the checkout has it. Its prompt holds the files of `review.sh context`, that list and the diff, each
-#          one whole while 100000 bytes in all allow, or else named for the reviewer to read. Each file in the prompt
+#          skill, as the checkout has it. Its prompt holds the files of `review.sh context`, that list, the diff and each
+#          file the pull request changes, each one whole while 100000 bytes in all allow, or else named for the reviewer
+#          to read; a changed file that is binary or a link is only named. Each file in the prompt
 #          sits between lines that hold a number made new each run, and the prompt calls that text a record. When every
 #          file is whole in the prompt and ADAM_WHOLE_REVIEW is true, adam's session is given no tools; ryan's always
 #          keeps them. Both named, one session reviews for both: its system prompt holds both skills, its prompt both
@@ -156,6 +157,23 @@ given_files() {
       "The pull request's diff is too long for this prompt: run \`git diff HEAD...$head\`."
   else
     echo "The pull request's diff could not be printed here: run \`git diff HEAD...$head\`."
+    named=yes
+  fi
+  # Each file it changes whole, so that a reviewer spends no turn reading the code around the diff a file at a time.
+  local added path
+  if git diff --numstat -z --no-renames --diff-filter=d HEAD..."$head" > "$work/changed"; then
+    while IFS=$'\t' read -r -d '' added _ path; do
+      # A link could put a file of the runner in the prompt, such as Claude Code's token.
+      if [ "$added" = - ] || [ -L "$files/$path" ] || [ ! -f "$files/$path" ]; then
+        printf '%s\n\n' "The pull request changes $files/$path, which is not a text file, so it is not in this prompt."
+        named=yes
+      else
+        part "The file $path, as the pull request's commit has it, in $files/$path" "$files/$path" \
+          "The file $path is too long for this prompt: read it in $files/$path."
+      fi
+    done < "$work/changed"
+  else
+    echo "The files the pull request changes could not be listed here: read them in $files."
     named=yes
   fi
 }
