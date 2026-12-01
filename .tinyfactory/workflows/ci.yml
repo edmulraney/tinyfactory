@@ -464,7 +464,7 @@ jobs:
           if [ -n "$page" ]; then
             # A build that finds every branch taken fails its preview, so a kept branch leaves one free. Vercel asks Neon
             # at the push, before any job runs, so the slot is freed here. A closed pull request's branch goes first, then
-            # that of the open one updated longest ago: a push updates a pull request, so one in tests is never picked.
+            # that of the open one updated longest ago: a push updates a pull request, so one in tests goes last.
             project=$(curl -fsS -H "Authorization: Bearer $NEON_API_KEY" "$api")
             limit=$(jq -er .project.owner.branches_limit <<<"$project")
             count=$(jq '.branches | length' <<<"$branches")
