@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for .tinyfactory/scripts/long-fields.sh, which names what in a review's verdict is over a limit.
+# Tests for .tinyfactory/scripts/long-fields.sh, which names a verdict's fields over 40 words, and for ci.yml's schemas.
 . "$(dirname "$0")/helpers.sh"
 
 words() { local n; for ((n = 1; n < $1; n++)); do printf 'word '; done; printf 'end.'; }
@@ -22,28 +22,6 @@ OUTPUT="{\"verdict\":\"pass\",\"findings\":[{\"file\":\"a.ts\",\"problem\":\"Wro
   run "$scripts/long-fields.sh"
 expect_status 0
 expect_said 'finding 1'"'"'s `fix` is 57 words; assumption 1'"'"'s `assumes` is 41 words; assumption 1'"'"'s `if_wrong` is 43 words'
-
-assuming() { jq -nc --argjson n "$1" '{findings: [], assumptions: [range($n) | {assumes: "It holds.", if_wrong: "It breaks."}]}'; }
-
-scenario "a verdict with three assumptions is within the limit"
-OUTPUT=$(assuming 3) run "$scripts/long-fields.sh"
-expect_status 0
-expect_said ""
-
-scenario "a fourth assumption is named, with how many there are"
-OUTPUT=$(assuming 4) run "$scripts/long-fields.sh"
-expect_status 0
-expect_said "it gives 4 assumptions, and 3 is the most"
-
-scenario "a fourth assumption and a long field are named on one line"
-OUTPUT=$(jq -c --arg text "$(words 41)" '.assumptions[1].if_wrong = $text' <<<"$(assuming 6)") run "$scripts/long-fields.sh"
-expect_status 0
-expect_said 'assumption 2'"'"'s `if_wrong` is 41 words; it gives 6 assumptions, and 3 is the most'
-
-scenario "a verdict in the format from before the install is not held to the new limits: its list is read as it was given"
-OUTPUT=$(jq -nc '{findings: [], unverified: [range(4) | {claim: "It holds.", why: "Not run.", risk: "It breaks."}]}') run "$scripts/long-fields.sh"
-expect_status 0
-expect_said ""
 
 scenario "words are counted across lines and runs of spaces, not by them"
 OUTPUT=$(jq -n --arg text "$(printf 'word  \n\n   %.0s' $(seq 40))" '{verdict: "fail", findings: [{file: "a.ts", problem: $text, fix: "Right it."}]}') \
@@ -71,3 +49,13 @@ for result in "" "not json" '"a string"' '[1,2]' '{"verdict":"pass"}' '{"finding
 done
 env -u OUTPUT "$scripts/long-fields.sh" > "$T/out" 2>&1 || fail "expected no error with OUTPUT unset"
 [ ! -s "$T/out" ] || fail "expected nothing printed with OUTPUT unset"
+
+# schema <NAME>: that reviewer's schema, as the review job in ci.yml gives it.
+schema() { sed -n "s/^          $1_SCHEMA: '\(.*\)'\$/\1/p" "$root/.tinyfactory/workflows/ci.yml"; }
+
+scenario "both reviewers' schemas hold at most 3 assumptions and 300 characters in each field long-fields.sh counts"
+for name in ADAM RYAN; do
+  [ "$(schema "$name" | jq -c '.properties | [.assumptions.maxItems, (.findings.items.properties | .file, .problem, .fix | .maxLength),
+    (.assumptions.items.properties | .assumes, .if_wrong | .maxLength)]')" = '[3,300,300,300,300,300]' ] || fail "expected ${name}_SCHEMA to hold the limits, got: $(schema "$name")"
+done
+
