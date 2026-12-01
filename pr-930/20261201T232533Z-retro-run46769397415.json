@@ -1,0 +1,2238 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "tools": [
+      "Bash",
+      "Glob",
+      "Grep",
+      "Read",
+      "StructuredOutput"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "claude-code-guide",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "347b9f2c-b573-45ef-8ca8-1fc79bf282c1",
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/2559.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsLLyL3h1oam9NqFFRs",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_011kTaMmsnEikFA9vcXExAws",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 6597,
+        "cache_read_input_tokens": 6273,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 6597
+        },
+        "output_tokens": 17,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "4b67515a-4d2b-46c5-9c60-cbb21505b32b",
+    "timestamp": "2026-12-01T23:24:37.769Z",
+    "request_id": "req_011ChbsLLr9RAwJFN6zEMzsp",
+    "wire_tool_inputs": {
+      "toolu_011kTaMmsnEikFA9vcXExAws": {
+        "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_011kTaMmsnEikFA9vcXExAws",
+          "type": "tool_result",
+          "content": "1\t---\n2\tname: retro\n3\tdescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n4\t---\n5\t\n6\t# Retro\n7\t\n8\tFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\n9\t\n10\t## What you are given\n11\t\n12\t- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or cut short at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n13\t- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n14\t- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n15\t- `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n16\t\n17\t## Steps\n18\t\n19\t1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session the prompt names as unusual may show an agent that lacked context.\n20\t2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n21\t3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n22\t   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n23\t   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n24\t   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n25\t4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n26\t5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:\n27\t   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);\n28\t   2. a script, lint rule or check that fails earlier;\n29\t   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n30\t   4. removing or rewording an instruction in a skill;\n31\t   5. adding an instruction to a skill.\n32\t\n33\t   For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n34\t\n35\t   \"Nothing\" is a valid answer for a one-off the factory handled well.\n36\t6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:\n37\t   - `lost-work`: as in step 3;\n38\t   - `lost-money`: a session's cost bought nothing;\n39\t   - `stopped`: the run stopped for a person.\n40\t\n41\t## A changed workflow's first run, or a request for help\n42\t\n43\tIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n44\t\n45\t## A defect met in use\n46\t\n47\tIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n48\t\n49\t## When to propose\n50\t\n51\tFor every kind of retro, `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n52\t\n53\t- `cost.kind` is not empty;\n54\t- step 4 lists a lesson.\n55\t\n56\tA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n57\t\n58\t## Output\n59\t\n60\t- `summary`: one sentence a person can act on.\n61\t- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n62\t- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n63\t- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n64\t- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n65\t- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n66\t- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n67\t- `repeats`: the file names of step 4's lessons.\n68\t- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n69\t- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n70\t"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "2106f5cf-fda0-4ef1-837c-0555a94fd3cf",
+    "timestamp": "2026-12-01T23:24:37.791Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md",
+        "content": "---\nname: retro\ndescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n---\n\n# Retro\n\nFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\n\n## What you are given\n\n- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or cut short at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n- `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n\n## Steps\n\n1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session the prompt names as unusual may show an agent that lacked context.\n2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:\n   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);\n   2. a script, lint rule or check that fails earlier;\n   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n   4. removing or rewording an instruction in a skill;\n   5. adding an instruction to a skill.\n\n   For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n\n   \"Nothing\" is a valid answer for a one-off the factory handled well.\n6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:\n   - `lost-work`: as in step 3;\n   - `lost-money`: a session's cost bought nothing;\n   - `stopped`: the run stopped for a person.\n\n## A changed workflow's first run, or a request for help\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n\n## A defect met in use\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n\n## When to propose\n\nFor every kind of retro, `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n\n- `cost.kind` is not empty;\n- step 4 lists a lesson.\n\nA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n\n## Output\n\n- `summary`: one sentence a person can act on.\n- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n- `repeats`: the file names of step 4's lessons.\n- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n",
+        "numLines": 70,
+        "startLine": 1,
+        "totalLines": 70
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_011kTaMmsnEikFA9vcXExAws",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsLLyL3h1oam9NqFFRs",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01GBaXjkK82r5PBRtiFsNc12",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls -R | head -50 && cat tickets.json | head -100",
+            "description": "List session files and open tickets"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 6597,
+        "cache_read_input_tokens": 6273,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 6597
+        },
+        "output_tokens": 17,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "7ce2bb4b-1e4c-4e7a-add7-13d0e6ff7e5f",
+    "timestamp": "2026-12-01T23:24:38.763Z",
+    "request_id": "req_011ChbsLLr9RAwJFN6zEMzsp",
+    "wire_tool_inputs": {
+      "toolu_01GBaXjkK82r5PBRtiFsNc12": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls -R | head -50 && cat tickets.json | head -100",
+        "description": "List session files and open tickets"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed_warning",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.59,
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.59,
+          "resetsAt": 1796641200,
+          "status": "allowed"
+        }
+      }
+    },
+    "uuid": "bb81b28d-6750-4eaf-b3ac-eef2e58c6059",
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01GBaXjkK82r5PBRtiFsNc12",
+          "type": "tool_result",
+          "content": ".:\napps\nbenchmark\nbenchmark.jsonl\nfacts.json\nissue-564\nissue-567\nissue-592\nissue-626\nissue-627\nissue-680\nissue-718\nissue-721\nissue-722\nissue-723\nissue-724\nissue-735\nissue-737\nissue-738\nissue-740\nissue-741\nissue-758\nissue-763\nissue-766\nissue-767\nissue-768\nissue-769\nissue-784\nissue-789\nissue-790\nissue-797\nissue-799\nissue-801\nissue-803\nissue-804\nissue-805\nissue-806\nissue-807\nissue-808\nissue-809\nissue-810\nissue-811\nissue-813\nissue-814\nissue-815\nissue-816\nissue-817\nissue-824\nissue-834\nissue-838\n[{\"labels\":[\"factory\"],\"number\":731,\"pull_request\":false,\"title\":\"Apply the review notes of week 49\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":749,\"pull_request\":false,\"title\":\"Base a check on a provider's behaviour on its documentation\"},{\"labels\":[\"factory\"],\"number\":762,\"pull_request\":false,\"title\":\"Rename the factory's invented identifiers to standard terms\"},{\"labels\":[],\"number\":783,\"pull_request\":false,\"title\":\"Parked ideas removed from the decision record\"},{\"labels\":[\"factory\"],\"number\":812,\"pull_request\":false,\"title\":\"Hold each repeated workflow block once\"},{\"labels\":[\"factory\"],\"number\":820,\"pull_request\":false,\"title\":\"Apply the writing rules to the numbered free-tier entries\"},{\"labels\":[\"factory\"],\"number\":821,\"pull_request\":false,\"title\":\"Apply the writing rules to the tickets' free-tier entries\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":856,\"pull_request\":false,\"title\":\"Allow the engineer to write the bootstrap templates\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":878,\"pull_request\":false,\"title\":\"Recheck open retro tickets before filing a proposal\"},{\"labels\":[\"factory\"],\"number\":904,\"pull_request\":false,\"title\":\"Seed a benchmark for the engineer\"},{\"labels\":[\"factory\"],\"number\":910,\"pull_request\":false,\"title\":\"Run the review benchmarks left unrun\"},{\"labels\":[\"factory\"],\"number\":922,\"pull_request\":false,\"title\":\"Give a product with accounts its sign-in page\"},{\"labels\":[\"factory\"],\"number\":923,\"pull_request\":false,\"title\":\"Sign in by emailed link in end-to-end tests\"},{\"labels\":[\"factory\"],\"number\":924,\"pull_request\":false,\"title\":\"Test each criterion at the lowest level that proves it\"},{\"labels\":[\"factory\"],\"number\":925,\"pull_request\":false,\"title\":\"Render an async server page in a unit test\"},{\"labels\":[\"factory\"],\"number\":926,\"pull_request\":false,\"title\":\"Run the factory's tests with the awk a Mac ships\"}]",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "7b035fb7-ce1d-4782-af8f-35d2ae5644fb",
+    "timestamp": "2026-12-01T23:24:39.148Z",
+    "tool_use_result": {
+      "stdout": ".:\napps\nbenchmark\nbenchmark.jsonl\nfacts.json\nissue-564\nissue-567\nissue-592\nissue-626\nissue-627\nissue-680\nissue-718\nissue-721\nissue-722\nissue-723\nissue-724\nissue-735\nissue-737\nissue-738\nissue-740\nissue-741\nissue-758\nissue-763\nissue-766\nissue-767\nissue-768\nissue-769\nissue-784\nissue-789\nissue-790\nissue-797\nissue-799\nissue-801\nissue-803\nissue-804\nissue-805\nissue-806\nissue-807\nissue-808\nissue-809\nissue-810\nissue-811\nissue-813\nissue-814\nissue-815\nissue-816\nissue-817\nissue-824\nissue-834\nissue-838\n[{\"labels\":[\"factory\"],\"number\":731,\"pull_request\":false,\"title\":\"Apply the review notes of week 49\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":749,\"pull_request\":false,\"title\":\"Base a check on a provider's behaviour on its documentation\"},{\"labels\":[\"factory\"],\"number\":762,\"pull_request\":false,\"title\":\"Rename the factory's invented identifiers to standard terms\"},{\"labels\":[],\"number\":783,\"pull_request\":false,\"title\":\"Parked ideas removed from the decision record\"},{\"labels\":[\"factory\"],\"number\":812,\"pull_request\":false,\"title\":\"Hold each repeated workflow block once\"},{\"labels\":[\"factory\"],\"number\":820,\"pull_request\":false,\"title\":\"Apply the writing rules to the numbered free-tier entries\"},{\"labels\":[\"factory\"],\"number\":821,\"pull_request\":false,\"title\":\"Apply the writing rules to the tickets' free-tier entries\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":856,\"pull_request\":false,\"title\":\"Allow the engineer to write the bootstrap templates\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":878,\"pull_request\":false,\"title\":\"Recheck open retro tickets before filing a proposal\"},{\"labels\":[\"factory\"],\"number\":904,\"pull_request\":false,\"title\":\"Seed a benchmark for the engineer\"},{\"labels\":[\"factory\"],\"number\":910,\"pull_request\":false,\"title\":\"Run the review benchmarks left unrun\"},{\"labels\":[\"factory\"],\"number\":922,\"pull_request\":false,\"title\":\"Give a product with accounts its sign-in page\"},{\"labels\":[\"factory\"],\"number\":923,\"pull_request\":false,\"title\":\"Sign in by emailed link in end-to-end tests\"},{\"labels\":[\"factory\"],\"number\":924,\"pull_request\":false,\"title\":\"Test each criterion at the lowest level that proves it\"},{\"labels\":[\"factory\"],\"number\":925,\"pull_request\":false,\"title\":\"Render an async server page in a unit test\"},{\"labels\":[\"factory\"],\"number\":926,\"pull_request\":false,\"title\":\"Run the factory's tests with the awk a Mac ships\"}]",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01GBaXjkK82r5PBRtiFsNc12",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsLZuTWHFA3KgK9bCVc",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS4QUKEAgUGAI4AUIIdGhpbmtpbmcSDEn+08fbm305E3KltRoMWBXfmuzp42jPaTijIjCT8jlFlE3lPjPdT+iHfP+Sy4HFUptlccuMHkziWLbJYTV0HMrE85tdog3ELdUCgiEq/gQYyh0TeEwe9M9Lp3x42zY+yQAZy5R3wcnEqr04aVXU+IxidGIFhFujyViF/HT/k5Ed30DW38Ubfv3CbOD57XUi8J6zWt7TDl8qgD8RLeSoo2mZUYJ3yGJK+ZADW6FDITs9aLEMsyof9jmbMZmxuZrIfWNAF4COMfkQDLyDjqgb9MawZhOlG856ULPMm7qBfGgCnY+UFd8+y2ybTdlImBO7LYR9669n4vlhmXaTUGU6sufbBdASFDcdq/88nMpIsfyTvyObbV1ayHFGHcQQYBY4Gg1Tsd8NMSgOyv3CjWGNfhoVflhByjzFVNSTlsefxPCWskQryPHMi/sRorllsQZCCzJfo7ozFtbIm9RKOW67NoVJbMHeewfTbSJmJjTI1HpAm/dMgD7FyZdhH28ZULQEINZnP/nlaTxwpd9B2biIHei8NEtL99WSpZL6WLxxGXiLwiL7ViucaJVmXZ+s8LpYaN78ycCrTf2Ye0eP1A8d2Tb10HehSVQE9CxNuVlAQfQMnEmLnCVfaMlAxEUFSIJPiVGhawIHFBc4RWDmXnJCcG5f6DJOL5NwtzdC1KaovHbuMP/tbNk/RypvdrNa1Dx8RIv/NOJm8wkwsFsY89RhXHh7i44yn7OuHL+79vLcTvo82SjPtgv9iHKBiJ90ynPjEsIB2t4zRR4QZ1F2mlsDqQWpmIsJ6jSb3Fqreof2rwYGHll5kvAMXN/J5k7T3FnGcTQN9P4UM2haC413hKJ47ydco2+KKFhR1mCBF78bQ12viVFlLIB6PWJgLfJYi0n2hVIssWp8bQBCZVyw13BfmXBtLz6wmkhZE6VxYhvSxORPyMeM6WD8pouN3SbTLxgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3635,
+        "cache_read_input_tokens": 12870,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3635
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "5ec769f2-2fc9-418a-b293-dd03b115dec9",
+    "timestamp": "2026-12-01T23:24:40.514Z",
+    "request_id": "req_011ChbsLZmmZaKv8a5c6YvK4",
+    "thinking_duration_ms": 309,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsLZuTWHFA3KgK9bCVc",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01M9HCvJwhV63QBKrnCDbCPD",
+          "name": "Bash",
+          "input": {
+            "command": "ls pr-930 issue-929; python3 -I -c \"\nimport json,sys\nfor f in ['pr-930/20261201T230617Z-review-run46766289234.json','pr-930/20261201T231745Z-fred-fix-run46767256666.json']:\n  d=json.load(open(f))\n  print('=====',f,type(d))\n  msgs=d if isinstance(d,list) else d.get('messages',d)\n  s=json.dumps(d)\n  print(len(s))\n\"",
+            "description": "Inspect transcript files"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3635,
+        "cache_read_input_tokens": 12870,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3635
+        },
+        "output_tokens": 6,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "f83e15e1-d676-4fe2-9edd-ca5813fd58e5",
+    "timestamp": "2026-12-01T23:24:42.033Z",
+    "request_id": "req_011ChbsLZmmZaKv8a5c6YvK4",
+    "wire_tool_inputs": {
+      "toolu_01M9HCvJwhV63QBKrnCDbCPD": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls pr-930 issue-929; python3 -I -c \"\nimport json,sys\nfor f in ['pr-930/20261201T230617Z-review-run46766289234.json','pr-930/20261201T231745Z-fred-fix-run46767256666.json']:\n  d=json.load(open(f))\n  print('=====',f,type(d))\n  msgs=d if isinstance(d,list) else d.get('messages',d)\n  s=json.dumps(d)\n  print(len(s))\n\"",
+        "description": "Inspect transcript files"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01M9HCvJwhV63QBKrnCDbCPD": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory/.sessions"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01M9HCvJwhV63QBKrnCDbCPD",
+    "decision_reason_type": "subcommandResults",
+    "message": "This Bash command contains multiple operations. The following part requires approval: python3 -I -c '\nimport json,sys\nfor f in ['\\''pr-930/20261201T230617Z-review-run46766289234.json'\\'','\\''pr-930/20261201T231745Z-fred-fix-run46767256666.json'\\'']:\n  d=json.load(open(f))\n  print('\\''====='\\'',f,type(d))\n  msgs=d if isinstance(d,list) else d.get('\\''messages'\\'',d)\n  s=json.dumps(d)\n  print(len(s))\n'",
+    "uuid": "10832a82-382d-496b-838b-a09ced4fa4c5",
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This Bash command contains multiple operations. The following part requires approval: python3 -I -c '\nimport json,sys\nfor f in ['\\''pr-930/20261201T230617Z-review-run46766289234.json'\\'','\\''pr-930/20261201T231745Z-fred-fix-run46767256666.json'\\'']:\n  d=json.load(open(f))\n  print('\\''====='\\'',f,type(d))\n  msgs=d if isinstance(d,list) else d.get('\\''messages'\\'',d)\n  s=json.dumps(d)\n  print(len(s))\n'",
+          "is_error": true,
+          "tool_use_id": "toolu_01M9HCvJwhV63QBKrnCDbCPD"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "2af2c3b4-0847-4aff-b7b9-543992598d0e",
+    "timestamp": "2026-12-01T23:24:42.046Z",
+    "tool_use_result": "Error: This Bash command contains multiple operations. The following part requires approval: python3 -I -c '\nimport json,sys\nfor f in ['\\''pr-930/20261201T230617Z-review-run46766289234.json'\\'','\\''pr-930/20261201T231745Z-fred-fix-run46767256666.json'\\'']:\n  d=json.load(open(f))\n  print('\\''====='\\'',f,type(d))\n  msgs=d if isinstance(d,list) else d.get('\\''messages'\\'',d)\n  s=json.dumps(d)\n  print(len(s))\n'",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01M9HCvJwhV63QBKrnCDbCPD",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsLnWypiX89W65sGF86",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_0144XCecyYo6pNueR6eimDpj",
+          "name": "Bash",
+          "input": {
+            "command": "ls -la pr-930 issue-929; ls lessons | tail -30",
+            "description": "List PR and issue session files"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 491,
+        "cache_read_input_tokens": 16505,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 491
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "2fd39ee6-6e0d-497f-95a3-a535017cd804",
+    "timestamp": "2026-12-01T23:24:44.545Z",
+    "request_id": "req_011ChbsLn8unoCvkW51QQUps",
+    "wire_tool_inputs": {
+      "toolu_0144XCecyYo6pNueR6eimDpj": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls -la pr-930 issue-929; ls lessons | tail -30",
+        "description": "List PR and issue session files"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_0144XCecyYo6pNueR6eimDpj": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory/.sessions"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_0144XCecyYo6pNueR6eimDpj",
+          "type": "tool_result",
+          "content": "issue-929:\ntotal 400\ndrwxr-xr-x   2 runner runner   4096 Dec  1 23:24 .\ndrwxr-xr-x 203 runner runner   4096 Dec  1 23:24 ..\n-rw-r--r--   1 runner runner 399095 Dec  1 23:24 20261201T230503Z-fred-run46763515871.json\n\npr-930:\ntotal 232\ndrwxr-xr-x   2 runner runner   4096 Dec  1 23:24 .\ndrwxr-xr-x 203 runner runner   4096 Dec  1 23:24 ..\n-rw-r--r--   1 runner runner  85802 Dec  1 23:24 20261201T230617Z-review-run46766289234.json\n-rw-r--r--   1 runner runner 117159 Dec  1 23:24 20261201T231745Z-fred-fix-run46767256666.json\n-rw-r--r--   1 runner runner  21510 Dec  1 23:24 20261201T231905Z-review-run46768367456.json\n20261201T120254Z-lesson-run46642004541.json\n20261201T120555Z-lesson-run46642287855.json\n20261201T121440Z-lesson-run46643629813.json\n20261201T131039Z-lesson-run46653185857.json\n20261201T132801Z-lesson-run46656383501.json\n20261201T135712Z-lesson-run46661403060.json\n20261201T151841Z-lesson-run46677154559.json\n20261201T154540Z-lesson-run46682619702.json\n20261201T161548Z-lesson-run46688739362.json\n20261201T163536Z-lesson-run46692766088.json\n20261201T163910Z-lesson-run46693161405.json\n20261201T165820Z-lesson-run46697305859.json\n20261201T180315Z-lesson-run46709688763.json\n20261201T180329Z-lesson-run46709796481.json\n20261201T183010Z-lesson-run46715247905.json\n20261201T183230Z-lesson-run46715588189.json\n20261201T184347Z-lesson-run46717341773.json\n20261201T193651Z-lesson-run46728039060.json\n20261201T194029Z-lesson-run46728363801.json\n20261201T200216Z-lesson-run46732873833.json\n20261201T200233Z-lesson-run46732850521.json\n20261201T200238Z-lesson-run46732827992.json\n20261201T205813Z-lesson-run46743410814.json\n20261201T210140Z-lesson-run46743726720.json\n20261201T211034Z-lesson-run46745530528.json\n20261201T212802Z-lesson-run46748642196.json\n20261201T213355Z-lesson-run46749924662.json\n20261201T222546Z-lesson-run46759082786.json\n20261201T223218Z-lesson-run46760445380.json\n20261201T224454Z-lesson-run46762753209.json",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "cb1829e0-1a31-486d-8403-83ad4417063b",
+    "timestamp": "2026-12-01T23:24:44.599Z",
+    "tool_use_result": {
+      "stdout": "issue-929:\ntotal 400\ndrwxr-xr-x   2 runner runner   4096 Dec  1 23:24 .\ndrwxr-xr-x 203 runner runner   4096 Dec  1 23:24 ..\n-rw-r--r--   1 runner runner 399095 Dec  1 23:24 20261201T230503Z-fred-run46763515871.json\n\npr-930:\ntotal 232\ndrwxr-xr-x   2 runner runner   4096 Dec  1 23:24 .\ndrwxr-xr-x 203 runner runner   4096 Dec  1 23:24 ..\n-rw-r--r--   1 runner runner  85802 Dec  1 23:24 20261201T230617Z-review-run46766289234.json\n-rw-r--r--   1 runner runner 117159 Dec  1 23:24 20261201T231745Z-fred-fix-run46767256666.json\n-rw-r--r--   1 runner runner  21510 Dec  1 23:24 20261201T231905Z-review-run46768367456.json\n20261201T120254Z-lesson-run46642004541.json\n20261201T120555Z-lesson-run46642287855.json\n20261201T121440Z-lesson-run46643629813.json\n20261201T131039Z-lesson-run46653185857.json\n20261201T132801Z-lesson-run46656383501.json\n20261201T135712Z-lesson-run46661403060.json\n20261201T151841Z-lesson-run46677154559.json\n20261201T154540Z-lesson-run46682619702.json\n20261201T161548Z-lesson-run46688739362.json\n20261201T163536Z-lesson-run46692766088.json\n20261201T163910Z-lesson-run46693161405.json\n20261201T165820Z-lesson-run46697305859.json\n20261201T180315Z-lesson-run46709688763.json\n20261201T180329Z-lesson-run46709796481.json\n20261201T183010Z-lesson-run46715247905.json\n20261201T183230Z-lesson-run46715588189.json\n20261201T184347Z-lesson-run46717341773.json\n20261201T193651Z-lesson-run46728039060.json\n20261201T194029Z-lesson-run46728363801.json\n20261201T200216Z-lesson-run46732873833.json\n20261201T200233Z-lesson-run46732850521.json\n20261201T200238Z-lesson-run46732827992.json\n20261201T205813Z-lesson-run46743410814.json\n20261201T210140Z-lesson-run46743726720.json\n20261201T211034Z-lesson-run46745530528.json\n20261201T212802Z-lesson-run46748642196.json\n20261201T213355Z-lesson-run46749924662.json\n20261201T222546Z-lesson-run46759082786.json\n20261201T223218Z-lesson-run46760445380.json\n20261201T224454Z-lesson-run46762753209.json",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_0144XCecyYo6pNueR6eimDpj",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsLyQaXvTt5XjjCyY51",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Vz1S5Mb7PJLmVzZrDddKwT",
+          "name": "Grep",
+          "input": {
+            "pattern": "FAIL|fail|verdict",
+            "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-930/20261201T230617Z-review-run46766289234.json",
+            "output_mode": "content",
+            "head_limit": 30
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1108,
+        "cache_read_input_tokens": 16996,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1108
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "95d12baf-32af-4ec3-9477-d17a8aa274e9",
+    "timestamp": "2026-12-01T23:24:46.855Z",
+    "request_id": "req_011ChbsLy2WRmG3YUqSwFueh",
+    "wire_tool_inputs": {
+      "toolu_01Vz1S5Mb7PJLmVzZrDddKwT": {
+        "pattern": "FAIL|fail|verdict",
+        "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-930/20261201T230617Z-review-run46766289234.json",
+        "output_mode": "content",
+        "head_limit": 30
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01Vz1S5Mb7PJLmVzZrDddKwT",
+          "type": "tool_result",
+          "content": "438:[Omitted long matching line]\n450:[Omitted long matching line]\n714:[Omitted long matching line]\n724:[Omitted long matching line]\n1387:                  \"problem\": \"The scenario's name says a design and its built screen hold no narrating sentence, but it only checks that two files state the rule. A failing run would misname what broke (TASTE.md \\\"Names carry the meaning\\\"; write pattern 9).\",\n1437:              \"problem\": \"The scenario's name says a design and its built screen hold no narrating sentence, but it only checks that two files state the rule. A failing run would misname what broke (TASTE.md \\\"Names carry the meaning\\\"; write pattern 9).\",\n1566:      \"failed\": 0,\n1584:[Omitted long matching line]\n1592:            \"problem\": \"The scenario's name says a design and its built screen hold no narrating sentence, but it only checks that two files state the rule. A failing run would misname what broke (TASTE.md \\\"Names carry the meaning\\\"; write pattern 9).\","
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "3d7cbbc7-36b3-4027-b017-e44e23a32d28",
+    "timestamp": "2026-12-01T23:24:46.877Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "438:[Omitted long matching line]\n450:[Omitted long matching line]\n714:[Omitted long matching line]\n724:[Omitted long matching line]\n1387:                  \"problem\": \"The scenario's name says a design and its built screen hold no narrating sentence, but it only checks that two files state the rule. A failing run would misname what broke (TASTE.md \\\"Names carry the meaning\\\"; write pattern 9).\",\n1437:              \"problem\": \"The scenario's name says a design and its built screen hold no narrating sentence, but it only checks that two files state the rule. A failing run would misname what broke (TASTE.md \\\"Names carry the meaning\\\"; write pattern 9).\",\n1566:      \"failed\": 0,\n1584:[Omitted long matching line]\n1592:            \"problem\": \"The scenario's name says a design and its built screen hold no narrating sentence, but it only checks that two files state the rule. A failing run would misname what broke (TASTE.md \\\"Names carry the meaning\\\"; write pattern 9).\",",
+      "numLines": 9,
+      "totalLines": 9
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01Vz1S5Mb7PJLmVzZrDddKwT",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsM8wom243aYstAzAr7",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_019c3PQgaVKMtdVAFgNPtEgB",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-930/20261201T230617Z-review-run46766289234.json",
+            "offset": 1360,
+            "limit": 100
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 515,
+        "cache_read_input_tokens": 18104,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 515
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "9a2935ff-6a60-417d-84ff-8b209bd541ae",
+    "timestamp": "2026-12-01T23:24:49.860Z",
+    "request_id": "req_011ChbsM8nt1GWKxBZTXrg5Z",
+    "wire_tool_inputs": {
+      "toolu_019c3PQgaVKMtdVAFgNPtEgB": {
+        "file_path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-930/20261201T230617Z-review-run46766289234.json",
+        "offset": 1360,
+        "limit": 100
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_019c3PQgaVKMtdVAFgNPtEgB",
+          "type": "tool_result",
+          "content": "1360\t    \"parent_tool_use_id\": null,\n1361\t    \"session_id\": \"e97eb0f0-e11a-4d88-b235-219fbfccdece\",\n1362\t    \"uuid\": \"3f6c1fb9-669e-4a4e-8626-dd93b717be31\",\n1363\t    \"timestamp\": \"2026-12-01T23:06:11.337Z\",\n1364\t    \"request_id\": \"req_011ChbqvQwAscFeYY1owB6KF\",\n1365\t    \"thinking_duration_ms\": 5576,\n1366\t    \"thinking_display\": \"updates\"\n1367\t  },\n1368\t  {\n1369\t    \"type\": \"assistant\",\n1370\t    \"message\": {\n1371\t      \"model\": \"claude-opus-5-5\",\n1372\t      \"id\": \"msg_011ChbqvR5rSmJH5hnGkrTmR\",\n1373\t      \"type\": \"message\",\n1374\t      \"role\": \"assistant\",\n1375\t      \"content\": [\n1376\t        {\n1377\t          \"type\": \"tool_use\",\n1378\t          \"id\": \"toolu_01WjHkqF6ATxjmbiQzeyKedq\",\n1379\t          \"name\": \"StructuredOutput\",\n1380\t          \"input\": {\n1381\t            \"adam\": {\n1382\t              \"findings\": [\n1383\t                {\n1384\t                  \"file\": \".tinyfactory/tests/design-session.test.sh\",\n1385\t                  \"line\": 56,\n1386\t                  \"kind\": \"design\",\n1387\t                  \"problem\": \"The scenario's name says a design and its built screen hold no narrating sentence, but it only checks that two files state the rule. A failing run would misname what broke (TASTE.md \\\"Names carry the meaning\\\"; write pattern 9).\",\n1388\t                  \"fix\": \"Reword it to what it checks, such as \\\"the design skill and the seed DESIGN.md forbid a sentence narrating the interface\\\". Also reword line 2's \\\"what a design holds\\\" to \\\"the rule a design follows\\\".\"\n1389\t                }\n1390\t              ],\n1391\t              \"assumptions\": []\n1392\t            },\n1393\t            \"ryan\": {\n1394\t              \"findings\": [],\n1395\t              \"assumptions\": []\n1396\t            }\n1397\t          },\n1398\t          \"caller\": {\n1399\t            \"type\": \"direct\"\n1400\t          }\n1401\t        }\n1402\t      ],\n1403\t      \"container\": null,\n1404\t      \"stop_reason\": null,\n1405\t      \"stop_sequence\": null,\n1406\t      \"stop_details\": null,\n1407\t      \"usage\": {\n1408\t        \"input_tokens\": 2,\n1409\t        \"cache_creation_input_tokens\": 292,\n1410\t        \"cache_read_input_tokens\": 33690,\n1411\t        \"cache_creation\": {\n1412\t          \"ephemeral_5m_input_tokens\": 0,\n1413\t          \"ephemeral_1h_input_tokens\": 292\n1414\t        },\n1415\t        \"output_tokens\": 8,\n1416\t        \"service_tier\": \"standard\",\n1417\t        \"inference_geo\": \"global\",\n1418\t        \"speed\": \"standard\"\n1419\t      },\n1420\t      \"input_transformations\": [],\n1421\t      \"diagnostics\": null,\n1422\t      \"context_management\": null\n1423\t    },\n1424\t    \"parent_tool_use_id\": null,\n1425\t    \"session_id\": \"e97eb0f0-e11a-4d88-b235-219fbfccdece\",\n1426\t    \"uuid\": \"920f4d1e-80c7-469f-a9ea-36fd0098a209\",\n1427\t    \"timestamp\": \"2026-12-01T23:06:13.839Z\",\n1428\t    \"request_id\": \"req_011ChbqvQwAscFeYY1owB6KF\",\n1429\t    \"wire_tool_inputs\": {\n1430\t      \"toolu_01WjHkqF6ATxjmbiQzeyKedq\": {\n1431\t        \"adam\": {\n1432\t          \"findings\": [\n1433\t            {\n1434\t              \"file\": \".tinyfactory/tests/design-session.test.sh\",\n1435\t              \"line\": 56,\n1436\t              \"kind\": \"design\",\n1437\t              \"problem\": \"The scenario's name says a design and its built screen hold no narrating sentence, but it only checks that two files state the rule. A failing run would misname what broke (TASTE.md \\\"Names carry the meaning\\\"; write pattern 9).\",\n1438\t              \"fix\": \"Reword it to what it checks, such as \\\"the design skill and the seed DESIGN.md forbid a sentence narrating the interface\\\". Also reword line 2's \\\"what a design holds\\\" to \\\"the rule a design follows\\\".\"\n1439\t            }\n1440\t          ],\n1441\t          \"assumptions\": []\n1442\t        },\n1443\t        \"ryan\": {\n1444\t          \"findings\": [],\n1445\t          \"assumptions\": []\n1446\t        }\n1447\t      }\n1448\t    }\n1449\t  },\n1450\t  {\n1451\t    \"type\": \"user\",\n1452\t    \"message\": {\n1453\t      \"role\": \"user\",\n1454\t      \"content\": [\n1455\t        {\n1456\t          \"tool_use_id\": \"toolu_01WjHkqF6ATxjmbiQzeyKedq\",\n1457\t          \"type\": \"tool_result\",\n1458\t          \"content\": \"Structured output provided successfully\"\n1459\t        }"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "58766c96-db11-4ac1-a892-fdb8d1c03441",
+    "timestamp": "2026-12-01T23:24:49.873Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-930/20261201T230617Z-review-run46766289234.json",
+        "content": "    \"parent_tool_use_id\": null,\n    \"session_id\": \"e97eb0f0-e11a-4d88-b235-219fbfccdece\",\n    \"uuid\": \"3f6c1fb9-669e-4a4e-8626-dd93b717be31\",\n    \"timestamp\": \"2026-12-01T23:06:11.337Z\",\n    \"request_id\": \"req_011ChbqvQwAscFeYY1owB6KF\",\n    \"thinking_duration_ms\": 5576,\n    \"thinking_display\": \"updates\"\n  },\n  {\n    \"type\": \"assistant\",\n    \"message\": {\n      \"model\": \"claude-opus-5-5\",\n      \"id\": \"msg_011ChbqvR5rSmJH5hnGkrTmR\",\n      \"type\": \"message\",\n      \"role\": \"assistant\",\n      \"content\": [\n        {\n          \"type\": \"tool_use\",\n          \"id\": \"toolu_01WjHkqF6ATxjmbiQzeyKedq\",\n          \"name\": \"StructuredOutput\",\n          \"input\": {\n            \"adam\": {\n              \"findings\": [\n                {\n                  \"file\": \".tinyfactory/tests/design-session.test.sh\",\n                  \"line\": 56,\n                  \"kind\": \"design\",\n                  \"problem\": \"The scenario's name says a design and its built screen hold no narrating sentence, but it only checks that two files state the rule. A failing run would misname what broke (TASTE.md \\\"Names carry the meaning\\\"; write pattern 9).\",\n                  \"fix\": \"Reword it to what it checks, such as \\\"the design skill and the seed DESIGN.md forbid a sentence narrating the interface\\\". Also reword line 2's \\\"what a design holds\\\" to \\\"the rule a design follows\\\".\"\n                }\n              ],\n              \"assumptions\": []\n            },\n            \"ryan\": {\n              \"findings\": [],\n              \"assumptions\": []\n            }\n          },\n          \"caller\": {\n            \"type\": \"direct\"\n          }\n        }\n      ],\n      \"container\": null,\n      \"stop_reason\": null,\n      \"stop_sequence\": null,\n      \"stop_details\": null,\n      \"usage\": {\n        \"input_tokens\": 2,\n        \"cache_creation_input_tokens\": 292,\n        \"cache_read_input_tokens\": 33690,\n        \"cache_creation\": {\n          \"ephemeral_5m_input_tokens\": 0,\n          \"ephemeral_1h_input_tokens\": 292\n        },\n        \"output_tokens\": 8,\n        \"service_tier\": \"standard\",\n        \"inference_geo\": \"global\",\n        \"speed\": \"standard\"\n      },\n      \"input_transformations\": [],\n      \"diagnostics\": null,\n      \"context_management\": null\n    },\n    \"parent_tool_use_id\": null,\n    \"session_id\": \"e97eb0f0-e11a-4d88-b235-219fbfccdece\",\n    \"uuid\": \"920f4d1e-80c7-469f-a9ea-36fd0098a209\",\n    \"timestamp\": \"2026-12-01T23:06:13.839Z\",\n    \"request_id\": \"req_011ChbqvQwAscFeYY1owB6KF\",\n    \"wire_tool_inputs\": {\n      \"toolu_01WjHkqF6ATxjmbiQzeyKedq\": {\n        \"adam\": {\n          \"findings\": [\n            {\n              \"file\": \".tinyfactory/tests/design-session.test.sh\",\n              \"line\": 56,\n              \"kind\": \"design\",\n              \"problem\": \"The scenario's name says a design and its built screen hold no narrating sentence, but it only checks that two files state the rule. A failing run would misname what broke (TASTE.md \\\"Names carry the meaning\\\"; write pattern 9).\",\n              \"fix\": \"Reword it to what it checks, such as \\\"the design skill and the seed DESIGN.md forbid a sentence narrating the interface\\\". Also reword line 2's \\\"what a design holds\\\" to \\\"the rule a design follows\\\".\"\n            }\n          ],\n          \"assumptions\": []\n        },\n        \"ryan\": {\n          \"findings\": [],\n          \"assumptions\": []\n        }\n      }\n    }\n  },\n  {\n    \"type\": \"user\",\n    \"message\": {\n      \"role\": \"user\",\n      \"content\": [\n        {\n          \"tool_use_id\": \"toolu_01WjHkqF6ATxjmbiQzeyKedq\",\n          \"type\": \"tool_result\",\n          \"content\": \"Structured output provided successfully\"\n        }",
+        "numLines": 100,
+        "startLine": 1360,
+        "totalLines": 1632
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_019c3PQgaVKMtdVAFgNPtEgB",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "569cad38-5c89-4a99-9e62-2fca30812920"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 286,
+    "estimated_tokens_delta": 236,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "780fb670-66e8-4df7-a096-c79c5c23593c"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsMMk1FrovceMFPtvSj",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS7ggKEAgUGAI4AUIIdGhpbmtpbmcSDMEuKayXi8Pi3fXnGRoMTo3F1gNse4HoRNmNIjA8KgS1rClXCoZGZpDUOALvQB7SI2Gq3fij9PXJ03ZUWXB1UjpGkX49t/jK4ewVhBcqiwiOd3jrRTrWYBV/RVz5jDDZQRUYxoilWgAt55oWBt559L3acscYWc/+awpDyz6znBmfYHO8xXAu6yjeKpXrfUWBgfA3aNlmj9Gu44YdUYfiuezsXeKuGCfJjIzOR5/KZBqclhxmv64hEQybIwHh8yBln/3uyi6N44q0bR4xp15ueQ7Kli5/w+ztJCLzNc+DbmSMSIrEGWtMIDADCnbNdbTAMVJ4wpW8P0mHl+bz/+O6XpL+s0k58RiCn2iV2ARjW8bBpGwPNFaCdc6XHGUbuc7t2Y+3BUSVQ148b9+DOWkyHDqmb1ngsedBChVCRkVhiKT0rAwEKWbbF+R6LCzf/KcEEaarGMcu0zPfC6e91argC8vdPmq1KNLZk5zSo1vwtXBBvWtQj4Fs9oU8dj9kFC0cAglXAhO2B6NvVAINNNi2aj6F2vgwINwksOh7PqrDWxb2X8v6NpRcVJ60ty24MssUr9SDO3TQ9Dj9xHkkngAFWn2pd52gU29TFu5OabP2KmWIHxfeimc3GWHGkM26S9c0nr/LID0g6ZhC9XQtg1yIurUYquE+W7VTbwHO3uk3yQCkXtOrpgtkv7JkctXZuHlITZT88BjkH2dEJ+SN15DDliAIJob+C7OcXOM1K1HMDee8WbAo97Q+NUS/5AKkYOkT4DStKIJHG4dRz+UK1tf7/yt+E/GUjEN1tv/Bu3Dx4UIgI1xojPIUaeXbwuxzmWx8xvpClKf1I87KAmDVRA63AeCmsBJRP8Cy2vZO4gq/V1av7HLLU35wbMoL72RiNjHHp5jJROyVt6ZbMnH1GJmNzuTX1FBSYqU+4ZKZwCczSoBfeXJA/dOI/i6XcoV2kEmR/2DWpG37s3tz+FVeIgaLEdD8tNB0wZr/eTbfooy32nSesjBbFmmbBMC6T49B6kgRrPhqLuRikFLG8yWysy4cu0MUayyiu8p9PJ+5qfjXbfto/7U5bA1FLccH0XtPi8JVGJ5RjKocmnBKKCOUIyaVKLal7Xh5MM4WEQx0Z1N8KH7U4+p+K2N2k1bwn2RDwAgC+R7ZGLZYfIEsHRxQzTEhEklZU1w0i7/iZ3QDOvdRoMJo89Z0pOkSYVtbV7NKraqhnrhaSdSQ2UYyDOWWzu7+sA/41ge+qymlMGKuSB8c18DOP5eeySai3kpMofE93FYOxzpNpMvcCWBuHE5H7Ud3TDgvfAY6s+BAUriwNWM3TCpfdJRGF//IM/igZfOLDeFWc9/6EgVNFQcaj8PORGwFb6EgVFJkjuf1PZHdXtf8xVceKq2ne2Fj5zWt1wcvn1+9IeWWo2lptnokQ5h2VNIDjE+Y9oayKfTfLOtoeWbESY2Dn3BknynIhqrIGY5fsVUwU3WGG5WQiXnUiIkYAQ=="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1914,
+        "cache_read_input_tokens": 18619,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1914
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "011dad0b-66e5-45ad-b3ed-55965b688f63",
+    "timestamp": "2026-12-01T23:24:52.675Z",
+    "request_id": "req_011ChbsMMcZNbPxLFBC4xGPL",
+    "thinking_duration_ms": 1327,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsMMk1FrovceMFPtvSj",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Reading the review finding: Adam failed the PR because a test scenario's name claimed more than it checked. Next I'm checking the ticket and earlier lessons."
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1914,
+        "cache_read_input_tokens": 18619,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1914
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "ee648427-e55e-42c0-a23f-a69276ca60e3",
+    "timestamp": "2026-12-01T23:24:52.676Z",
+    "request_id": "req_011ChbsMMcZNbPxLFBC4xGPL"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsMMk1FrovceMFPtvSj",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_016kavpXkrxEayuNBb5grdJJ",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory && .tinyfactory/scripts/thread.sh 929 2>&1 | head -80",
+            "description": "Show ticket 929 text"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1914,
+        "cache_read_input_tokens": 18619,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1914
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "0146c782-9d1e-4cdf-ad71-4e544dc891f4",
+    "timestamp": "2026-12-01T23:24:53.429Z",
+    "request_id": "req_011ChbsMMcZNbPxLFBC4xGPL",
+    "wire_tool_inputs": {
+      "toolu_016kavpXkrxEayuNBb5grdJJ": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && .tinyfactory/scripts/thread.sh 929 2>&1 | head -80",
+        "description": "Show ticket 929 text"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_016kavpXkrxEayuNBb5grdJJ",
+          "type": "tool_result",
+          "content": "# Ticket #929: Stop a design narrating the interface\n\nOpened by edmulraney, 2026-12-01T22:48:02Z. State: closed. Labels: factory.\n\n## Change\n\nA design can hold sentences that describe the interface in place of being it: \"Each item opens on GitHub.\", \"Read 40 seconds ago, and again each minute while this page is open.\", \"Approve submits an approving review in your name.\" A screen should need no such line: a control's label says what it does, and where data comes from is not the user's concern.\n\n`.claude/skills/design/SKILL.md` tells Dara to write no sentence that explains how a screen works, where its data comes from or what a control will do. `.claude/skills/bootstrap/templates/DESIGN.md` holds the same rule, so the reviewers reject it in a built screen.\n\n## How we will know it works\n\n- A test shows the design skill and the seed `DESIGN.md` hold the rule.\n- Both files stay within their word budgets.\n\n\n===== comment by github-actions[bot], 2026-12-01T23:24:05Z =====\n- **Claude usage:** $2.06 at API prices, in 4 sessions on claude-opus-5-5; the budget for a `factory` ticket is $12.00\n- **Actions minutes:** 79, in 8 runs; over the budget of 75 minutes for a `factory` ticket\n- **Fix rounds:** 1\n- **Ready to merged:** 34 min",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "6c0bf24b-6f38-45df-9eff-6efbcaa58bd1",
+    "timestamp": "2026-12-01T23:24:54.441Z",
+    "tool_use_result": {
+      "stdout": "# Ticket #929: Stop a design narrating the interface\n\nOpened by edmulraney, 2026-12-01T22:48:02Z. State: closed. Labels: factory.\n\n## Change\n\nA design can hold sentences that describe the interface in place of being it: \"Each item opens on GitHub.\", \"Read 40 seconds ago, and again each minute while this page is open.\", \"Approve submits an approving review in your name.\" A screen should need no such line: a control's label says what it does, and where data comes from is not the user's concern.\n\n`.claude/skills/design/SKILL.md` tells Dara to write no sentence that explains how a screen works, where its data comes from or what a control will do. `.claude/skills/bootstrap/templates/DESIGN.md` holds the same rule, so the reviewers reject it in a built screen.\n\n## How we will know it works\n\n- A test shows the design skill and the seed `DESIGN.md` hold the rule.\n- Both files stay within their word budgets.\n\n\n===== comment by github-actions[bot], 2026-12-01T23:24:05Z =====\n- **Claude usage:** $2.06 at API prices, in 4 sessions on claude-opus-5-5; the budget for a `factory` ticket is $12.00\n- **Actions minutes:** 79, in 8 runs; over the budget of 75 minutes for a `factory` ticket\n- **Fix rounds:** 1\n- **Ready to merged:** 34 min",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_016kavpXkrxEayuNBb5grdJJ",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "37689f8a-b35e-44ba-9b32-06becf50c3a5"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 261,
+    "estimated_tokens_delta": 211,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "b37d7ebf-fb8a-41e4-81db-fe1f5d21f4f3"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsMhJUd8uiaLqNwQ4vT",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSiwgKEAgUGAI4AUIIdGhpbmtpbmcSDESB9LYFHcaprhZMghoMZKMbxeBo7498U5qYIjDdMXOjKKZEu4kmf3VfnlVb0XsMNfSHXJmYu5bU4UYG6a3QeqbuokbR40GbjHBp79IqqAcXb1uH4ijVp8sCNaNdPit4Bdz0WP+eqLN6S4YtZNDNmb20RYCYw3Gl6c9UCYK5DolAt94/GF7ut14jl3aCgQAeXgyYqezjqktz8bWrJ0VQU3Rde8hwcdexNYcaS4qrUNu+bftXnWjvyDlCEi6lXxc5cImdMZJ3DHbQ7DLwBBnjynXutbZCzJY/f1L02eq23ugDYA5+kAPfs74iCEOa63cRDu4OWZNarXy1zHiK8I+V9WB1jvu8tc4XY84aYF4ptgXGoUxEI5JDMFexPvhkyy051t7F1yHGUGxnQ6ia+kVQ3s/fojEgfXNjCLvvQjsRLYUTfIQ9UY512jr3Syqap87EJvgbc1o5BKc0s1eb9jRYqCBT5FI3v1Y54IudOpJ1Pip+1ChLUdppHNO9C+oqpijsOTopgQyta1qsi2wG5He0fcrakfWqKjS17XGA369Pi92TNA7E/FhUU55TdVPIKOpFruX0n7XdYMY6JtWjeRK19QN70enMAIf+/XMTUR7k0bR3OdqG8Psj83/jLUJqAjqWX9vvM3O+Gmqf7hpJ8LdXijiJaRzlVEAzj8KO4lCIPhfR2BKHP1GRXI/dUVW2Nd26asxIkg/1QR0oDN/5pSsreOCPSt6TIRC0YO0YkfNagfKz7k7hFkh5zAZmXm/z7jQZkWqUy266Np/qZ8zCydOgspqDelDpXgYjysGA+/OLpiYKe9dztlBqtRWHV2cQrVE7b1tHDqo1CFn53SDpQ0gv9EVLC0b4tZX/2a2t1fdTYCZ83ZA6uCinBEiDj4KB/Srhna7pO4hJay98HLiPQFBGh5kTg1epd0OxR6GuuhYo+DJDkT+2tB8/bIM+jJee6aj6SnGf+akwSquk+bFbhVx+V2aF0Qq9g1FLu1KSoN+xbFlsazllPBRb3z8Ap6uKvGyPoFWhmH9cndQNluquMM6NY6zbXdJmE6vhgNJT8/25PS5n4lVjJhMkUmnFOYMvnhDhinJBl2peRa4jN88d0RAbdCthdVLw+wANIi7wmD+UPRsO4PqKJY99QRcpD2kfByRY0MVw2fuiIZ6+3zFgJf1m71k6qwUUDiURqYlETPUBSWpxahPq5OOWmQWqPFoz2l957ITVr5iMfuF26Z5d5NZ2cmHyR5Zj/LoawMeztkNcCC/GUBOD3O/POxauz1wkO/dNYGmS1yNiU2UpA8u6IWkczOv3q4T8uxg9w+OedG5BOstHe8b5D1fuwx0mgjMVc38H3jvldOEpGGEYAQ=="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 836,
+        "cache_read_input_tokens": 20533,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 836
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "b99c3bef-58b8-47e4-bb52-b1964b027299",
+    "timestamp": "2026-12-01T23:24:56.526Z",
+    "request_id": "req_011ChbsMh94VQQyiF63SgXBU",
+    "thinking_duration_ms": 693,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsMhJUd8uiaLqNwQ4vT",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01UuJn7E9Spqf9CAiTAPpvkE",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/lessons && grep -il \"scenario\\|test name\\|misname\\|names carry\" *.json | head; for f in $(grep -il \"scenario\\|misname\\|names carry\" *.json | tail -8); do echo \"== $f\"; grep -o '\"summary\": *\"[^\"]*\"\\|\"cause\": *\"[^\"]*\"\\|\"title\": *\"[^\"]*\"' $f; done",
+            "description": "Search earlier lessons for similar causes"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 836,
+        "cache_read_input_tokens": 20533,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 836
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "fb121770-4be2-4029-9cf7-835c47410aff",
+    "timestamp": "2026-12-01T23:24:58.056Z",
+    "request_id": "req_011ChbsMh94VQQyiF63SgXBU",
+    "wire_tool_inputs": {
+      "toolu_01UuJn7E9Spqf9CAiTAPpvkE": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/lessons && grep -il \"scenario\\|test name\\|misname\\|names carry\" *.json | head; for f in $(grep -il \"scenario\\|misname\\|names carry\" *.json | tail -8); do echo \"== $f\"; grep -o '\"summary\": *\"[^\"]*\"\\|\"cause\": *\"[^\"]*\"\\|\"title\": *\"[^\"]*\"' $f; done",
+        "description": "Search earlier lessons for similar causes"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01UuJn7E9Spqf9CAiTAPpvkE",
+    "decision_reason_type": "other",
+    "decision_reason": "A variable in this command can't be checked before it runs",
+    "message": "A variable in this command can't be checked before it runs",
+    "uuid": "e2ec59fe-f60a-4914-a4ea-3661fa333b23",
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "A variable in this command can't be checked before it runs",
+          "is_error": true,
+          "tool_use_id": "toolu_01UuJn7E9Spqf9CAiTAPpvkE"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "d68e69ac-5e30-4316-9beb-07d98b51923d",
+    "timestamp": "2026-12-01T23:24:58.066Z",
+    "tool_use_result": "Error: A variable in this command can't be checked before it runs",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01UuJn7E9Spqf9CAiTAPpvkE",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsMxodshdSAARUXMQsS",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_017usLmMox6zMBQBuijWkHTC",
+          "name": "Grep",
+          "input": {
+            "pattern": "scenario|misname|Names carry|test name|holds the rule|hold the rule",
+            "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/lessons",
+            "output_mode": "content",
+            "-i": true
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 353,
+        "cache_read_input_tokens": 21369,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 353
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "10e7b5aa-60ad-4a58-ae55-fcb93f0ae363",
+    "timestamp": "2026-12-01T23:25:00.005Z",
+    "request_id": "req_011ChbsMxfTXPAoqxNHQQRpQ",
+    "wire_tool_inputs": {
+      "toolu_017usLmMox6zMBQBuijWkHTC": {
+        "pattern": "scenario|misname|Names carry|test name|holds the rule|hold the rule",
+        "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/lessons",
+        "output_mode": "content",
+        "-i": true
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_017usLmMox6zMBQBuijWkHTC",
+          "type": "tool_result",
+          "content": ".sessions/lessons/20261130T182713Z-lesson-run46483455717.json:56:[Omitted long matching line]\n.sessions/lessons/20261201T035541Z-lesson-run46571820678.json:45:[Omitted long matching line]\n.sessions/lessons/20261201T213355Z-lesson-run46749924662.json:35:[Omitted long matching line]"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "52e34c7c-e1cd-4e09-9138-e6af4b189a79",
+    "timestamp": "2026-12-01T23:25:00.027Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": ".sessions/lessons/20261130T182713Z-lesson-run46483455717.json:56:[Omitted long matching line]\n.sessions/lessons/20261201T035541Z-lesson-run46571820678.json:45:[Omitted long matching line]\n.sessions/lessons/20261201T213355Z-lesson-run46749924662.json:35:[Omitted long matching line]",
+      "numLines": 3,
+      "totalLines": 3
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_017usLmMox6zMBQBuijWkHTC",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsN7EtoSFPRr2JZwHSV",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_015Buy768PW1C2jdiK6VWbmk",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/lessons && for f in 20261130T182713Z-lesson-run46483455717.json 20261201T035541Z-lesson-run46571820678.json 20261201T213355Z-lesson-run46749924662.json; do echo \"== $f\"; jq -c '{pr:(.facts.pr // .pr), summary, cause, title, detail}' \"$f\"; done",
+            "description": "Show the matching lessons"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 303,
+        "cache_read_input_tokens": 21722,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 303
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "9533902b-159e-4173-b8ce-f3d43399e279",
+    "timestamp": "2026-12-01T23:25:02.495Z",
+    "request_id": "req_011ChbsN76htKLL1is47eAgT",
+    "wire_tool_inputs": {
+      "toolu_015Buy768PW1C2jdiK6VWbmk": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/lessons && for f in 20261130T182713Z-lesson-run46483455717.json 20261201T035541Z-lesson-run46571820678.json 20261201T213355Z-lesson-run46749924662.json; do echo \"== $f\"; jq -c '{pr:(.facts.pr // .pr), summary, cause, title, detail}' \"$f\"; done",
+        "description": "Show the matching lessons"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_015Buy768PW1C2jdiK6VWbmk",
+    "decision_reason_type": "other",
+    "decision_reason": "A variable in this command can't be checked before it runs",
+    "message": "A variable in this command can't be checked before it runs",
+    "uuid": "a16cdf97-6ab9-470d-bb7d-48629f6063d2",
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "A variable in this command can't be checked before it runs",
+          "is_error": true,
+          "tool_use_id": "toolu_015Buy768PW1C2jdiK6VWbmk"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "774f6aff-0317-48ca-9b9c-7f6f630d23e8",
+    "timestamp": "2026-12-01T23:25:02.504Z",
+    "tool_use_result": "Error: A variable in this command can't be checked before it runs",
+    "tool_result_meta": [
+      {
+        "id": "toolu_015Buy768PW1C2jdiK6VWbmk",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsNHotjT8ZNdU4Ru3xj",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_0176AEpJoDJVE9LWeKmAVJzC",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/lessons && jq -c '{summary, cause, title, detail}' 20261130T182713Z-lesson-run46483455717.json 20261201T035541Z-lesson-run46571820678.json 20261201T213355Z-lesson-run46749924662.json",
+            "description": "Show the matching lessons"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 248,
+        "cache_read_input_tokens": 22025,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 248
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "3e785a7a-2955-4955-b889-6883697d4184",
+    "timestamp": "2026-12-01T23:25:04.526Z",
+    "request_id": "req_011ChbsNHfU1P4f62HoHvG5g",
+    "wire_tool_inputs": {
+      "toolu_0176AEpJoDJVE9LWeKmAVJzC": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/lessons && jq -c '{summary, cause, title, detail}' 20261130T182713Z-lesson-run46483455717.json 20261201T035541Z-lesson-run46571820678.json 20261201T213355Z-lesson-run46749924662.json",
+        "description": "Show the matching lessons"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_0176AEpJoDJVE9LWeKmAVJzC",
+          "type": "tool_result",
+          "content": "{\"summary\":null,\"cause\":null,\"title\":null,\"detail\":null}\n{\"summary\":null,\"cause\":null,\"title\":null,\"detail\":null}\n{\"summary\":null,\"cause\":null,\"title\":null,\"detail\":null}",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "5d6c8a1b-3a4c-4c47-81ea-272d2f070fdb",
+    "timestamp": "2026-12-01T23:25:04.567Z",
+    "tool_use_result": {
+      "stdout": "{\"summary\":null,\"cause\":null,\"title\":null,\"detail\":null}\n{\"summary\":null,\"cause\":null,\"title\":null,\"detail\":null}\n{\"summary\":null,\"cause\":null,\"title\":null,\"detail\":null}",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_0176AEpJoDJVE9LWeKmAVJzC",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsNScEA64hbMpT6k51p",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01AQYwwT1gDNaTcPZSuF6MG6",
+          "name": "Bash",
+          "input": {
+            "command": "jq -c 'keys' 20261201T213355Z-lesson-run46749924662.json; jq -c '.. | objects | select(has(\"summary\")) | {summary, cause, detail}' 20261130T182713Z-lesson-run46483455717.json 20261201T035541Z-lesson-run46571820678.json 20261201T213355Z-lesson-run46749924662.json",
+            "description": "Show lesson structure and summaries"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 338,
+        "cache_read_input_tokens": 22273,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 338
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "d3a8dc24-ec56-4165-9808-bff3d77d1279",
+    "timestamp": "2026-12-01T23:25:07.066Z",
+    "request_id": "req_011ChbsNSUYGshG4sPeGLAHD",
+    "wire_tool_inputs": {
+      "toolu_01AQYwwT1gDNaTcPZSuF6MG6": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/lessons && jq -c 'keys' 20261201T213355Z-lesson-run46749924662.json; jq -c '.. | objects | select(has(\"summary\")) | {summary, cause, detail}' 20261130T182713Z-lesson-run46483455717.json 20261201T035541Z-lesson-run46571820678.json 20261201T213355Z-lesson-run46749924662.json",
+        "description": "Show lesson structure and summaries"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01AQYwwT1gDNaTcPZSuF6MG6": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory/.sessions/lessons"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01AQYwwT1gDNaTcPZSuF6MG6",
+          "type": "tool_result",
+          "content": "[\"facts\",\"issue\",\"lesson\",\"pr\"]\n{\"summary\":\"Make run-facts.sh count a continued session's cost once. Today it adds up each transcript's running total, so ticket #753 reads $12.52 'over the budget of $12.00' when its 8 sessions spent $8.68.\",\"cause\":\"check-missing\",\"detail\":\"The owner built #756 by hand, so the facts hold no engineer session, only reviewers over 4 rounds. Round 1 failed on 9 real findings: work beyond #753, the ticket's 'existing rows keep their shape' creating a permanent second format, and six statements of the old rule left behind. Round 2 failed on one sentence not restored. Round 4 re-reviewed after main's five-column 754.md failed checks. The reviewers handled it well, and the 65 Actions minutes, over the budget of 60, are real. The Claude figure is not. Ryan's 18 s session and Adam's 8 s session, each continued after a refused verdict (A169b), share their predecessor's session_id. Their total_cost_usd is the session's running total: $2.42 after $2.32, and $1.57 after $1.52. They added only $0.10 and $0.05. run-facts.sh adds every transcript's total, so it counts $3.84 twice. No test covers a continued session. The #746 lesson saw the same pattern.\"}\n{\"summary\":\"Nothing to change yet: ticket #809's acceptance line asked for a test that the schema rejects a verdict, which Claude Code's validator does and not this repository's code. Fred met it by writing a JSON Schema validator in jq, and Adam failed that as a tautological test. One fix round cost $1.00 and 8 minutes.\",\"cause\":\"ticket\",\"detail\":\"Ticket #809's \\\"How we will know it works\\\" asked for two things: a test that both review schemas hold `maxItems` and `maxLength`, and a test that \\\"a verdict over them is rejected by the schema before `long-fields.sh` reads it\\\". Rejecting the verdict is the job of Claude Code's `--json-schema` validator, and no test in this repository can watch that validator run. Fred searched the runner for a validator (`ajv`, Python `jsonschema`) and found none he chose to use. He then wrote `refused` in `long-fields.test.sh`, a jq function that applies the schema's limits, and the two rejection scenarios only tested that function against itself. Adam failed the pull request under TASTE's ban on tautological tests and asked to keep only the scenario that reads the limits from the schemas. One fix round deleted the jq validator, and both reviewers passed the next commit. Fred did what the ticket asked, so the cause is the ticket's acceptance line, not the agent. No earlier lesson has `ticket` as its cause. Adam's assumption is still unverified: that Claude Code 2.1.330 enforces `maxItems` and `maxLength` and asks the model again. If it does not, a verdict with four assumptions is posted unflagged, because `long-fields.sh` no longer counts assumptions. The 30 November lesson (run 46526061797) checked a different Claude Code behaviour, `@` imports. The next review that returns more than three assumptions will settle it. The run lost no work and did not stop for a person. The fix round's extra runs add to the 92 Actions minutes, against a budget of 60.\"}\n{\"summary\":\"Change nothing. #914's only friction was a conflict round ($0.95, 19 minutes) after #911 merged first while it touched the same long-fields.sh that #905 deletes. The merge queue found the conflict and Fred resolved it in one session, so the factory handled the race well.\",\"cause\":\"one-off\",\"detail\":\"Fred built #905 in one session ($2.32, 32 turns), and both reviewers passed b005432 at 20:52. Then #911 (\\\"Review a pull request in one session\\\") merged into main. #911 had changed long-fields.sh and its test so they read one verdict for both reviewers, and #905 deletes both files. At 20:59 the merge queue refused b005432 with a modify/delete conflict in long-fields.sh and long-fields.test.sh, and a content conflict in review.test.sh. It started a conflict round that does not count against the three. Fred merged main, checked that main had added no new callers of long-fields.sh, kept the deletions, and rewrote the review.test.sh scenario on #911's combined session. All four checks passed (3653 tests), and the new commit 32695fa passed the one combined review and merged. Nothing in the first build could have seen #911, which merged after it was handed over. The conflict round also pushed the ticket to 104 Actions minutes, over its 75-minute budget, while its Claude cost of $4.00 stayed well under its $12.00 budget. The earlier lesson on #876 also had a conflict round, but its cause was two retros filing the same change, which #878 holds. This run had two different tickets that both touched one file, so it is not the same cause.\"}",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "8ec30f85-9c0a-4eb3-a71e-0d299d00d6d0",
+    "timestamp": "2026-12-01T23:25:07.110Z",
+    "tool_use_result": {
+      "stdout": "[\"facts\",\"issue\",\"lesson\",\"pr\"]\n{\"summary\":\"Make run-facts.sh count a continued session's cost once. Today it adds up each transcript's running total, so ticket #753 reads $12.52 'over the budget of $12.00' when its 8 sessions spent $8.68.\",\"cause\":\"check-missing\",\"detail\":\"The owner built #756 by hand, so the facts hold no engineer session, only reviewers over 4 rounds. Round 1 failed on 9 real findings: work beyond #753, the ticket's 'existing rows keep their shape' creating a permanent second format, and six statements of the old rule left behind. Round 2 failed on one sentence not restored. Round 4 re-reviewed after main's five-column 754.md failed checks. The reviewers handled it well, and the 65 Actions minutes, over the budget of 60, are real. The Claude figure is not. Ryan's 18 s session and Adam's 8 s session, each continued after a refused verdict (A169b), share their predecessor's session_id. Their total_cost_usd is the session's running total: $2.42 after $2.32, and $1.57 after $1.52. They added only $0.10 and $0.05. run-facts.sh adds every transcript's total, so it counts $3.84 twice. No test covers a continued session. The #746 lesson saw the same pattern.\"}\n{\"summary\":\"Nothing to change yet: ticket #809's acceptance line asked for a test that the schema rejects a verdict, which Claude Code's validator does and not this repository's code. Fred met it by writing a JSON Schema validator in jq, and Adam failed that as a tautological test. One fix round cost $1.00 and 8 minutes.\",\"cause\":\"ticket\",\"detail\":\"Ticket #809's \\\"How we will know it works\\\" asked for two things: a test that both review schemas hold `maxItems` and `maxLength`, and a test that \\\"a verdict over them is rejected by the schema before `long-fields.sh` reads it\\\". Rejecting the verdict is the job of Claude Code's `--json-schema` validator, and no test in this repository can watch that validator run. Fred searched the runner for a validator (`ajv`, Python `jsonschema`) and found none he chose to use. He then wrote `refused` in `long-fields.test.sh`, a jq function that applies the schema's limits, and the two rejection scenarios only tested that function against itself. Adam failed the pull request under TASTE's ban on tautological tests and asked to keep only the scenario that reads the limits from the schemas. One fix round deleted the jq validator, and both reviewers passed the next commit. Fred did what the ticket asked, so the cause is the ticket's acceptance line, not the agent. No earlier lesson has `ticket` as its cause. Adam's assumption is still unverified: that Claude Code 2.1.330 enforces `maxItems` and `maxLength` and asks the model again. If it does not, a verdict with four assumptions is posted unflagged, because `long-fields.sh` no longer counts assumptions. The 30 November lesson (run 46526061797) checked a different Claude Code behaviour, `@` imports. The next review that returns more than three assumptions will settle it. The run lost no work and did not stop for a person. The fix round's extra runs add to the 92 Actions minutes, against a budget of 60.\"}\n{\"summary\":\"Change nothing. #914's only friction was a conflict round ($0.95, 19 minutes) after #911 merged first while it touched the same long-fields.sh that #905 deletes. The merge queue found the conflict and Fred resolved it in one session, so the factory handled the race well.\",\"cause\":\"one-off\",\"detail\":\"Fred built #905 in one session ($2.32, 32 turns), and both reviewers passed b005432 at 20:52. Then #911 (\\\"Review a pull request in one session\\\") merged into main. #911 had changed long-fields.sh and its test so they read one verdict for both reviewers, and #905 deletes both files. At 20:59 the merge queue refused b005432 with a modify/delete conflict in long-fields.sh and long-fields.test.sh, and a content conflict in review.test.sh. It started a conflict round that does not count against the three. Fred merged main, checked that main had added no new callers of long-fields.sh, kept the deletions, and rewrote the review.test.sh scenario on #911's combined session. All four checks passed (3653 tests), and the new commit 32695fa passed the one combined review and merged. Nothing in the first build could have seen #911, which merged after it was handed over. The conflict round also pushed the ticket to 104 Actions minutes, over its 75-minute budget, while its Claude cost of $4.00 stayed well under its $12.00 budget. The earlier lesson on #876 also had a conflict round, but its cause was two retros filing the same change, which #878 holds. This run had two different tickets that both touched one file, so it is not the same cause.\"}",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01AQYwwT1gDNaTcPZSuF6MG6",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "23807107-e108-4a3f-9a1f-a42119b639ad"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "69aa2943-1bc6-46de-8dd7-1412d5ee4cb3"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 250,
+    "estimated_tokens_delta": 100,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "a473e695-eab4-466c-8746-4a1caa477186"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 447,
+    "estimated_tokens_delta": 197,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "c7d6d7a1-8c17-433f-a87a-7262611f499b"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsNdSMEmbsKEQKprLyA",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS9A0KEAgUGAI4AUIIdGhpbmtpbmcSDMwWvZwNYDxxTbAA2hoMgfzzYCCDPvNO0H42IjDwAcnaPza4SV2r+PwfitRP/p1G81C0wdHFb3pfMcUKGQ/PPEbndeykOJWTIhnpBckqkQ3GicUHNvPCAU30Rfkpu/gC1jkNAjoTy1SYYf4wMjRuBjr+haVlaQYF/dbMTDXqdBvO4OlHGGsuJJLJ5x/hZhqo0GQU86pt2GSfPs835dNEbbfSCAhlqFMNfCXtDU5j0tJm00vO3JNxwhUFHE10/QWimoRY76Wl66TJkTF6zJby38aTc5ayAX5b9k0lQ9aHGEw45czHsPR255B8M+NmKRwVsMvaLNbmYeJtVpr6yvKpjENnqrqjBtWy4DSD0zW9TZncQtL7/TZJV/4rocoJzG40oMJGd5wpE44w0kicJS5zl5ovuhg8Sq158Z532Y1ZCn3aypRG6m+iSkfm7CTqlmWEfz6lNCUUo/dtB60pWo6xiPEvtF6RTlzJqJnyA1L6XaFsYyeWADMXcgj7BeguJAT5NWU6AOV1OI9oVRJEKyAyMBcglnwHt8lTTri281ZXLYMM5zOc+3Q5mMOsQ1zCdffXCfJWVG/6b29ZrNV8Zr2nH1dN0wSZiPO9Rp3oBARphyqeqnSe2e7aFWdaxpf+zEy+K9p2pZHz6oRZwBG10BNv6qScv2Igd+YiTAgS9Ym4Mtdgmb8aus4mcNNNnjqrjqe5Khzw7vvkTvhm28MWZEuV9IHleRSux+KGNBGjbBf+qQg2Ss9hKJ6wfRTSK1n494nc8Zpa3KIncSic1a1gn5QmAkQq4gj40OzjjGqB3eE/xbu2dFaVji9t1HYAADJXfHDPAiPT0qdg7e/mv1ZQ04kEBQzUdG4uGoa0ZnvVgc97QC0wUjF+7YutyGlrTU2KpJyOjz5CZbIixpKWZMiBTWXFT8EsWrqmO4Oq2X/Hi9HkQbjAY3mtRAXYl9UAsTmmEB9v0YKiH+3HKo8CaSzAFEFYzzt/pcTcnQDp0y4LaIYRKi3wgT4KbGqqPdvRIrZeG/1LrBx1GlA1OOsq77bZYWN2clYrBD0u4dcbsuJ8eZVqs0E+mWzuExiR/5QmB6MI6WK8v281fkZrlGpHBAQ/6h8vIKr++f0tro1Esht4SFNMMrBQr+6kEmRrkA7JWHUmAnqoPrLz1UIwNlqmq1GeuMMP+PwUXkAXaV4JLy9hcb8pAYF8pShaSmlmKnsa3RQLpN7wLOOW/VNZhR6vU+n9dFE6GftTzyYIg572j+0DEJR57fsmhe5rTKsu1sh/qrRNt19zfWDFQF0R38pAH1x9Dl/TTF3vZLM1Zyh8rXrEC3cxNNhdy3aZSlo7U12fpw3rwmEC4fCfAzkHCS7ZsFn3lgOTWwxKUM5BYdRUGUn0XP2CMchV75YMTfUsSI6BhvqCfjA/RT2W4o4Ltu9QThddcJKHDEQ7DR5s+Uc5olQuvoVXWwMb9MbVkzMIFHaAu4Wedv32QbgWXiiF6SdSNxdubcxwlHH1GuL8XqbFlDBwQ3Rr10F4EdNo55qShzZjB88o3fy1PjOt9QzovSTmNI1ukwpwUoX/XSBLPWcYZUT+E5dDOCqisBHnUmxss7vMOrDUuPlmAHPxDN0mUZtvkU8WuKgoM179iWiyxOwS8UXnbPkJlcttdDehqw1JsPl46FARfrhk7ckBQAYKgPKDYsrO8/WJPSB8d3spuU38uKSw75OtKcpimYyFXjBgftrnlXtDIcEas113s1u9ix6FHzYvZiWZn7vFY75neVi496U3XEicJ/55SVhc3q3BEivNqHFF0peUbRts9FX5K1Xi3xSLtjkE8UEn/WrSVthIm+AhsuCOqsmNCQntHV/eSXajpzsSSUBPzGASJOBEeY8PWod0KphEaCrIH7QAhLHWjPmOczT0T10+DWzLVENPyrrOoeYNss8chg+TvKZ4hdCGFIoglNPChsgmS1t4LIU71qrNJscrLzJ53yztXW+VduPWVcf+AZGz0CF3nSLf8Xh2uuzf8emwBohzUNzK+BzJD7VHeczZ0W2YCtaBDyaUAqMxlpXpgRuXwFQelyKJ23X/94ZWw0mOd/+CmbIqyBXD0tSFe0Ad5ZudxgS0EZkRiT/q08tn8kh8ChpJmYEcB4RsT3DBsS/hb1fcQOied9QKBD9I55IkSwipXyn/1SRMBvdSmHmyTKOJEKkspbajOMopKoYXLGjUbQFZTvb+PHfcsP0qQXGldtDoBkkHBxlfgDRp4VrNNpDxREk1mZAyKpkgHrZOXvW4pcny313eAUqsPOq1a3YdUimyg15NDc0aXNmNuKsrSSHN6UXfYr1CTWfn7ZdEE+2GTUuX/HVmMLb00seXSE9twFqqGAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1908,
+        "cache_read_input_tokens": 22611,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1908
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "35fe5659-30b1-4911-bb88-381645db5183",
+    "timestamp": "2026-12-01T23:25:12.368Z",
+    "request_id": "req_011ChbsNdJQhGKMHVNFo7rMU",
+    "thinking_duration_ms": 3182,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsNdSMEmbsKEQKprLyA",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Checking what the fix round changed, then I'll write the lesson."
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1908,
+        "cache_read_input_tokens": 22611,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1908
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "1a39e692-15e2-4085-93a3-ceebbe2ad336",
+    "timestamp": "2026-12-01T23:25:12.369Z",
+    "request_id": "req_011ChbsNdJQhGKMHVNFo7rMU"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsNdSMEmbsKEQKprLyA",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01LYb9H3KZ7s7NpFK3zCarZb",
+          "name": "Grep",
+          "input": {
+            "pattern": "git commit -m[^\"]{0,200}",
+            "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-930/20261201T231745Z-fred-fix-run46767256666.json",
+            "output_mode": "content",
+            "-o": true,
+            "head_limit": 5
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1908,
+        "cache_read_input_tokens": 22611,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1908
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "d07bbac9-e694-490b-b924-dfde36af33d1",
+    "timestamp": "2026-12-01T23:25:13.625Z",
+    "request_id": "req_011ChbsNdJQhGKMHVNFo7rMU",
+    "wire_tool_inputs": {
+      "toolu_01LYb9H3KZ7s7NpFK3zCarZb": {
+        "pattern": "git commit -m[^\"]{0,200}",
+        "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-930/20261201T231745Z-fred-fix-run46767256666.json",
+        "output_mode": "content",
+        "-o": true,
+        "head_limit": 5
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01LYb9H3KZ7s7NpFK3zCarZb",
+          "type": "tool_result",
+          "content": "No matches found"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "83272be3-7d31-4e92-9dd9-5575708855ea",
+    "timestamp": "2026-12-01T23:25:13.643Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "",
+      "numLines": 0,
+      "totalLines": 0
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01LYb9H3KZ7s7NpFK3zCarZb",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsP7Q6FqymX6MSrfdME",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_018NXGE93f58dFNzBD6wVonQ",
+          "name": "Grep",
+          "input": {
+            "pattern": "\"command\": \"[^\"]{0,250}",
+            "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-930/20261201T231745Z-fred-fix-run46767256666.json",
+            "output_mode": "content",
+            "-o": true,
+            "head_limit": 20
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 584,
+        "cache_read_input_tokens": 24519,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 584
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "5190fc1a-18d5-4616-b6fa-a8f0265173c2",
+    "timestamp": "2026-12-01T23:25:15.893Z",
+    "request_id": "req_011ChbsP7FurGXGZoBbq9QFP",
+    "wire_tool_inputs": {
+      "toolu_018NXGE93f58dFNzBD6wVonQ": {
+        "pattern": "\"command\": \"[^\"]{0,250}",
+        "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-930/20261201T231745Z-fred-fix-run46767256666.json",
+        "output_mode": "content",
+        "-o": true,
+        "head_limit": 20
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_018NXGE93f58dFNzBD6wVonQ",
+          "type": "tool_result",
+          "content": "218:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory; sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md; echo ----; cat /home/runner/work/_temp/failed-checks.txt\n254:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory; sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md; echo ----; cat /home/runner/work/_temp/failed-checks.txt\n510:\"command\": \".tinyfactory/scripts/thread.sh 930\n546:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && .tinyfactory/scripts/thread.sh 930\n695:\"command\": \"sed -i '2s/, and what a design holds\\\\./, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -i '56s/.*/scenario \\\n731:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && sed -i '2s/, and what a design holds\\\\./, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -i '56s/.*/scenario \\\n830:\"command\": \"pnpm lint 2>&1 | tail -15 && pnpm test 2>&1 | tail -15\n867:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && pnpm lint 2>&1 | tail -15 && pnpm test 2>&1 | tail -15\n1016:\"command\": \"sed -i '2s/.*/# Tests that refine.yml runs Dara only for a proposal with a screen, what she may write or run, and the rule a design keeps./' .tinyfactory/tests/design-session.test.sh && head -2 .tinyfactory/tests/design-session.test.sh | tail -1 | aw\n1053:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && sed -i '2s/.*/# Tests that refine.yml runs Dara only for a proposal with a screen, what she may write or run, and the rule a design keeps./' .tinyfactory/tests/design-session.test.sh && head -2 .tinyfac\n1113:\"command\": \"sed -i '2s/.*/# Tests that refine.yml runs Dara only for a proposal with a screen, what she may write or run, and the rule a design follows./; 2s/Tests that refine.yml runs/Tests: refine.yml runs/; 2s/what she may write or run/what she may write or r\n1149:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && sed -i '2s/.*/# Tests that refine.yml runs Dara only for a proposal with a screen, what she may write or run, and the rule a design follows./; 2s/Tests that refine.yml runs/Tests: refine.yml runs/; 2s/w\n1275:\"command\": \"sed -i '2s/.*/# Tests that refine.yml runs Dara only when there are screens to design, what she may write or run, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -n 2p .tinyfactory/tests/design-session.test.sh | awk \n1311:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && sed -i '2s/.*/# Tests that refine.yml runs Dara only when there are screens to design, what she may write or run, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -n 2p \n1370:\"command\": \"sed -i '2s/.*/# Tests when refine.yml runs Dara, what she may write or run, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -n 2p .tinyfactory/tests/design-session.test.sh | awk '{print length}' && pnpm lint 2>&1 | t\n1407:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && sed -i '2s/.*/# Tests when refine.yml runs Dara, what she may write or run, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -n 2p .tinyfactory/tests/design-session.test\n1507:\"command\": \"git add .tinyfactory/tests/design-session.test.sh && git commit -q -m \\\n1543:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && git add .tinyfactory/tests/design-session.test.sh && git commit -q -m \\\n1725:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory; sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md; echo ----; cat /home/runner/work/_temp/failed-checks.txt"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "cfe9961c-2edd-4b8e-bcbf-a9ad1b9f57b9",
+    "timestamp": "2026-12-01T23:25:15.911Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "218:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory; sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md; echo ----; cat /home/runner/work/_temp/failed-checks.txt\n254:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory; sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md; echo ----; cat /home/runner/work/_temp/failed-checks.txt\n510:\"command\": \".tinyfactory/scripts/thread.sh 930\n546:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && .tinyfactory/scripts/thread.sh 930\n695:\"command\": \"sed -i '2s/, and what a design holds\\\\./, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -i '56s/.*/scenario \\\n731:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && sed -i '2s/, and what a design holds\\\\./, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -i '56s/.*/scenario \\\n830:\"command\": \"pnpm lint 2>&1 | tail -15 && pnpm test 2>&1 | tail -15\n867:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && pnpm lint 2>&1 | tail -15 && pnpm test 2>&1 | tail -15\n1016:\"command\": \"sed -i '2s/.*/# Tests that refine.yml runs Dara only for a proposal with a screen, what she may write or run, and the rule a design keeps./' .tinyfactory/tests/design-session.test.sh && head -2 .tinyfactory/tests/design-session.test.sh | tail -1 | aw\n1053:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && sed -i '2s/.*/# Tests that refine.yml runs Dara only for a proposal with a screen, what she may write or run, and the rule a design keeps./' .tinyfactory/tests/design-session.test.sh && head -2 .tinyfac\n1113:\"command\": \"sed -i '2s/.*/# Tests that refine.yml runs Dara only for a proposal with a screen, what she may write or run, and the rule a design follows./; 2s/Tests that refine.yml runs/Tests: refine.yml runs/; 2s/what she may write or run/what she may write or r\n1149:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && sed -i '2s/.*/# Tests that refine.yml runs Dara only for a proposal with a screen, what she may write or run, and the rule a design follows./; 2s/Tests that refine.yml runs/Tests: refine.yml runs/; 2s/w\n1275:\"command\": \"sed -i '2s/.*/# Tests that refine.yml runs Dara only when there are screens to design, what she may write or run, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -n 2p .tinyfactory/tests/design-session.test.sh | awk \n1311:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && sed -i '2s/.*/# Tests that refine.yml runs Dara only when there are screens to design, what she may write or run, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -n 2p \n1370:\"command\": \"sed -i '2s/.*/# Tests when refine.yml runs Dara, what she may write or run, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -n 2p .tinyfactory/tests/design-session.test.sh | awk '{print length}' && pnpm lint 2>&1 | t\n1407:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && sed -i '2s/.*/# Tests when refine.yml runs Dara, what she may write or run, and the rule a design follows./' .tinyfactory/tests/design-session.test.sh && sed -n 2p .tinyfactory/tests/design-session.test\n1507:\"command\": \"git add .tinyfactory/tests/design-session.test.sh && git commit -q -m \\\n1543:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory && git add .tinyfactory/tests/design-session.test.sh && git commit -q -m \\\n1725:\"command\": \"cd /home/runner/work/tinyfactory/tinyfactory; sed -n '/Fixing a pull request/,/^## [A-Z]/p' .claude/skills/factory-engineer/SKILL.md; echo ----; cat /home/runner/work/_temp/failed-checks.txt",
+      "numLines": 19,
+      "totalLines": 19
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_018NXGE93f58dFNzBD6wVonQ",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "bd5ba936-6359-4203-8673-f717eaa5824d"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 273,
+    "estimated_tokens_delta": 223,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "fd34976a-7ddc-4e8c-ba49-b7da59c585fc"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsPH9jPwXbNMGaNpaCy",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSvQgKEAgUGAI4AUIIdGhpbmtpbmcSDCDkOmlt+fWAFM0z+RoMkx3WfQLgJljtNWOUIjAHdNskGHYQOQG23km06rDmeEB7cGA88ZH2IpMAbJwxg1dExmJ3u/82V8u7ISskY9Yq2gdBXIB1gOLs8OpkbWJC4IfCRubcUBIwH9X8cMa6YZHRnLdYNnnDhu7u/LwgF7J0B1aJuAbNvtScnxCG+MCLtwmGKuZbNLRlC+WRC/r3eCY+BcPS06wxaES6H3UVb/Vk0c22eODo/Cyg6Abl9+13WB9UYftlPJQCBneamiEentbknkIjQrJwlf5edoyQseb7D3oP5BOLdTm78T5Kpb7Wxr9A67wLX5n1EmLf5+AZxjZVkBBYdMM5rjMMLQDsTuUJOfGxMEugqvAZjC6kW0Xn09HvqffYA9to5lOKlf5ZurOv8B7Jz4Wr7p4NyQYquKM0XWmC1zEnMqCbqqrGjn8AhmxoHUgb9eI7+o6pyRdqO0nWRmHHXakcCV48aivwmlP9W4u73jS9fX+k1qJzHxBD5oXi5ZoICtD4OT/NsCquTwUZez6QzhOcb6fDlEjiGLLfVepQOa3Km7nCl7Mv8Gynl9kLnv9W4Xqj3xZapSxu3W7G/SAkCYbvIrKb+eyTUoqMAgnEyeFw+Sn0AWHa/n2GrBN+Lmh+aNgnaIpDDsf8Atq9cXrCbiIP/LChASnqCjPcgiUZkYL9z80Fx7Tl+JkCo5S2V8pBWD/bASg37wL17PZ4DV81Eg2epR+HNXk0AogbXxulVHeWhqnJZ5VaimuAKI5MdjAQnIBCuYxtEacHGXZ0qVTf8Lo17gzPJycHeDsN/geQX2L58Ft7GBoP2c4VzkQwpaDjc5gWjXpuk4p+iRoFG5Pr1j+wCWcioT5JAmJYtCgLfiR3gPCXgWxmmWLrWD1g6cXw9gUvbjJeZPgzasCcj/T7a7xvLHm4S2kml2iIy+bGokrbAweBDljmhlCu9Tgcjg/2juDWocm5uwbO1OsQi903Zu5HnGO9wwP7BPKSz8dOfeBwnVzR/ZHOXIvrHMzyXwmkIWLSgy8BLCMPESWqTHcIchWsK/3Uy73EI7h0LoA+m7wIU/VfOOVgcnnII58c3u1YKeFShM3miOG0drwUEyUBBujsD9c2SX1HSlCZhnkHtyikG6JZEOnMcZtZJyW1nvhM6JZDY/i8OhIjo+7s+5UhBJjUkVVYjfqgAnPHhVwH0EpzQI5iIpnt7uMuUML0vifaI4p0AXMCysTvBfuW6h3ODix16xhby7zS5Y9BMeVkwnfERL0xK171eRTWCk/PUO7rxW0NOHPe+G1VYjPVhZdnMr9xZ8ftSgsLdJuaNE7W20Rx6r05ExBLDrcgS1sW2mwtiMm3c8X8aqTKUZ9QKXDX53mURisDXHh7TmMhin3i6i0e1+gn84JqGugoJyuVHGIVrqw6qWg/7BgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1904,
+        "cache_read_input_tokens": 25103,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1904
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "4c54ff3b-b9e6-4765-a1bf-6b4b0e8ccea8",
+    "timestamp": "2026-12-01T23:25:18.199Z",
+    "request_id": "req_011ChbsPGuMVx8Mceaw9qerj",
+    "thinking_duration_ms": 911,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbsPH9jPwXbNMGaNpaCy",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01LF6JmTZKSoND67mC6GSFct",
+          "name": "StructuredOutput",
+          "input": {
+            "summary": "No change needed. The only friction on #930 was one fix round, which cost $0.43 and about 6 minutes. Adam failed the PR because a test scenario's name claimed the design and built screen hold no narrating sentence, while the test only checks that two files state the rule. One commit renamed it and both reviewers passed.",
+            "title": "",
+            "cause": "one-off",
+            "detail": "Ticket #929 asked for \"a test shows the design skill and the seed DESIGN.md hold the rule\". Fred wrote that test in .tinyfactory/tests/design-session.test.sh. He named the scenario after behaviour it does not check: that a design and its built screen hold no narrating sentence. Adam failed the first review under TASTE \"Names carry the meaning\" and write pattern 9, and Ryan passed. The ticket's acceptance line was accurate, so the ticket is not the cause. No skill or check gap made the slip likely, so it was the agent's naming in a single case. The fix session (370 s, $0.27) renamed the scenario and reworded the file's header comment to fit the line limit. The re-review (7 s, $0.16) passed both reviewers, and the PR merged. The fix round's extra runs pushed the ticket to 79 Actions minutes, over its 75-minute budget, while Claude spent $2.06 of a $12.00 budget. The #809 lesson also had a test-related fix round, but its cause was a ticket asking to test a validator this repository does not run. That is a different cause.",
+            "evidence": [
+              "https://github.com/edmulraney/tinyfactory/pull/930",
+              "https://github.com/edmulraney/tinyfactory/issues/929",
+              "https://github.com/edmulraney/tinyfactory/actions/runs/46766289234",
+              "https://github.com/edmulraney/tinyfactory/actions/runs/46767256666",
+              "https://github.com/edmulraney/tinyfactory/actions/runs/46768367456"
+            ],
+            "change": {
+              "kind": "none",
+              "target": "",
+              "proposal": "",
+              "removes": ""
+            },
+            "cost": {
+              "amount": "One fix round of $0.43 (fred-fix $0.27 plus re-review $0.16) and 377 seconds of sessions. Its extra runs pushed the ticket to 79 Actions minutes against a budget of 75.",
+              "minutes": 6.3,
+              "kind": []
+            },
+            "saves": "Nothing proposed. Preventing the slip would have saved at most the $0.43 and 6.3 minutes of the fix round.",
+            "repeats": [],
+            "handling": [],
+            "retry": "not-applicable",
+            "propose": false,
+            "held_by": 0
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1904,
+        "cache_read_input_tokens": 25103,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1904
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "a59ccdd2-a68e-49b6-b826-bf1d38bc34a9",
+    "timestamp": "2026-12-01T23:25:27.104Z",
+    "request_id": "req_011ChbsPGuMVx8Mceaw9qerj",
+    "wire_tool_inputs": {
+      "toolu_01LF6JmTZKSoND67mC6GSFct": {
+        "summary": "No change needed. The only friction on #930 was one fix round, which cost $0.43 and about 6 minutes. Adam failed the PR because a test scenario's name claimed the design and built screen hold no narrating sentence, while the test only checks that two files state the rule. One commit renamed it and both reviewers passed.",
+        "title": "",
+        "cause": "one-off",
+        "detail": "Ticket #929 asked for \"a test shows the design skill and the seed DESIGN.md hold the rule\". Fred wrote that test in .tinyfactory/tests/design-session.test.sh. He named the scenario after behaviour it does not check: that a design and its built screen hold no narrating sentence. Adam failed the first review under TASTE \"Names carry the meaning\" and write pattern 9, and Ryan passed. The ticket's acceptance line was accurate, so the ticket is not the cause. No skill or check gap made the slip likely, so it was the agent's naming in a single case. The fix session (370 s, $0.27) renamed the scenario and reworded the file's header comment to fit the line limit. The re-review (7 s, $0.16) passed both reviewers, and the PR merged. The fix round's extra runs pushed the ticket to 79 Actions minutes, over its 75-minute budget, while Claude spent $2.06 of a $12.00 budget. The #809 lesson also had a test-related fix round, but its cause was a ticket asking to test a validator this repository does not run. That is a different cause.",
+        "evidence": [
+          "https://github.com/edmulraney/tinyfactory/pull/930",
+          "https://github.com/edmulraney/tinyfactory/issues/929",
+          "https://github.com/edmulraney/tinyfactory/actions/runs/46766289234",
+          "https://github.com/edmulraney/tinyfactory/actions/runs/46767256666",
+          "https://github.com/edmulraney/tinyfactory/actions/runs/46768367456"
+        ],
+        "change": {
+          "kind": "none",
+          "target": "",
+          "proposal": "",
+          "removes": ""
+        },
+        "cost": {
+          "amount": "One fix round of $0.43 (fred-fix $0.27 plus re-review $0.16) and 377 seconds of sessions. Its extra runs pushed the ticket to 79 Actions minutes against a budget of 75.",
+          "minutes": 6.3,
+          "kind": []
+        },
+        "saves": "Nothing proposed. Preventing the slip would have saved at most the $0.43 and 6.3 minutes of the fix round.",
+        "repeats": [],
+        "handling": [],
+        "retry": "not-applicable",
+        "propose": false,
+        "held_by": 0
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01LF6JmTZKSoND67mC6GSFct",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "uuid": "bcf612f1-6fb5-4ed1-82a7-ba82c8b4cfec",
+    "timestamp": "2026-12-01T23:25:27.109Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01LF6JmTZKSoND67mC6GSFct",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 50703,
+    "stop_reason": "tool_use",
+    "session_id": "91242ee9-a52d-4bc8-8d81-ae60a89c95c2",
+    "total_cost_usd": 0.30797610000000003,
+    "usage": {
+      "input_tokens": 28,
+      "cache_creation_input_tokens": 20734,
+      "cache_read_input_tokens": 269522,
+      "output_tokens": 4388,
+      "output_tokens_details": {
+        "thinking_tokens": 718
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 20734,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1227,
+          "cache_read_input_tokens": 25103,
+          "cache_creation_input_tokens": 1904,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1904
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 2112,
+        "outputTokens": 233,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00032770000000000005,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 215,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-opus-5-5": {
+        "inputTokens": 28,
+        "outputTokens": 4388,
+        "cacheReadInputTokens": 269522,
+        "cacheCreationInputTokens": 20734,
+        "webSearchRequests": 0,
+        "costUSD": 0.30764840000000004,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 718,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 20734,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01M9HCvJwhV63QBKrnCDbCPD",
+        "tool_input": {
+          "command": "ls pr-930 issue-929; python3 -I -c \"\nimport json,sys\nfor f in ['pr-930/20261201T230617Z-review-run46766289234.json','pr-930/20261201T231745Z-fred-fix-run46767256666.json']:\n  d=json.load(open(f))\n  print('=====',f,type(d))\n  msgs=d if isinstance(d,list) else d.get('messages',d)\n  s=json.dumps(d)\n  print(len(s))\n\"",
+          "description": "Inspect transcript files"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01UuJn7E9Spqf9CAiTAPpvkE",
+        "tool_input": {
+          "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/lessons && grep -il \"scenario\\|test name\\|misname\\|names carry\" *.json | head; for f in $(grep -il \"scenario\\|misname\\|names carry\" *.json | tail -8); do echo \"== $f\"; grep -o '\"summary\": *\"[^\"]*\"\\|\"cause\": *\"[^\"]*\"\\|\"title\": *\"[^\"]*\"' $f; done",
+          "description": "Search earlier lessons for similar causes"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_015Buy768PW1C2jdiK6VWbmk",
+        "tool_input": {
+          "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions/lessons && for f in 20261130T182713Z-lesson-run46483455717.json 20261201T035541Z-lesson-run46571820678.json 20261201T213355Z-lesson-run46749924662.json; do echo \"== $f\"; jq -c '{pr:(.facts.pr // .pr), summary, cause, title, detail}' \"$f\"; done",
+          "description": "Show the matching lessons"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 16,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"summary\":\"No change needed. The only friction on #930 was one fix round, which cost $0.43 and about 6 minutes. Adam failed the PR because a test scenario's name claimed the design and built screen hold no narrating sentence, while the test only checks that two files state the rule. One commit renamed it and both reviewers passed.\",\"title\":\"\",\"cause\":\"one-off\",\"detail\":\"Ticket #929 asked for \\\"a test shows the design skill and the seed DESIGN.md hold the rule\\\". Fred wrote that test in .tinyfactory/tests/design-session.test.sh. He named the scenario after behaviour it does not check: that a design and its built screen hold no narrating sentence. Adam failed the first review under TASTE \\\"Names carry the meaning\\\" and write pattern 9, and Ryan passed. The ticket's acceptance line was accurate, so the ticket is not the cause. No skill or check gap made the slip likely, so it was the agent's naming in a single case. The fix session (370 s, $0.27) renamed the scenario and reworded the file's header comment to fit the line limit. The re-review (7 s, $0.16) passed both reviewers, and the PR merged. The fix round's extra runs pushed the ticket to 79 Actions minutes, over its 75-minute budget, while Claude spent $2.06 of a $12.00 budget. The #809 lesson also had a test-related fix round, but its cause was a ticket asking to test a validator this repository does not run. That is a different cause.\",\"evidence\":[\"https://github.com/edmulraney/tinyfactory/pull/930\",\"https://github.com/edmulraney/tinyfactory/issues/929\",\"https://github.com/edmulraney/tinyfactory/actions/runs/46766289234\",\"https://github.com/edmulraney/tinyfactory/actions/runs/46767256666\",\"https://github.com/edmulraney/tinyfactory/actions/runs/46768367456\"],\"change\":{\"kind\":\"none\",\"target\":\"\",\"proposal\":\"\",\"removes\":\"\"},\"cost\":{\"amount\":\"One fix round of $0.43 (fred-fix $0.27 plus re-review $0.16) and 377 seconds of sessions. Its extra runs pushed the ticket to 79 Actions minutes against a budget of 75.\",\"minutes\":6.3,\"kind\":[]},\"saves\":\"Nothing proposed. Preventing the slip would have saved at most the $0.43 and 6.3 minutes of the fix round.\",\"repeats\":[],\"handling\":[],\"retry\":\"not-applicable\",\"propose\":false,\"held_by\":0}",
+    "structured_output": {
+      "summary": "No change needed. The only friction on #930 was one fix round, which cost $0.43 and about 6 minutes. Adam failed the PR because a test scenario's name claimed the design and built screen hold no narrating sentence, while the test only checks that two files state the rule. One commit renamed it and both reviewers passed.",
+      "title": "",
+      "cause": "one-off",
+      "detail": "Ticket #929 asked for \"a test shows the design skill and the seed DESIGN.md hold the rule\". Fred wrote that test in .tinyfactory/tests/design-session.test.sh. He named the scenario after behaviour it does not check: that a design and its built screen hold no narrating sentence. Adam failed the first review under TASTE \"Names carry the meaning\" and write pattern 9, and Ryan passed. The ticket's acceptance line was accurate, so the ticket is not the cause. No skill or check gap made the slip likely, so it was the agent's naming in a single case. The fix session (370 s, $0.27) renamed the scenario and reworded the file's header comment to fit the line limit. The re-review (7 s, $0.16) passed both reviewers, and the PR merged. The fix round's extra runs pushed the ticket to 79 Actions minutes, over its 75-minute budget, while Claude spent $2.06 of a $12.00 budget. The #809 lesson also had a test-related fix round, but its cause was a ticket asking to test a validator this repository does not run. That is a different cause.",
+      "evidence": [
+        "https://github.com/edmulraney/tinyfactory/pull/930",
+        "https://github.com/edmulraney/tinyfactory/issues/929",
+        "https://github.com/edmulraney/tinyfactory/actions/runs/46766289234",
+        "https://github.com/edmulraney/tinyfactory/actions/runs/46767256666",
+        "https://github.com/edmulraney/tinyfactory/actions/runs/46768367456"
+      ],
+      "change": {
+        "kind": "none",
+        "target": "",
+        "proposal": "",
+        "removes": ""
+      },
+      "cost": {
+        "amount": "One fix round of $0.43 (fred-fix $0.27 plus re-review $0.16) and 377 seconds of sessions. Its extra runs pushed the ticket to 79 Actions minutes against a budget of 75.",
+        "minutes": 6.3,
+        "kind": []
+      },
+      "saves": "Nothing proposed. Preventing the slip would have saved at most the $0.43 and 6.3 minutes of the fix round.",
+      "repeats": [],
+      "handling": [],
+      "retry": "not-applicable",
+      "propose": false,
+      "held_by": 0
+    },
+    "ttft_ms": 1761,
+    "type": "result",
+    "duration_ms": 51107,
+    "uuid": "8b08f6e7-3bb1-4301-aa90-8744dc277506",
+    "ttft_stream_ms": 1196,
+    "time_to_request_ms": 116,
+    "first_content_frame_ms": 1196,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-haiku-5-5": {
+        "inputTokens": 2112,
+        "outputTokens": 233,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.00032770000000000005,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 215,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-opus-5-5": {
+        "inputTokens": 28,
+        "outputTokens": 4388,
+        "cacheReadInputTokens": 269522,
+        "cacheCreationInputTokens": 20734,
+        "webSearchRequests": 0,
+        "costUSD": 0.30764840000000004,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 718,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 20734,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
