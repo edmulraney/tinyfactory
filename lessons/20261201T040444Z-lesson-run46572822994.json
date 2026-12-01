@@ -1,0 +1,60 @@
+{
+  "pr": 858,
+  "issue": 808,
+  "facts": {
+    "pr": 858,
+    "issue": 808,
+    "title": "chore: Fetch only the branches a full checkout needs",
+    "branch": "chore/808-fetch-only-needed-branches",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T04:00:05Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 6.64,
+    "turns": 127
+  },
+  "lesson": {
+    "summary": "Nothing needs changing: #858 merged with no fix rounds, and it went 10 Actions minutes over its 60-minute budget only because a change to six workflows needs a long build. Fred's build took 33 minutes, against about 32 minutes for the rest of the factory's runs.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "The ticket replaced `fetch-depth: 0` in six workflows, which meant changing `benchmark.sh` and `test-group.sh` and their tests too. Fred read every workflow and script that uses git history: about 50 calls before his first edit. Because a change under `.tinyfactory/workflows/` runs every test file, each of his two `pnpm test` runs took about 5.5 minutes. The first run failed in `review.test.sh`, `install-workflows.test.sh` and `workflow-behind.test.sh`, because those tests check the workflows' fetch lines; he fixed them and ran the suite again. His draft review took 3.3 minutes. It found a real bug: dispatching `benchmark.sh` from a branch other than `main` lost `origin/main`. It also found four comments that broke the write rules. All of this was fixed before the hand-over, so both reviewers in CI passed the pull request first time. The build took 1987 s and the CI review 273 s. The other four runs took about 32 minutes, close to what #847 and #851 spent outside their builds. Each step did necessary work, and the overspend comes from the size of the ticket, not from a fault. The earlier lessons about Actions minutes (#745, #832) were about pull requests built by hand that skipped the draft review, so they have a different cause.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/858",
+      "https://github.com/edmulraney/tinyfactory/issues/808",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46566574324",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46570588692"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing to change. A change to a workflow has to run the whole factory test suite. Fred's draft review caught a bug that would otherwise have cost a fix round in CI. No standard fix applies to a ticket whose scope is broad but holds together as one change.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "10 Actions minutes over the 60-minute budget for a factory ticket (70 in 6 runs). No fix round, no lost session, and $6.64 of the $12.00 Claude budget.",
+      "minutes": 10,
+      "kind": []
+    },
+    "saves": "Nothing: no change is proposed, and the 10 minutes over the budget went on work the change needed (two full test runs of about 5.5 minutes each and a 3.3-minute draft review that caught a bug).",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
