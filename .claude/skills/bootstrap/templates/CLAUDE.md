@@ -40,7 +40,7 @@ Use Conventional Commits. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `te
 - **Commit message:** the title alone, with nothing under it. The diff and the pull request say the rest.
 - **Both say what changes, not where:** `Fix scaffold in an empty directory` could be any fix; `Fix scaffold failing lint in an empty directory` says which.
 - **Branch:** `<type>/<issue-number>-<slug>`, e.g. `feat/12-export-forecast-csv`. Work with no issue omits the number.
-- **Slug:** two to five words naming the outcome or feature a customer would recognise (`export-forecast-csv`, `not-found-page`), never the implementation (`add-util`, `refactor-table`, `fix-bug`). A ticket has one slug: the branch and its acceptance test file both use it.
+- **Slug:** two to five words naming the outcome or feature a customer would recognise (`export-forecast-csv`, `not-found-page`), never the implementation (`add-util`, `refactor-table`, `fix-bug`).
 - **PR description** follows `.github/PULL_REQUEST_TEMPLATE.md`: `Closes #<issue-number>`, one paragraph of 50 words at most on what changed, then one line each, only when there is something to say, for how it differs from the ticket and what it needs from the owner after merging. Its first sentence says what changed and stands alone, and it stays under 100 words. `.tinyfactory/scripts/check-pr-conventions.sh` checks it.
 
 ## Which decisions are written down
