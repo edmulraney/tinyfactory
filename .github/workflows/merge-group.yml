@@ -10,19 +10,20 @@ on:
         default: '1'
 
 # One group at a time, so nothing else moves main while one is tested. A run that waits takes every pull request
-# added since, so the one GitHub keeps waiting is enough (decisions M22).
+# added since, so the one GitHub keeps waiting is enough. `queue: max` would start a run for each pull request, which
+# would wait and find nothing left.
 concurrency:
   group: merge-group
 
 jobs:
   begin:
     runs-on: ubuntu-latest
-    # Five minutes of it are the wait for a merged workflow change to be installed (decisions M455f).
+    # Five minutes of it are the wait for a merged workflow change to be installed.
     timeout-minutes: 10
     permissions:
       contents: read
       pull-requests: read
-      actions: write   # to see that a pull request's own checks already tested it with this main (decisions M17), and to start the retro
+      actions: write   # to see that a pull request's own checks already tested it with this main, and to start the retro
     outputs:
       main: ${{ steps.group.outputs.main }}
       group: ${{ steps.group.outputs.group }}
@@ -36,7 +37,7 @@ jobs:
         id: group
         env:
           GH_TOKEN: ${{ github.token }}
-        run: factory/scripts/begin-group.sh "$RUNNER_TEMP/group.json" >> "$GITHUB_OUTPUT"
+        run: .tinyfactory/scripts/begin-group.sh "$RUNNER_TEMP/group.json" >> "$GITHUB_OUTPUT"
       - name: Keep the result of a group that needs no test
         if: steps.group.outputs.group != '' && steps.group.outputs.test == 'false'
         uses: actions/upload-artifact@v4
@@ -45,7 +46,7 @@ jobs:
           path: ${{ runner.temp }}/group.json
           retention-days: 7
           overwrite: true   # a run started again records the same name
-      # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit (decisions A434b).
+      # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
       - name: Tell whether this job stopped at its time limit
         id: limit
         if: cancelled()
@@ -60,11 +61,11 @@ jobs:
             exit 1
           }
           # The last minute counts as the limit: GitHub's clock and the runner's can differ by seconds.
-          # jq reads the time (decisions H632b).
+          # jq reads the time.
           minutes=$(jq -rn --arg started "$started" '(now - ($started | fromdate)) / 60 | floor + 1')
           echo "this job ran into minute $minutes of $LIMIT_MINUTES"
           [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"
-      # A failed job starts the retro of its own run (decisions A20, A434a, A434b). Asked three times: GitHub may be what failed.
+      # A failed job starts the retro of its own run. Asked three times: GitHub may be what failed.
       - name: Start a retro when this job failed
         if: failure() || (cancelled() && steps.limit.outputs.reached == 'true')
         env:
@@ -83,8 +84,8 @@ jobs:
     runs-on: ubuntu-latest
     # The checks once for the group and, when they fail, once more for each pull request in it.
     timeout-minutes: 60
-    # It runs the pull requests' code, so it may read the repo and nothing else, and is given no secret (decisions M20).
-    # It can start no retro: without its result the merge job fails, and starts the run's (decisions M455i).
+    # It runs the pull requests' code, so it may read the repo and nothing else, and is given no secret.
+    # It can start no retro: without its result the merge job fails, and starts the run's.
     permissions:
       contents: read
     steps:
@@ -93,13 +94,13 @@ jobs:
           ref: ${{ needs.begin.outputs.main }}
           fetch-depth: 0
       - uses: ./.github/actions/setup
-      # Pushed nowhere, so each pull request stays the commit that was reviewed and approved (decisions M16).
+      # Pushed nowhere, so each pull request stays the commit that was reviewed and approved.
       - name: Apply each pull request to main as its merge would, and run the checks on the result
         env:
           GROUP: ${{ needs.begin.outputs.group }}
         # The scripts run as main has them, not as the pull requests leave them in the checkout.
         run: |
-          cp -R factory/scripts "$RUNNER_TEMP/scripts"
+          cp -R .tinyfactory/scripts "$RUNNER_TEMP/scripts"
           # shellcheck disable=SC2086
           "$RUNNER_TEMP/scripts/test-group.sh" "$RUNNER_TEMP/group.json" $GROUP
       - name: Keep the result
@@ -112,8 +113,8 @@ jobs:
 
   merge:
     needs: [begin, test]
-    # A status function, or a test that was skipped or failed would skip this job, which tells the group (decisions M30).
-    # A begin job that failed began no group: this job starts the run again, or asks a person (decisions M455j).
+    # A status function, or a test that was skipped or failed would skip this job, which tells the group.
+    # A begin job that failed began no group: this job starts the run again, or asks a person.
     if: ${{ !cancelled() && (needs.begin.result != 'success' || needs.begin.outputs.group != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -122,8 +123,8 @@ jobs:
       pull-requests: write
       issues: write
       actions: write   # to start a fix round, the installer, a retro and the next group
-      statuses: read   # to see that Vercel skipped a deployment (decisions M33)
-      checks: read     # to read why a job never started, and run it again if for billing (decisions H386a)
+      statuses: read   # to see that Vercel skipped a deployment
+      checks: read     # to read why a job never started, and run it again if for billing
     steps:
       - uses: actions/checkout@v4
         with:
@@ -142,8 +143,8 @@ jobs:
           BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}   # lets apply-setup.sh re-run a changed board.sh, and start-waiting.sh read the order of the board
           PRODUCTION_URL: ${{ vars.PRODUCTION_URL }}
           GROUP: ${{ needs.begin.outputs.group }}
-          TRY: ${{ inputs.try }}   # a fault that stays for three tries reaches a person (decisions M455j)
-        run: factory/scripts/ship.sh ${{ needs.begin.result == 'success' && '"$RUNNER_TEMP/group.json" $GROUP' || '--not-begun' }}
+          TRY: ${{ inputs.try }}   # a fault that stays for three tries reaches a person
+        run: .tinyfactory/scripts/ship.sh ${{ needs.begin.result == 'success' && '"$RUNNER_TEMP/group.json" $GROUP' || '--not-begun' }}
       - name: Tell whether this job stopped at its time limit
         id: limit
         if: cancelled()
@@ -158,7 +159,7 @@ jobs:
             exit 1
           }
           # The last minute counts as the limit: GitHub's clock and the runner's can differ by seconds.
-          # jq reads the time (decisions H632b).
+          # jq reads the time.
           minutes=$(jq -rn --arg started "$started" '(now - ($started | fromdate)) / 60 | floor + 1')
           echo "this job ran into minute $minutes of $LIMIT_MINUTES"
           [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"

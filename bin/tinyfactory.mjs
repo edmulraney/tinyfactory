@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = basename(process.cwd());
 // The scaffold copies the factory's scripts in, so a folder that holds them is a project's.
-const scaffolded = existsSync('factory/scripts');
+const scaffolded = existsSync('.tinyfactory/scripts');
 const name = process.argv[2] ?? (scaffolded ? here : undefined);
 
 // The name becomes a folder, a GitHub repository and a Vercel project, and all three take this form.

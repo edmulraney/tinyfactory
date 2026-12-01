@@ -9,7 +9,7 @@ You drive the backlog with the owner's `gh` login: you start tickets, diagnose f
 
 ## The state issue
 
-Keep what you know in one issue, for the owner and for a session that lost its context. Find it (`factory/scripts/open-issues.sh --search "Driving the backlog in:title"`) or open it: title `Driving the backlog from <date>`, no label. Rewrite its body when something changes. It holds, in order:
+Keep what you know in one issue, for the owner and for a session that lost its context. Find it (`.tinyfactory/scripts/open-issues.sh --search "Driving the backlog in:title"`) or open it: title `Driving the backlog from <date>`, no label. Rewrite its body when something changes. It holds, in order:
 
 1. **The goal and the owner's rules,** in their words: what must merge, by when, what you may start without asking.
 2. **The state,** with the time: the commit `main` is at and whether production reports it; each open pull request and what it waits for; what is building; what waits for the owner.
@@ -25,11 +25,11 @@ Comment only for what happened at one moment and stays true: a permission the ow
 2. **Choose tickets that share no file:** read each for the scripts, skills and documents it names, and start the second of two that share one when the first has merged.
 3. **Start alone** a ticket that rewrites what every merge goes through (the merge scripts, the workflow that runs the checks).
 4. **A fix for something in "What breaks" goes first.**
-5. **Before the owner leaves you a queue,** tell them the Actions minutes it needs, its tickets times what `factory/scripts/minutes.sh` shows a ticket cost in the past week, and ask them to check their budget covers it. Name no GitHub limit: you can read none.
+5. **Before the owner leaves you a queue,** tell them the Actions minutes it needs, its tickets times what `.tinyfactory/scripts/minutes.sh` shows a ticket cost in the past week, and ask them to check their budget covers it. Name no GitHub limit: you can read none.
 
 ## Watching
 
-Run `factory/scripts/watch.sh` in the background. It exits, saying what changed, when one of these does: the pull requests waiting for the owner, the commit `main` is at, the tickets labelled `needs-human`, the runs that failed, timed out or never started. Act on it, update the state issue, and **start the watch again**, also when it stopped because it could not read GitHub.
+Run `.tinyfactory/scripts/watch.sh` in the background. It exits, saying what changed, when one of these does: the pull requests waiting for the owner, the commit `main` is at, the tickets labelled `needs-human`, the runs that failed, timed out or never started. Act on it, update the state issue, and **start the watch again**, also when it stopped because it could not read GitHub.
 
 Between events, read what the watch prints as "to read when convenient": the open `proposal` and `proof` tickets.
 
@@ -41,7 +41,7 @@ Between events, read what the watch prints as "to read when convenient": the ope
 **A merge.** Check that:
 
 1. production reports the commit: the ticket is closed and labelled `deployed`, or `curl -s "$(gh variable get PRODUCTION_URL)/api/health"` shows the commit `main` is at;
-2. a change to `factory/workflows/` was installed: within two minutes `main` gets a commit `ci: install the workflow changes merged in #<n>`, or the pull request a comment saying why not;
+2. a change to `.tinyfactory/workflows/` was installed: within two minutes `main` gets a commit `ci: install the workflow changes merged in #<n>`, or the pull request a comment saying why not;
 3. a fix round started for each open pull request that now conflicts (`gh pr view <n> --json mergeable`, never a merge on your own machine), unless it waits to merge.
 
 Then start the next ticket, and file a proof ticket (the `ticket` skill) for any line of the merged ticket's "How we will know it works" that only a later run can show. File none for a changed workflow's first run: a retro checks it.
@@ -62,7 +62,7 @@ Read whether a row's fix is on `main` from its ticket, never from this table. Do
 | A pull request conflicts with `main` | `gh pr view <n> --json mergeable` | A merge to `main` starts its fix round, which is not one of the three. If none started: `gh workflow run fix.yml -f pr=<n>`, unless it waits to merge | #89, #124 |
 | A fix round ran for seconds and pushed nothing | Its log says "Skipping action due to workflow validation" | `gh workflow run fix.yml -f pr=<n>` | #89, #142 |
 | A fix round was announced and never ran | The pull request's next comment starts "Start the fix round again", and the `fix` run failed at its first step | `gh workflow run fix.yml -f pr=<n>` | #433 |
-| Fix rounds are counted that no engineer ran | `factory/scripts/fix-rounds.sh <n>` against the pull request's comments | A hand step: delete only the announcement comments of the rounds with no session | #89 |
+| Fix rounds are counted that no engineer ran | `.tinyfactory/scripts/fix-rounds.sh <n>` against the pull request's comments | A hand step: delete only the announcement comments of the rounds with no session | #89 |
 | `checks` fails saying a workflow source differs from its installed copy on `main` | It ran between a workflow change merging and its install | If it stayed failed: `gh run rerun <id> --failed` | #102, #134 |
 | A pull request's reviewers skip their reviews, or `checks` says it is "an install behind" | Its `ci` run began before a workflow change was installed | As for a conflict | #134, #142 |
 | End-to-end tests all fail with `Invalid URL` | Vercel's status on the head commit reads "Skipped" | Push no empty commit; file a bug | #92 |
@@ -70,8 +70,8 @@ Read whether a row's fix is on `main` from its ticket, never from this table. Do
 | A second review passes what the first failed, with no change to the code | Compare the two verdicts | File the dropped findings as a ticket, and tell the owner before they approve | #97 |
 | Factory tests fail on a Mac and pass in `checks` | `pnpm test` on the Mac names the files | It blocks no merge; file a bug naming the files | #121 |
 | Every merge puts every other open pull request in conflict | The conflicts are all in one file each ticket adds a line to | File a ticket to split the file; until it merges start one such ticket at a time | #130, #132 |
-| A pull request has used its three fix rounds and conflicts with `main` | `factory/scripts/fix-rounds.sh <n>`, and `mergeable` | The owner chooses: close it and build the ticket again, or the hand merge below. On closing one, take `in-progress` off its ticket | #124, #155 |
-| Every new job fails before its first step | The run says "your spending limit needs to be increased": the Actions budget is reached | Start nothing, and tell the owner. Once jobs start again, the next merge or closed pull request reruns them, or `flag-idle.yml` does within six hours; sooner, run `factory/scripts/rerun-refused.sh`. Rerun each refused run it leaves with `gh run rerun <id>`, except one whose refused job is `choose-runner` | #150, #220, #271 |
+| A pull request has used its three fix rounds and conflicts with `main` | `.tinyfactory/scripts/fix-rounds.sh <n>`, and `mergeable` | The owner chooses: close it and build the ticket again, or the hand merge below. On closing one, take `in-progress` off its ticket | #124, #155 |
+| Every new job fails before its first step | The run says "your spending limit needs to be increased": the Actions budget is reached | Start nothing, and tell the owner. Once jobs start again, the next merge or closed pull request reruns them, or `flag-idle.yml` does within six hours; sooner, run `.tinyfactory/scripts/rerun-refused.sh`. Rerun each refused run it leaves with `gh run rerun <id>`, except one whose refused job is `choose-runner` | #150, #220, #271 |
 | No pull request gets a preview and end-to-end jobs fail | Vercel's status on the commit says the deployment was limited: the day's allowance is used | Start nothing and push nothing: each push is a deployment, and a fix round cannot fix it. Tell the owner, and when the deployments begin to age out | #151 |
 
 ## A hand step

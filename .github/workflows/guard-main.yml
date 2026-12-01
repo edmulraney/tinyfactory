@@ -8,7 +8,7 @@ on:
 
 jobs:
   alarm:
-    # The workflow app's installs are expected (decisions W9); a project with no app exempts nobody.
+    # The workflow app's installs are expected; a project with no app exempts nobody.
     if: endsWith(github.actor, '[bot]') && github.actor != format('{0}[bot]', vars.WORKFLOW_APP_SLUG)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -22,7 +22,7 @@ jobs:
           COMPARE: ${{ github.event.compare }}
           AFTER: ${{ github.sha }}
         run: |
-          # The first line says what a person must do (decisions A371a).
+          # The first line says what a person must do.
           printf 'Read the commits below, then revert or keep them: the factory reverts nothing.\n\n`%s` pushed straight to `main`, which only the merge gate may do.\n\nCommits: %s\nHead is now `%s`.\n' \
             "$ACTOR" "$COMPARE" "$AFTER" > "$RUNNER_TEMP/alarm.md"
           gh issue create -R "$GITHUB_REPOSITORY" --title "A bot pushed straight to main (${AFTER:0:7})" \

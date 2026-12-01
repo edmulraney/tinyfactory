@@ -4,7 +4,8 @@ name: approve-merge
 on:
   pull_request_review:
     types: [submitted]
-  # GitHub's merge button. `_target` runs main's copy of this file; a merge by ship.sh starts no workflow (decisions M435a).
+  # GitHub's merge button. `_target` runs main's copy of this file; a merge by ship.sh starts no workflow.
+  # Without it #398, #400 and #415, merged with the button, got nothing that follows a merge.
   pull_request_target:
     types: [closed]
   workflow_dispatch:
@@ -15,7 +16,8 @@ on:
 
 jobs:
   test-main:
-    # The button skips the test with main as it is now, and only the factory's own are taken back (decisions M439a).
+    # The button skips the test with main as it is now, and only the factory's own are taken back. #415, merged with
+    # it four minutes after #398 changed the same workflow, left `pnpm lint` failing on main.
     if: >-
       github.event_name == 'pull_request_target' && github.event.pull_request.merged == true &&
       github.event.pull_request.user.login == 'claude[bot]'
@@ -41,19 +43,19 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           fetch-depth: 2   # the commit before the merge is tested when the merge fails
-      # The event's word is no proof that an account may write, so GitHub is asked before anything is done (decisions W563b).
+      # The event's word is no proof that an account may write, so GitHub is asked before anything is done.
       - name: Stop unless the account that started this run may write to the repository
         id: trusted
         env:
           GH_TOKEN: ${{ github.token }}
           SENDER: ${{ github.event.sender.login }}
-        run: factory/scripts/trusted.sh "$SENDER"
+        run: .tinyfactory/scripts/trusted.sh "$SENDER"
       - name: Did the pull request's checks pass with main as it was before the merge?
         id: tested
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-        run: factory/scripts/button-merge.sh tested "$PR" >> "$GITHUB_OUTPUT"
+        run: .tinyfactory/scripts/button-merge.sh tested "$PR" >> "$GITHUB_OUTPUT"
       # Not the shared setup action: an install the merge broke is a failed test of main, not a failed job.
       - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
         if: steps.tested.outputs.tested != 'true'
@@ -84,7 +86,8 @@ jobs:
 
   ship:
     needs: test-main
-    # A status function, or the skipped test-main would skip this job too (decisions M75c).
+    # `!cancelled()`: test-main is skipped for a pull request a person opened, and with no status function that skip
+    # would skip this job too.
     # Nobody's review but the owner's; only an account that may write merges, or starts this by number (decisions W563d).
     if: >-
       !cancelled() && (github.event_name == 'workflow_dispatch' ||
@@ -99,27 +102,27 @@ jobs:
       pull-requests: write
       issues: write
       actions: write   # to read the pull request's check runs, and to start merge-group.yml and a retro
-      statuses: read   # to see that Vercel skipped a deployment (decisions M33)
-      checks: read     # to read why a job never started, and run it again if for billing (decisions H386a)
+      statuses: read   # to see that Vercel skipped a deployment
+      checks: read     # to read why a job never started, and run it again if for billing
     steps:
       - uses: actions/checkout@v4
         with:
           # main's copy of the scripts, never the pull request's.
           ref: ${{ github.event.repository.default_branch }}
-      # The event's word is no proof that an account may write, so GitHub is asked before anything is done (decisions W563b).
+      # The event's word is no proof that an account may write, so GitHub is asked before anything is done.
       - name: Stop unless the account that started this run may write to the repository
         id: trusted
         env:
           GH_TOKEN: ${{ github.token }}
           SENDER: ${{ github.event.sender.login }}
-        run: factory/scripts/trusted.sh "$SENDER"
+        run: .tinyfactory/scripts/trusted.sh "$SENDER"
       - name: Let it wait to merge, if the owner approved this exact commit and its checks passed
         if: github.event_name != 'pull_request_target'
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ inputs.pr || github.event.pull_request.number }}
           OWNER: ${{ github.repository_owner }}
-        run: factory/scripts/approve-merge.sh "$PR" "$OWNER"
+        run: .tinyfactory/scripts/approve-merge.sh "$PR" "$OWNER"
       - name: Do what follows a merge with GitHub's merge button, or take back one that broke main
         if: github.event_name == 'pull_request_target'
         env:
@@ -130,8 +133,8 @@ jobs:
           MAIN: ${{ needs.test-main.outputs.main }}
           BEFORE: ${{ needs.test-main.outputs.before }}
           FAILED: ${{ needs.test-main.outputs.failed }}
-        run: factory/scripts/button-merge.sh finish "$PR" "$MAIN" "$BEFORE"
-      # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit (decisions A434b).
+        run: .tinyfactory/scripts/button-merge.sh finish "$PR" "$MAIN" "$BEFORE"
+      # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
       - name: Tell whether this job stopped at its time limit
         id: limit
         if: cancelled()
@@ -146,12 +149,12 @@ jobs:
             exit 1
           }
           # The last minute counts as the limit: GitHub's clock and the runner's can differ by seconds.
-          # jq reads the time (decisions H632b).
+          # jq reads the time.
           minutes=$(jq -rn --arg started "$started" '(now - ($started | fromdate)) / 60 | floor + 1')
           echo "this job ran into minute $minutes of $LIMIT_MINUTES"
           [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"
-      # A failed job starts the retro of its own run (decisions A20, A434a, A434b). Asked three times: GitHub may be what failed.
-      # None for a run an account that is not trusted started (decisions W563c).
+      # A failed job starts the retro of its own run. Asked three times: GitHub may be what failed.
+      # None for a run an account that is not trusted started.
       - name: Start a retro when this job failed
         if: steps.trusted.outcome != 'failure' && (failure() || (cancelled() && steps.limit.outputs.reached == 'true'))
         env:
@@ -165,7 +168,8 @@ jobs:
           exit 1
 
   send-back:
-    # Only starts fix.yml, as ci.yml's start-fix job does (decisions A89a); the round is not counted (decisions A48a).
+    # Only starts fix.yml, as ci.yml's start-fix job does; the round is not counted. By number, so fix.yml runs as main
+    # has it: the Claude app gives a token only in a run whose file matches main's.
     if: >-
       github.event_name == 'pull_request_review' &&
       github.event.review.state == 'changes_requested' && github.event.review.user.login == github.repository_owner
@@ -182,19 +186,19 @@ jobs:
         with:
           # main's copy of the scripts, never the pull request's.
           ref: ${{ github.event.repository.default_branch }}
-      # The event's word is no proof that an account may write, so GitHub is asked before anything is done (decisions W563b).
+      # The event's word is no proof that an account may write, so GitHub is asked before anything is done.
       - name: Stop unless the account that started this run may write to the repository
         id: trusted
         env:
           GH_TOKEN: ${{ github.token }}
           SENDER: ${{ github.event.sender.login }}
-        run: factory/scripts/trusted.sh "$SENDER"
+        run: .tinyfactory/scripts/trusted.sh "$SENDER"
       - name: Start the owner's fix round
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           OWNER: ${{ github.repository_owner }}
-        run: factory/scripts/start-fix-round.sh "$PR" "$OWNER"
+        run: .tinyfactory/scripts/start-fix-round.sh "$PR" "$OWNER"
       - name: Tell whether this job stopped at its time limit
         id: limit
         if: cancelled()
@@ -209,11 +213,11 @@ jobs:
             exit 1
           }
           # The last minute counts as the limit: GitHub's clock and the runner's can differ by seconds.
-          # jq reads the time (decisions H632b).
+          # jq reads the time.
           minutes=$(jq -rn --arg started "$started" '(now - ($started | fromdate)) / 60 | floor + 1')
           echo "this job ran into minute $minutes of $LIMIT_MINUTES"
           [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"
-      # None for a run an account that is not trusted started (decisions W563c).
+      # None for a run an account that is not trusted started.
       - name: Start a retro when this job failed
         if: steps.trusted.outcome != 'failure' && (failure() || (cancelled() && steps.limit.outputs.reached == 'true'))
         env:

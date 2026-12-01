@@ -1,11 +1,11 @@
-# Installs a merged workflow change the owner approved or need not, from factory/workflows/ into .github/workflows/.
+# Installs a merged workflow change the owner approved or need not, from .tinyfactory/workflows/ to .github/workflows/.
 name: install-workflows
 
 on:
   # `_target` runs main's copy of this file; a merge by ship.sh starts no workflow, so ship.sh dispatches this instead.
   pull_request_target:
     types: [closed]
-    paths: ['factory/workflows/**']
+    paths: ['.tinyfactory/workflows/**']
   workflow_dispatch:
     inputs:
       pr:
@@ -20,12 +20,12 @@ concurrency:
 env:
   PR: ${{ inputs.pr || github.event.pull_request.number }}
   DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-  RULE: 5bba874767baf5021783c45f8beb017864f91e33   # the git id of factory/scripts/owner-decides.sh (decisions W272b)
-  CARRY: 766cc064a2dddbe9b5de24f33b1689bf1c309270   # the git id of factory/scripts/only-merged-main.sh (decisions W456)
+  RULE: 3fcaa30fa03508410d14d9a6e6f3743b63361b5e   # the git id of .tinyfactory/scripts/owner-decides.sh (decisions W272b)
+  CARRY: b359bdf73b3616d9d5de42fc40280fe01d192f0e   # the git id of .tinyfactory/scripts/only-merged-main.sh (decisions W456)
 
 jobs:
   install:
-    # Only an account that may write merges a pull request, or starts this by number (decisions W563b).
+    # Only an account that may write merges a pull request, or starts this by number.
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -41,15 +41,15 @@ jobs:
           fetch-depth: 0               # the pull request's diff is measured from where it left main, and judged where it merged
           persist-credentials: false   # the push below must use the app's token and no other
 
-      # The event's word is no proof that an account may write, so GitHub is asked before anything is done (decisions W563b).
+      # The event's word is no proof that an account may write, so GitHub is asked before anything is done.
       - name: Stop unless the account that started this run may write to the repository
         id: trusted
         env:
           GH_TOKEN: ${{ github.token }}
           SENDER: ${{ github.event.sender.login }}
-        run: factory/scripts/trusted.sh "$SENDER"
+        run: .tinyfactory/scripts/trusted.sh "$SENDER"
 
-      # Two scripts from the repo are run, each by its git id above and with no token (decisions W2, W272b, W456).
+      # Two scripts from the repo are run, each by its git id above and with no token (decisions W272b, W456).
       - name: Check that what would be installed was approved, or needs no approval
         id: check
         env:
@@ -70,7 +70,8 @@ jobs:
           # The merged branch is deleted, but GitHub keeps the pull request's last commit here.
           git fetch --quiet "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/pull/$PR/head"
           [ "$(git rev-parse FETCH_HEAD)" = "$head" ]
-          # It is judged against main as its merge left it: a later merge to the same source is the next run's (decisions W469a).
+          # It is judged against main as its merge left it: a later merge to the same source is the next run's.
+          # Judged against main as it is, a later merge made it refuse both: #437 cost #438 a fix round.
           merged=$(jq -r '.mergeCommit.oid // ""' <<<"$view")
           git merge-base --is-ancestor "$merged" HEAD || {
             echo "the merge commit of pull request #$PR, \"$merged\", is not on $DEFAULT_BRANCH, so what its merge left there is not known"
@@ -97,12 +98,12 @@ jobs:
           }
 
           # Whether it only puts back what main held before a merge the owner made with the merge button, which needs
-          # no approval: the merge gate's test, made again here (decisions M439f, W3).
+          # no approval: the merge gate's test, made again here.
           undoes_button_merge() {
             local issue ticket taken merge commit paths path
             issue=$(gh pr view "$PR" --json body --jq '.body // ""' | grep -oiE '(closes|fixes|resolves) #[0-9]+' | grep -oE '[0-9]+' | head -1) || return 1
             ticket=$(gh issue view "$issue" --json title,author) || return 1
-            # Only a workflow files a ticket as `app/github-actions`, and revert.sh titles it so (decisions M439d).
+            # Only a workflow files a ticket as `app/github-actions`, and revert.sh titles it so.
             [ "$(jq -r .author.login <<<"$ticket")" = app/github-actions ] || return 1
             [[ "$(jq -r .title <<<"$ticket")" =~ ^"Take back the button merge of pull request #"([0-9]+)$ ]] || return 1
             taken="${BASH_REMATCH[1]}"
@@ -127,8 +128,8 @@ jobs:
           earlier=$(jq -r --arg owner "$OWNER" \
             '[.reviews[] | select(.author.login == $owner)] | last | select(.state == "APPROVED") | .commit.oid // ""' <<<"$view")
           if [ "$approved" != true ] && [ -n "$earlier" ]; then
-            if [ "$(blob HEAD factory/scripts/only-merged-main.sh)" != "$CARRY" ]; then
-              echo "factory/scripts/only-merged-main.sh on $DEFAULT_BRANCH is not the script this installer names (${CARRY:0:7}), so the approval of ${earlier:0:7} is not carried to ${head:0:7}"
+            if [ "$(blob HEAD .tinyfactory/scripts/only-merged-main.sh)" != "$CARRY" ]; then
+              echo ".tinyfactory/scripts/only-merged-main.sh on $DEFAULT_BRANCH is not the script this installer names (${CARRY:0:7}), so the approval of ${earlier:0:7} is not carried to ${head:0:7}"
             else
               git cat-file blob "$CARRY" > "$RUNNER_TEMP/only-merged-main.sh"
               # It is given the three commits and nothing else: no token, and nothing of the environment.
@@ -140,15 +141,15 @@ jobs:
             fi
           fi
           if [ "$approved" != true ]; then
-            # Unapproved, it is installed only if the merge gate merged it and would again (decisions W3, W272a).
+            # Unapproved, it is installed only if the merge gate merged it and would again (decisions W272a).
             unapproved="\`$OWNER\` neither approved commit \`${head:0:7}\` nor merged it themselves, and"
             # `app/github-actions` is how gh writes the workflows' own token, which an agent's session does not push with.
             if [ "$(jq -r '.mergedBy.login' <<<"$view")" != app/github-actions ]; then
               echo "- $unapproved it was not the merge gate that merged it." >> "$refused"
               exit 1
             fi
-            if [ "$(blob HEAD factory/scripts/owner-decides.sh)" != "$RULE" ]; then
-              echo "- $unapproved \`factory/scripts/owner-decides.sh\` on \`$DEFAULT_BRANCH\` is not the script this installer names (\`${RULE:0:7}\`), so nothing the owner approved says whether this change needs them." >> "$refused"
+            if [ "$(blob HEAD .tinyfactory/scripts/owner-decides.sh)" != "$RULE" ]; then
+              echo "- $unapproved \`.tinyfactory/scripts/owner-decides.sh\` on \`$DEFAULT_BRANCH\` is not the script this installer names (\`${RULE:0:7}\`), so nothing the owner approved says whether this change needs them." >> "$refused"
               exit 1
             fi
             git cat-file blob "$RULE" > "$RUNNER_TEMP/owner-decides.sh"
@@ -166,13 +167,13 @@ jobs:
           mkdir -p .github/workflows
           while IFS= read -r source; do
             [ -n "$source" ] || continue
-            name="${source#factory/workflows/}"
+            name="${source#.tinyfactory/workflows/}"
             installed=".github/workflows/$name"
             read_by_owner=$(blob "$head" "$source")
             at_merge=$(blob "$merged" "$source")
             if [ "$(blob HEAD "$installed")" = "$read_by_owner" ]; then
               echo "$installed is already what was approved"
-            # A pull request installed earlier and since undone would otherwise bring its old workflow back (decisions W469c).
+            # A pull request installed earlier and since undone would otherwise bring its old workflow back.
             elif [ "$(blob HEAD "$installed")" = "$(blob HEAD "$source")" ]; then
               echo "$installed is already what $source on $DEFAULT_BRANCH holds, so nothing waits to be installed"
             elif [[ "$name" == */* ]]; then
@@ -191,7 +192,7 @@ jobs:
               git update-index --add --cacheinfo "100644,$at_merge,$installed"
               echo "installed $source as $installed"
             fi
-          done < <(git diff --no-renames --name-only "$base" "$head" -- factory/workflows)
+          done < <(git diff --no-renames --name-only "$base" "$head" -- .tinyfactory/workflows)
 
           # All or nothing: a pull request's workflows are reviewed together.
           [ ! -s "$refused" ] || exit 1
@@ -225,7 +226,7 @@ jobs:
             commit --quiet -m "ci: install the workflow changes merged in #$PR"
           # If main moved since the checkout this is refused, and the run can simply be started again.
           git push --quiet "https://x-access-token:${APP_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/$DEFAULT_BRANCH"
-          # The record first-runs.sh reads (decisions A185a); a label that could not be added fails nothing.
+          # The record first-runs.sh reads; a label that could not be added fails nothing.
           changed=$(git show --diff-filter=AM --name-only --format= HEAD -- .github/workflows | sed 's|^\.github/workflows/||' | xargs)
           labelled=yes
           [ -z "$changed" ] || gh pr edit "$PR" --add-label proof >/dev/null || labelled=no
@@ -244,13 +245,13 @@ jobs:
           } > "$RUNNER_TEMP/installed.md"
           gh pr comment "$PR" --body-file "$RUNNER_TEMP/installed.md"
 
-      # Nothing is said in a run an account that is not trusted started (decisions W563c).
+      # Nothing is said in a run an account that is not trusted started.
       - name: Tell a person when the change was not installed
         if: steps.trusted.outcome != 'failure' && failure()
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # The first line says what a person must do (decisions A371a).
+          # The first line says what a person must do.
           {
             if [ -s "$RUNNER_TEMP/refused.md" ]; then
               printf 'File the two `factory` tickets described below: the factory installs nothing until the second merges.\n\n'
@@ -262,7 +263,7 @@ jobs:
             if [ -s "$RUNNER_TEMP/refused.md" ]; then
               cat "$RUNNER_TEMP/refused.md"
               # A new change on top of main would be refused too: its diff would start from a source never installed.
-              printf '\nNothing was installed. To recover, in two `factory` tickets: first put each workflow this pull request changed in `factory/workflows/` back to exactly what `.github/workflows/` holds (deleting it if there is none), which makes `pnpm lint` pass again and installs nothing; then make the change again from there, so the whole difference is reviewed in one diff.\n'
+              printf '\nNothing was installed. To recover, in two `factory` tickets: first put each workflow this pull request changed in `.tinyfactory/workflows/` back to exactly what `.github/workflows/` holds (deleting it if there is none), which makes `pnpm lint` pass again and installs nothing; then make the change again from there, so the whole difference is reviewed in one diff.\n'
             else
               printf 'The checks passed or never finished, and a later step failed: the log says which. If it was the push, start `install-workflows` again with this pull request'"'"'s number. If it was the token, the project has no workflow app yet: `.claude/skills/bootstrap/scripts/workflow-app.sh` creates it.\n'
             fi
@@ -300,7 +301,7 @@ jobs:
           gh pr edit "$next" --add-label needs-human >/dev/null
           exit 1
 
-      # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit (decisions A434b).
+      # A job stopped at its time limit is cancelled as one a person stops is; only it ran its whole limit.
       - name: Tell whether this job stopped at its time limit
         id: limit
         if: cancelled()
@@ -315,12 +316,12 @@ jobs:
             exit 1
           }
           # The last minute counts as the limit: GitHub's clock and the runner's can differ by seconds.
-          # jq reads the time (decisions H632b).
+          # jq reads the time.
           minutes=$(jq -rn --arg started "$started" '(now - ($started | fromdate)) / 60 | floor + 1')
           echo "this job ran into minute $minutes of $LIMIT_MINUTES"
           [ "$minutes" -lt "$LIMIT_MINUTES" ] || echo "reached=true" >> "$GITHUB_OUTPUT"
-      # A failed job starts the retro of its own run (decisions A20, A434a, A434b). Asked three times: GitHub may be what failed.
-      # None for a run an account that is not trusted started (decisions W563c).
+      # A failed job starts the retro of its own run. Asked three times: GitHub may be what failed.
+      # None for a run an account that is not trusted started.
       - name: Start a retro when this job failed
         if: steps.trusted.outcome != 'failure' && (failure() || (cancelled() && steps.limit.outputs.reached == 'true'))
         env:

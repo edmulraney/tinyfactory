@@ -14,11 +14,11 @@ There is no app in this repository.
 | `bin/` | The command a person runs |
 | `.claude/skills/` | One skill for each agent's job. `bootstrap/` is setup: its scripts, the manifest and the templates. `write/` is how every agent writes, and `TASTE.md` imports it |
 | `.claude/skills/bootstrap/templates/` | What a new project starts with and tinyfactory does not use itself: seed documents, and the app's lint and test setup |
-| `factory/workflows/` | The source of every workflow |
+| `.tinyfactory/workflows/` | The source of every workflow |
 | `.github/workflows/` | The copies GitHub runs, installed from the sources after a merge. Never edited |
-| `factory/scripts/` | What the workflows run. Bash, each with its use in its first lines |
-| `factory/tests/` | A test file for each script; `helpers.sh` makes the stand-ins for outside commands |
-| `factory/decisions/`, `factory/free-tier/` | The records: one file for each ticket |
+| `.tinyfactory/scripts/` | What the workflows run. Bash, each with its use in its first lines |
+| `.tinyfactory/tests/` | A test file for each script; `helpers.sh` makes the stand-ins for outside commands |
+| `.tinyfactory/decisions/`, `.tinyfactory/free-tier/` | The records: one file for each ticket |
 | `product/` | What users of tinyfactory said, and product decisions |
 
 ## What reaches a project
@@ -38,7 +38,7 @@ So a change to a file in the manifest changes every project set up afterwards. `
 
 - **A script before an agent.** What a script or a check can decide, it decides. An agent is for judgement.
 - **One workflow for each event, one skill for each job.** A workflow runs an agent with one skill when its event arrives.
-- **A workflow never runs before it is reviewed.** It is changed in `factory/workflows/`, where GitHub runs nothing, and installed once its pull request has merged.
+- **A workflow never runs before it is reviewed.** It is changed in `.tinyfactory/workflows/`, where GitHub runs nothing, and installed once its pull request has merged.
 - **Only the team starts anything.** A workflow that runs an agent, holds a secret or writes to the repository acts for an account with write access to the repository, for the factory's own two bots, and for nobody else.
 - **Every script has a test.** The test stands in for each outside command and proves each failure as well as the success.
 

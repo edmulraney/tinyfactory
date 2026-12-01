@@ -8,7 +8,7 @@ export default defineConfig({
   testDir: "./e2e",
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  // factory/scripts/post-screenshots.sh reads each test's title and screenshot path from the JSON report.
+  // .tinyfactory/scripts/post-screenshots.sh reads each test's title and screenshot path from the JSON report.
   reporter: [["list"], ["html", { open: "never" }], ["json", { outputFile: "test-results/results.json" }]],
   use: {
     baseURL,

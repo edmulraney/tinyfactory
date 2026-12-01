@@ -9,16 +9,17 @@ on:
 
 env:
   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's
-  # first step writes MODEL, the one its agents run on (decisions A504a, A663a).
+  # first step writes MODEL, the one its agents run on.
   AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}
   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
   ISSUE: ${{ github.event.issue.number }}
 
 jobs:
   refine:
-    # Only an idea a trusted account opened, on its label, on `ready` and on a comment (decisions A563e, A611a).
+    # Peta reads the idea's text, so only an idea a trusted account opened, on its label, on `ready` and on a comment.
     # Only the owner's comment or `ready` takes a place in the queue below, so nobody else's replaces an answer that waits; start-refine.sh checks it again (decisions A353f).
-    # A comment that holds @claude is the mention agent's to answer (decisions A372h).
+    # A comment that holds @claude is the mention agent's to answer: both agents once ran for one, and Peta took the
+    # mention agent's reply for her own comment.
     if: >-
       (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association) ||
       contains(fromJSON('["claude[bot]","github-actions[bot]"]'), github.event.issue.user.login)) &&
@@ -29,7 +30,7 @@ jobs:
       contains(github.event.issue.labels.*.name, 'idea') && github.event.comment.user.login == github.repository_owner &&
       !contains(github.event.comment.body, '@claude')))
     runs-on: ubuntu-latest
-    # One session, never continued (decisions A353d).
+    # One session, never continued.
     timeout-minutes: 30
     # On the job, so a skipped run never takes the place of an answer that waits its turn.
     concurrency:
@@ -41,13 +42,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # The event's word is no proof that an account may write, so GitHub is asked before anything is done (decisions W563b).
+      # The event's word is no proof that an account may write, so GitHub is asked before anything is done.
       - name: Stop unless the account that started this run may write to the repository
         id: trusted
         env:
           GH_TOKEN: ${{ github.token }}
           SENDER: ${{ github.event.sender.login }}
-        run: factory/scripts/trusted.sh "$SENDER"
+        run: .tinyfactory/scripts/trusted.sh "$SENDER"
 
       # Every step from here runs only for an idea Peta may act on: a refused run ends green.
       - name: Decide whether Peta runs, and write what she reads
@@ -57,10 +58,10 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           COMMENT: ${{ github.event.comment.id }}
           LABEL: ${{ github.event.label.name }}
-        run: factory/scripts/start-refine.sh "$ISSUE" "$OWNER" .refine/idea.md "$COMMENT" "$LABEL"
+        run: .tinyfactory/scripts/start-refine.sh "$ISSUE" "$OWNER" .refine/idea.md "$COMMENT" "$LABEL"
 
       # In no script, as the steps of ci.yml that hold the key, and only once the account is trusted and Peta runs: so
-      # after the checkout of main, as no other step with the key is (decisions M15, M605b).
+      # after the checkout of main, as no other step with the key is (decisions M15).
       - name: Count the people with an account in production's database
         id: users
         if: steps.start.outputs.start == 'true' && vars.NEON_PROJECT_ID != ''
@@ -87,7 +88,7 @@ jobs:
       # save-session.sh runs as main has it, not as Peta's session left it.
       - name: Set the scripts aside as they are on main
         if: steps.start.outputs.start == 'true'
-        run: cp -R factory/scripts "$RUNNER_TEMP/factory-scripts"
+        run: cp -R .tinyfactory/scripts "$RUNNER_TEMP/factory-scripts"
 
       - name: Peta refines the idea
         id: agent
@@ -95,7 +96,7 @@ jobs:
         uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # No background commands in a session with nobody in it (decisions A69f).
+          # No background commands in a session with nobody in it.
           settings: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'
           # `format`, so that a count of 0 is never taken for no count.
           prompt: |
@@ -103,12 +104,12 @@ jobs:
             The idea, your earlier comments on it, the owner's answers and the product's usage by week are in .refine/idea.md. Write your own files in .refine/.
             Production's database, counted as this run started, holds an account for ${{ steps.users.outputs.count != '' && format('{0} people', steps.users.outputs.count) || 'a number of people that could not be read' }}.
           # She comments on this idea alone, files tickets only through file-slice.sh, and writes only in .refine/.
-          # The mode denies what the list does not cover: the action's own default lets a review pass it (decisions A353b, A353e).
+          # The mode denies what the list does not cover: the action's own default lets a review pass it (decisions A353e).
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 60 --permission-mode default
-            --allowedTools "Read,Edit(.refine/**),Glob,Grep,Bash(factory/scripts/file-slice.sh ${{ env.ISSUE }}:*),Bash(factory/scripts/propose.sh ${{ env.ISSUE }}:*)"
+            --allowedTools "Read,Edit(.refine/**),Glob,Grep,Bash(.tinyfactory/scripts/file-slice.sh ${{ env.ISSUE }}:*),Bash(.tinyfactory/scripts/propose.sh ${{ env.ISSUE }}:*)"
 
-      # Before Dara's session, which writes its result to the same file (decisions A418b).
+      # Before Dara's session, which writes its result to the same file.
       - name: Save the session transcript
         if: always() && steps.start.outputs.start == 'true'
         env:
@@ -116,7 +117,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/factory-scripts/save-session.sh" peta "issue-$ISSUE" "${{ steps.agent.outputs.execution_file }}"
 
-      # A run the usage limit ended is run again after the reset, and the idea is told so (decisions A418a).
+      # A run the usage limit ended is run again after the reset, and the idea is told so.
       - name: Keep the run's place if the usage limit ended Peta's session
         id: limit
         if: always() && steps.start.outputs.start == 'true'
@@ -125,8 +126,8 @@ jobs:
         run: |
           "$RUNNER_TEMP/factory-scripts/usage-limit.sh" ended "${{ steps.agent.outputs.execution_file }}" "$ISSUE" "Peta's run on this idea"
 
-      # Peta writes the file only for a proposal with a slice that adds or changes a screen: no other run pays for Dara (decisions A571a).
-      # The runner's own Chrome draws them, so no browser is installed (decisions D571a).
+      # Peta writes the file only for a proposal with a slice that adds or changes a screen: no other run pays for Dara.
+      # The runner's own Chrome draws them, so no browser is installed.
       - name: Install the packages that render Dara's designs
         if: steps.start.outputs.start == 'true' && hashFiles('.refine/screens.md') != ''
         uses: ./.github/actions/setup
@@ -137,7 +138,7 @@ jobs:
         uses: anthropics/claude-code-action@acfe7992852970efb4fee683d63d628e3e52df67 # v1.0.286
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          # No background commands in a session with nobody in it (decisions A69f).
+          # No background commands in a session with nobody in it.
           settings: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1"}}'
           prompt: |
             You are Dara. Read .claude/skills/design/SKILL.md and follow it for idea #${{ env.ISSUE }} in this repository.
@@ -145,9 +146,9 @@ jobs:
           # She writes only in .design/, and her one command shows her designs on this idea alone (decisions A571b).
           claude_args: |
             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 60 --permission-mode default
-            --allowedTools "Read,Edit(.design/**),Glob,Grep,Bash(factory/scripts/post-designs.sh ${{ env.ISSUE }})"
+            --allowedTools "Read,Edit(.design/**),Glob,Grep,Bash(.tinyfactory/scripts/post-designs.sh ${{ env.ISSUE }})"
 
-      # A session can end well with every design refused, and the idea would hear nothing (decisions A571d).
+      # A session can end well with every design refused, and the idea would hear nothing.
       - name: Fail the run if Dara showed no design
         if: steps.dara.outcome == 'success'
         run: |
@@ -160,16 +161,16 @@ jobs:
         run: |
           "$RUNNER_TEMP/factory-scripts/save-session.sh" dara "issue-$ISSUE" "${{ steps.dara.outputs.execution_file }}"
 
-      # The owner waits for a comment that will not come, so the idea says so (decisions A353d).
+      # The owner waits for a comment that will not come, so the idea says so.
       # `kept`, not `held`: a run whose place could not be kept is run again by nothing, so the idea is told it failed.
-      # Nothing is written to it in a run an account that is not trusted started (decisions W563c).
+      # Nothing is written to it in a run an account that is not trusted started.
       - name: Tell the idea that the run failed
         if: steps.trusted.outcome != 'failure' && (failure() || cancelled()) && steps.limit.outputs.kept != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           DESIGNING: ${{ steps.agent.outcome == 'success' && hashFiles('.refine/screens.md') != '' }}
-        # Peta's proposal stands when what failed came after it, and the owner's word for the designs has Peta propose again (decisions A571d).
+        # Peta's proposal stands when what failed came after it, and the owner's word for the designs has Peta propose again.
         run: |
           if [ "$DESIGNING" = true ]; then
             gh issue comment "$ISSUE" --body "Answer the proposal above as it stands, or comment \"design the screens\" to have them designed: Dara's run on this idea failed ($RUN_URL)."

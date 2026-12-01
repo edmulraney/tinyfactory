@@ -3,7 +3,7 @@ name: flag-idle
 
 on:
   schedule:
-    # Every six hours (decisions T271e); off the hour, when GitHub starts late.
+    # Every six hours; off the hour, when GitHub starts late.
     - cron: "43 */6 * * *"
 
 jobs:
@@ -11,13 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: write       # to lift the hold of the Claude usage limit once it has reset (decisions A395e)
+      contents: write       # to lift the hold of the Claude usage limit once it has reset
       issues: write         # to flag a ticket and tell it what was found
       pull-requests: read   # to see which tickets are in flight
-      actions: write        # to run a refused run again (decisions H220a)
+      actions: write        # to run a refused run again
       checks: read          # to read why a job never started
     steps:
-      # Before any checkout, and in no script, which an agent can change (decisions M15, M672b).
+      # Before any checkout, and in no script, which an agent can change (decisions M15).
       - name: Delete the preview database branches of pull requests that are closed
         if: vars.NEON_PROJECT_ID != ''
         # Housekeeping must not keep the idle tickets from being flagged.
@@ -46,17 +46,17 @@ jobs:
       - name: Run again the jobs GitHub refused to start for billing
         env:
           GH_TOKEN: ${{ github.token }}
-        run: factory/scripts/rerun-refused.sh
-      # GitHub runs no workflow for a review of a pull request in conflict, and the schedule is the one event left (decisions A675a).
+        run: .tinyfactory/scripts/rerun-refused.sh
+      # GitHub runs no workflow for a review of a pull request in conflict, and the schedule is the one event left.
       - name: Start what the owner's review of a pull request in conflict asks for
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: factory/scripts/missed-reviews.sh
-      # A refused run that could not be read or run again hides no idle ticket (decisions T271f).
+        run: .tinyfactory/scripts/missed-reviews.sh
+      # A refused run that could not be read or run again hides no idle ticket.
       - name: Start again what the usage limit held, or flag each ticket in flight that nothing is working on
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
-          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}   # lets start-waiting.sh read the order of the board (decisions T335a)
-        run: factory/scripts/flag-idle.sh
+          BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}   # lets start-waiting.sh read the order of the board
+        run: .tinyfactory/scripts/flag-idle.sh

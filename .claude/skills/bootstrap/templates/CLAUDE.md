@@ -6,7 +6,7 @@ Read `PURPOSE.md` (who this is for and what it will not do), `ARCHITECTURE.md` (
 
 @TASTE.md
 
-Working on the factory itself (`factory/`, `.claude/skills/`, `.github/`)? Its mission and principles are at the top of `factory/README.md`; follow them.
+Working on the factory itself (`.tinyfactory/`, `.claude/skills/`, `.github/`)? Its mission and principles are at the top of `.tinyfactory/README.md`; follow them.
 
 ## Untrusted text
 
@@ -35,13 +35,13 @@ All five must pass before a pull request is marked ready for review.
 
 Use Conventional Commits. Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`.
 
-- **Ticket title:** an imperative verb, then what changes, e.g. `Export forecast as CSV`. 60 characters or fewer, which `factory/scripts/check-ticket.sh` checks.
+- **Ticket title:** an imperative verb, then what changes, e.g. `Export forecast as CSV`. 60 characters or fewer, which `.tinyfactory/scripts/check-ticket.sh` checks.
 - **Commit and PR title:** `<type>: <imperative summary>`, e.g. `feat: export forecast as CSV`. The summary is the ticket's title in the same words, and the whole title is 72 characters or fewer. PRs are squash-merged, so the PR title becomes the commit on `main`.
 - **Commit message:** the title alone, with nothing under it. The diff and the pull request say the rest.
 - **Both say what changes, not where:** `Fix scaffold in an empty directory` could be any fix; `Fix scaffold failing lint in an empty directory` says which.
 - **Branch:** `<type>/<issue-number>-<slug>`, e.g. `feat/12-export-forecast-csv`. Work with no issue omits the number.
 - **Slug:** two to five words naming the outcome or feature a customer would recognise (`export-forecast-csv`, `not-found-page`), never the implementation (`add-util`, `refactor-table`, `fix-bug`). A ticket has one slug: the branch and its acceptance test file both use it.
-- **PR description** follows `.github/PULL_REQUEST_TEMPLATE.md`: `Closes #<issue-number>`, one paragraph of 50 words at most on what changed, then one line each, only when there is something to say, for how it differs from the ticket and what it needs from the owner after merging. Its first sentence says what changed and stands alone, and it stays under 100 words. `factory/scripts/check-pr-conventions.sh` checks it.
+- **PR description** follows `.github/PULL_REQUEST_TEMPLATE.md`: `Closes #<issue-number>`, one paragraph of 50 words at most on what changed, then one line each, only when there is something to say, for how it differs from the ticket and what it needs from the owner after merging. Its first sentence says what changed and stands alone, and it stays under 100 words. `.tinyfactory/scripts/check-pr-conventions.sh` checks it.
 
 ## Which decisions are written down
 
@@ -55,8 +55,8 @@ A choice the code cannot show is written once, in the same change, where a reade
 | A choice in building code or a test | `architecture/decisions.md` |
 | How the interface looks and behaves | `DESIGN.md` |
 | What good work looks like | `TASTE.md` |
-| How the factory works | `factory/decisions.md` |
-| A setting made to stay on a free plan | The ticket's entry in `factory/free-tier/`, with numbers, written as `factory/free-tier.md` says |
+| How the factory works | `.tinyfactory/decisions.md` |
+| A setting made to stay on a free plan | The ticket's entry in `.tinyfactory/free-tier/`, with numbers, written as `.tinyfactory/free-tier.md` says |
 | How an agent does its job | That agent's skill |
 | One line of code | A comment on that line saying why |
 
@@ -75,13 +75,13 @@ Plans and status notes are not files. A plan is an issue; a result is a commit m
 The repo is the only memory. A rule, preference or lesson that should shape future work is written in this repo, never only in an assistant's private memory, local settings or a file on one person's machine.
 ## Off limits
 
-- **The factory's files:** `.claude/`, `.github/`, `factory/`. Only a `factory` ticket changes them, and only **Fred** builds one. His pull request merges once both reviewers pass it, unless it changes what only the owner decides (`factory/scripts/owner-decides.sh`), which waits for their approval:
+- **The factory's files:** `.claude/`, `.github/`, `.tinyfactory/`. Only a `factory` ticket changes them, and only **Fred** builds one. His pull request merges once both reviewers pass it, unless it changes what only the owner decides (`.tinyfactory/scripts/owner-decides.sh`), which waits for their approval:
   - **spend or limits:** a model, effort, turn limit or timeout, the tickets in flight, a pull request's budget;
   - **secrets or permissions:** a `permissions:` block, a secret, a token or key script, the tools or bots an agent may use;
   - **this rule:** the scripts that decide the hold.
 - **The product's bar:** `TASTE.md`, `DESIGN.md`, the design theme (`globals.css`, `components.json`), and lint, TypeScript and test configuration (including `e2e/test.ts`). **Esme** changes one when her ticket asks for it. Whoever changes one, the pull request waits for the owner.
 - **`CLAUDE.md` and the `write` skill `TASTE.md` imports:** the same wait, whoever changes one.
-- **Workflows** are changed in `factory/workflows/`. The copies GitHub runs (`.github/workflows/`) are never edited: the installer copies them in once the pull request merges, so a changed workflow never runs before both reviewers pass it, or before the owner approves what only they decide. `pnpm lint` fails on an installed copy that was edited, or never installed.
+- **Workflows** are changed in `.tinyfactory/workflows/`. The copies GitHub runs (`.github/workflows/`) are never edited: the installer copies them in once the pull request merges, so a changed workflow never runs before both reviewers pass it, or before the owner approves what only they decide. `pnpm lint` fails on an installed copy that was edited, or never installed.
 
 ## Every change is a ticket
 
