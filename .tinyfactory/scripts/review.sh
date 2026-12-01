@@ -124,7 +124,7 @@ skill() {
 }
 
 # part <what it is> <file> <where to read it instead>: the file in the prompt between lines that hold $marker while
-# it and those lines fit in $left bytes, else the sentence that says where to read it, which returns 1.
+# it and those lines fit in $left bytes; else it prints the sentence that says where to read it, and returns 1.
 part() {
   local open="$1:"$'\n'"----- begin $marker -----" close="----- end $marker -----" size
   size=$(($(wc -c < "$2") + ${#open} + ${#close} + 4))
