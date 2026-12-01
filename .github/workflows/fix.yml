@@ -90,6 +90,17 @@ jobs:
           NAME: ${{ steps.round.outputs.name }}
         run: |
           "$RUNNER_TEMP/factory-scripts/fix-round-status.sh" "$HEAD" "$LABEL" working "$NAME"
+      # Before the pull request's branch is checked out, so that budget.txt is main's. If it fails no session starts,
+      # and the round is flagged as one that never ran.
+      - name: Read what the pull request's budget has left
+        id: budget
+        if: steps.round.outputs.go == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          left=$(.tinyfactory/scripts/ticket-cost.sh --left pr "$PR")
+          echo "left=$left" >> "$GITHUB_OUTPUT"
+          [ -z "$left" ] || echo "limit=--max-budget-usd $left" >> "$GITHUB_OUTPUT"
       # The branch by name: the engineer pushes to it, and keep-work.sh needs to be on it.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: steps.round.outputs.go == 'true'
@@ -129,7 +140,7 @@ jobs:
             You are ${{ steps.round.outputs.name }}. Read ${{ steps.round.outputs.skill }} and follow its "Fixing a pull request" section for pull request #${{ inputs.pr }} in this repository. Its branch, ${{ steps.round.outputs.branch }}, is checked out.
             What there is to fix is in ${{ runner.temp }}/failed-checks.txt: the tails of the failed job logs, a conflict with main if there is one, and what the repo's owner asked for if they sent the pull request back. Review findings are in the pull request's comments.
           claude_args: |
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.budget.outputs.limit }}
             --allowedTools "${{ steps.round.outputs.tools }}"
       # Nothing pushed: continued twice at most, with a wait first when the model's API failed.
       - name: Was the session cut short? First look
@@ -138,6 +149,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          BUDGET: ${{ steps.budget.outputs.left }}
         run: |
           "$RUNNER_TEMP/factory-scripts/continue-session.sh" fix "${{ steps.agent.outputs.execution_file }}" 120 "${{ steps.round.outputs.role }}" "$PR" "${{ steps.round.outputs.head }}"
       - name: Continue the session
@@ -155,7 +167,7 @@ jobs:
           prompt: ${{ steps.cut1.outputs.prompt }}
           claude_args: |
             --resume ${{ steps.cut1.outputs.session }}
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.cut1.outputs.limit }}
             --allowedTools "${{ steps.round.outputs.tools }}"
       # `again`: an engineer told once that nothing was pushed is not asked a second time.
       - name: Was the session cut short again? Second and last look
@@ -164,6 +176,7 @@ jobs:
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
+          BUDGET: ${{ steps.budget.outputs.left }}
         run: |
           "$RUNNER_TEMP/factory-scripts/continue-session.sh" fix "${{ steps.resume1.outputs.execution_file || steps.agent.outputs.execution_file }}" 300 "${{ steps.round.outputs.role }}" "$PR" "${{ steps.round.outputs.head }}" again
       - name: Continue the session a second time
@@ -181,7 +194,7 @@ jobs:
           prompt: ${{ steps.cut2.outputs.prompt }}
           claude_args: |
             --resume ${{ steps.cut2.outputs.session }}
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.cut2.outputs.limit }}
             --allowedTools "${{ steps.round.outputs.tools }}"
       # Every run of the action writes the same file, so only the last session that began names it: one the time
       # limit killed names none, and its session file is saved, not the earlier result again.
