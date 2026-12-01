@@ -21,8 +21,6 @@ jobs:
     timeout-minutes: 45   # three times what the reviews of 17 November took (free-tier.md entry #345)
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0   # benchmark.sh finds where each case's commit left main
       - name: Install Claude Code
         run: npm install -g @anthropic-ai/claude-code@2.1.330
       - name: Review each case

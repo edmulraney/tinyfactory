@@ -38,7 +38,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
-          fetch-depth: 0               # the pull request's diff is measured from where it left main, and judged where it merged
           persist-credentials: false   # the push below must use the app's token and no other
 
       # The event's word is no proof that an account may write, so GitHub is asked before anything is done.
@@ -67,8 +66,12 @@ jobs:
           fi
           head=$(jq -r .headRefOid <<<"$view")
 
-          # The merged branch is deleted, but GitHub keeps the pull request's last commit here.
-          git fetch --quiet "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/pull/$PR/head"
+          # The merged branch is deleted, but GitHub keeps the pull request's last commit here. The fetch takes main's
+          # history and the pull request's: the pull request's diff is measured from where it left main, and judged where
+          # it merged.
+          whole=()
+          [ "$(git rev-parse --is-shallow-repository)" = false ] || whole=(--unshallow)
+          git fetch --quiet ${whole[@]+"${whole[@]}"} "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/pull/$PR/head"
           [ "$(git rev-parse FETCH_HEAD)" = "$head" ]
           # It is judged against main as its merge left it: a later merge to the same source is the next run's.
           # Judged against main as it is, a later merge made it refuse both: #437 cost #438 a fix round.
