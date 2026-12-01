@@ -396,6 +396,7 @@ jobs:
         if: cancelled()
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}   # a job cancelled before its checkout has no .git to name the repository
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           # A newer push cancels the run of the commit it replaces, and that push's run tests it. A head that cannot be

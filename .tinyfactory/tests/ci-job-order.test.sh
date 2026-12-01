@@ -70,6 +70,8 @@ reported() {
 
 scenario "ci.yml comments on a pull request whose e2e was stopped at its time limit"
 step e2e "$report_step" | grep -qx '        if: cancelled()' || fail "expected the report to run when the job was cancelled"
+step e2e "$report_step" | grep -qF 'GH_REPO: ${{ github.repository }}' \
+  || fail "expected the report to name the repository to gh, since a job cancelled before its checkout has no .git"
 : > "$T/fail"; echo abc1234567890 > "$T/pr-head"
 reported
 expect_status 0
