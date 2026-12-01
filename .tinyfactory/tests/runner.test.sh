@@ -262,22 +262,8 @@ condition() {
     END { sub(/^\$\{\{ */, "", c); sub(/ *\}\}$/, "", c); print c }'
 }
 # runs_on <workflow> <context>: the runner GitHub gives the agent job of <workflow>.yml, its `runs-on` worked out with
-# the JSON <context> of needs, github and vars. Python's `or` and `and` give back an operand, as `||` and `&&` do.
-runs_on() {
-  job "$1" "$1" | sed -n 's/^    runs-on: \${{ \(.*\) }}$/\1/p' | python3 -c '
-import json, re, sys
-context, values = json.loads(sys.argv[1]), {}
-def name(match):
-    if match.group(0).startswith("\x27"):
-        return match.group(0)
-    value = context
-    for key in match.group(0).split("."):
-        value = value.get(key) if isinstance(value, dict) else None
-    values[f"v{len(values)}"] = value
-    return f"v{len(values) - 1}"
-expression = re.sub(r"\x27[^\x27]*\x27|[A-Za-z_][\w.-]*", name, sys.stdin.read())
-print(eval(expression.replace("||", " or ").replace("&&", " and "), {}, values) or "")' "$2"
-}
+# the JSON <context> of needs, github and vars.
+runs_on() { job "$1" "$1" | sed -n 's/^    runs-on: \${{ \(.*\) }}$/\1/p' | expression "$2"; }
 # context <result of choose-runner> <its label> <private>: what GitHub gives runs-on, with AGENT_RUNNER set to mac-mini.
 context() {
   jq -cn --arg result "$1" --arg label "$2" --argjson private "$3" \
