@@ -288,7 +288,7 @@ done
 scenario "ci.yml gives it the commit to test, and names that commit in its comment only once Playwright passed"
 job e2e | sed -n '/^      - name: Do the end-to-end tests need to run?$/,/^      - /p' \
   | grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' || fail "expected the step that asks to pass it the head commit"
-link=$(job e2e | sed -n '/^      - name: Link the visual proof on the pull request$/,$p')
+link=$(job e2e | awk '$0 == "      - name: Link the visual proof on the pull request" { on = 1; print; next } /^      (- |#)/ { on = 0 } on')
 grep -qxF "          PASSED: \${{ steps.playwright.outcome == 'success' }}" <<<"$link" || fail "expected the comment to read Playwright's outcome"
 job e2e | grep -A1 -xF '      - name: Playwright against the preview' | grep -qxF '        id: playwright' \
   || fail "expected the Playwright step to have the id its outcome is read from"
