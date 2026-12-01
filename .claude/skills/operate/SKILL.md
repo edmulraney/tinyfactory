@@ -70,7 +70,7 @@ Read whether a row's fix is on `main` from its ticket, never from this table. Do
 | A second review passes what the first failed, with no change to the code | Compare the two verdicts | File the dropped findings as a ticket, and tell the owner before they approve | #97 |
 | Factory tests fail on a Mac and pass in `checks` | `pnpm test` on the Mac names the files | It blocks no merge; file a bug naming the files | #121 |
 | Every merge puts every other open pull request in conflict | The conflicts are all in one file each ticket adds a line to | File a ticket to split the file; until it merges start one such ticket at a time | #130, #132 |
-| A pull request has used its three fix rounds and conflicts with `main` | `.tinyfactory/scripts/fix-rounds.sh <n>`, and `mergeable` | The owner chooses: close it and build the ticket again, or the hand merge below. On closing one, take `in-progress` off its ticket | #124, #155 |
+| A pull request stays in conflict after its round for a conflict | `mergeable` after that round | The owner chooses: close it and build the ticket again, or the hand merge below. On closing one, take `in-progress` off its ticket | #124, #155 |
 | Every new job fails before its first step | The run says "your spending limit needs to be increased": the Actions budget is reached | Start nothing, and tell the owner. Once jobs start again, the next merge or closed pull request reruns them, or `flag-idle.yml` does within six hours; sooner, run `.tinyfactory/scripts/rerun-refused.sh`. Rerun each refused run it leaves with `gh run rerun <id>`, except one whose refused job is `choose-runner` | #150, #220, #271 |
 | No pull request gets a preview and end-to-end jobs fail | Vercel's status on the commit says the deployment was limited: the day's allowance is used | Start nothing and push nothing: each push is a deployment, and a fix round cannot fix it. Tell the owner, and when the deployments begin to age out | #151 |
 
@@ -78,7 +78,7 @@ Read whether a row's fix is on `main` from its ticket, never from this table. Do
 
 Anything you do to the repo or a pull request that the factory should have done: merging `main` into a branch, deleting a comment, taking a label off. It is allowed only when the stuck thing stops the factory building the fix, and only once: file the ticket that removes the need for it before or straight after, write both in the state issue, and next time use what the ticket built. A product change, or a change to a protected file on `main`, is never a hand step.
 
-**Merging a conflict by hand,** only when no fix round is left or one pushed nothing:
+**Merging a conflict by hand,** only when a fix round left the conflict or pushed nothing:
 
 1. In a new clone outside your working copy, check out the pull request's branch.
 2. `git merge origin/main`. Where both sides added lines, keep both.

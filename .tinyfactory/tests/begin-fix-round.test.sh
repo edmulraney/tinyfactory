@@ -146,12 +146,16 @@ printf '===== left out of a merge =====\n===== conflict with main =====\n' > "$T
 begin
 expect_written "counted=true"
 
-scenario "a round for a conflict needs one of the three left, though it uses none"
+scenario "a round for a conflict begins for a pull request that has used its three, and a fourth for a failed check is still refused"
 checks_failed; in_conflict; no_ci_run
-echo "[$round,$round]" > "$T/comments.json"
+echo "[$round,$round,$round]" > "$T/comments.json"
 begin
+expect_status 0
 expect_written "go=true"
 expect_written "counted=conflict"
+expect_no_call "gh pr edit 7 --add-label needs-human"
+: > "$T/calls"
+checks_failed
 echo "[$round,$round,$round]" > "$T/comments.json"
 begin
 expect_stopped

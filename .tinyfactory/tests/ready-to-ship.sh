@@ -152,12 +152,16 @@ ready_to_ship() {
       "pr view 7 --json headRefOid "*) json "{\"headRefOid\":\"$head\"}" "$@" ;;
       "api repos/{owner}/{repo}/issues/7/comments?per_page=100 "*) json "$(jq -s add "$T/rounds" "$T/comments")" "$@" ;;
       "api repos/{owner}/{repo}/issues/"*"/comments?per_page=100 "*) n=${2#*/issues/}; json "$(cat "$T/rounds-${n%/comments*}" 2>/dev/null || echo "[]")" "$@" ;;
+      # As collect-failures.sh reads it: open pull requests from open.json, any other from mergeable-<number>.
+      "pr view "*" --json headRefOid,baseRefName,mergeable "*)
+        json "$(jq -c --argjson n "$3" --arg sha "$(cat "$T/heads/$3" 2>/dev/null)" --arg m "$(cat "$T/mergeable-$3" 2>/dev/null || echo MERGEABLE)" \
+          "(map(select(.number == \$n)) | first) // {headRefOid: \$sha, mergeable: \$m} | . + {baseRefName: \"main\"}" "$T/open.json")" "$@" ;;
       "pr view "*" --json headRefOid "*) json "{\"headRefOid\":\"$(cat "$T/heads/$3")\"}" "$@" ;;
       "pr view "*" --json isDraft,labels "*) json "{\"isDraft\":$(grep -qx "$3" "$T/drafts" 2>/dev/null && echo true || echo false),\"labels\":$(jq -c --argjson n "$3" "[.[] | select(.number == \$n) | .labels[]]" "$T/marked.json" 2>/dev/null || echo "[]")}" "$@" ;;
       "api repos/{owner}/{repo}/commits/main "*) json "{\"sha\":\"$(cat "$T/main")\"}" "$@" ;;
       "api repos/{owner}/{repo}/actions/workflows/ci.yml/runs?per_page=100&head_sha="*) ci_runs "$(cat "$T/runs/${2##*=}" 2>/dev/null || echo "[]")" "$@" ;;
       "api repos/{owner}/{repo}/actions/runs/"*"/artifacts "*) n=${2#*/runs/}; json "$(cat "$T/artifacts/${n%/artifacts}")" "$@" ;;
-      "api repos/{owner}/{repo}/actions/runs/"*"/jobs "*) n=${2#*/runs/}; json "$(cat "$T/jobs/${n%/jobs}")" "$@" ;;
+      "api repos/{owner}/{repo}/actions/runs/"*"/jobs "* | "api repos/owner/myapp/actions/runs/"*"/jobs "*) n=${2#*/runs/}; json "$(cat "$T/jobs/${n%/jobs}")" "$@" ;;
       "pr list --state open --base main "*)
         # GitHub works out `mergeable` after a merge: $T/unknown holds how many answers come first
         # in which it does not know yet.

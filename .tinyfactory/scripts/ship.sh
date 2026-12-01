@@ -175,7 +175,7 @@ merge() {
 
 # send_back <pr> <head> <result>: it waits to merge no longer, and gets the fix round for a conflict.
 send_back() {
-  local pr="$1" head="$2" why detail rounds before author person="" body
+  local pr="$1" head="$2" why detail before author person="" body
   if [ "$3" = conflict ]; then
     why="it does not fit \`$base\` with the pull requests merged before it"
   else
@@ -185,7 +185,7 @@ send_back() {
   # Empty when the test passed it and GitHub rejected its merge.
   [ -n "$detail" ] || detail=$(of "$pr" detail)
   # gh names the app that opens the factory's pull requests `app/claude`.
-  if ! rounds=$(retry "$script_dir/fix-rounds.sh" "$pr") || ! before=$(retry "$script_dir/fix-rounds.sh" "$pr" conflict "$head") \
+  if ! before=$(retry "$script_dir/fix-rounds.sh" "$pr" conflict "$head") \
     || ! author=$(retry gh pr view "$pr" --json author --jq .author.login); then
     test_again "$((try + 1))" "pull request #$pr was left out, because $why, and its fix rounds and who opened it could not be read from GitHub" "$pr:$head"
     return
@@ -193,7 +193,6 @@ send_back() {
     person="Merge \`$base\` into this pull request's branch and fix what is shown below: the new commit is checked and merged like any other.
 
 Not merged: $why. It gets no fix round, because the factory did not open it."
-  elif [ "$rounds" -ge 3 ]; then person="it has used its three fix rounds"
   elif [ "$before" -gt 0 ]; then person="a fix round for a conflict already ran at ${head:0:7}"
   fi
   if [ -z "$person" ]; then
@@ -420,7 +419,7 @@ fi
 
 # A conflict stops a merge and nothing else sends it back to its engineer, so a fix round is started.
 fix_conflicting() {
-  local list number state head rounds before tries=0 result=0 waiting=""
+  local list number state head before tries=0 result=0 waiting=""
   # GitHub answers UNKNOWN for `mergeable` until some time after the merge, so it is asked a few times.
   while :; do
     list=$(gh pr list --state open --base "$base" --limit 100 --json number,mergeable,author,headRefOid \
@@ -442,11 +441,9 @@ fix_conflicting() {
           echo "pull request #$number conflicts with $base as GitHub merges it, and waits to merge: the test of its group says whether it fits; no fix round is started"
           continue
         fi
-        # With three rounds used, or a conflict round already run at this head, a start would only be rejected.
-        if ! rounds=$("$script_dir/fix-rounds.sh" "$number") || ! before=$("$script_dir/fix-rounds.sh" "$number" conflict "$head"); then
+        # With a conflict round already run at this head, a start would only be rejected.
+        if ! before=$("$script_dir/fix-rounds.sh" "$number" conflict "$head"); then
           result=1
-        elif [ "$rounds" -ge 3 ]; then
-          echo "pull request #$number conflicts with $base, but has used its three fix rounds and waits for a person; no fix round is started"
         elif [ "$before" -gt 0 ]; then
           echo "pull request #$number conflicts with $base, but a fix round for a conflict already ran for its head ${head:0:7} and it waits for a person; no fix round is started"
         else

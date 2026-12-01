@@ -60,6 +60,32 @@ expect_call "Three fix rounds have not got this pull request to green, and no fo
 expect_call "gh workflow run retro.yml -f pr=7"
 expect_output "pull request #7 has used its three fix rounds: no fix round was started"
 
+scenario "three rounds used, and only a conflict with no failed job: starts fix.yml for the round for a conflict, and does not stop it"
+used 3; in_conflict; nothing_failed
+start
+expect_status 0
+expect_calls 1 "gh workflow run fix.yml -f pr=7"
+expect_output "pull request #7 has used its three fix rounds, and no job failed: fix.yml was started for the round for a conflict"
+expect_no_call "needs-human"
+expect_no_call "gh pr comment"
+expect_no_call "retro.yml"
+[ -z "$(find "$T/tmp" -mindepth 1)" ] || fail "expected no file left in the temporary directory"
+
+scenario "three rounds used, and a failed job beside a conflict: stops it"
+used 3; in_conflict
+start
+expect_status 0
+expect_no_call "fix.yml"
+expect_call "gh pr edit 7 --add-label needs-human"
+
+scenario "three rounds used, and only a conflict: stops with a message when fix.yml could not be started"
+used 3; in_conflict; nothing_failed
+echo "workflow run fix.yml" > "$T/fail"
+start
+expect_status 1
+expect_output "The fix round for a conflict of pull request #7 could not be started: GitHub did not start fix.yml."
+expect_no_call "needs-human"
+
 scenario "three rounds used, and checks failed because the workflows on main had not settled: starts fix.yml, and does not stop it"
 used 3; not_settled
 start

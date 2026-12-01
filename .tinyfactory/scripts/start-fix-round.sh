@@ -46,6 +46,13 @@ else
     trap 'rm -f "$failures"' EXIT
     "$script_dir/collect-failures.sh" "$failures" "$pr" >&2 \
       || die "Pull request #$pr has used its three fix rounds, and what failed on it could not be read, so it was neither stopped nor checked again."
+    # No failed job leaves a conflict, or a merge that left it out, whose round begin-fix-round.sh begins outside the three.
+    if [ -s "$failures" ] && ! grep -q '^===== failed job: ' "$failures"; then
+      gh workflow run fix.yml -f pr="$pr" >/dev/null \
+        || die "The fix round for a conflict of pull request #$pr could not be started: GitHub did not start fix.yml."
+      echo "pull request #$pr has used its three fix rounds, and no job failed: fix.yml was started for the round for a conflict, which is not one of the three"
+      exit 0
+    fi
     alarm=$("$script_dir/false-alarm.sh" "$pr" "$failures") \
       || die "Pull request #$pr has used its three fix rounds, and whether an engineer can fix what failed is not known, so it was neither stopped nor checked again."
     # Nor must a ci.yml main no longer holds: begin-fix-round.sh begins the round for a fresh run.
