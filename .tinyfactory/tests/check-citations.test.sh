@@ -75,10 +75,23 @@ repo
 printf 'echo "No token (decisions M404)."\necho "(decisions M411)" # No token (decisions %s).\nA=M405 # %s\n' M9 \
   'decisions-M406 and redecisions M407, decisions M408xy, decisions M410-b' > tool.sh
 printf 'const a = "(decisions M412)"; // One number (decisions %s).\n' D7 > chart.ts
+printf '%s\n' 'echo "a # (decisions M413)"' '[ $# -eq 0 ] || echo "(decisions M414)"' > more.sh
 echo 'A [M404 chart](.tinyfactory/decisions/setup.md), [M405](m405.md), and ![M406](decisions/shot.md).' > README.md
 printf '# No token (decisions %s).\n' M409 > old.sh
 git add old.sh
 rm old.sh
+check
+expect_status 0
+
+scenario "passes an installed workflow that cites a row its source no longer cites, and a seed that cites its own seed's row"
+repo
+mkdir -p .github/workflows .tinyfactory/workflows .claude/skills/bootstrap/templates/product/decisions .claude/skills/bootstrap/templates/apps
+printf 'on: push\n# Asks nothing (decisions %s).\n' A415 > .github/workflows/build.yml
+printf 'on: push\n# Asks nothing (decisions %s).\n' A62a > .tinyfactory/workflows/build.yml
+printf '%s\n' '| ID | Decision | Why | Tradeoffs | Rejected | Source |' '|---|---|---|---|---|---|' \
+  '| D705 | People sign in by link. | Passwords leak. | Costs: none. | Passwords: they leak. | #705 |' > .claude/skills/bootstrap/templates/product/decisions/705.md
+echo 'Sign-in ([D705](decisions/705.md)).' > .claude/skills/bootstrap/templates/product/README.md
+printf '// Sign-in (decisions %s).\n' D705 > .claude/skills/bootstrap/templates/apps/sign-in.ts
 check
 expect_status 0
 

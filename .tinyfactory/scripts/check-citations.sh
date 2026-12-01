@@ -18,10 +18,11 @@ present=""
 while IFS= read -r document; do
   [ ! -f "$document" ] || present+="$document"$'\n'
 done <<<"$documents"
-rows=$(grep -E '^(\.tinyfactory|product|architecture)/decisions/[^/]+\.md$' <<<"$present" || true)
+rows=$(grep -E '^(\.claude/skills/bootstrap/templates/)?(\.tinyfactory|product|architecture)/decisions/[^/]+\.md$' <<<"$present" || true)
 entries=$(grep -E '^\.tinyfactory/free-tier/[^/]+\.md$' <<<"$present" || true)
 # A script, a workflow or a template cites a row in a comment. git grep exits 1 when no line matches, and -I passes over a binary file.
-comments=$(git -c core.quotePath=false grep --untracked -n -I -E '(#|//).*decisions [A-Z][1-9]' -- ':!*.md') || [ $? -eq 1 ] || {
+# A pull request cannot edit an installed workflow, which keeps citing a row its source no longer cites until the merge installs it.
+comments=$(git -c core.quotePath=false grep --untracked -n -I -E '(#|//).*decisions [A-Z][1-9]' -- ':!*.md' ':!.github/workflows') || [ $? -eq 1 ] || {
   echo "check-citations.sh could not search the files that are not Markdown with git grep, so nothing was checked."
   exit 1
 }
@@ -55,8 +56,22 @@ comments=$(git -c core.quotePath=false grep --untracked -n -I -E '(#|//).*decisi
   }
   # A citation of a row that was deleted while its file stayed sends a reader to nothing (#759).
   function report_dangling(where, id) {
+    if ((id in row_file) || (id in seed_row)) return
     print where ": " id " is cited, and no decision file holds it"
     dangling++
+  }
+  # The comment of a line of code, from its first # or // outside quotes that starts the line or follows a space; or "".
+  function comment_of(text,   i, c, quote) {
+    quote = ""
+    for (i = 1; i <= length(text); i++) {
+      c = substr(text, i, 1)
+      if (quote != "") {
+        if (c == "\\" && quote != "\047") i++
+        else if (c == quote) quote = ""
+      } else if (c == "\"" || c == "\047" || c == "`") quote = c
+      else if ((c == "#" || substr(text, i, 2) == "//") && (i == 1 || substr(text, i - 1, 1) ~ /[ \t]/)) return substr(text, i)
+    }
+    return ""
   }
   # Whether a citation can start after this character, and end before these two: not inside a word, a path or a file name.
   function starts(character) { return character !~ /[A-Za-z0-9_\/.=-]/ }
@@ -130,6 +145,8 @@ comments=$(git -c core.quotePath=false grep --untracked -n -I -E '(#|//).*decisi
     split($0, cell, "|")
     id = trim(cell[2])
     if (id !~ /^[A-Z][1-9][0-9]*[a-z]?$/) next
+    # A row of a seed is a row of each project, and here only a target of citations: the record here may hold its ID too.
+    if (FILENAME ~ /^\.claude\//) { seed_row[id] = 1; next }
     if ((id in row_file) && folder_of(row_file[id]) != folder_of(FILENAME)) {
       print FILENAME ":" FNR ": " id " is also a row in " row_file[id] ", so a citation of it could mean either: give one of them another ID"
       bad = 1
@@ -137,21 +154,18 @@ comments=$(git -c core.quotePath=false grep --untracked -n -I -E '(#|//).*decisi
     row_file[id] = FILENAME
     next
   }
-  # A line git grep printed, "path:line:text"; a citation is in its comment, after its first #, or its first // when it holds no #.
+  # A line git grep printed, "path:line:text".
   phase == "comments" {
     if (!match($0, /:[1-9][0-9]*:/)) next
     where = substr($0, 1, RSTART + RLENGTH - 2)
-    text = substr($0, RSTART + RLENGTH)
-    mark = index(text, "#")
-    if (!mark) mark = index(text, "//")
-    text = substr(text, mark)
+    text = comment_of(substr($0, RSTART + RLENGTH))
     while (match(text, /decisions [A-Z][1-9][0-9]*[a-z]?(, [A-Z][1-9][0-9]*[a-z]?)*/)) {
       before = RSTART > 1 ? substr(text, RSTART - 1, 1) : ""
       cited = substr(text, RSTART + 10, RLENGTH - 10)
       text = substr(text, RSTART + RLENGTH)
       if (!starts(before) || !ends(substr(text, 1, 2))) continue
       total = split(cited, ids, ", ")
-      for (i = 1; i <= total; i++) if (!(ids[i] in row_file)) report_dangling(where, ids[i])
+      for (i = 1; i <= total; i++) report_dangling(where, ids[i])
     }
     next
   }
