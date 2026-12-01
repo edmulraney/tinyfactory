@@ -186,7 +186,7 @@ jobs:
             Earlier lessons are the JSON files in .sessions/lessons/.
             The open tickets are in .sessions/tickets.json, unless they could not be listed.
           claude_args: |
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 40
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
             --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
             --json-schema '${{ env.LESSON_SCHEMA }}'
 
@@ -215,7 +215,7 @@ jobs:
             Earlier lessons are the JSON files in .sessions/lessons/.
             The open tickets are in .sessions/tickets.json, unless they could not be listed.
           claude_args: |
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 40
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
             --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
             --json-schema '${{ env.LESSON_SCHEMA }}'
 
@@ -245,7 +245,7 @@ jobs:
             Earlier lessons are the JSON files in .sessions/lessons/.
             The open tickets are in .sessions/tickets.json, unless they could not be listed.
           claude_args: |
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 40
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
             --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
             --json-schema '${{ env.LESSON_SCHEMA }}'
 
@@ -305,7 +305,7 @@ jobs:
           prompt: ${{ steps.propose.outputs.prompt }}
           claude_args: |
             --resume ${{ steps.propose.outputs.session }}
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 40
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40
             --allowedTools "Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)"
             --json-schema '${{ env.LESSON_SCHEMA }}'
 

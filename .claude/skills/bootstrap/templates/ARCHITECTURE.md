@@ -96,7 +96,7 @@ The version under the waitlist is the example of data a client component reads.
 | `pnpm test:e2e`, run locally | nothing | none | none |
 
 - **A merge that changes only the factory's folders** (`.tinyfactory/`, `.claude/`, `.github/`) is not built.
-- **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run. A draft's preview keeps production's people until the pull request is marked ready ([manual-steps.md](.tinyfactory/manual-steps.md)). The branch is deleted once they pass, and the next build makes it again.
+- **A preview's database branch.** `ci.yml` deletes every row of the app's tables, and every person Neon Auth holds, before the end-to-end tests run. A draft's preview keeps production's people until the pull request is marked ready ([manual-steps.md](.tinyfactory/manual-steps.md)). The branch is deleted once `e2e` passes, whether the tests ran or were skipped, and the next build makes it again.
 - **A preview never shares production's database.** Rejected, because a migration would run on live data before review, tests would write into real data, and two pull requests' schema changes would collide.
 - **Neon Auth** is inside the same database, switched on at setup by `sign-in.sh`. The app reads its URL from `NEON_AUTH_BASE_URL` and signs cookies with `NEON_AUTH_COOKIE_SECRET`.
 - **`pnpm dev` keeps the Neon branch `dev/<username>`,** through `src/db/dev-branch.mts`, and migrates it on each run ([S717a](.tinyfactory/decisions/717.md)). It keeps the people it copied from production: whoever can make the branch can already read production's database. The first run signs in to Vercel and Neon and writes `.env.development.local`, which `next dev` alone reads; delete the file to have it written again.
@@ -122,7 +122,7 @@ Every request to an external service goes through `outboundFetch` or `outboundCa
 
 - **The timeout is 5 seconds for the whole response,** a database query included: `src/db/client.ts` gives the driver `outboundFetch`.
 - **A call that needs longer passes `timeoutMs`** and is listed here with its reason.
-- **An SDK that makes its own requests** is called through `outboundCall`, which gives it the same timeout.
+- **An SDK that makes its own requests** is called through `outboundCall`, which gives it the same timeout. Pass a function that hands its `AbortSignal` to the SDK, so the timeout cancels the request. Pass the SDK's promise only when the SDK takes no signal: the timeout then stops the wait, and the request runs on.
 - **Two errors.** A request that fails throws an `OutboundError`, and one that times out throws an `OutboundTimeout`, which is an `OutboundError`. A response with an error status is returned for the caller to read.
 - **Lint fails a `fetch` anywhere else** in `src`, except one that calls the app's own route by its path.
 
