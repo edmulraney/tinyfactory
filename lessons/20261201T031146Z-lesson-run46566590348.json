@@ -1,0 +1,62 @@
+{
+  "pr": 848,
+  "issue": 815,
+  "facts": {
+    "run": 46565601961,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46565601961",
+    "conclusion": "failure",
+    "pr": 848,
+    "issue": 815,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 1.5,
+    "turns": 40,
+    "changed_by": {
+      "pr": 851,
+      "issue": 814,
+      "title": "feat: Name the failed end-to-end tests in the comment",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "e2e",
+        "step": "Link the visual proof on the pull request",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The run never reached the step PR #851 changed: e2e skipped \"Link the visual proof on the pull request\" because PR #848 needed no end-to-end tests, so nothing needs doing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #851 changed the e2e job's \"Link the visual proof on the pull request\" step. The step now writes the comment with `.tinyfactory/scripts/e2e-comment.sh`, which names each failed test from Playwright's JSON report, and posts it with `--body-file`. In run 46565601961, the CI run for PR #848 (ticket #815), \"Do the end-to-end tests need to run?\" passed and \"Say that the end-to-end tests were skipped\" ran. Wait, Playwright and the changed step were then skipped, so the new comment was not tested on this run. The run concluded `failure` because the review job's \"Post each verdict and save each transcript\" step failed. That step carries PR #848's review verdicts, which PR #851 did not change, and `failed` lists no factory failure. The step will first run on a pull request in a project that changes its app.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46565601961",
+      "https://github.com/edmulraney/tinyfactory/pull/851",
+      "https://github.com/edmulraney/tinyfactory/pull/848"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing attributable to PR #851. The run's $1.50 and 182 seconds of review sessions (Adam 75 seconds, Ryan 107 seconds) went to reviewing PR #848.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the changed step did not run, so it caused no fault.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
