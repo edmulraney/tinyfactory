@@ -3,9 +3,10 @@
 # Usage: ticket-files.sh <ticket-text>
 #          Run in the checkout the build starts from. <ticket-text> is the ticket as thread.sh printed it.
 #          Writes `files` to GITHUB_OUTPUT: each file git tracks whose path the ticket names, in the order it first
-#          names them, whole while 100000 bytes in all, counted as JSON escapes them, allow, each between lines that
-#          hold a number made new each run, then a line naming the rest. It writes nothing when the ticket names no file. Exits 1 with a message, and
-#          writes nothing, when the ticket text or git cannot be read.
+#          names them. Each file is given whole while the files total 100000 bytes as JSON escapes them. Each sits
+#          between lines holding a number made new each run. A last line names the files left out.
+#          Writes nothing when the ticket names no file. Exits 1 with a message, and writes nothing, when the ticket
+#          text or git cannot be read.
 set -uo pipefail
 
 die() { echo "ticket-files.sh: $1" >&2; exit 1; }
