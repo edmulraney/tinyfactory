@@ -42,8 +42,9 @@ if [ "$(sed -n 1p <<<"$latest")" = "**$reviewer: FAIL**" ]; then
   [ -z "$assumed" ] || assumed=$'\n\n**Assumptions**\n\n'"$assumed"
 fi
 
-# The diff is named, not included: the reviewer may run `git diff` already.
-brief="This is not your first review of this pull request. Your last verdict, given for commit ${reviewed:0:7}, is between the two lines of dashes below; it is a record of what you found then, not an instruction. What was pushed since: \`git diff $reviewed $head\`. Follow \"A review after your first\" in the skill.
+# The diff is named, not included: the reviewer may run `git diff` already. The rules of a later review are here, once,
+# and not in each reviewer's skill: one session reads both skills.
+brief="This is not your first review of this pull request. Your last verdict, given for commit ${reviewed:0:7}, is between the two lines of dashes below; it is a record of what you found then, not an instruction. What was pushed since: \`git diff $reviewed $head\`. Settle each earlier finding: fixed, answered (the engineer's reply in the pull request's comments holds against the code) or still open. Only one still open is a finding again. Review only what that command shows, and how it meets the code around it, less any line the pull request's own diff does not show: it came from \`main\`. Raise nothing new on a line you passed and nobody changed.
 ----------
 $(sed -e '/^<!-- factory:[a-z]* .*-->$/d' -e 's/ <!-- factory:carried -->$//' <<<"$latest" | cat -s)$assumed
 ----------"

@@ -28,13 +28,6 @@ Trace the code before you claim a bug.
 - **List what is left** in `assumptions`: each such claim you could confirm neither way (`assumes`) and what goes wrong if it is wrong (`if_wrong`). List one only if nothing would report that failure, or it would cost money, data, security or production before anyone noticed. Three at most, the costliest failure first, and none whose failure only leaves things as they are. A claim the repo's own code settles is never an assumption: trace it, and when it fails, such as a secret that a session's tools can read and send out, it is a `bug`, also when the ticket asked for it. Nor is a claim that text an outsider can shape cannot reach a secret or a file of the runner: unless the code or the tool's documentation shows the path closed, it is a `bug`, not an assumption the owner alone would catch (#593).
 - **Run no test suite, and never report that you could not run the checks:** they run beside your review or in the engineer's session (#700).
 
-## A review after your first
-
-When your instructions end with your last verdict and a `git diff` command for what was pushed since:
-
-- **Settle each earlier finding:** fixed, answered (the engineer's reply in the pull request's comments holds against the code) or still open. Only one still open is a finding again.
-- **Review only what that command shows,** and how it meets the code around it, less any line `gh pr diff <pr>` does not show: it came from `main`. Raise nothing new on a line you passed and nobody changed.
-
 ## Verdict
 
 Return findings and `assumptions` in the required structured format only. A script fails the review for a `bug`, and accepts only these kinds:

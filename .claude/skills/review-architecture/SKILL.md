@@ -28,13 +28,6 @@ A record's format is not yours to fail: a title, a row or a description. Whether
 - **List what is left** in `assumptions`: each such claim you could confirm neither way (`assumes`) and what goes wrong if it is wrong (`if_wrong`). List one only if nothing would report that failure, or it would cost money, data, security or production before anyone noticed. List none whose failure only leaves things as they are.
 - **Never report that you could not run the checks.** Lint, types, tests and build run beside your review, the end-to-end tests before it, and nothing merges unless they pass.
 
-## A review after your first
-
-When your instructions end with your last verdict and a `git diff` command for what was pushed since:
-
-- **Settle each earlier finding:** fixed, answered (the engineer's reply holds against the code) or still open. Only one still open is a finding again.
-- **Review only what that command shows,** and how it meets the code around it, less any line `gh pr diff <pr>` does not show: it came from `main`. Raise nothing new on a line you passed and nobody changed.
-
 ## Verdict
 
 Return only findings and `assumptions`, in the required structured format. A `design` finding fails the review, and a script rejects a kind not listed:
