@@ -369,7 +369,7 @@ scenario "a week: each agent's sessions, turns a session and tokens a turn read,
 github; three_tickets; transcripts
 table --week 2026-W47 "$T/record"
 expect_status 0
-expect_output "What drove each agent's cost in 2026-W47: its sessions, the turns of a session and the tokens a turn read, from the transcripts of the tickets merged in it:
+expect_output "What drove each agent's cost in 2026-W47: its sessions, the turns of a session and the tokens a turn read, from the transcripts of the tickets merged in it. A turn is one request to the model, a subagent's included, so it is not Claude Code's \`num_turns\`:
 
 | Agent | Sessions | Turns a session | Tokens a turn read |
 |---|---|---|---|
@@ -384,7 +384,7 @@ echo "not json" > "$T/record/pr-74/20261116T090000Z-ryan-run8.json"
 : > "$T/record/pr-74/20261116T090000Z-adam-run8.json"
 table --week 2026-W47 "$T/record"
 expect_status 0
-expect_output "from the transcripts of the tickets merged in it; 2 transcripts could not be read and are left out:"
+expect_output "so it is not Claude Code's \`num_turns\`; 2 transcripts could not be read and are left out:"
 expect_output "| ryan | 1 | 3 | 2000 |"
 
 scenario "a period whose tickets left no transcript: says so"

@@ -139,8 +139,9 @@ for folder in $(jq -r '"pr-\(.pr)", "issue-\(.issue)"' <<<"$lines" | sort -u); d
   for file in "$sessions/$folder"/*.json; do
     [ -f "$file" ] || continue
     agent=$(basename "$file" | sed -E 's/^[0-9TZ]+-(.*)-run[0-9a-z]+\.json$/\1/')
-    # A line for the session, then one for each request to the model, which can print several messages with its usage.
-    # A transcript that continues an earlier session holds the same session id.
+    # A line for the session, then one for each request to the model. Claude Code prints a message for each block of a
+    # reply, each with that request's usage, so a request is counted once by its message id. A transcript that continues
+    # an earlier session holds the same session id.
     more=$(jq -c --arg agent "$agent" --arg file "$file" '
       (if type == "array" then . else [.] end) as $all
       | (first($all[] | select(.type == "system" and .subtype == "init") | .session_id) // $file) as $session
@@ -166,7 +167,7 @@ jq -rs --arg period "$period" --argjson unread "$unread" '
         | {agent: .[0].agent, sessions: $sessions, turns: ($turns | length), read: ($turns | map(.read) | add // 0)})
   # The agent whose turns read the most tokens costs the most, so it comes first.
   | sort_by(-.read)
-  | "What drove each agent'\''s cost in \($period): its sessions, the turns of a session and the tokens a turn read, from the transcripts of the tickets merged in it"
+  | "What drove each agent'\''s cost in \($period): its sessions, the turns of a session and the tokens a turn read, from the transcripts of the tickets merged in it. A turn is one request to the model, a subagent'\''s included, so it is not Claude Code'\''s `num_turns`"
       + (if $unread == 0 then "" else "; \($unread | plural("transcript")) could not be read and \(if $unread == 1 then "is" else "are" end) left out" end) + ":",
     "",
     "| Agent | Sessions | Turns a session | Tokens a turn read |",
