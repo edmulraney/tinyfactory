@@ -1,0 +1,1737 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "tools": [
+      "Bash",
+      "Glob",
+      "Grep",
+      "Read",
+      "StructuredOutput"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "claude-code-guide",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "3cd3e13d-3cb1-4830-9a78-0fb2187767e3",
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/2676.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbridoPUDjqsGRnER4d",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01BRArx4MfdFRENreKrq7Yr4",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 5828,
+        "cache_read_input_tokens": 6273,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5828
+        },
+        "output_tokens": 17,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "56661e23-0cbc-490c-b406-1b6d430a75d8",
+    "timestamp": "2026-12-01T20:01:40.706Z",
+    "request_id": "req_011ChbbriU8N2qVRrHLTMNrw",
+    "wire_tool_inputs": {
+      "toolu_01BRArx4MfdFRENreKrq7Yr4": {
+        "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01BRArx4MfdFRENreKrq7Yr4",
+          "type": "tool_result",
+          "content": "1\t---\n2\tname: retro\n3\tdescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n4\t---\n5\t\n6\t# Retro\n7\t\n8\tFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\n9\t\n10\t## What you are given\n11\t\n12\t- **The facts** as JSON, at the path the prompt gives. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n13\t- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n14\t- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n15\t- `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n16\t\n17\t## Steps\n18\t\n19\t1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session with many more turns than its agent's usual may show an agent that lacked context.\n20\t2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n21\t3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n22\t   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n23\t   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n24\t   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n25\t4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n26\t5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:\n27\t   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);\n28\t   2. a script, lint rule or check that fails earlier;\n29\t   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n30\t   4. removing or rewording an instruction in a skill;\n31\t   5. adding an instruction to a skill.\n32\t\n33\t   For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n34\t\n35\t   \"Nothing\" is a valid answer for a one-off the factory handled well.\n36\t6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:\n37\t   - `lost-work`: as in step 3;\n38\t   - `lost-money`: a session's cost bought nothing;\n39\t   - `stopped`: the run stopped for a person.\n40\t\n41\t## A changed workflow's first run, or a request for help\n42\t\n43\tIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n44\t\n45\t## A defect met in use\n46\t\n47\tIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n48\t\n49\t## When to propose\n50\t\n51\tFor every kind of retro, `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n52\t\n53\t- `cost.kind` is not empty;\n54\t- step 4 lists a lesson.\n55\t\n56\tA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n57\t\n58\t## Output\n59\t\n60\t- `summary`: one sentence a person can act on.\n61\t- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n62\t- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n63\t- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n64\t- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n65\t- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n66\t- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n67\t- `repeats`: the file names of step 4's lessons.\n68\t- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n69\t- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n70\t"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "b998e9ab-e8d2-4fc7-a1a1-08298064f41e",
+    "timestamp": "2026-12-01T20:01:40.735Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md",
+        "content": "---\nname: retro\ndescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n---\n\n# Retro\n\nFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\n\n## What you are given\n\n- **The facts** as JSON, at the path the prompt gives. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n- `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n\n## Steps\n\n1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session with many more turns than its agent's usual may show an agent that lacked context.\n2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:\n   1. for `process`, removing or loosening what caused it: a check that refused good work is deleted or loosened, never given an exception (`TASTE.md`);\n   2. a script, lint rule or check that fails earlier;\n   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n   4. removing or rewording an instruction in a skill;\n   5. adding an instruction to a skill.\n\n   For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n\n   \"Nothing\" is a valid answer for a one-off the factory handled well.\n6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; a session cut short, what it had spent. `cost.kind` lists each that is true:\n   - `lost-work`: as in step 3;\n   - `lost-money`: a session's cost bought nothing;\n   - `stopped`: the run stopped for a person.\n\n## A changed workflow's first run, or a request for help\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n\n## A defect met in use\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n\n## When to propose\n\nFor every kind of retro, `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n\n- `cost.kind` is not empty;\n- step 4 lists a lesson.\n\nA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n\n## Output\n\n- `summary`: one sentence a person can act on.\n- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n- `repeats`: the file names of step 4's lessons.\n- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n",
+        "numLines": 70,
+        "startLine": 1,
+        "totalLines": 70
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01BRArx4MfdFRENreKrq7Yr4",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbridoPUDjqsGRnER4d",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_017nTGqL5wJNiCHGgJyGavon",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls -la && cat facts.json && ls lessons | head -50 && head -c 3000 tickets.json",
+            "description": "List session files and show facts"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 5828,
+        "cache_read_input_tokens": 6273,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 5828
+        },
+        "output_tokens": 17,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "6946f50f-c421-4bbe-bc1e-1be5f63b0d11",
+    "timestamp": "2026-12-01T20:01:41.718Z",
+    "request_id": "req_011ChbbriU8N2qVRrHLTMNrw",
+    "wire_tool_inputs": {
+      "toolu_017nTGqL5wJNiCHGgJyGavon": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && ls -la && cat facts.json && ls lessons | head -50 && head -c 3000 tickets.json",
+        "description": "List session files and show facts"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed_warning",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.56,
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.56,
+          "resetsAt": 1796641200,
+          "status": "allowed"
+        }
+      }
+    },
+    "uuid": "6632f905-ef11-4270-b39b-29941ae14863",
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_017nTGqL5wJNiCHGgJyGavon",
+          "type": "tool_result",
+          "content": "total 820\ndrwxr-xr-x 183 runner runner  4096 Dec  1 20:01 .\ndrwxr-xr-x  10 runner runner  4096 Dec  1 20:01 ..\ndrwxr-xr-x   7 runner runner  4096 Dec  1 20:01 .git\ndrwxr-xr-x   3 runner runner  4096 Dec  1 20:01 apps\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 benchmark\n-rw-r--r--   1 runner runner  5934 Dec  1 20:01 benchmark.jsonl\n-rw-r--r--   1 runner runner 14992 Dec  1 20:01 facts.json\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-564\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-567\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-592\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-626\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-627\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-680\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-718\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-721\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-722\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-723\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-724\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-735\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-737\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-738\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-740\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-741\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-758\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-763\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-766\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-767\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-768\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-769\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-784\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-789\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-790\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-797\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-799\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-801\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-803\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-804\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-805\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-806\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-807\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-808\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-809\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-810\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-811\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-813\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-814\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-815\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-816\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-817\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-824\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-834\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-838\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-842\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-849\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-862\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-866\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-867\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-868\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-872\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-873\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-879\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-881\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-883\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-884\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-885\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-889\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-891\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-892\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-893\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-897\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-898\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-901\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-907\ndrwxr-xr-x   2 runner runner 12288 Dec  1 20:01 lessons\n-rw-r--r--   1 runner runner 48514 Dec  1 20:01 measures.jsonl\n-rw-r--r--   1 runner runner  3162 Dec  1 20:01 metrics.md\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-565\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-568\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-586\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-588\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-591\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-594\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-603\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-625\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-639\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-648\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-650\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-651\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-655\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-658\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-679\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-685\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-686\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-689\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-693\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-711\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-712\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-714\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-716\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-725\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-726\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-727\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-728\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-729\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-730\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-733\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-736\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-739\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-742\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-743\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-745\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-746\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-748\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-751\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-752\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-756\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-757\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-765\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-770\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-771\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-781\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-782\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-786\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-787\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-788\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-791\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-792\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-793\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-794\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-795\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-796\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-798\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-800\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-802\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-825\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-826\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-827\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-828\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-829\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-830\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-831\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-832\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-835\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-836\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-837\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-839\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-840\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-841\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-843\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-844\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-845\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-846\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-847\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-848\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-850\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-851\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-852\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-853\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-854\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-855\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-857\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-858\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-859\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-860\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-861\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-863\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-864\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-865\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-869\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-870\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-871\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-874\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-875\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-876\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-880\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-882\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-886\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-887\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-888\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-890\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-894\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-895\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-896\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-899\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-900\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-906\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-909\n-rw-r--r--   1 runner runner  2043 Dec  1 20:01 tickets.json\n{\n  \"run\": 46728363801,\n  \"workflow\": \"retro\",\n  \"event\": \"workflow_dispatch\",\n  \"attempt\": 1,\n  \"url\": \"https://github.com/edmulraney/tinyfactory/actions/runs/46728363801\",\n  \"conclusion\": \"success\",\n  \"pr\": 906,\n  \"issue\": 901,\n  \"failed\": [],\n  \"factory_failure\": false,\n  \"agents\": [\n    {\n      \"role\": \"retro\",\n      \"file\": \"pr-906/20261201T194035Z-retro-run46728363801.json\",\n      \"model\": \"claude-opus-5-5\",\n      \"session_id\": \"bb0f3fc4-5bc4-4e86-a198-224aa1e6de0a\",\n      \"cost_usd\": 1.2745062,\n      \"turns\": 32,\n      \"seconds\": 150,\n      \"error\": false,\n      \"terminal_reason\": \"completed\",\n      \"api_error_status\": null,\n      \"api_retries\": 0,\n      \"result\": null\n    }\n  ],\n  \"cost_usd\": 1.27,\n  \"turns\": 32,\n  \"changed_by\": {\n    \"pr\": 906,\n    \"issue\": 901,\n    \"title\": \"feat: Measure the fixed block every agent turn reads\",\n    \"assumptions\": {\n      \"adam\": [\n        {\n          \"assumes\": \"Under `--tools \\\"...,Agent,SendMessage,ToolSearch\\\"`, Claude Code keeps SendMessage as a deferred tool that ToolSearch can load, as decision A901b and implement.yml say.\",\n          \"if_wrong\": \"Fred's and Esme's builds can't message their reviewer subagents. A build could then spend up to 200 turns of model cost waiting or retrying, with nothing reporting why.\"\n        }\n      ],\n      \"ryan\": []\n    }\n  },\n  \"changed_steps\": [\n    {\n      \"job\": \"retro\",\n      \"step\": \"Find the cause and write the lesson\",\n      \"conclusion\": \"success\",\n      \"log\": \"  -H \\\"Authorization: ***\\\" \\\\\\n  -H \\\"X-GitHub-Api-Version: 2022-11-28\\\" \\\\\\n  ${GITHUB_API_URL:-https://api.github.com}/installation/token || true\\nshell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}\\nenv:\\n  AGENT_MODEL: claude-opus-5-5\\n  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  DEFECT: \\n  PR: 906\\n  RUN: \\n  COMMENT: \\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\",\\\"CLAUDE_CODE_DISABLE_AUTO_MEMORY\\\":\\\"1\\\"}}\\n  LESSON_SCHEMA: {\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"summary\\\":{\\\"type\\\":\\\"string\\\"},\\\"title\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"A ticket title for the proposed change: an imperative verb, then what changes, in 60 characters or fewer.\\\"},\\\"cause\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"ticket\\\",\\\"skill-missing\\\",\\\"skill-wrong\\\",\\\"check-missing\\\",\\\"agent-ignored\\\",\\\"process\\\",\\\"outside\\\",\\\"one-off\\\"]},\\\"detail\\\":{\\\"type\\\":\\\"string\\\"},\\\"evidence\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"change\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"kind\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"script\\\",\\\"check\\\",\\\"template\\\",\\\"skill\\\",\\\"none\\\"]},\\\"target\\\":{\\\"type\\\":\\\"string\\\"},\\\"proposal\\\":{\\\"type\\\":\\\"string\\\"},\\\"removes\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"The rule, check, step or instruction the change takes away, or nothing.\\\"}},\\\"required\\\":[\\\"kind\\\",\\\"target\\\",\\\"proposal\\\",\\\"removes\\\"]},\\\"cost\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"amount\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\\\"},\\\"minutes\\\":{\\\"type\\\":\\\"number\\\",\\\"description\\\":\\\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\\\"},\\\"kind\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"lost-money\\\",\\\"stopped\\\"]}}},\\\"required\\\":[\\\"amount\\\",\\\"minutes\\\",\\\"kind\\\"]},\\\"saves\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the change would have saved on this run, with a figure from its facts.\\\"},\\\"repeats\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"handling\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"left-wrong\\\",\\\"told-nobody\\\"]}},\\\"retry\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"enough\\\",\\\"not-enough\\\",\\\"harmful\\\",\\\"not-applicable\\\"]},\\\"propose\\\":{\\\"type\\\":\\\"boolean\\\"},\\\"held_by\\\":{\\\"type\\\":\\\"integer\\\",\\\"description\\\":\\\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\\\"}},\\\"required\\\":[\\\"summary\\\",\\\"title\\\",\\\"cause\\\",\\\"detail\\\",\\\"evidence\\\",\\\"change\\\",\\\"cost\\\",\\\"saves\\\",\\\"repeats\\\",\\\"handling\\\",\\\"retry\\\",\\\"propose\\\",\\\"held_by\\\"]}\\n  MODEL: claude-opus-5-5\\n  APP_TOKEN: ***\\n  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current\\n                                 Dload  Upload  Total   Spent   Left   Speed\\n\\n  0      0   0      0   0      0      0      0                              0\\n  0      0   0      0   0      0      0      0                              0\\n  0      0   0      0   0      0      0      0                              0\\n  0      0   0      0   0      0      0      0                              0\\n##[end-action id=first.__run_9;outcome=success;conclusion=success;duration_ms=384]\\n.tinyfactory/scripts/usage-limit.sh ended \\\"$TRANSCRIPT\\\" \\\"\\\" \\\"the retro\\\"\\nshell: /usr/bin/bash -e {0}\\nenv:\\n  AGENT_MODEL: claude-opus-5-5\\n  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  DEFECT: \\n  PR: 906\\n  RUN: \\n  COMMENT: \\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\",\\\"CLAUDE_CODE_DISABLE_AUTO_MEMORY\\\":\\\"1\\\"}}\\n  LESSON_SCHEMA: {\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"summary\\\":{\\\"type\\\":\\\"string\\\"},\\\"title\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"A ticket title for the proposed change: an imperative verb, then what changes, in 60 characters or fewer.\\\"},\\\"cause\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"ticket\\\",\\\"skill-missing\\\",\\\"skill-wrong\\\",\\\"check-missing\\\",\\\"agent-ignored\\\",\\\"process\\\",\\\"outside\\\",\\\"one-off\\\"]},\\\"detail\\\":{\\\"type\\\":\\\"string\\\"},\\\"evidence\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"change\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"kind\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"script\\\",\\\"check\\\",\\\"template\\\",\\\"skill\\\",\\\"none\\\"]},\\\"target\\\":{\\\"type\\\":\\\"string\\\"},\\\"proposal\\\":{\\\"type\\\":\\\"string\\\"},\\\"removes\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"The rule, check, step or instruction the change takes away, or nothing.\\\"}},\\\"required\\\":[\\\"kind\\\",\\\"target\\\",\\\"proposal\\\",\\\"removes\\\"]},\\\"cost\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"amount\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\\\"},\\\"minutes\\\":{\\\"type\\\":\\\"number\\\",\\\"description\\\":\\\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\\\"},\\\"kind\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"lost-money\\\",\\\"stopped\\\"]}}},\\\"required\\\":[\\\"amount\\\",\\\"minutes\\\",\\\"kind\\\"]},\\\"saves\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the change would have saved on this run, with a figure from its facts.\\\"},\\\"repeats\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"handling\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"left-wrong\\\",\\\"told-nobody\\\"]}},\\\"retry\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"enough\\\",\\\"not-enough\\\",\\\"harmful\\\",\\\"not-applicable\\\"]},\\\"propose\\\":{\\\"type\\\":\\\"boolean\\\"},\\\"held_by\\\":{\\\"type\\\":\\\"integer\\\",\\\"description\\\":\\\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\\\"}},\\\"required\\\":[\\\"summary\\\",\\\"title\\\",\\\"cause\\\",\\\"detail\\\",\\\"evidence\\\",\\\"change\\\",\\\"cost\\\",\\\"saves\\\",\\\"repeats\\\",\\\"handling\\\",\\\"retry\\\",\\\"propose\\\",\\\"held_by\\\"]}\\n  MODEL: claude-opus-5-5\\n  GH_TOKEN: ***\\n  TRANSCRIPT: /home/runner/work/_temp/claude-execution-output.json\\nOUTPUT=$(.tinyfactory/scripts/retro-lesson.sh \\\"$TRANSCRIPT\\\")\\n# The log's end stays out of the lesson: every later retro reads every lesson.\\njq -n --argjson lesson \\\"$OUTPUT\\\" --slurpfile facts .sessions/facts.json \\\\\\n  '{pr: $facts[0].pr, issue: $facts[0].issue, facts: ($facts[0] | del(.agents) | del(.failed[]?.log, .changed_steps[]?.log)), lesson: $lesson}' \\\\\\n  > \\\"$RUNNER_TEMP/lesson.json\\\"\\n.tinyfactory/scripts/save-session.sh lesson lessons \\\"$RUNNER_TEMP/lesson.json\\\"\\n.tinyfactory/scripts/save-session.sh retro \\\"$KEY\\\" \\\"$TRANSCRIPT\\\"\\njq -r '\\\"lesson: \\\\(.lesson.summary)\\\\ncause: \\\\(.lesson.cause), seen before: \\\\(.lesson.repeats | length), handling: \\\\(.lesson.handling | join(\\\" \\\")), retry: \\\\(.lesson.retry), propose: \\\\(.lesson.propose)\\\"' \\\"$RUNNER_TEMP/lesson.json\\\"\\nshell: /usr/bin/bash -e {0}\\nenv:\\n  AGENT_MODEL: claude-opus-5-5\\n  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  DEFECT: \\n  PR: 906\\n  RUN: \\n  COMMENT: \\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\",\\\"CLAUDE_CODE_DISABLE_AUTO_MEMORY\\\":\\\"1\\\"}}\\n  LESSON_SCHEMA: {\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"summary\\\":{\\\"type\\\":\\\"string\\\"},\\\"title\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"A ticket title for the proposed change: an imperative verb, then what changes, in 60 characters or fewer.\\\"},\\\"cause\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"ticket\\\",\\\"skill-missing\\\",\\\"skill-wrong\\\",\\\"check-missing\\\",\\\"agent-ignored\\\",\\\"process\\\",\\\"outside\\\",\\\"one-off\\\"]},\\\"detail\\\":{\\\"type\\\":\\\"string\\\"},\\\"evidence\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"change\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"kind\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"script\\\",\\\"check\\\",\\\"template\\\",\\\"skill\\\",\\\"none\\\"]},\\\"target\\\":{\\\"type\\\":\\\"string\\\"},\\\"proposal\\\":{\\\"type\\\":\\\"string\\\"},\\\"removes\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"The rule, check, step or instruction the change takes away, or nothing.\\\"}},\\\"required\\\":[\\\"kind\\\",\\\"target\\\",\\\"proposal\\\",\\\"removes\\\"]},\\\"cost\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"amount\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\\\"},\\\"minutes\\\":{\\\"type\\\":\\\"number\\\",\\\"description\\\":\\\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\\\"},\\\"kind\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"lost-money\\\",\\\"stopped\\\"]}}},\\\"required\\\":[\\\"amount\\\",\\\"minutes\\\",\\\"kind\\\"]},\\\"saves\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the change would have saved on this run, with a figure from its facts.\\\"},\\\"repeats\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"handling\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"left-wrong\\\",\\\"told-nobody\\\"]}},\\\"retry\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"enough\\\",\\\"not-enough\\\",\\\"harmful\\\",\\\"not-applicable\\\"]},\\\"propose\\\":{\\\"type\\\":\\\"boolean\\\"},\\\"held_by\\\":{\\\"type\\\":\\\"integer\\\",\\\"description\\\":\\\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\\\"}},\\\"required\\\":[\\\"summary\\\",\\\"title\\\",\\\"cause\\\",\\\"detail\\\",\\\"evidence\\\",\\\"change\\\",\\\"cost\\\",\\\"saves\\\",\\\"repeats\\\",\\\"handling\\\",\\\"retry\\\",\\\"propose\\\",\\\"held_by\\\"]}\\n  MODEL: claude-opus-5-5\\n  GH_TOKEN: ***\\n  OUTPUT: {\\\"summary\\\":\\\"Change nothing: #906's one fix round ($1.22, 7 minutes) deleted decision row A901a, which fits none of CLAUDE.md's cases, and added a failure citation to a test header. Fred broke an existing rule and his draft Adam missed it. Earlier lessons on draft reviews that missed what CI caught found no change worth its cost, and #908 is about to change how CI reviews.\\\",\\\"title\\\":\\\"\\\",\\\"cause\\\":\\\"agent-ignored\\\",\\\"detail\\\":\\\"Fred's build of #901 wrote two decision rows. One was A901a, which records turning auto memory off. That fits none of the cases CLAUDE.md lists for a row: a failed path, a provider limit, a security reason, the owner's choice, or a departure from the smallest route. His new test agent-context.test.sh also did not name the failure it prevents, which TASTE.md asks for. Both rules are already written down. factory-engineer says a row goes only where CLAUDE.md calls for one, and review-architecture line 23 says to \\\\\\\"fail a decision row outside CLAUDE.md's list\\\\\\\". Fred's draft Adam (step 7) did not apply that line. Its 22 tool calls went on checking Claude Code's docs, and it raised one other design finding, which Fred fixed. The CI Adam read the same diff, failed both points in 2 turns, and one fix round passed both reviewers. The ticket's $12.36 was $0.36 over its $12.00 budget. The fix round alone cost more than that overrun. Most of the spend was Fred's 113-turn, $9.68 build, which also paid for the draft subagents. That build changed how every agent is launched, measured the before and after, and resolved a merge conflict with #895's no-tools Adam. One more thing happened, and it is recorded but not proposed. Fred's draft Ryan subagent ran `rm -rf /tmp/sess` and so deleted Fred's worktree of the sessions branch. That cost Fred about 6 turns. The standard fix is `mktemp -d`, but this is the first time it has happened.\\\",\\\"evidence\\\":[\\\"https://github.com/edmulraney/tinyfactory/pull/906\\\",\\\"https://github.com/edmulraney/tinyfactory/issues/901\\\",\\\"https://github.com/edmulraney/tinyfactory/actions/runs/46707846489\\\",\\\"https://github.com/edmulraney/tinyfactory/actions/runs/46716359524\\\",\\\"https://github.com/edmulraney/tinyfactory/actions/runs/46717730384\\\",\\\"https://github.com/edmulraney/tinyfactory/actions/runs/46719171584\\\"],\\\"change\\\":{\\\"kind\\\":\\\"none\\\",\\\"target\\\":\\\"\\\",\\\"proposal\\\":\\\"Nothing. Both rules Fred broke are already written: in CLAUDE.md, in the factory-engineer skill, and in review-architecture line 23. Adding another instruction would not help agents that skipped the ones that exist. No script can tell whether a row fits one of CLAUDE.md's cases without adding a new column to every record, and one $1.22 round does not justify that. The standard backstop is the CI review, and it caught both points in 2 turns. #908 is about to change how CI reviews, so changing step 7's draft review now would be building on a moving target.\\\",\\\"removes\\\":\\\"nothing\\\"},\\\"cost\\\":{\\\"amount\\\":\\\"One fix round: $1.22 over 424 s. Fred's fix cost $0.34 (395 s), Adam's second review $0.48 (21 s) and Ryan's second review $0.40 (8 s). That is more than the $0.36 by which the ticket's $12.36 passed its $12.00 budget.\\\",\\\"minutes\\\":7.1,\\\"kind\\\":[]},\\\"saves\\\":\\\"Nothing is proposed. The most a change could save is this round's $1.22 and 7.1 minutes, which would have kept the ticket at $11.14, under its $12.00 budget.\\\",\\\"repeats\\\":[\\\"20261201T180329Z-lesson-run46709796481.json\\\",\\\"20261201T131039Z-lesson-run46653185857.json\\\",\\\"20261201T183230Z-lesson-run46715588189.json\\\",\\\"20261130T233751Z-lesson-run46537908133.json\\\"],\\\"handling\\\":[],\\\"retry\\\":\\\"not-applicable\\\",\\\"propose\\\":false,\\\"held_by\\\":0}\\n  TRANSCRIPT: /home/runner/work/_temp/claude-execution-output.json\\n  KEY: pr-906\"\n    },\n    {\n      \"job\": \"retro\",\n      \"step\": \"Find the cause and write the lesson, second try\",\n      \"conclusion\": \"skipped\",\n      \"log\": null\n    },\n    {\n      \"job\": \"retro\",\n      \"step\": \"Find the cause and write the lesson, third try\",\n      \"conclusion\": \"skipped\",\n      \"log\": null\n    },\n    {\n      \"job\": \"retro\",\n      \"step\": \"Rewrite a proposal the ticket template refuses\",\n      \"conclusion\": \"skipped\",\n      \"log\": null\n    }\n  ]\n}\n20261121T115710Z-lesson-run44901406884.json\n20261121T115710Z-lesson-run44901415445.json\n20261121T115715Z-lesson-run44901421212.json\n20261121T115720Z-lesson-run44901411090.json\n20261121T192953Z-lesson-run44941119423.json\n20261121T193001Z-lesson-run44941126149.json\n20261121T213812Z-lesson-run44952433006.json\n20261121T213820Z-lesson-run44952439090.json\n20261122T002807Z-lesson-run44966640304.json\n20261122T100955Z-lesson-run45010965977.json\n20261122T175945Z-lesson-run45052437960.json\n20261122T175949Z-lesson-run45052442857.json\n20261122T180003Z-lesson-run45052431661.json\n20261122T180049Z-lesson-run45052426449.json\n20261122T181839Z-lesson-run45054239451.json\n20261122T181848Z-lesson-run45054234586.json\n20261122T181925Z-lesson-run45054245806.json\n20261122T181958Z-lesson-run45054254056.json\n20261122T183129Z-lesson-run45055469382.json\n20261122T183206Z-lesson-run45055478297.json\n20261123T101015Z-lesson-run45153469958.json\n20261123T101016Z-lesson-run45153460798.json\n20261123T101045Z-lesson-run45153487207.json\n20261123T105947Z-lesson-run45160932050.json\n20261123T110138Z-lesson-run45161015456.json\n20261123T122147Z-lesson-run45173360070.json\n20261123T122152Z-lesson-run45173388204.json\n20261123T122252Z-lesson-run45173376081.json\n20261123T123035Z-lesson-run45174787645.json\n20261123T123038Z-lesson-run45174797674.json\n20261123T123043Z-lesson-run45174776105.json\n20261123T123121Z-lesson-run45174818400.json\n20261123T123136Z-lesson-run45174807786.json\n20261125T050351Z-lesson-run45550851664.json\n20261127T165453Z-lesson-run46037417371.json\n20261127T165504Z-lesson-run46037427445.json\n20261127T165512Z-lesson-run46037456480.json\n20261127T165519Z-lesson-run46037442086.json\n20261129T223353Z-lesson-run46318339589.json\n20261130T144654Z-lesson-run46442636047.json\n20261130T144708Z-lesson-run46442600464.json\n20261130T144713Z-lesson-run46442579962.json\n20261130T144713Z-lesson-run46442654662.json\n20261130T144720Z-lesson-run46442616317.json\n20261130T154555Z-lesson-run46453736517.json\n20261130T161936Z-lesson-run46460179597.json\n20261130T170626Z-lesson-run46468966283.json\n20261130T180942Z-lesson-run46480799386.json\n20261130T181104Z-lesson-run46480784243.json\n20261130T182713Z-lesson-run46483455717.json\n[{\"labels\":[\"factory\"],\"number\":731,\"pull_request\":false,\"title\":\"Apply the review notes of week 49\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":749,\"pull_request\":false,\"title\":\"Base a check on a provider's behaviour on its documentation\"},{\"labels\":[\"factory\"],\"number\":762,\"pull_request\":false,\"title\":\"Rename the factory's invented identifiers to standard terms\"},{\"labels\":[\"factory\"],\"number\":764,\"pull_request\":false,\"title\":\"Bring in the general changes of the project it grew in\"},{\"labels\":[],\"number\":783,\"pull_request\":false,\"title\":\"Parked ideas removed from the decision record\"},{\"labels\":[\"factory\"],\"number\":812,\"pull_request\":false,\"title\":\"Hold each repeated workflow block once\"},{\"labels\":[\"factory\"],\"number\":820,\"pull_request\":false,\"title\":\"Apply the writing rules to the numbered free-tier entries\"},{\"labels\":[\"factory\"],\"number\":821,\"pull_request\":false,\"title\":\"Apply the writing rules to the tickets' free-tier entries\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":856,\"pull_request\":false,\"title\":\"Allow the engineer to write the bootstrap templates\"},{\"labels\":[\"factory\"],\"number\":877,\"pull_request\":false,\"title\":\"Keep a preview database until merge when a page changes\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":878,\"pull_request\":false,\"title\":\"Recheck open retro tickets before filing a proposal\"},{\"labels\":[\"factory\"],\"number\":902,\"pull_request\":false,\"title\":\"Give Ryan each changed file whole in his prompt\"},{\"labels\":[\"factory\"],\"number\":903,\"pull_request\":false,\"title\":\"Give a retro its run's facts in its prompt\"},{\"labels\":[\"factory\"],\"number\":904,\"pull_request\":false,\"title\":\"Seed a benchmark for the engineer\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":905,\"pull_request\":false,\"title\":\"Drop the word count that refuses a review's verdict\"},{\"labels\":[\"factory\",\"in-progress\"],\"number\":908,\"pull_request\":false,\"title\":\"Review a pull request in one session\"},{\"labels\":[\"factory\"],\"number\":910,\"pull_request\":false,\"title\":\"Run the review benchmarks left unrun\"}]",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "9f23cd4d-c2ac-4ad7-a330-9f9a91d41be3",
+    "timestamp": "2026-12-01T20:01:42.147Z",
+    "tool_use_result": {
+      "stdout": "total 820\ndrwxr-xr-x 183 runner runner  4096 Dec  1 20:01 .\ndrwxr-xr-x  10 runner runner  4096 Dec  1 20:01 ..\ndrwxr-xr-x   7 runner runner  4096 Dec  1 20:01 .git\ndrwxr-xr-x   3 runner runner  4096 Dec  1 20:01 apps\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 benchmark\n-rw-r--r--   1 runner runner  5934 Dec  1 20:01 benchmark.jsonl\n-rw-r--r--   1 runner runner 14992 Dec  1 20:01 facts.json\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-564\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-567\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-592\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-626\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-627\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-680\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-718\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-721\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-722\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-723\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-724\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-735\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-737\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-738\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-740\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-741\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-758\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-763\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-766\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-767\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-768\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-769\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-784\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-789\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-790\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-797\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-799\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-801\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-803\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-804\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-805\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-806\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-807\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-808\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-809\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-810\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-811\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-813\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-814\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-815\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-816\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-817\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-824\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-834\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-838\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-842\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-849\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-862\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-866\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-867\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-868\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-872\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-873\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-879\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-881\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-883\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-884\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-885\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-889\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-891\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-892\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-893\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-897\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-898\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-901\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 issue-907\ndrwxr-xr-x   2 runner runner 12288 Dec  1 20:01 lessons\n-rw-r--r--   1 runner runner 48514 Dec  1 20:01 measures.jsonl\n-rw-r--r--   1 runner runner  3162 Dec  1 20:01 metrics.md\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-565\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-568\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-586\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-588\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-591\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-594\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-603\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-625\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-639\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-648\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-650\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-651\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-655\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-658\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-679\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-685\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-686\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-689\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-693\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-711\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-712\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-714\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-716\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-725\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-726\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-727\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-728\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-729\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-730\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-733\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-736\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-739\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-742\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-743\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-745\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-746\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-748\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-751\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-752\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-756\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-757\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-765\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-770\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-771\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-781\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-782\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-786\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-787\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-788\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-791\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-792\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-793\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-794\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-795\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-796\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-798\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-800\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-802\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-825\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-826\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-827\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-828\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-829\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-830\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-831\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-832\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-835\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-836\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-837\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-839\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-840\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-841\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-843\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-844\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-845\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-846\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-847\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-848\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-850\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-851\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-852\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-853\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-854\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-855\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-857\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-858\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-859\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-860\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-861\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-863\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-864\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-865\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-869\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-870\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-871\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-874\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-875\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-876\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-880\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-882\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-886\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-887\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-888\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-890\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-894\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-895\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-896\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-899\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-900\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-906\ndrwxr-xr-x   2 runner runner  4096 Dec  1 20:01 pr-909\n-rw-r--r--   1 runner runner  2043 Dec  1 20:01 tickets.json\n{\n  \"run\": 46728363801,\n  \"workflow\": \"retro\",\n  \"event\": \"workflow_dispatch\",\n  \"attempt\": 1,\n  \"url\": \"https://github.com/edmulraney/tinyfactory/actions/runs/46728363801\",\n  \"conclusion\": \"success\",\n  \"pr\": 906,\n  \"issue\": 901,\n  \"failed\": [],\n  \"factory_failure\": false,\n  \"agents\": [\n    {\n      \"role\": \"retro\",\n      \"file\": \"pr-906/20261201T194035Z-retro-run46728363801.json\",\n      \"model\": \"claude-opus-5-5\",\n      \"session_id\": \"bb0f3fc4-5bc4-4e86-a198-224aa1e6de0a\",\n      \"cost_usd\": 1.2745062,\n      \"turns\": 32,\n      \"seconds\": 150,\n      \"error\": false,\n      \"terminal_reason\": \"completed\",\n      \"api_error_status\": null,\n      \"api_retries\": 0,\n      \"result\": null\n    }\n  ],\n  \"cost_usd\": 1.27,\n  \"turns\": 32,\n  \"changed_by\": {\n    \"pr\": 906,\n    \"issue\": 901,\n    \"title\": \"feat: Measure the fixed block every agent turn reads\",\n    \"assumptions\": {\n      \"adam\": [\n        {\n          \"assumes\": \"Under `--tools \\\"...,Agent,SendMessage,ToolSearch\\\"`, Claude Code keeps SendMessage as a deferred tool that ToolSearch can load, as decision A901b and implement.yml say.\",\n          \"if_wrong\": \"Fred's and Esme's builds can't message their reviewer subagents. A build could then spend up to 200 turns of model cost waiting or retrying, with nothing reporting why.\"\n        }\n      ],\n      \"ryan\": []\n    }\n  },\n  \"changed_steps\": [\n    {\n      \"job\": \"retro\",\n      \"step\": \"Find the cause and write the lesson\",\n      \"conclusion\": \"success\",\n      \"log\": \"  -H \\\"Authorization: ***\\\" \\\\\\n  -H \\\"X-GitHub-Api-Version: 2022-11-28\\\" \\\\\\n  ${GITHUB_API_URL:-https://api.github.com}/installation/token || true\\nshell: /usr/bin/bash --noprofile --norc -e -o pipefail {0}\\nenv:\\n  AGENT_MODEL: claude-opus-5-5\\n  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  DEFECT: \\n  PR: 906\\n  RUN: \\n  COMMENT: \\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\",\\\"CLAUDE_CODE_DISABLE_AUTO_MEMORY\\\":\\\"1\\\"}}\\n  LESSON_SCHEMA: {\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"summary\\\":{\\\"type\\\":\\\"string\\\"},\\\"title\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"A ticket title for the proposed change: an imperative verb, then what changes, in 60 characters or fewer.\\\"},\\\"cause\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"ticket\\\",\\\"skill-missing\\\",\\\"skill-wrong\\\",\\\"check-missing\\\",\\\"agent-ignored\\\",\\\"process\\\",\\\"outside\\\",\\\"one-off\\\"]},\\\"detail\\\":{\\\"type\\\":\\\"string\\\"},\\\"evidence\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"change\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"kind\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"script\\\",\\\"check\\\",\\\"template\\\",\\\"skill\\\",\\\"none\\\"]},\\\"target\\\":{\\\"type\\\":\\\"string\\\"},\\\"proposal\\\":{\\\"type\\\":\\\"string\\\"},\\\"removes\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"The rule, check, step or instruction the change takes away, or nothing.\\\"}},\\\"required\\\":[\\\"kind\\\",\\\"target\\\",\\\"proposal\\\",\\\"removes\\\"]},\\\"cost\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"amount\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\\\"},\\\"minutes\\\":{\\\"type\\\":\\\"number\\\",\\\"description\\\":\\\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\\\"},\\\"kind\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"lost-money\\\",\\\"stopped\\\"]}}},\\\"required\\\":[\\\"amount\\\",\\\"minutes\\\",\\\"kind\\\"]},\\\"saves\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the change would have saved on this run, with a figure from its facts.\\\"},\\\"repeats\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"handling\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"left-wrong\\\",\\\"told-nobody\\\"]}},\\\"retry\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"enough\\\",\\\"not-enough\\\",\\\"harmful\\\",\\\"not-applicable\\\"]},\\\"propose\\\":{\\\"type\\\":\\\"boolean\\\"},\\\"held_by\\\":{\\\"type\\\":\\\"integer\\\",\\\"description\\\":\\\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\\\"}},\\\"required\\\":[\\\"summary\\\",\\\"title\\\",\\\"cause\\\",\\\"detail\\\",\\\"evidence\\\",\\\"change\\\",\\\"cost\\\",\\\"saves\\\",\\\"repeats\\\",\\\"handling\\\",\\\"retry\\\",\\\"propose\\\",\\\"held_by\\\"]}\\n  MODEL: claude-opus-5-5\\n  APP_TOKEN: ***\\n  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current\\n                                 Dload  Upload  Total   Spent   Left   Speed\\n\\n  0      0   0      0   0      0      0      0                              0\\n  0      0   0      0   0      0      0      0                              0\\n  0      0   0      0   0      0      0      0                              0\\n  0      0   0      0   0      0      0      0                              0\\n##[end-action id=first.__run_9;outcome=success;conclusion=success;duration_ms=384]\\n.tinyfactory/scripts/usage-limit.sh ended \\\"$TRANSCRIPT\\\" \\\"\\\" \\\"the retro\\\"\\nshell: /usr/bin/bash -e {0}\\nenv:\\n  AGENT_MODEL: claude-opus-5-5\\n  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  DEFECT: \\n  PR: 906\\n  RUN: \\n  COMMENT: \\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\",\\\"CLAUDE_CODE_DISABLE_AUTO_MEMORY\\\":\\\"1\\\"}}\\n  LESSON_SCHEMA: {\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"summary\\\":{\\\"type\\\":\\\"string\\\"},\\\"title\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"A ticket title for the proposed change: an imperative verb, then what changes, in 60 characters or fewer.\\\"},\\\"cause\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"ticket\\\",\\\"skill-missing\\\",\\\"skill-wrong\\\",\\\"check-missing\\\",\\\"agent-ignored\\\",\\\"process\\\",\\\"outside\\\",\\\"one-off\\\"]},\\\"detail\\\":{\\\"type\\\":\\\"string\\\"},\\\"evidence\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"change\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"kind\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"script\\\",\\\"check\\\",\\\"template\\\",\\\"skill\\\",\\\"none\\\"]},\\\"target\\\":{\\\"type\\\":\\\"string\\\"},\\\"proposal\\\":{\\\"type\\\":\\\"string\\\"},\\\"removes\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"The rule, check, step or instruction the change takes away, or nothing.\\\"}},\\\"required\\\":[\\\"kind\\\",\\\"target\\\",\\\"proposal\\\",\\\"removes\\\"]},\\\"cost\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"amount\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\\\"},\\\"minutes\\\":{\\\"type\\\":\\\"number\\\",\\\"description\\\":\\\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\\\"},\\\"kind\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"lost-money\\\",\\\"stopped\\\"]}}},\\\"required\\\":[\\\"amount\\\",\\\"minutes\\\",\\\"kind\\\"]},\\\"saves\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the change would have saved on this run, with a figure from its facts.\\\"},\\\"repeats\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"handling\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"left-wrong\\\",\\\"told-nobody\\\"]}},\\\"retry\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"enough\\\",\\\"not-enough\\\",\\\"harmful\\\",\\\"not-applicable\\\"]},\\\"propose\\\":{\\\"type\\\":\\\"boolean\\\"},\\\"held_by\\\":{\\\"type\\\":\\\"integer\\\",\\\"description\\\":\\\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\\\"}},\\\"required\\\":[\\\"summary\\\",\\\"title\\\",\\\"cause\\\",\\\"detail\\\",\\\"evidence\\\",\\\"change\\\",\\\"cost\\\",\\\"saves\\\",\\\"repeats\\\",\\\"handling\\\",\\\"retry\\\",\\\"propose\\\",\\\"held_by\\\"]}\\n  MODEL: claude-opus-5-5\\n  GH_TOKEN: ***\\n  TRANSCRIPT: /home/runner/work/_temp/claude-execution-output.json\\nOUTPUT=$(.tinyfactory/scripts/retro-lesson.sh \\\"$TRANSCRIPT\\\")\\n# The log's end stays out of the lesson: every later retro reads every lesson.\\njq -n --argjson lesson \\\"$OUTPUT\\\" --slurpfile facts .sessions/facts.json \\\\\\n  '{pr: $facts[0].pr, issue: $facts[0].issue, facts: ($facts[0] | del(.agents) | del(.failed[]?.log, .changed_steps[]?.log)), lesson: $lesson}' \\\\\\n  > \\\"$RUNNER_TEMP/lesson.json\\\"\\n.tinyfactory/scripts/save-session.sh lesson lessons \\\"$RUNNER_TEMP/lesson.json\\\"\\n.tinyfactory/scripts/save-session.sh retro \\\"$KEY\\\" \\\"$TRANSCRIPT\\\"\\njq -r '\\\"lesson: \\\\(.lesson.summary)\\\\ncause: \\\\(.lesson.cause), seen before: \\\\(.lesson.repeats | length), handling: \\\\(.lesson.handling | join(\\\" \\\")), retry: \\\\(.lesson.retry), propose: \\\\(.lesson.propose)\\\"' \\\"$RUNNER_TEMP/lesson.json\\\"\\nshell: /usr/bin/bash -e {0}\\nenv:\\n  AGENT_MODEL: claude-opus-5-5\\n  AGENT_MODEL_FALLBACK: claude-opus-5-5\\n  DEFECT: \\n  PR: 906\\n  RUN: \\n  COMMENT: \\n  AGENT_SETTINGS: {\\\"env\\\":{\\\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\\\":\\\"1\\\",\\\"CLAUDE_CODE_DISABLE_AUTO_MEMORY\\\":\\\"1\\\"}}\\n  LESSON_SCHEMA: {\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"summary\\\":{\\\"type\\\":\\\"string\\\"},\\\"title\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"A ticket title for the proposed change: an imperative verb, then what changes, in 60 characters or fewer.\\\"},\\\"cause\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"ticket\\\",\\\"skill-missing\\\",\\\"skill-wrong\\\",\\\"check-missing\\\",\\\"agent-ignored\\\",\\\"process\\\",\\\"outside\\\",\\\"one-off\\\"]},\\\"detail\\\":{\\\"type\\\":\\\"string\\\"},\\\"evidence\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"change\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"kind\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"script\\\",\\\"check\\\",\\\"template\\\",\\\"skill\\\",\\\"none\\\"]},\\\"target\\\":{\\\"type\\\":\\\"string\\\"},\\\"proposal\\\":{\\\"type\\\":\\\"string\\\"},\\\"removes\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"The rule, check, step or instruction the change takes away, or nothing.\\\"}},\\\"required\\\":[\\\"kind\\\",\\\"target\\\",\\\"proposal\\\",\\\"removes\\\"]},\\\"cost\\\":{\\\"type\\\":\\\"object\\\",\\\"properties\\\":{\\\"amount\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\\\"},\\\"minutes\\\":{\\\"type\\\":\\\"number\\\",\\\"description\\\":\\\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\\\"},\\\"kind\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"lost-money\\\",\\\"stopped\\\"]}}},\\\"required\\\":[\\\"amount\\\",\\\"minutes\\\",\\\"kind\\\"]},\\\"saves\\\":{\\\"type\\\":\\\"string\\\",\\\"description\\\":\\\"What the change would have saved on this run, with a figure from its facts.\\\"},\\\"repeats\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\"}},\\\"handling\\\":{\\\"type\\\":\\\"array\\\",\\\"items\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"lost-work\\\",\\\"left-wrong\\\",\\\"told-nobody\\\"]}},\\\"retry\\\":{\\\"type\\\":\\\"string\\\",\\\"enum\\\":[\\\"enough\\\",\\\"not-enough\\\",\\\"harmful\\\",\\\"not-applicable\\\"]},\\\"propose\\\":{\\\"type\\\":\\\"boolean\\\"},\\\"held_by\\\":{\\\"type\\\":\\\"integer\\\",\\\"description\\\":\\\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\\\"}},\\\"required\\\":[\\\"summary\\\",\\\"title\\\",\\\"cause\\\",\\\"detail\\\",\\\"evidence\\\",\\\"change\\\",\\\"cost\\\",\\\"saves\\\",\\\"repeats\\\",\\\"handling\\\",\\\"retry\\\",\\\"propose\\\",\\\"held_by\\\"]}\\n  MODEL: claude-opus-5-5\\n  GH_TOKEN: ***\\n  OUTPUT: {\\\"summary\\\":\\\"Change nothing: #906's one fix round ($1.22, 7 minutes) deleted decision row A901a, which fits none of CLAUDE.md's cases, and added a failure citation to a test header. Fred broke an existing rule and his draft Adam missed it. Earlier lessons on draft reviews that missed what CI caught found no change worth its cost, and #908 is about to change how CI reviews.\\\",\\\"title\\\":\\\"\\\",\\\"cause\\\":\\\"agent-ignored\\\",\\\"detail\\\":\\\"Fred's build of #901 wrote two decision rows. One was A901a, which records turning auto memory off. That fits none of the cases CLAUDE.md lists for a row: a failed path, a provider limit, a security reason, the owner's choice, or a departure from the smallest route. His new test agent-context.test.sh also did not name the failure it prevents, which TASTE.md asks for. Both rules are already written down. factory-engineer says a row goes only where CLAUDE.md calls for one, and review-architecture line 23 says to \\\\\\\"fail a decision row outside CLAUDE.md's list\\\\\\\". Fred's draft Adam (step 7) did not apply that line. Its 22 tool calls went on checking Claude Code's docs, and it raised one other design finding, which Fred fixed. The CI Adam read the same diff, failed both points in 2 turns, and one fix round passed both reviewers. The ticket's $12.36 was $0.36 over its $12.00 budget. The fix round alone cost more than that overrun. Most of the spend was Fred's 113-turn, $9.68 build, which also paid for the draft subagents. That build changed how every agent is launched, measured the before and after, and resolved a merge conflict with #895's no-tools Adam. One more thing happened, and it is recorded but not proposed. Fred's draft Ryan subagent ran `rm -rf /tmp/sess` and so deleted Fred's worktree of the sessions branch. That cost Fred about 6 turns. The standard fix is `mktemp -d`, but this is the first time it has happened.\\\",\\\"evidence\\\":[\\\"https://github.com/edmulraney/tinyfactory/pull/906\\\",\\\"https://github.com/edmulraney/tinyfactory/issues/901\\\",\\\"https://github.com/edmulraney/tinyfactory/actions/runs/46707846489\\\",\\\"https://github.com/edmulraney/tinyfactory/actions/runs/46716359524\\\",\\\"https://github.com/edmulraney/tinyfactory/actions/runs/46717730384\\\",\\\"https://github.com/edmulraney/tinyfactory/actions/runs/46719171584\\\"],\\\"change\\\":{\\\"kind\\\":\\\"none\\\",\\\"target\\\":\\\"\\\",\\\"proposal\\\":\\\"Nothing. Both rules Fred broke are already written: in CLAUDE.md, in the factory-engineer skill, and in review-architecture line 23. Adding another instruction would not help agents that skipped the ones that exist. No script can tell whether a row fits one of CLAUDE.md's cases without adding a new column to every record, and one $1.22 round does not justify that. The standard backstop is the CI review, and it caught both points in 2 turns. #908 is about to change how CI reviews, so changing step 7's draft review now would be building on a moving target.\\\",\\\"removes\\\":\\\"nothing\\\"},\\\"cost\\\":{\\\"amount\\\":\\\"One fix round: $1.22 over 424 s. Fred's fix cost $0.34 (395 s), Adam's second review $0.48 (21 s) and Ryan's second review $0.40 (8 s). That is more than the $0.36 by which the ticket's $12.36 passed its $12.00 budget.\\\",\\\"minutes\\\":7.1,\\\"kind\\\":[]},\\\"saves\\\":\\\"Nothing is proposed. The most a change could save is this round's $1.22 and 7.1 minutes, which would have kept the ticket at $11.14, under its $12.00 budget.\\\",\\\"repeats\\\":[\\\"20261201T180329Z-lesson-run46709796481.json\\\",\\\"20261201T131039Z-lesson-run46653185857.json\\\",\\\"20261201T183230Z-lesson-run46715588189.json\\\",\\\"20261130T233751Z-lesson-run46537908133.json\\\"],\\\"handling\\\":[],\\\"retry\\\":\\\"not-applicable\\\",\\\"propose\\\":false,\\\"held_by\\\":0}\\n  TRANSCRIPT: /home/runner/work/_temp/claude-execution-output.json\\n  KEY: pr-906\"\n    },\n    {\n      \"job\": \"retro\",\n      \"step\": \"Find the cause and write the lesson, second try\",\n      \"conclusion\": \"skipped\",\n      \"log\": null\n    },\n    {\n      \"job\": \"retro\",\n      \"step\": \"Find the cause and write the lesson, third try\",\n      \"conclusion\": \"skipped\",\n      \"log\": null\n    },\n    {\n      \"job\": \"retro\",\n      \"step\": \"Rewrite a proposal the ticket template refuses\",\n      \"conclusion\": \"skipped\",\n      \"log\": null\n    }\n  ]\n}\n20261121T115710Z-lesson-run44901406884.json\n20261121T115710Z-lesson-run44901415445.json\n20261121T115715Z-lesson-run44901421212.json\n20261121T115720Z-lesson-run44901411090.json\n20261121T192953Z-lesson-run44941119423.json\n20261121T193001Z-lesson-run44941126149.json\n20261121T213812Z-lesson-run44952433006.json\n20261121T213820Z-lesson-run44952439090.json\n20261122T002807Z-lesson-run44966640304.json\n20261122T100955Z-lesson-run45010965977.json\n20261122T175945Z-lesson-run45052437960.json\n20261122T175949Z-lesson-run45052442857.json\n20261122T180003Z-lesson-run45052431661.json\n20261122T180049Z-lesson-run45052426449.json\n20261122T181839Z-lesson-run45054239451.json\n20261122T181848Z-lesson-run45054234586.json\n20261122T181925Z-lesson-run45054245806.json\n20261122T181958Z-lesson-run45054254056.json\n20261122T183129Z-lesson-run45055469382.json\n20261122T183206Z-lesson-run45055478297.json\n20261123T101015Z-lesson-run45153469958.json\n20261123T101016Z-lesson-run45153460798.json\n20261123T101045Z-lesson-run45153487207.json\n20261123T105947Z-lesson-run45160932050.json\n20261123T110138Z-lesson-run45161015456.json\n20261123T122147Z-lesson-run45173360070.json\n20261123T122152Z-lesson-run45173388204.json\n20261123T122252Z-lesson-run45173376081.json\n20261123T123035Z-lesson-run45174787645.json\n20261123T123038Z-lesson-run45174797674.json\n20261123T123043Z-lesson-run45174776105.json\n20261123T123121Z-lesson-run45174818400.json\n20261123T123136Z-lesson-run45174807786.json\n20261125T050351Z-lesson-run45550851664.json\n20261127T165453Z-lesson-run46037417371.json\n20261127T165504Z-lesson-run46037427445.json\n20261127T165512Z-lesson-run46037456480.json\n20261127T165519Z-lesson-run46037442086.json\n20261129T223353Z-lesson-run46318339589.json\n20261130T144654Z-lesson-run46442636047.json\n20261130T144708Z-lesson-run46442600464.json\n20261130T144713Z-lesson-run46442579962.json\n20261130T144713Z-lesson-run46442654662.json\n20261130T144720Z-lesson-run46442616317.json\n20261130T154555Z-lesson-run46453736517.json\n20261130T161936Z-lesson-run46460179597.json\n20261130T170626Z-lesson-run46468966283.json\n20261130T180942Z-lesson-run46480799386.json\n20261130T181104Z-lesson-run46480784243.json\n20261130T182713Z-lesson-run46483455717.json\n[{\"labels\":[\"factory\"],\"number\":731,\"pull_request\":false,\"title\":\"Apply the review notes of week 49\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":749,\"pull_request\":false,\"title\":\"Base a check on a provider's behaviour on its documentation\"},{\"labels\":[\"factory\"],\"number\":762,\"pull_request\":false,\"title\":\"Rename the factory's invented identifiers to standard terms\"},{\"labels\":[\"factory\"],\"number\":764,\"pull_request\":false,\"title\":\"Bring in the general changes of the project it grew in\"},{\"labels\":[],\"number\":783,\"pull_request\":false,\"title\":\"Parked ideas removed from the decision record\"},{\"labels\":[\"factory\"],\"number\":812,\"pull_request\":false,\"title\":\"Hold each repeated workflow block once\"},{\"labels\":[\"factory\"],\"number\":820,\"pull_request\":false,\"title\":\"Apply the writing rules to the numbered free-tier entries\"},{\"labels\":[\"factory\"],\"number\":821,\"pull_request\":false,\"title\":\"Apply the writing rules to the tickets' free-tier entries\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":856,\"pull_request\":false,\"title\":\"Allow the engineer to write the bootstrap templates\"},{\"labels\":[\"factory\"],\"number\":877,\"pull_request\":false,\"title\":\"Keep a preview database until merge when a page changes\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":878,\"pull_request\":false,\"title\":\"Recheck open retro tickets before filing a proposal\"},{\"labels\":[\"factory\"],\"number\":902,\"pull_request\":false,\"title\":\"Give Ryan each changed file whole in his prompt\"},{\"labels\":[\"factory\"],\"number\":903,\"pull_request\":false,\"title\":\"Give a retro its run's facts in its prompt\"},{\"labels\":[\"factory\"],\"number\":904,\"pull_request\":false,\"title\":\"Seed a benchmark for the engineer\"},{\"labels\":[\"factory\",\"proposal\",\"retro\"],\"number\":905,\"pull_request\":false,\"title\":\"Drop the word count that refuses a review's verdict\"},{\"labels\":[\"factory\",\"in-progress\"],\"number\":908,\"pull_request\":false,\"title\":\"Review a pull request in one session\"},{\"labels\":[\"factory\"],\"number\":910,\"pull_request\":false,\"title\":\"Run the review benchmarks left unrun\"}]",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_017nTGqL5wJNiCHGgJyGavon",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbbrx6RNmFh5BcCBKPdc",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS8gUKEAgUGAI4AUIIdGhpbmtpbmcSDKMdMdsNJR7kxLRp7xoMFUro70rRWhllQfeNIjDIu5W2f+elCsWZOW8WlHYSTLErWmTrwuTKw9iYZrPgtjrYu6EDW0L7eNmj/xfrLAkqjwVjHUDiGzdZ94VMoI41u0ckfgUcPB9j4KeE0kwx5JG4K39G//jie+3uIpaePsXrVSdke2W7NyXis4T4PYbrQEKaPfALwf7N/4qqCujWTB1422/lbzV9/PDXX37DTBphWxvGzZqXV1ZoHaZOub9U2SmmLvZfX3tzrxLH+ATYngHctZQAiJAk0r1kPeufANSo1b0XK18qiC/X8Sl7UVHeByXEimiYgAH6IjLP36wPywD8ulcNmedyOa5g1Tj+Ts3td2SL4mg7e9stfiXQ8owwgQa/tVV9IkINw0WaRxfMtje3tD1z8xQO68NcRB7C7Qs0zfdnNrUDL5TOmVfhTP5op1QKCyzIhUrHiP72yYpOaqOctuRn4nTMjsT09TfoFHQJ/ivD5dp+06y1ai7WCEYs1kFniqJjJcdK6/cISWn+7327gyJakrOlxV8+ZdZ55itMWdkqWEWrltI+eEI6OHLyLhITXXyXvIHY2ohvel2EhDly7c2QTWNfs2UZnu/0YkTrdxfxXC5UwaBSXjT3ZZRrCuG2FtDn/O6OC6duPMaGA4/ifUUBBigDsOwjVbW/l5BBfAmZ/eUEocFJTuwlrHDOvTVCAbB6TFEdm9GsJ6uJgZ+3FXtZ4Y9lxiYD92Q5ysENVF3iZlo3LtArzKxKhabqPxA7ReEuhc7Ve0N4gVABcNpm2uTtVqvkX1ZdIk04uJ4f9RL/zxElZoj25z8xRW8EzHMWSDWeJbG+Pq+pBLZgUuV1OBgPteydA7F8pOdoT5etGoCzVFwmn/v2k+TLGqNHLYl8W7hoD0qhdXlboVa4pdwxHEBBT49+ffpUODq3c6C/pvHXvXZfa7uHkHryPTH6rkYnreTdZaUYWy728pCio9AvGAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 18136,
+        "cache_read_input_tokens": 12101,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 18136
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "b3479106-905a-4360-aa9e-0a158d119bd4",
+    "timestamp": "2026-12-01T20:01:44.372Z",
+    "request_id": "req_011Chbbrwvk9xUfx4KrpREce",
+    "thinking_duration_ms": 441,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbbrx6RNmFh5BcCBKPdc",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01LReGCLMjKsASG1JhmtMA14",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory && cat .claude/skills/retro/first-run-and-help.md; git show --stat HEAD~0 | head; git log --oneline -8; gh pr view 906 --json files,body -q '.body, (.files[].path)' 2>&1 | head -40",
+            "description": "Read first-run guide and PR 906 files"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 18136,
+        "cache_read_input_tokens": 12101,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 18136
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "2c87c8a3-688e-497d-a2db-f4bbecab17ad",
+    "timestamp": "2026-12-01T20:01:45.602Z",
+    "request_id": "req_011Chbbrwvk9xUfx4KrpREce",
+    "wire_tool_inputs": {
+      "toolu_01LReGCLMjKsASG1JhmtMA14": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory && cat .claude/skills/retro/first-run-and-help.md; git show --stat HEAD~0 | head; git log --oneline -8; gh pr view 906 --json files,body -q '.body, (.files[].path)' 2>&1 | head -40",
+        "description": "Read first-run guide and PR 906 files"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01LReGCLMjKsASG1JhmtMA14",
+    "decision_reason_type": "other",
+    "decision_reason": "This command changes directory before running a version-control command, which can pick up untrusted hooks or repository configuration from the target directory. Approve only if you trust it.",
+    "message": "This command changes directory before running a version-control command, which can pick up untrusted hooks or repository configuration from the target directory. Approve only if you trust it.",
+    "uuid": "a31061fc-98c3-46d5-985d-4c71cf454f5e",
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This command changes directory before running a version-control command, which can pick up untrusted hooks or repository configuration from the target directory. Approve only if you trust it.",
+          "is_error": true,
+          "tool_use_id": "toolu_01LReGCLMjKsASG1JhmtMA14"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "329c8bb9-7593-42af-9c5e-f2cdeb919dab",
+    "timestamp": "2026-12-01T20:01:45.627Z",
+    "tool_use_result": "Error: This command changes directory before running a version-control command, which can pick up untrusted hooks or repository configuration from the target directory. Approve only if you trust it.",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01LReGCLMjKsASG1JhmtMA14",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbsCuuNVJBjopXLFfZW",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01AoTKvwsX5HHmTjnGnbAZTH",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 286,
+        "cache_read_input_tokens": 30237,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 286
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "f8449967-dd45-493d-91f0-bdf504407f74",
+    "timestamp": "2026-12-01T20:01:47.163Z",
+    "request_id": "req_011ChbbsCmipNMxv1K4sRuej",
+    "wire_tool_inputs": {
+      "toolu_01AoTKvwsX5HHmTjnGnbAZTH": {
+        "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01AoTKvwsX5HHmTjnGnbAZTH",
+          "type": "tool_result",
+          "content": "1\t# The retro of a changed workflow's first run, or of a request for help\n2\t\n3\tIn place of steps 2 and 3 of the `retro` skill, follow the section for the run you were given.\n4\t\n5\t## A changed workflow's first run\n6\t\n7\tIn the facts, `changed_by` holds the pull request that changed the workflow and its reviewers' assumptions, and `changed_steps` holds each step its diff names in that workflow: its job, its conclusion and the end of its log, or none of them when the run never reached it.\n8\t\n9\tCompare what the pull request in `changed_by` claimed (`gh pr diff`) with what the run did (`changed_steps`). `summary` says whether it did, did not, or never reached the change. Only \"did not\" has a `change`. One that did has `cause` `one-off`, no `handling` and `retry` `not-applicable`.\n10\t\n11\t## A request for help\n12\t\n13\tIn the facts, `ask` holds the comment that asked `@claude` and its link.\n14\t\n15\tThe owner asked `@claude` for what the factory did not do by itself. Find what would have made the ask unneeded: the event that should have started the work, the script that should have done it, or what a comment should have told the owner. An ask that cost the owner time and is likely to come again has `cost.kind` `stopped`. A one-off, such as a setup step, has `cause` `one-off` and proposes nothing.\n16\t"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "686ae7df-46c9-4932-a2d8-60c4639eb4cb",
+    "timestamp": "2026-12-01T20:01:47.179Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md",
+        "content": "# The retro of a changed workflow's first run, or of a request for help\n\nIn place of steps 2 and 3 of the `retro` skill, follow the section for the run you were given.\n\n## A changed workflow's first run\n\nIn the facts, `changed_by` holds the pull request that changed the workflow and its reviewers' assumptions, and `changed_steps` holds each step its diff names in that workflow: its job, its conclusion and the end of its log, or none of them when the run never reached it.\n\nCompare what the pull request in `changed_by` claimed (`gh pr diff`) with what the run did (`changed_steps`). `summary` says whether it did, did not, or never reached the change. Only \"did not\" has a `change`. One that did has `cause` `one-off`, no `handling` and `retry` `not-applicable`.\n\n## A request for help\n\nIn the facts, `ask` holds the comment that asked `@claude` and its link.\n\nThe owner asked `@claude` for what the factory did not do by itself. Find what would have made the ask unneeded: the event that should have started the work, the script that should have done it, or what a comment should have told the owner. An ask that cost the owner time and is likely to come again has `cost.kind` `stopped`. A one-off, such as a setup step, has `cause` `one-off` and proposes nothing.\n",
+        "numLines": 16,
+        "startLine": 1,
+        "totalLines": 16
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01AoTKvwsX5HHmTjnGnbAZTH",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbsCuuNVJBjopXLFfZW",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01YGTkMPwSCfkQMyf4VU1XEL",
+          "name": "Bash",
+          "input": {
+            "command": "git -C /home/runner/work/tinyfactory/tinyfactory log --oneline -8; gh pr view 906 --repo edmulraney/tinyfactory --json files,body -q '.body, (.files[].path)' 2>&1 | head -40",
+            "description": "Show recent commits and PR 906 files"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 286,
+        "cache_read_input_tokens": 30237,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 286
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "ed96a01c-5596-403d-9641-7d57307a895b",
+    "timestamp": "2026-12-01T20:01:48.162Z",
+    "request_id": "req_011ChbbsCmipNMxv1K4sRuej",
+    "wire_tool_inputs": {
+      "toolu_01YGTkMPwSCfkQMyf4VU1XEL": {
+        "command": "git -C /home/runner/work/tinyfactory/tinyfactory log --oneline -8; gh pr view 906 --repo edmulraney/tinyfactory --json files,body -q '.body, (.files[].path)' 2>&1 | head -40",
+        "description": "Show recent commits and PR 906 files"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01YGTkMPwSCfkQMyf4VU1XEL",
+    "decision_reason_type": "subcommandResults",
+    "message": "This Bash command contains multiple operations. The following part requires approval: git -C /home/runner/work/tinyfactory/tinyfactory log --oneline -8; gh pr view 906 --repo edmulraney/tinyfactory --json files,body -q '.body, (.files[].path)' 2>&1",
+    "uuid": "fcd6be50-4aaa-4b3e-b94a-994cddffae22",
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This Bash command contains multiple operations. The following part requires approval: git -C /home/runner/work/tinyfactory/tinyfactory log --oneline -8; gh pr view 906 --repo edmulraney/tinyfactory --json files,body -q '.body, (.files[].path)' 2>&1",
+          "is_error": true,
+          "tool_use_id": "toolu_01YGTkMPwSCfkQMyf4VU1XEL"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "5e891304-02cf-41c4-8f12-2508d5c7bf12",
+    "timestamp": "2026-12-01T20:01:48.175Z",
+    "tool_use_result": "Error: This Bash command contains multiple operations. The following part requires approval: git -C /home/runner/work/tinyfactory/tinyfactory log --oneline -8; gh pr view 906 --repo edmulraney/tinyfactory --json files,body -q '.body, (.files[].path)' 2>&1",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01YGTkMPwSCfkQMyf4VU1XEL",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbsPnVsSiSHzYJPVyPA",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_013ConzYDuAtJe33ipfGLeSd",
+          "name": "Bash",
+          "input": {
+            "command": "gh pr diff 906 --repo edmulraney/tinyfactory -- 2>&1 | grep -n '^diff --git' | head -40",
+            "description": "List files changed by PR 906"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 861,
+        "cache_read_input_tokens": 30523,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 861
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "6eac6df8-ee60-4433-be22-2c6e54ac4832",
+    "timestamp": "2026-12-01T20:01:49.912Z",
+    "request_id": "req_011ChbbsPeaDT8qH4YWuxh9g",
+    "wire_tool_inputs": {
+      "toolu_013ConzYDuAtJe33ipfGLeSd": {
+        "command": "gh pr diff 906 --repo edmulraney/tinyfactory -- 2>&1 | grep -n '^diff --git' | head -40",
+        "description": "List files changed by PR 906"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_013ConzYDuAtJe33ipfGLeSd",
+          "type": "tool_result",
+          "content": "1:diff --git a/.tinyfactory/README/where-things-are/context-tokens.md b/.tinyfactory/README/where-things-are/context-tokens.md\n8:diff --git a/.tinyfactory/decisions/901.md b/.tinyfactory/decisions/901.md\n17:diff --git a/.tinyfactory/scripts/begin-fix-round.sh b/.tinyfactory/scripts/begin-fix-round.sh\n43:diff --git a/.tinyfactory/scripts/benchmark.sh b/.tinyfactory/scripts/benchmark.sh\n79:diff --git a/.tinyfactory/scripts/context-tokens.sh b/.tinyfactory/scripts/context-tokens.sh\n147:diff --git a/.tinyfactory/scripts/review.sh b/.tinyfactory/scripts/review.sh\n169:diff --git a/.tinyfactory/tests/agent-context.test.sh b/.tinyfactory/tests/agent-context.test.sh\n222:diff --git a/.tinyfactory/tests/begin-fix-round.test.sh b/.tinyfactory/tests/begin-fix-round.test.sh\n252:diff --git a/.tinyfactory/tests/benchmark.test.sh b/.tinyfactory/tests/benchmark.test.sh\n311:diff --git a/.tinyfactory/tests/context-tokens.test.sh b/.tinyfactory/tests/context-tokens.test.sh\n452:diff --git a/.tinyfactory/tests/review.test.sh b/.tinyfactory/tests/review.test.sh\n510:diff --git a/.tinyfactory/workflows/agent-check.yml b/.tinyfactory/workflows/agent-check.yml\n530:diff --git a/.tinyfactory/workflows/ci.yml b/.tinyfactory/workflows/ci.yml\n553:diff --git a/.tinyfactory/workflows/claude.yml b/.tinyfactory/workflows/claude.yml\n577:diff --git a/.tinyfactory/workflows/fix.yml b/.tinyfactory/workflows/fix.yml\n619:diff --git a/.tinyfactory/workflows/implement.yml b/.tinyfactory/workflows/implement.yml\n682:diff --git a/.tinyfactory/workflows/refine.yml b/.tinyfactory/workflows/refine.yml\n725:diff --git a/.tinyfactory/workflows/retro.yml b/.tinyfactory/workflows/retro.yml",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "47112c0d-f95d-4f86-88d0-47cc89ca25a6",
+    "timestamp": "2026-12-01T20:01:51.180Z",
+    "tool_use_result": {
+      "stdout": "1:diff --git a/.tinyfactory/README/where-things-are/context-tokens.md b/.tinyfactory/README/where-things-are/context-tokens.md\n8:diff --git a/.tinyfactory/decisions/901.md b/.tinyfactory/decisions/901.md\n17:diff --git a/.tinyfactory/scripts/begin-fix-round.sh b/.tinyfactory/scripts/begin-fix-round.sh\n43:diff --git a/.tinyfactory/scripts/benchmark.sh b/.tinyfactory/scripts/benchmark.sh\n79:diff --git a/.tinyfactory/scripts/context-tokens.sh b/.tinyfactory/scripts/context-tokens.sh\n147:diff --git a/.tinyfactory/scripts/review.sh b/.tinyfactory/scripts/review.sh\n169:diff --git a/.tinyfactory/tests/agent-context.test.sh b/.tinyfactory/tests/agent-context.test.sh\n222:diff --git a/.tinyfactory/tests/begin-fix-round.test.sh b/.tinyfactory/tests/begin-fix-round.test.sh\n252:diff --git a/.tinyfactory/tests/benchmark.test.sh b/.tinyfactory/tests/benchmark.test.sh\n311:diff --git a/.tinyfactory/tests/context-tokens.test.sh b/.tinyfactory/tests/context-tokens.test.sh\n452:diff --git a/.tinyfactory/tests/review.test.sh b/.tinyfactory/tests/review.test.sh\n510:diff --git a/.tinyfactory/workflows/agent-check.yml b/.tinyfactory/workflows/agent-check.yml\n530:diff --git a/.tinyfactory/workflows/ci.yml b/.tinyfactory/workflows/ci.yml\n553:diff --git a/.tinyfactory/workflows/claude.yml b/.tinyfactory/workflows/claude.yml\n577:diff --git a/.tinyfactory/workflows/fix.yml b/.tinyfactory/workflows/fix.yml\n619:diff --git a/.tinyfactory/workflows/implement.yml b/.tinyfactory/workflows/implement.yml\n682:diff --git a/.tinyfactory/workflows/refine.yml b/.tinyfactory/workflows/refine.yml\n725:diff --git a/.tinyfactory/workflows/retro.yml b/.tinyfactory/workflows/retro.yml",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_013ConzYDuAtJe33ipfGLeSd",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbscgtY9gC4F6Qb9JPa",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01MHY5yRjTSuo49ogJvmBvmx",
+          "name": "Bash",
+          "input": {
+            "command": "gh pr diff 906 --repo edmulraney/tinyfactory 2>&1 | sed -n '1,16p;725,800p'",
+            "description": "Show PR 906 retro.yml diff and decisions"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 999,
+        "cache_read_input_tokens": 31384,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 999
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "5979ab2b-b0e7-4b1d-9443-b55919b9b39b",
+    "timestamp": "2026-12-01T20:01:53.022Z",
+    "request_id": "req_011ChbbscYi5y173ELNnpTas",
+    "wire_tool_inputs": {
+      "toolu_01MHY5yRjTSuo49ogJvmBvmx": {
+        "command": "gh pr diff 906 --repo edmulraney/tinyfactory 2>&1 | sed -n '1,16p;725,800p'",
+        "description": "Show PR 906 retro.yml diff and decisions"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01MHY5yRjTSuo49ogJvmBvmx",
+          "type": "tool_result",
+          "content": "diff --git a/.tinyfactory/README/where-things-are/context-tokens.md b/.tinyfactory/README/where-things-are/context-tokens.md\nnew file mode 100644\nindex 0000000..8f82e50\n--- /dev/null\n+++ b/.tinyfactory/README/where-things-are/context-tokens.md\n@@ -0,0 +1 @@\n+| The tokens every turn of an agent reads first | `.tinyfactory/scripts/context-tokens.sh <transcript>...`, from the repo root: for each saved session, its system prompt, tool definitions, rule files, skills listed and skill |\ndiff --git a/.tinyfactory/decisions/901.md b/.tinyfactory/decisions/901.md\nnew file mode 100644\nindex 0000000..97a910a\n--- /dev/null\n+++ b/.tinyfactory/decisions/901.md\n@@ -0,0 +1,3 @@\n+| ID | Decision | Why | Tradeoffs | Rejected | Source |\n+|---|---|---|---|---|---|\n+| A901b | Every agent starts with `--tools` naming the built-in tools its job uses; Fred and Esme reach SendMessage through ToolSearch. | `--allowedTools` only grants permission: each session held 27 tools and a list of 36 skills, 8,200 and 3,400 tokens a turn by `/context` on 1 December 2026. | An agent has no tool its workflow does not name, the Skill tool included, so it reads a skill as a file. A turn reads 2,100 to 4,600 fewer tokens of tools and 3,400 fewer of skills. | SendMessage loaded at the start: 2,100 tokens a turn for one message a build. `--disable-slash-commands`: it also turns off `/context`, which `context-tokens.sh` counts with. | #901 |\ndiff --git a/.tinyfactory/workflows/retro.yml b/.tinyfactory/workflows/retro.yml\nindex 65fb46a..82faf61 100644\n--- a/.tinyfactory/workflows/retro.yml\n+++ b/.tinyfactory/workflows/retro.yml\n@@ -27,8 +27,8 @@ env:\n   PR: ${{ inputs.pr }}\n   RUN: ${{ inputs.run }}\n   COMMENT: ${{ inputs.comment }}\n-  # No background commands in a session with nobody in it.\n-  AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\"}}'\n+  # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.\n+  AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\",\"CLAUDE_CODE_DISABLE_AUTO_MEMORY\":\"1\"}}'\n   LESSON_SCHEMA: '{\"type\":\"object\",\"properties\":{\"summary\":{\"type\":\"string\"},\"title\":{\"type\":\"string\",\"description\":\"A ticket title for the proposed change: an imperative verb, then what changes, in 60 characters or fewer.\"},\"cause\":{\"type\":\"string\",\"enum\":[\"ticket\",\"skill-missing\",\"skill-wrong\",\"check-missing\",\"agent-ignored\",\"process\",\"outside\",\"one-off\"]},\"detail\":{\"type\":\"string\"},\"evidence\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"change\":{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"enum\":[\"script\",\"check\",\"template\",\"skill\",\"none\"]},\"target\":{\"type\":\"string\"},\"proposal\":{\"type\":\"string\"},\"removes\":{\"type\":\"string\",\"description\":\"The rule, check, step or instruction the change takes away, or nothing.\"}},\"required\":[\"kind\",\"target\",\"proposal\",\"removes\"]},\"cost\":{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"string\",\"description\":\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\"},\"minutes\":{\"type\":\"number\",\"description\":\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\"},\"kind\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"lost-money\",\"stopped\"]}}},\"required\":[\"amount\",\"minutes\",\"kind\"]},\"saves\":{\"type\":\"string\",\"description\":\"What the change would have saved on this run, with a figure from its facts.\"},\"repeats\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"handling\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"left-wrong\",\"told-nobody\"]}},\"retry\":{\"type\":\"string\",\"enum\":[\"enough\",\"not-enough\",\"harmful\",\"not-applicable\"]},\"propose\":{\"type\":\"boolean\"},\"held_by\":{\"type\":\"integer\",\"description\":\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\"}},\"required\":[\"summary\",\"title\",\"cause\",\"detail\",\"evidence\",\"change\",\"cost\",\"saves\",\"repeats\",\"handling\",\"retry\",\"propose\",\"held_by\"]}'\n \n jobs:\n@@ -190,7 +190,7 @@ jobs:\n             Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.\n           claude_args: |\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n-            --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n+            --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n             --json-schema '${{ env.LESSON_SCHEMA }}'\n \n       - name: Wait five minutes if the retro was cut short from outside\n@@ -220,7 +220,7 @@ jobs:\n             Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.\n           claude_args: |\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n-            --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n+            --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n             --json-schema '${{ env.LESSON_SCHEMA }}'\n \n       - name: Wait ten minutes if it was cut short again\n@@ -251,7 +251,7 @@ jobs:\n             Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.\n           claude_args: |\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n-            --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n+            --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n             --json-schema '${{ env.LESSON_SCHEMA }}'\n \n       # A retro the usage limit ended gave no lesson: it is run again after the reset.\n@@ -311,7 +311,7 @@ jobs:\n           claude_args: |\n             --resume ${{ steps.propose.outputs.session }}\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n-            --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n+            --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n             --json-schema '${{ env.LESSON_SCHEMA }}'\n \n       - name: File the rewritten proposal",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "e6b07c37-b2ac-4bf9-8c2e-eef04681329b",
+    "timestamp": "2026-12-01T20:01:54.291Z",
+    "tool_use_result": {
+      "stdout": "diff --git a/.tinyfactory/README/where-things-are/context-tokens.md b/.tinyfactory/README/where-things-are/context-tokens.md\nnew file mode 100644\nindex 0000000..8f82e50\n--- /dev/null\n+++ b/.tinyfactory/README/where-things-are/context-tokens.md\n@@ -0,0 +1 @@\n+| The tokens every turn of an agent reads first | `.tinyfactory/scripts/context-tokens.sh <transcript>...`, from the repo root: for each saved session, its system prompt, tool definitions, rule files, skills listed and skill |\ndiff --git a/.tinyfactory/decisions/901.md b/.tinyfactory/decisions/901.md\nnew file mode 100644\nindex 0000000..97a910a\n--- /dev/null\n+++ b/.tinyfactory/decisions/901.md\n@@ -0,0 +1,3 @@\n+| ID | Decision | Why | Tradeoffs | Rejected | Source |\n+|---|---|---|---|---|---|\n+| A901b | Every agent starts with `--tools` naming the built-in tools its job uses; Fred and Esme reach SendMessage through ToolSearch. | `--allowedTools` only grants permission: each session held 27 tools and a list of 36 skills, 8,200 and 3,400 tokens a turn by `/context` on 1 December 2026. | An agent has no tool its workflow does not name, the Skill tool included, so it reads a skill as a file. A turn reads 2,100 to 4,600 fewer tokens of tools and 3,400 fewer of skills. | SendMessage loaded at the start: 2,100 tokens a turn for one message a build. `--disable-slash-commands`: it also turns off `/context`, which `context-tokens.sh` counts with. | #901 |\ndiff --git a/.tinyfactory/workflows/retro.yml b/.tinyfactory/workflows/retro.yml\nindex 65fb46a..82faf61 100644\n--- a/.tinyfactory/workflows/retro.yml\n+++ b/.tinyfactory/workflows/retro.yml\n@@ -27,8 +27,8 @@ env:\n   PR: ${{ inputs.pr }}\n   RUN: ${{ inputs.run }}\n   COMMENT: ${{ inputs.comment }}\n-  # No background commands in a session with nobody in it.\n-  AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\"}}'\n+  # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.\n+  AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\",\"CLAUDE_CODE_DISABLE_AUTO_MEMORY\":\"1\"}}'\n   LESSON_SCHEMA: '{\"type\":\"object\",\"properties\":{\"summary\":{\"type\":\"string\"},\"title\":{\"type\":\"string\",\"description\":\"A ticket title for the proposed change: an imperative verb, then what changes, in 60 characters or fewer.\"},\"cause\":{\"type\":\"string\",\"enum\":[\"ticket\",\"skill-missing\",\"skill-wrong\",\"check-missing\",\"agent-ignored\",\"process\",\"outside\",\"one-off\"]},\"detail\":{\"type\":\"string\"},\"evidence\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"change\":{\"type\":\"object\",\"properties\":{\"kind\":{\"type\":\"string\",\"enum\":[\"script\",\"check\",\"template\",\"skill\",\"none\"]},\"target\":{\"type\":\"string\"},\"proposal\":{\"type\":\"string\"},\"removes\":{\"type\":\"string\",\"description\":\"The rule, check, step or instruction the change takes away, or nothing.\"}},\"required\":[\"kind\",\"target\",\"proposal\",\"removes\"]},\"cost\":{\"type\":\"object\",\"properties\":{\"amount\":{\"type\":\"string\",\"description\":\"What the fault cost on this run, with a figure from its facts: dollars, minutes, rounds.\"},\"minutes\":{\"type\":\"number\",\"description\":\"The minutes of sessions and waiting the fault cost on this run, worked out from its facts, which give seconds; 0 when none.\"},\"kind\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"lost-money\",\"stopped\"]}}},\"required\":[\"amount\",\"minutes\",\"kind\"]},\"saves\":{\"type\":\"string\",\"description\":\"What the change would have saved on this run, with a figure from its facts.\"},\"repeats\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"handling\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"enum\":[\"lost-work\",\"left-wrong\",\"told-nobody\"]}},\"retry\":{\"type\":\"string\",\"enum\":[\"enough\",\"not-enough\",\"harmful\",\"not-applicable\"]},\"propose\":{\"type\":\"boolean\"},\"held_by\":{\"type\":\"integer\",\"description\":\"The number of the open ticket that already holds this change, or 0 when none does or the open tickets were not given.\"}},\"required\":[\"summary\",\"title\",\"cause\",\"detail\",\"evidence\",\"change\",\"cost\",\"saves\",\"repeats\",\"handling\",\"retry\",\"propose\",\"held_by\"]}'\n \n jobs:\n@@ -190,7 +190,7 @@ jobs:\n             Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.\n           claude_args: |\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n-            --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n+            --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n             --json-schema '${{ env.LESSON_SCHEMA }}'\n \n       - name: Wait five minutes if the retro was cut short from outside\n@@ -220,7 +220,7 @@ jobs:\n             Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.\n           claude_args: |\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n-            --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n+            --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n             --json-schema '${{ env.LESSON_SCHEMA }}'\n \n       - name: Wait ten minutes if it was cut short again\n@@ -251,7 +251,7 @@ jobs:\n             Each session's turns and cost: ${{ steps.facts.outputs.sessions }}.\n           claude_args: |\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n-            --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n+            --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n             --json-schema '${{ env.LESSON_SCHEMA }}'\n \n       # A retro the usage limit ended gave no lesson: it is run again after the reset.\n@@ -311,7 +311,7 @@ jobs:\n           claude_args: |\n             --resume ${{ steps.propose.outputs.session }}\n             --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_RETRO || vars.AGENT_EFFORT || 'medium' }} --max-turns 40\n-            --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n+            --tools \"Read,Glob,Grep,Bash\" --allowedTools \"Read,Glob,Grep,Bash(.tinyfactory/scripts/thread.sh:*),Bash(gh pr diff:*),Bash(gh run view:*)\"\n             --json-schema '${{ env.LESSON_SCHEMA }}'\n \n       - name: File the rewritten proposal",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01MHY5yRjTSuo49ogJvmBvmx",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "8f971e9b-3763-4527-92ca-51cd43b7bc56"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 271,
+    "estimated_tokens_delta": 221,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "18c17f3f-285d-4e8c-be20-7cdac71c80f9"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbbsr63ci8ikxJLVBby6",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSsggKEAgUGAI4AUIIdGhpbmtpbmcSDPAP5CSIfS6deCJZgBoM/OfG7qdeK+YHHZEOIjAp3GVtJasLnnuRTuBg9y/d7AD6QfnxIzxxnqvOzgn6ll+0mRVUzX/pDgF00IWq6a0qzwep99/2XxVV/gM1y97bN09ojh4gUSoXKfghJjMFXHCp0W2TqhQwVrh0hoQXOeEyFkeCH9pSXHfe64n9jJj0Ay8OMi03+Vu0E0h3tA05fiilB1Srd56wMzmxLz3Az9L74uoC6Nlp7yYg43n2oCl0uVApTefLFqX5coD1lyd1qB666rWrqWC1TKzykpRX/IUXnhXYrqMgTSWkYzaVBvYd0T2IG1A37h2cavRiTFif3dq3SOADthCEsqj5NP7TjiNWBPGGIEUPS3N0rJbFZ9BnWO5Lje/uvvblPgqcx62bNfsd73Kq82AfO69HU5Q1V//1GdTf/ewiwwq+xXtZSwIDtVZ6Jij18d+SAUA2QbUosmfjxhAdJaqysvFFH6aAKu7EliGeH36ws+aGxwKK7cVWLZ6jta1J3Dsbkh7aEwin4VYQHGEILhTPEESsl2La0B1sD/EJ/ldW2W4YCrRMfNCwE2RH+DDUg+sKsabgvOapte+ItM12MDi3U0BnoaBo5B6UUwm6REXYrQQfl0gq/jNMdNrNnVPbRyzmpxZFMcf4BTp70zLaMYvtHfNq4vbSroeWLE3yr7t0yBgvC2f50ZzPinXKLax98FMU3nwc5TTwDNmf5+EoPPTAy9dINuMW7lSqNcPl+Y3sRVF/2CO7xRCvi6ADd6cKWWVepafByjiqa7o/ZasKTbDtIUtCNL4Fn3PoqJVW3Y//TIgvrTqN9z8rM2DX25HgiwY6MEfJ+lrCNJfhZBiJJ5L8B+rO/BpElLNN80pUoNAoO1vcvuK+JGJKiy+LBttAl0IMTlGDdyCunRLJpEP0f3dKOudyPMpShS7RAqHSat/Dm5GSiGeZZbTO/aGuX6h9+/77ZOjRQMwqMgbqwENENQ7vJxy99NNigOiS9ch2McqOzX9phqsY/63ERZa8XQvOf+RnVwkimPicB7hyOOdwM1zDBfVHf8ivCa33gv5PzaCn87OSzKwD/weXRNb+yURKHQpD5zG6wYRIBWh7+Fw54MMr7koZk5/hOLVAyDQmZNN5UcvWdhuMhmqRTesInDtRHGas8aeiFBkFYNLN11ppFxXI2kaZ10Y6rFKdhwB1Epp5rmAF0xOpid1mwYlduDryb6Y5JFOPcdtvhBOp3HDgVOkM7U9jU2CwooiILvyK/q6ZD8EhsWM3DX/hMncRNxkYpA0N7llDqgeRWWq8Crnil5IYfOfox6cv9I5p8oMUbVOEVF+zoil1SUitaf6ER/lf8tWTwZ44GXRquxqdGTcXwJKgTvIcc+FFiTqr6C+KmVrDNIkJ/YxQrFNDBOwYAQ=="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3294,
+        "cache_read_input_tokens": 32383,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3294
+        },
+        "output_tokens": 10,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "2446e028-085e-444d-917e-304231ee7965",
+    "timestamp": "2026-12-01T20:01:56.852Z",
+    "request_id": "req_011ChbbsqttJjuqgZQoj5Bfa",
+    "thinking_duration_ms": 1100,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbbsr63ci8ikxJLVBby6",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "I'm checking the retro session's transcript to confirm it started with only the tools the changed workflow names."
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3294,
+        "cache_read_input_tokens": 32383,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3294
+        },
+        "output_tokens": 10,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "94c738f7-70e7-4184-8720-5556e78d2afa",
+    "timestamp": "2026-12-01T20:01:56.854Z",
+    "request_id": "req_011ChbbsqttJjuqgZQoj5Bfa"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbbsr63ci8ikxJLVBby6",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01F6gxb3dZZDFajY1xGbcup1",
+          "name": "Bash",
+          "input": {
+            "command": "jq -c 'if type==\"array\" then .[] else . end | select(.type==\"system\" and .subtype==\"init\") | {tools, skills: (.skills|length?), slash: (.slash_commands|length?), memory: .memory_paths}' pr-906/20261201T194035Z-retro-run46728363801.json; jq -c 'if type==\"array\" then .[] else . end | select(.type==\"result\") | {num_turns, total_cost_usd, is_error, so: (.structured_output!=null)}' pr-906/20261201T194035Z-retro-run46728363801.json",
+            "description": "Show retro session's tools at start and result"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3294,
+        "cache_read_input_tokens": 32383,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3294
+        },
+        "output_tokens": 10,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "05851431-4196-4a2f-b12b-8e1e79e5ab8f",
+    "timestamp": "2026-12-01T20:01:59.016Z",
+    "request_id": "req_011ChbbsqttJjuqgZQoj5Bfa",
+    "wire_tool_inputs": {
+      "toolu_01F6gxb3dZZDFajY1xGbcup1": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && jq -c 'if type==\"array\" then .[] else . end | select(.type==\"system\" and .subtype==\"init\") | {tools, skills: (.skills|length?), slash: (.slash_commands|length?), memory: .memory_paths}' pr-906/20261201T194035Z-retro-run46728363801.json; jq -c 'if type==\"array\" then .[] else . end | select(.type==\"result\") | {num_turns, total_cost_usd, is_error, so: (.structured_output!=null)}' pr-906/20261201T194035Z-retro-run46728363801.json",
+        "description": "Show retro session's tools at start and result"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01F6gxb3dZZDFajY1xGbcup1": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory/.sessions"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01F6gxb3dZZDFajY1xGbcup1",
+          "type": "tool_result",
+          "content": "{\"tools\":[\"Bash\",\"Glob\",\"Grep\",\"Read\",\"StructuredOutput\"],\"skills\":36,\"slash\":70,\"memory\":null}\n{\"num_turns\":32,\"total_cost_usd\":1.2745062,\"is_error\":false,\"so\":true}",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "167324a1-6c22-4b6d-9457-8be6239e5090",
+    "timestamp": "2026-12-01T20:01:59.075Z",
+    "tool_use_result": {
+      "stdout": "{\"tools\":[\"Bash\",\"Glob\",\"Grep\",\"Read\",\"StructuredOutput\"],\"skills\":36,\"slash\":70,\"memory\":null}\n{\"num_turns\":32,\"total_cost_usd\":1.2745062,\"is_error\":false,\"so\":true}",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01F6gxb3dZZDFajY1xGbcup1",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "828775ce-2c85-479a-89b1-4e0f02f415a5"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "febd0760-93cd-4c96-a2db-deabddfe8fc9"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 331,
+    "estimated_tokens_delta": 181,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "2b8c8691-777a-478d-a005-fc688d071b52"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbtCQgC8Sn1eCNRhopN",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSpAoKEAgUGAI4AUIIdGhpbmtpbmcSDJbiuMwqkY/O3sImBhoMUq0xYrdOdgqcQ6y7IjBYrlPAv0+AIQicbD50JXMA9ovZlp1w46UJYTjKCliGkQ8P5WGlfC2CyFU9D3O6zwsqwQlFAnWGwNXIaQPqwrEBCZ2vpbQwfN5VmS+pdvJ1Hpbbj+2zmGaZVNyvfTZJe37MmUqElZfdom7EK6E9pGgq1kbGaSjHkpdL4NuNqcNn0fqlUOnkWDBsAgd9TAPvvKDPL04dRvHa2XbfnD0i4jhD3rr8p6yJew4A4wc2JO75YDMqiPC3SyGfEyyt9zV9SWOulDw4CPk/z+kVb63OyWGeGJtqLCPwrS4WvQeb4/gY5e7o7xCKzmVKLntgObgUtiRjnL661c4O73bgl3n5eNg8ian4pUH+h6lLvhVDJqkt2IWrqQsZ8FWXzE4ufjZUx6RkCgUH0MomRwzbWXcNXL4Ovq2eP/HF09KDkZ3btDj/RFIYVz1LTbMhqW0vklcWxxcLvUg+jVzCJg8oDZNH4//of6xv7Q40ItRssLoh6nTNnUU22Luz+ZF7frH4Fk7sZ6AillbsatgZ87/m27cj7tVyBRfx9q7TkEtGS+DS5qjKRXL7FGKwPt/+wfcMppXZf+ZhNzG7wS7pKDTSOxg+T2eWZgb3Ix9DUej8onS64ZbYjca2uSXCMuj4gxIBnImwkiQ8hpWXdBD38Z2gCoQTmiZ0mdv3CAdXzJS82hyaQwKusN5CxkTKYzN8fcTQjfoOx4HgRsixlQsjJzie/uhsRKbgFjD86F1tbsNaN2NDuWE8PfIxZ0W9TEvLTNv0Mkjhv6ay33ihE1wxQavGnFyogAYPEpGU24EZiZ2oe2suitsLwG3OEQD8+xdOGx3yYLKJzVvaXeVrqikFy0ulQ/PLL2OkkhMWfSMNqr2z/c00mWDqfHr//y34FvtVyUy5Ld/hnHo7ptpkKtZPr/GGvR6CEdWMNdZztTv5IA6E8thEFIKm6gUiwLurJuUAZ00uxBL8Vc4sUq+aLccXXCOgRUDtgxqfP4Azy/GCLbQdKJxHczJN54Z2Y3Ty1ikCi14ApmVtQXS8cZdCE7b+xvm5eh3AjKiAyHWmE/7M9A2x6frqTpCDWiEmgxo9sn+vqfDz01tAfnPLvJQx1/WYumaDHjxdljc57UPKUKleNiLX6j8MswtuQjf9UDyYYJ3OEkn2LZ4qSppZKuLMCtabh+8CK9auH4JtMUeHLHru5L9iCn4wliG27a718mQRlJL7nvH9FUYCqKuocTAhM+mKhloAk7EXm14NjlGk7IWGOHUOdCKxUPzGQO/jFYVK1RMgqPTGvAEmYq5VisweEU+FlQwRTFaUVvFQU4RFmxppRVw5x+hVLqyyrSFV9VFmGj7Sb1DSMWET20tljK5tQL3GBy+otzPrTLl/R4Ya4YLcEA02VOQTz+BaTFenWtDX2/7OcQMF+36mxBNJi7J98a3K3uVEgTkfzO7qXZHaNSur3nOaip72GxtIJe8bENzBvk8fwRTbun07Kft9K7OriOvCU7viF+Hd/r3JymkCeQrqZw610uVkpin5I+jrxOYNB8vjgzBOS8BRR3gV4PpVmijqY19tH36ImOtM5FvrPj/Kv3Axn3mNW6eMaJIfUBz+N0xTWvmJ9tJmw9D1nW2d/YP8HRMeCLVn+FulOnoA+fVXWv9l5+jEiqIW6n8tePheLVSFCXlctrDk08o7n7EDNzqf4Bb6QvJ0XG/ITf/A/BgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 520,
+        "cache_read_input_tokens": 35677,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 520
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "75775d11-dae3-4f05-85a4-77e8e0d94d07",
+    "timestamp": "2026-12-01T20:02:01.944Z",
+    "request_id": "req_011ChbbtCGjtGZtPMGJxLuST",
+    "thinking_duration_ms": 1498,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbtCQgC8Sn1eCNRhopN",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01TWBWLSi54EgfUkCWcf6Avu",
+          "name": "Bash",
+          "input": {
+            "command": "grep -o 'No such tool[^\"]*\\|not available[^\"]\\{0,60\\}\\|permission_denials[^]]\\{0,200\\}' pr-906/20261201T194035Z-retro-run46728363801.json | sort | uniq -c | head",
+            "description": "Look for missing-tool or permission errors in the transcript"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 520,
+        "cache_read_input_tokens": 35677,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 520
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "a03184e7-3158-4620-b307-0c13b5c754c6",
+    "timestamp": "2026-12-01T20:02:03.255Z",
+    "request_id": "req_011ChbbtCGjtGZtPMGJxLuST",
+    "wire_tool_inputs": {
+      "toolu_01TWBWLSi54EgfUkCWcf6Avu": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory/.sessions && grep -o 'No such tool[^\"]*\\|not available[^\"]\\{0,60\\}\\|permission_denials[^]]\\{0,200\\}' pr-906/20261201T194035Z-retro-run46728363801.json | sort | uniq -c | head",
+        "description": "Look for missing-tool or permission errors in the transcript"
+      }
+    },
+    "wire_ingest_context": {
+      "toolu_01TWBWLSi54EgfUkCWcf6Avu": {
+        "cwd": "/home/runner/work/tinyfactory/tinyfactory/.sessions"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01TWBWLSi54EgfUkCWcf6Avu",
+    "decision_reason_type": "subcommandResults",
+    "message": "This Bash command contains multiple operations. The following part requires approval: grep -o 'No such tool[^\"]*\\|not available[^\"]\\{0,60\\}\\|permission_denials[^]]\\{0,200\\}' pr-906/20261201T194035Z-retro-run46728363801.json",
+    "uuid": "525a9487-714f-4266-9245-ca34e0cc7bda",
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This Bash command contains multiple operations. The following part requires approval: grep -o 'No such tool[^\"]*\\|not available[^\"]\\{0,60\\}\\|permission_denials[^]]\\{0,200\\}' pr-906/20261201T194035Z-retro-run46728363801.json",
+          "is_error": true,
+          "tool_use_id": "toolu_01TWBWLSi54EgfUkCWcf6Avu"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "c89c9f91-37b0-41af-80cc-e3f316b60808",
+    "timestamp": "2026-12-01T20:02:03.267Z",
+    "tool_use_result": "Error: This Bash command contains multiple operations. The following part requires approval: grep -o 'No such tool[^\"]*\\|not available[^\"]\\{0,60\\}\\|permission_denials[^]]\\{0,200\\}' pr-906/20261201T194035Z-retro-run46728363801.json",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01TWBWLSi54EgfUkCWcf6Avu",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChbbtWLg184bMavMyg952",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01EVv1hkctdA3CJvXa3h8EAX",
+          "name": "Grep",
+          "input": {
+            "pattern": "No such tool|permission_denials\":\\[[^\\]]",
+            "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-906/20261201T194035Z-retro-run46728363801.json",
+            "output_mode": "count"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 499,
+        "cache_read_input_tokens": 36197,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 499
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "2d1f7478-6461-43ad-a7f9-d2896904db37",
+    "timestamp": "2026-12-01T20:02:06.204Z",
+    "request_id": "req_011ChbbtWBkZJmb1hK6ZE5sY",
+    "wire_tool_inputs": {
+      "toolu_01EVv1hkctdA3CJvXa3h8EAX": {
+        "pattern": "No such tool|permission_denials\":\\[[^\\]]",
+        "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-906/20261201T194035Z-retro-run46728363801.json",
+        "output_mode": "count"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01EVv1hkctdA3CJvXa3h8EAX",
+          "type": "tool_result",
+          "content": "No matches found\n\nFound 0 total occurrences across 0 files."
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "a7074605-8715-4868-be06-158b66c82ed5",
+    "timestamp": "2026-12-01T20:02:06.226Z",
+    "tool_use_result": {
+      "mode": "count",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "",
+      "numMatches": 0
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01EVv1hkctdA3CJvXa3h8EAX",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "7dc79ff6-b54f-4f9a-b162-1a8e1e43c157"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 235,
+    "estimated_tokens_delta": 185,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "b644dd05-fab7-4d37-b267-b806dbaa242b"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbbtixwmducq5HQWioEp",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSogcKEAgUGAI4AUIIdGhpbmtpbmcSDOXWwa9ivC/dp4xPXRoMmcj0niHK/FMKYuZ8IjBzhI/4VEraSpn1OWCGarFUFsNBw/kfTaxPbEd+mpuQJZshXo55vC6ExYraeWAcbvEqvwZXIqk3JRV+9l9GsSsPmD0bvYdSIC2L3fdItE/yutc5yDoFZXqvvTj6t/AXVHiYG8ibcwSvv7f54Z5YnYd+qCnx+Ob48+sRjI2gFSXZ2trff39I5gQPfjuhroyuk/shKd0iX41SC2bQQCXMW5RmLJXhZWrN4WN2z0i590p5A0xxwT6aOLnrrvGD8aW7dL/TaMJkxD5DXSAM5qlzqtu5bzwZ6lsKCchlo2tpeAIwyNzzY/rxhWfqDdbht3ysxOOUGw35Cd1ccnAB5B5DLKNjyM5lrDYj16hi/pWJ722rqhR4Oh1Ecu99ieOCd7m57EC/XhCucU/lYISWaB9qC37mfn/RrPiKKsS+JfJNGsdDhJfFG5U7GGq2ezhEGA+YwgoVXwJz/GIWI0N1yodhF2NELngIHjOQsuEeUrVR++cS1PnAtpGv32FgVVEmznHqacdpjJojuwFCzD2uG1IDai4LRiGTSF56E2HBtcz8Gotc6Hg1KIdQAEQ1xP9t/kWZzlvQG19MtViHMfTkfw8ENFDf8YDqcL3SCbQXDvpSTyaTpcqB0tnzWWrsFe1FgCHmqUMDNXfeg5PW1eqI4cyNcNOvKU8rhcVRAjUuG0T63kcjkV+4KCe3WTirs/I4w37mYc9dVige4eYnsqvnB4GGzxMQp9nNMJaVL0bMfhe/s+aK7e4BtlPMUU4IQqVZtKtRG+ufsx5+B+lmf3a5rQI4RBWRwfCsUPPoY6/4F+4iu3QYPfzHLtOdo7C5z++l8Ww3J8f5/KysyAu8yV16Ql5+lMUi3CuYQqjUnPwMbAw6mHkozv/HB9NB7GiWeALAjjrNwE5LjsfVdkdiljMGpXXy0jVgW4WxgiMCkegDFTWPH3m9Bk1oxIjSAJ9eHPueeKG1xXEFhvcTirqWTUGVy5OKqamFo6/qQsbEqYUccQfT8NxshOersPY7P90Op3mIt++c4/rU4n8Fuac0JWM5UuczMLR0Ein0X2BdqcfwHDE0WbzSrZ6JEC6b+SAmMmTCKurSKPujTIRF7iBsc5tAnR9Eo3bO8fkSGwIhhBX6E/m7r4CKYHZKVU2qNY6q+23FfWpK4S8baA/EBxWidPQF17ThSxT6bZoYAQ=="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 187,
+        "cache_read_input_tokens": 36696,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 187
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "f7fea7b9-cb36-43e3-8fd9-fd54e6307967",
+    "timestamp": "2026-12-01T20:02:07.966Z",
+    "request_id": "req_011ChbbtipGhMuetqDn3ZhjF",
+    "thinking_duration_ms": 435,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chbbtixwmducq5HQWioEp",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01VuAKpaNqDgef9BSBvib8kc",
+          "name": "StructuredOutput",
+          "input": {
+            "summary": "The retro workflow that #906 changed worked as claimed on its first run: the session started with only Bash, Glob, Grep, Read and StructuredOutput and auto memory off, then ended cleanly with a lesson. Nothing needs changing.",
+            "title": "",
+            "cause": "one-off",
+            "detail": "#906 made two changes to retro.yml. It added `CLAUDE_CODE_DISABLE_AUTO_MEMORY` to AGENT_SETTINGS, and it put `--tools \"Read,Glob,Grep,Bash\"` ahead of the unchanged `--allowedTools` in all four retro steps. Run 46728363801 took the first step, \"Find the cause and write the lesson\", which succeeded, so the three later steps were correctly skipped. Its log shows the new AGENT_SETTINGS. The session's init event lists exactly Bash, Glob, Grep, Read and StructuredOutput, where decision A901b says sessions used to hold 27 tools, and it has no memory paths. The session ran 32 turns for $1.27 over 150 s, ended `completed` with no API retries, and returned structured output. The lesson step saved it. The transcript has no missing-tool errors and no permission denials. Adam's one unchecked assumption, that SendMessage stays reachable through ToolSearch, applies to Fred's and Esme's builds, not to the retro, so this run cannot confirm or refute it.",
+            "evidence": [
+              "https://github.com/edmulraney/tinyfactory/actions/runs/46728363801",
+              "https://github.com/edmulraney/tinyfactory/pull/906"
+            ],
+            "change": {
+              "kind": "none",
+              "target": "",
+              "proposal": "Nothing. The changed steps did what #906 claimed. The retro session had only the four named tools plus StructuredOutput, auto memory was off, and it produced its lesson.",
+              "removes": "nothing"
+            },
+            "cost": {
+              "amount": "None: the run succeeded in 1 attempt, with 32 turns, $1.27 and 150 s, and no step failed.",
+              "minutes": 0,
+              "kind": []
+            },
+            "saves": "Nothing to save: the run spent $1.27 and 2.5 minutes with no fault.",
+            "repeats": [],
+            "handling": [],
+            "retry": "not-applicable",
+            "propose": false,
+            "held_by": 0
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 187,
+        "cache_read_input_tokens": 36696,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 187
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "8b562fa8-23d3-4b45-9941-e22d1f36c208",
+    "timestamp": "2026-12-01T20:02:15.413Z",
+    "request_id": "req_011ChbbtipGhMuetqDn3ZhjF",
+    "wire_tool_inputs": {
+      "toolu_01VuAKpaNqDgef9BSBvib8kc": {
+        "summary": "The retro workflow that #906 changed worked as claimed on its first run: the session started with only Bash, Glob, Grep, Read and StructuredOutput and auto memory off, then ended cleanly with a lesson. Nothing needs changing.",
+        "title": "",
+        "cause": "one-off",
+        "detail": "#906 made two changes to retro.yml. It added `CLAUDE_CODE_DISABLE_AUTO_MEMORY` to AGENT_SETTINGS, and it put `--tools \"Read,Glob,Grep,Bash\"` ahead of the unchanged `--allowedTools` in all four retro steps. Run 46728363801 took the first step, \"Find the cause and write the lesson\", which succeeded, so the three later steps were correctly skipped. Its log shows the new AGENT_SETTINGS. The session's init event lists exactly Bash, Glob, Grep, Read and StructuredOutput, where decision A901b says sessions used to hold 27 tools, and it has no memory paths. The session ran 32 turns for $1.27 over 150 s, ended `completed` with no API retries, and returned structured output. The lesson step saved it. The transcript has no missing-tool errors and no permission denials. Adam's one unchecked assumption, that SendMessage stays reachable through ToolSearch, applies to Fred's and Esme's builds, not to the retro, so this run cannot confirm or refute it.",
+        "evidence": [
+          "https://github.com/edmulraney/tinyfactory/actions/runs/46728363801",
+          "https://github.com/edmulraney/tinyfactory/pull/906"
+        ],
+        "change": {
+          "kind": "none",
+          "target": "",
+          "proposal": "Nothing. The changed steps did what #906 claimed. The retro session had only the four named tools plus StructuredOutput, auto memory was off, and it produced its lesson.",
+          "removes": "nothing"
+        },
+        "cost": {
+          "amount": "None: the run succeeded in 1 attempt, with 32 turns, $1.27 and 150 s, and no step failed.",
+          "minutes": 0,
+          "kind": []
+        },
+        "saves": "Nothing to save: the run spent $1.27 and 2.5 minutes with no fault.",
+        "repeats": [],
+        "handling": [],
+        "retry": "not-applicable",
+        "propose": false,
+        "held_by": 0
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01VuAKpaNqDgef9BSBvib8kc",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "uuid": "36fcfde0-c4ed-452e-8222-0565fb62b0cc",
+    "timestamp": "2026-12-01T20:02:15.419Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01VuAKpaNqDgef9BSBvib8kc",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 35064,
+    "stop_reason": "tool_use",
+    "session_id": "e836e09d-3ef6-4093-8d68-f54696fe6b26",
+    "total_cost_usd": 0.3552423,
+    "usage": {
+      "input_tokens": 18,
+      "cache_creation_input_tokens": 30610,
+      "cache_read_input_tokens": 251471,
+      "output_tokens": 2986,
+      "output_tokens_details": {
+        "thinking_tokens": 389
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 30610,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1054,
+          "cache_read_input_tokens": 36696,
+          "cache_creation_input_tokens": 187,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 187
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1336,
+        "outputTokens": 285,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0002761,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 266,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-opus-5-5": {
+        "inputTokens": 18,
+        "outputTokens": 2986,
+        "cacheReadInputTokens": 251471,
+        "cacheCreationInputTokens": 30610,
+        "webSearchRequests": 0,
+        "costUSD": 0.3549662,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 389,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 30610,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01LReGCLMjKsASG1JhmtMA14",
+        "tool_input": {
+          "command": "cd /home/runner/work/tinyfactory/tinyfactory && cat .claude/skills/retro/first-run-and-help.md; git show --stat HEAD~0 | head; git log --oneline -8; gh pr view 906 --json files,body -q '.body, (.files[].path)' 2>&1 | head -40",
+          "description": "Read first-run guide and PR 906 files"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01YGTkMPwSCfkQMyf4VU1XEL",
+        "tool_input": {
+          "command": "git -C /home/runner/work/tinyfactory/tinyfactory log --oneline -8; gh pr view 906 --repo edmulraney/tinyfactory --json files,body -q '.body, (.files[].path)' 2>&1 | head -40",
+          "description": "Show recent commits and PR 906 files"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01TWBWLSi54EgfUkCWcf6Avu",
+        "tool_input": {
+          "command": "grep -o 'No such tool[^\"]*\\|not available[^\"]\\{0,60\\}\\|permission_denials[^]]\\{0,200\\}' pr-906/20261201T194035Z-retro-run46728363801.json | sort | uniq -c | head",
+          "description": "Look for missing-tool or permission errors in the transcript"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 12,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"summary\":\"The retro workflow that #906 changed worked as claimed on its first run: the session started with only Bash, Glob, Grep, Read and StructuredOutput and auto memory off, then ended cleanly with a lesson. Nothing needs changing.\",\"title\":\"\",\"cause\":\"one-off\",\"detail\":\"#906 made two changes to retro.yml. It added `CLAUDE_CODE_DISABLE_AUTO_MEMORY` to AGENT_SETTINGS, and it put `--tools \\\"Read,Glob,Grep,Bash\\\"` ahead of the unchanged `--allowedTools` in all four retro steps. Run 46728363801 took the first step, \\\"Find the cause and write the lesson\\\", which succeeded, so the three later steps were correctly skipped. Its log shows the new AGENT_SETTINGS. The session's init event lists exactly Bash, Glob, Grep, Read and StructuredOutput, where decision A901b says sessions used to hold 27 tools, and it has no memory paths. The session ran 32 turns for $1.27 over 150 s, ended `completed` with no API retries, and returned structured output. The lesson step saved it. The transcript has no missing-tool errors and no permission denials. Adam's one unchecked assumption, that SendMessage stays reachable through ToolSearch, applies to Fred's and Esme's builds, not to the retro, so this run cannot confirm or refute it.\",\"evidence\":[\"https://github.com/edmulraney/tinyfactory/actions/runs/46728363801\",\"https://github.com/edmulraney/tinyfactory/pull/906\"],\"change\":{\"kind\":\"none\",\"target\":\"\",\"proposal\":\"Nothing. The changed steps did what #906 claimed. The retro session had only the four named tools plus StructuredOutput, auto memory was off, and it produced its lesson.\",\"removes\":\"nothing\"},\"cost\":{\"amount\":\"None: the run succeeded in 1 attempt, with 32 turns, $1.27 and 150 s, and no step failed.\",\"minutes\":0,\"kind\":[]},\"saves\":\"Nothing to save: the run spent $1.27 and 2.5 minutes with no fault.\",\"repeats\":[],\"handling\":[],\"retry\":\"not-applicable\",\"propose\":false,\"held_by\":0}",
+    "structured_output": {
+      "summary": "The retro workflow that #906 changed worked as claimed on its first run: the session started with only Bash, Glob, Grep, Read and StructuredOutput and auto memory off, then ended cleanly with a lesson. Nothing needs changing.",
+      "title": "",
+      "cause": "one-off",
+      "detail": "#906 made two changes to retro.yml. It added `CLAUDE_CODE_DISABLE_AUTO_MEMORY` to AGENT_SETTINGS, and it put `--tools \"Read,Glob,Grep,Bash\"` ahead of the unchanged `--allowedTools` in all four retro steps. Run 46728363801 took the first step, \"Find the cause and write the lesson\", which succeeded, so the three later steps were correctly skipped. Its log shows the new AGENT_SETTINGS. The session's init event lists exactly Bash, Glob, Grep, Read and StructuredOutput, where decision A901b says sessions used to hold 27 tools, and it has no memory paths. The session ran 32 turns for $1.27 over 150 s, ended `completed` with no API retries, and returned structured output. The lesson step saved it. The transcript has no missing-tool errors and no permission denials. Adam's one unchecked assumption, that SendMessage stays reachable through ToolSearch, applies to Fred's and Esme's builds, not to the retro, so this run cannot confirm or refute it.",
+      "evidence": [
+        "https://github.com/edmulraney/tinyfactory/actions/runs/46728363801",
+        "https://github.com/edmulraney/tinyfactory/pull/906"
+      ],
+      "change": {
+        "kind": "none",
+        "target": "",
+        "proposal": "Nothing. The changed steps did what #906 claimed. The retro session had only the four named tools plus StructuredOutput, auto memory was off, and it produced its lesson.",
+        "removes": "nothing"
+      },
+      "cost": {
+        "amount": "None: the run succeeded in 1 attempt, with 32 turns, $1.27 and 150 s, and no step failed.",
+        "minutes": 0,
+        "kind": []
+      },
+      "saves": "Nothing to save: the run spent $1.27 and 2.5 minutes with no fault.",
+      "repeats": [],
+      "handling": [],
+      "retry": "not-applicable",
+      "propose": false,
+      "held_by": 0
+    },
+    "ttft_ms": 1890,
+    "type": "result",
+    "duration_ms": 36608,
+    "uuid": "ee589839-fd08-46a5-9df4-c40c3deb21cb",
+    "ttft_stream_ms": 1324,
+    "time_to_request_ms": 177,
+    "first_content_frame_ms": 1324,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-haiku-5-5": {
+        "inputTokens": 1336,
+        "outputTokens": 285,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0002761,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 266,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-opus-5-5": {
+        "inputTokens": 18,
+        "outputTokens": 2986,
+        "cacheReadInputTokens": 251471,
+        "cacheCreationInputTokens": 30610,
+        "webSearchRequests": 0,
+        "costUSD": 0.3549662,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 389,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 30610,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
