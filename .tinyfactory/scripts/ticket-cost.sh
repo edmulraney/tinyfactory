@@ -122,7 +122,8 @@ cost_of() {
     | {
       pr: $facts.pr, issue: $facts.issue, title: $facts.title, merged_at: $facts.merged_at,
       cost_usd: ($read | map(.cost_usd) | add // 0),
-      sessions: ($read | length),
+      # A transcript that continues the session of an earlier one is no new session.
+      sessions: ($read | map(.session_id // .file) | unique | length),
       unread: (($facts.agents | length) - ($read | length)),
       models: ($read | map(.model // empty) | unique),
       minutes: ($billed | map(.minutes) | add // 0),
