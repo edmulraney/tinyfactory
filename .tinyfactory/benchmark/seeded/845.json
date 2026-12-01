@@ -11,12 +11,20 @@
       "files": [
         ".claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.ts"
       ],
+      "lines": [
+        51,
+        52
+      ],
       "pattern": "AbortError|before (it )?reject|reject.*(after|before)|wins the race|abort.*first"
     },
     {
       "problem": "outboundCall takes an onAbort option that no caller passes: a speculative option",
       "files": [
         ".claude/skills/bootstrap/templates/apps/web/src/lib/outbound/index.ts"
+      ],
+      "lines": [
+        43,
+        51
       ],
       "pattern": "onAbort|speculative|no caller|nothing (calls|passes|uses)|unused"
     }
