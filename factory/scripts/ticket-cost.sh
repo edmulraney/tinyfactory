@@ -54,7 +54,7 @@ budgets() {
 cost_of() {
   local pr="$1" issue="${2:-}" facts branch listed named run more jobs="" events="" labels budgets=""
   if [ "$fetched" = yes ]; then
-    # linked-issue.sh says for itself what it could not read, and so does run-facts.sh.
+    # linked-issue.sh and run-facts.sh report their own read failures.
     [ -n "$issue" ] || issue=$("$script_dir/linked-issue.sh" "$pr") || exit 1
     fetch "pr-$pr"
     [ -z "$issue" ] || fetch "issue-$issue"
@@ -131,7 +131,7 @@ cost_of() {
       budget: (if ($budget | length) == 1 then $budget[0] else null end),
       seconds: (if $ready == null then null else $merged - $ready end),
       split: (if $ready == null then null else $billed | map(select(.kind != null)) | split($ready; $merged) end),
-      # The label put on the ticket or the pull request while it was on neither.
+      # A stop is needs-human added to the ticket or the pull request while neither had it.
       stops: (if $facts.issue == null then null else $labels | map(select(.label == "needs-human")) | sort_by(.at)
         | reduce .[] as $e ({on: [], stops: 0};
             if $e.event == "unlabeled" then .on -= [$e.on]

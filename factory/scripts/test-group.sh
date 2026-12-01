@@ -14,7 +14,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 die() { echo "$1" >&2; exit 1; }
 git_as() { git -c user.name=merge-group -c user.email=merge-group@users.noreply.github.com "$@"; }
-# What a check or a refused merge left in the checkout must not reach the next test.
+# What a check or a failed merge left in the checkout must not reach the next test.
 restore() { git reset --quiet --hard "$1" && git clean --quiet -fd || die "The checkout could not be put back to ${1:0:7}, so the group was not tested."; }
 
 main=$(git rev-parse HEAD)
@@ -43,7 +43,7 @@ apply() {
     detail="Git reports a conflict in:"$'\n'"$settled"
     return 1
   fi
-  # Git's own merge stops at a conflict in a marked list, so the merge that settles it is taken as the script made it.
+  # Git's own merge stops at a conflict in a marked list, so the tree settle-conflict.sh made is used as it is.
   { [ "$code" -eq 0 ] && if [ -n "$settled" ]; then git read-tree --reset -u "$settled"; else git_as merge --squash "$2" >/dev/null 2>&1; fi; } \
     || die "Pull request #$1 could not be merged into the checkout, so the group was not tested."
   git_as commit --quiet --allow-empty --no-verify -m "pull request #$1 at $2" \

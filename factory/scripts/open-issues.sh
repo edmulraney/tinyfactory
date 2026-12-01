@@ -28,7 +28,7 @@ if [ "${1:-}" = --search ]; then
     || die "Could not search the open issues and pull requests for \"$2\" on GitHub."
 else
   [ $# -le 1 ] || die "$usage"
-  # A label goes into the address, so one with a character an address would read is refused.
+  # A label goes into the address, so one with a character an address would read fails here.
   [[ "${1:-}" =~ ^[A-Za-z0-9_-]*$ ]] || die "\"$1\" is not a label this factory uses. $usage"
   # Listed: a search would miss an issue seconds old.
   found=$(gh api "repos/{owner}/{repo}/issues?state=open${1:+&labels=$1}&per_page=100" --paginate \

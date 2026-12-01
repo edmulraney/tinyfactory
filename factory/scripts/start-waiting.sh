@@ -9,10 +9,9 @@
 #        --closed names the ticket of a pull request ship.sh has just merged, which counts as closed and holds
 #        no place though GitHub may still list it as open and in flight.
 #        Needs GH_TOKEN (issues: write; pull requests: read; actions: write) and GITHUB_REPOSITORY.
-#        BOARD_TOKEN reads the board, which is named as the repo is, and is shown each
-#        card's title and no ticket number: a Backlog card places the waiting ticket that alone has its title
-#        (decisions T523). Without it, or when the board cannot be read, it says so and starts the tickets longest
-#        with `ready` first.
+#        BOARD_TOKEN reads the board, which has the repo's name, and sees each card's title but no ticket number:
+#        a Backlog card orders the waiting ticket that alone has its title (decisions T523). Without it, or when the board
+#        cannot be read, it says so and starts the tickets longest with `ready` first.
 #        A call to GitHub that fails stops it with a message and exit 1; a ticket not started keeps `ready` and waits.
 #        A ticket whose build was cut short at a draft, and that finds no place, is told which tickets hold the
 #        places.
@@ -27,8 +26,8 @@ die() { echo "$1" >&2; exit 1; }
 # none <message>: nothing was started, which leaves the caller's ticket without a place.
 none() { echo "$1"; [ -z "$mine" ] || exit 3; exit 0; }
 
-# A ticket's number, the number of each ticket a line of its body says it comes after, then a tab
-# and its title, which is all of the ticket that its card shows BOARD_TOKEN (decisions T523).
+# Prints a ticket's number, the number of each ticket an `After #<n>` line names, then a tab and its title, which
+# is all of the ticket that its card shows BOARD_TOKEN (decisions T523).
 after='"\(.number)" + ([(.body // "") | split("\n")[] | capture("^After #(?<n>[0-9]+)\\s*$").n | " " + .] | join("")) + "\t" + .title'
 # Listed: a search would miss a label seconds old. On an idea the label starts Peta, and no build.
 listed=$(gh api "repos/{owner}/{repo}/issues?state=open&labels=ready&per_page=100" --paginate \
@@ -45,8 +44,8 @@ listed=$(cut -f1 <<<"$listed")
 ready=$(cut -d' ' -f1 <<<"$listed")
 [ -n "$ready" ] || none "no ticket waits with ready: nothing was started"
 
-# start-build.sh would refuse each build while the Claude usage limit holds every agent.
-# Asked as a job that runs no agent, so a hold of one model starts the builds, and start-build.sh asks for each.
+# start-build.sh would reject each build while the Claude usage limit holds every agent.
+# Checked as a job that runs no agent, so a hold of one model still starts the builds, and start-build.sh checks each.
 limit=$(MODEL="" AGENT_MODEL="" "$script_dir/usage-limit.sh" held) \
   || die "No waiting ticket was started: whether the Claude usage limit holds every agent could not be read from GitHub."
 [ -z "$limit" ] || none "the Claude usage limit holds every agent until $limit: no waiting ticket was started"
@@ -85,7 +84,7 @@ $(sed -n '3,$p' <<<"$taken" | sed -E 's/^[0-9-]+ /- /')
 This ticket keeps the \`ready\` label, and the build that was cut short starts again when $(sed -n 2p <<<"$taken")." >/dev/null
 }
 
-# No ticket is asked how long it has waited when none could start.
+# When no ticket can start, no ticket's label events are read.
 fits="" unplaced=""
 while read -r ticket; do
   ! free "$ticket" || fits=yes
@@ -131,7 +130,7 @@ backlog() {
   jq -r '.[] | select(.status.name == "Backlog") | .title.text // empty' <<<"$cards"
 }
 
-# A Backlog card places the waiting ticket that alone has its title, when no other Backlog card has that title
+# A Backlog card orders the waiting ticket that alone has its title, when no other Backlog card has that title
 # (decisions T523); the rest follow, longest with ready first. awk reads the waiting tickets
 # from the environment (decisions H632a).
 placed=""
@@ -191,7 +190,7 @@ while read -r ticket; do
       continue
     fi
   fi
-  # start-build.sh takes ready off as the build takes its place, and refuses a second run of it.
+  # start-build.sh takes ready off as the build takes its place, and rejects a second run of it.
   if [ "$ticket" = "$mine" ]; then
     started=$((started + 1)) turn=yes
     echo "issue #$ticket takes a place in its turn"
@@ -214,7 +213,7 @@ untold="$untold${untold:+${unplaced:+ }}$unplaced"
 failed="$failed${failed:+${untold:+ }}$untold"
 # The caller's ticket takes no place whatever else failed; exit 4 says that every ticket held back was told why.
 [ -z "$blocked" ] || { [ -z "$failed" ] || echo "$failed" >&2; [ -z "$untold" ] || exit 1; exit 4; }
-# The caller's build goes on with the place it has: stopping it would leave one more ticket waiting beside a free place.
+# The caller's build keeps its place: stopping it would leave one more ticket waiting beside a free place.
 [ -z "$failed" ] || [ -z "$turn" ] || { echo "$failed" >&2; exit 0; }
 [ -z "$failed" ] || die "$failed"
 [ "$started" -gt 0 ] || echo "no waiting ticket was started"

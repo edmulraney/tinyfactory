@@ -14,11 +14,11 @@ issue="${1:?$usage}"; owner="${2:?$usage}"; file="${3:?$usage}"; comment="${4:-}
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 outputs="${GITHUB_OUTPUT:-/dev/null}"
 
-# A refusal exits 0: the workflow runs no later step and ends green.
+# refuse exits 0: the workflow runs no later step and ends green.
 refuse() { echo "start=false" >> "$outputs"; echo "not started: $1"; exit 0; }
 die() { echo "start=false" >> "$outputs"; echo "$1" >&2; exit 1; }
 
-# Each goes into a call or a filter, so anything that is not a number or a login is refused.
+# Each goes into a call or a filter, so anything that is not a number or a login fails here.
 [[ "$issue" =~ ^[0-9]+$ ]] || die "\"$issue\" is not an issue number."
 [[ "$owner" =~ ^[A-Za-z0-9-]+$ ]] || die "\"$owner\" is not a GitHub login."
 [[ "$comment" =~ ^[0-9]*$ ]] || die "\"$comment\" is not a comment's id."
@@ -29,7 +29,7 @@ jq -e 'has("pull_request") | not' <<<"$idea" >/dev/null || refuse "#$issue is a 
 [ "$(jq -r .state <<<"$idea")" = open ] || refuse "issue #$issue is closed"
 jq -e 'any(.labels[]; .name == "idea")' <<<"$idea" >/dev/null || refuse "issue #$issue is not labelled idea"
 
-# An idea is its author's to edit, so Peta reads one only a trusted account opened; a refusal writes nothing to it.
+# An idea is its author's to edit, so Peta reads one only a trusted account opened; refuse posts nothing on it.
 author=$(jq -r '.user.login // ""' <<<"$idea")
 trusted=0
 "$script_dir/trusted.sh" "$author" || trusted=$?
@@ -61,7 +61,7 @@ elif [ "$label" = ready ]; then
   refuse "the ready label that started this run is no longer on issue #$issue"
 fi
 
-# Peta does not run while the Claude usage limit holds every agent: usage-limit.sh runs this run again.
+# Peta does not run while the Claude usage limit holds every agent: usage-limit.sh reruns this run.
 limit=$("$script_dir/usage-limit.sh" wait "$issue" "Peta's run on this idea") \
   || die "Whether the Claude usage limit holds every agent is not known, so Peta did not run for issue #$issue."
 [ -z "$limit" ] || refuse "$limit"
@@ -96,7 +96,7 @@ fi
 weekly=""
 if page=$(gh api "repos/{owner}/{repo}/contents/metrics.md?ref=sessions" -H "Accept: application/vnd.github.raw" 2>&1); then
   weekly=$(awk '/^## / { inside = ($0 == "## Usage by week") } inside' <<<"$page")
-# No page yet is no usage to read.
+# A 404 means no page yet, so no usage to read.
 elif [[ "$page" != *"HTTP 404"* ]]; then
   die "Could not read metrics.md on the sessions branch from GitHub, so the product's usage by week is not known and Peta did not run."
 fi

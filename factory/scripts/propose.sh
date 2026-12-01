@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Posts Peta's comment on an idea, and refuses one that is too long, asks the owner too much or is half a proposal.
+# Posts Peta's comment on an idea, and rejects one that is too long, asks the owner too much or is half a proposal.
 # Usage: propose.sh <idea> <file>   (needs GH_TOKEN)
 #        A comment holds 250 words at most, and three lines under its heading "Needs you" at most.
 #        A proposal, a comment with the heading "## Should it be built" or "## Tickets", opens with the first, which
 #        names `product/`: a file there, or that it holds nothing on the idea. Under the second it holds a numbered line.
 #        Under "## Journey" it holds the journey's name, then its map: rows "- <screen>, <state>: <what a person sees>",
 #        each naming "(slice <n>)", a numbered line under "## Tickets", or saying "unchanged". The map's words are not counted.
-#        A refused comment is not posted, and the output says the count and the limit.
+#        A rejected comment is not posted, and the output says the count and the limit.
 set -euo pipefail
 
 idea="${1:?Usage: propose.sh <idea> <file>}"

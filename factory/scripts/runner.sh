@@ -4,7 +4,7 @@
 #        Needs Docker running and a gh login that administers the repository.
 #        While it runs, the repository variable AGENT_RUNNER sends those jobs here (decisions A744a), and
 #        AGENT_RUNNER_SEEN holds the time it last wrote, which keeps them coming (decisions A755a).
-#        Refuses a repository that is not private: there a stranger's pull request could name the runner.
+#        Rejects a repository that is not private: there a stranger's pull request could name the runner.
 set -euo pipefail
 
 count="${1:-2}"
@@ -27,7 +27,7 @@ if ! docker run --rm "${container[@]}" true; then
   container=("$image")
 fi
 
-# This machine's runners are told from another machine's by their name, which is the machine's and a number.
+# This machine's runners are named after it plus a number, which tells them from another machine's.
 host=$(hostname -s)
 own=".name | sub(\"-[0-9]+\$\"; \"\") == \"$host\""
 runners() { gh api "repos/$repo/actions/runners" --paginate --jq "$1"; }
@@ -68,7 +68,7 @@ slot() {
   while :; do
     answer=$(private) || true
     [ "$answer" != false ] || return 0
-    # A call that fails is made again: a slot that ended would leave AGENT_RUNNER set with one runner fewer to take a job.
+    # A failed call is retried: a slot that ended would leave AGENT_RUNNER set with one runner fewer to take a job.
     # The token reaches the container in its environment, never on a command line another process can read.
     [ "$answer" = true ] && token=$(gh api --method POST "repos/$repo/actions/runners/registration-token" --jq .token) \
       && RUNNER_TOKEN="$token" docker run --rm --label "$image=$repo" --env RUNNER_TOKEN "${container[@]}" bash -c \

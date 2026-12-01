@@ -5,7 +5,7 @@
 #          ended=completed | api_error | usage_limit | max_turns | none | <another terminal_reason>
 #          session=<the id to continue the session with, or nothing>
 #          cause=<one clause for a comment: "the model's API was overloaded (error 529)">
-#          resets=<when a usage limit that ended it resets, in seconds since 1970, or nothing>
+#          resets=<when a usage limit that ended it resets, as a Unix time, or nothing>
 #          answer=<the first line of what an agent that ended its own session answered, or nothing>
 set -uo pipefail
 
@@ -14,7 +14,7 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 # `none` is an answer, so this never fails. session-ending.sh decides the word, for every workflow.
 ended=$("$script_dir/session-ending.sh" "$file") || ended=none
-# The word goes into comments and a prompt, so anything that is not one is no answer.
+# The word goes into comments and a prompt, so anything that is not one word becomes none.
 [[ "$ended" =~ ^[a-z_]+$ ]] || ended=none
 
 # Not the action's `session_id` output: it is set only for a session that succeeded, and those continued did not.

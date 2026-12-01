@@ -40,7 +40,7 @@ if ! project=$(vc api "/v9/projects/$name" --raw 2>&1) || ! project_id=$(jq -er 
   echo "vercel.sh: could not read the id of the Vercel project '$name' (GET /v9/projects/$name)." >&2
   exit 1
 fi
-# The switch is not in Vercel's documentation, so a refusal is the owner's one click and setup carries on.
+# The switch is not in Vercel's documentation, so when it fails the owner clicks it once and setup carries on.
 analytics=", Web Analytics on"
 if ! toggled=$(vc api "/web/insights/toggle?projectId=$project_id" -X POST --input - --raw <<<'{"value": true}' 2>&1) \
   || [ "$(jq -r '.value' <<<"$toggled" 2>/dev/null)" != true ]; then
@@ -49,7 +49,7 @@ if ! toggled=$(vc api "/web/insights/toggle?projectId=$project_id" -X POST --inp
   analytics=""
 fi
 
-# Workflows confirm a merge is live by asking production's health endpoint; tell them where it is.
+# Workflows confirm a merge is live by asking production's health endpoint, at PRODUCTION_URL.
 domain=$(vc api "/v9/projects/$name/domains" --raw 2>/dev/null | jq -r '.domains[0].name // empty')
 if [ -n "$domain" ]; then
   gh variable set PRODUCTION_URL -R "$owner/$name" --body "https://$domain"

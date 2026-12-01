@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The merge gate: a pull request both reviews passed waits to merge, or for the owner when only they may decide it.
+# The merge gate: queues a pull request both reviews passed, or holds it for the owner when only they may decide it.
 # Usage: merge-gate.sh <pr-number> <head-sha> <owner-login>
 #        Needs GH_TOKEN (pull-requests, issues and actions: write; contents: read) and, when set, BOARD_TOKEN, by which
 #        start-waiting.sh reads the order of the board. Run from the root of main's checkout.
@@ -9,7 +9,7 @@ pr="$1"; head="$2"; owner="$3"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 . "$script_dir/shipping.sh"
 
-# What the pull request changes is read from git: GitHub refuses the whole diff of a very large pull request.
+# What the pull request changes is read from git: GitHub rejects the whole diff of a very large pull request.
 # GitHub keeps the pull request's last commit at this ref.
 # A run that an older ci.yml started checks out main's last commit alone, so the rest is fetched too.
 whole=()
@@ -22,7 +22,7 @@ base=$(git merge-base HEAD "$head") && files=$(git diff --no-renames --name-only
   || not_merged "Git could not list the files this pull request changes, so whether it needs a person is not known"
 # Any end of protected-paths.sh but a clean "none" is a change to the factory's files.
 if protected=$("$script_dir/protected-paths.sh" <<<"$files"); then touches=false; else touches=true; fi
-# The installer that runs is the installed copy, and an older one refuses what nobody approved.
+# The installer that runs is the installed copy, and an older one rejects what nobody approved.
 behind=false
 if grep -q '^factory/workflows/' <<<"$files" \
     && ! cmp -s factory/workflows/install-workflows.yml .github/workflows/install-workflows.yml; then
@@ -50,14 +50,14 @@ fi
 if [ "$approved" = "$head" ]; then
   exec "$script_dir/merge-queue.sh" add "$pr" "$head"
 fi
-# A review that only comments is no verdict, and dismissing the review takes the request back.
+# A review that only comments is no verdict, and dismissing a review withdraws its request.
 sent_back=$(jq -r --arg owner "$owner" \
   '[.reviews[] | select(.author.login == $owner and .state != "COMMENTED" and .state != "PENDING")] | last | .state == "CHANGES_REQUESTED"' <<<"$reviews")
 
 issue=$(retry "$script_dir/linked-issue.sh" "$pr") \
   || not_merged "GitHub did not return this pull request's description, so the ticket it closes is not known"
-# undoes_button_merge: whether the pull request only puts back what main held before a merge the owner made with
-# GitHub's merge button, which needs no approval. The installer makes the same test.
+# undoes_button_merge: whether the pull request only restores what main held before a merge the owner made with
+# GitHub's merge button, which needs no approval. The installer runs the same test.
 undoes_button_merge() {
   local ticket taken merge commit paths path
   [ -n "$issue" ] || return 1
@@ -80,9 +80,9 @@ undoes_button_merge() {
       && [ "$(git ls-tree "$head" -- "$path")" = "$(git ls-tree "$commit^" -- "$path")" ] || return 1
   done <<<"$paths"
 }
-# owner_part <commit> <other commit>: what the pull request changes at <commit> that only the owner decides: each file
-# the rule holds, with the lines owner-decides.sh prints for it, and the file itself, or its change read as a
-# reviewer's is where main changed the file between the two commits' bases.
+# owner_part <commit> <other commit>: what only the owner decides in the pull request at <commit>: for each such file,
+# the lines owner-decides.sh prints, then the file's tree entry, or its diff when main changed the file between the two
+# commits' bases.
 owner_part() {
   local from other names path change lines
   from=$(git merge-base HEAD "$1") && other=$(git merge-base HEAD "$2") \
@@ -168,7 +168,7 @@ retry gh pr comment "$pr" --body "$body" >/dev/null
 retry gh pr edit "$pr" --add-label needs-human >/dev/null
 # The build is over; what is left is a person's decision, so the ticket is no longer in progress.
 [ -z "$issue" ] || retry gh issue edit "$issue" --remove-label in-progress --add-label needs-human >/dev/null
-# It holds no place among the tickets being built now, so a ticket that waits takes it.
+# It no longer holds a place, so a waiting ticket can take it.
 "$script_dir/start-waiting.sh" || {
   echo "Pull request #$pr waits for the owner, and the tickets that wait with ready were not all started; each is started when a place next frees." >&2
   exit 1

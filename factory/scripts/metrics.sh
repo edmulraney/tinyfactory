@@ -30,7 +30,7 @@ bugs=$(gh api "repos/{owner}/{repo}/issues?state=all&labels=bug&per_page=100" --
 of_github='
   def at: sub("\\.[0-9]+Z$"; "Z") | fromdate;
   (now | strftime("%G-W%V")) as $running
-  # revert.sh titles the ticket that takes a pull request back.
+  # revert.sh titles the ticket that reverts a pull request.
   | [$pulls[].closingIssuesReferences.nodes[].title
      | capture("^Take back (the button merge of )?pull request #(?<pr>[0-9]+)$") | .pr | tonumber] as $reverted
   | ($rework | map({key: (.pr | tostring), value: .}) | from_entries) as $lines
@@ -47,7 +47,7 @@ of_github='
            (.number > $pr and (.names | index($pr)) != null) or (. as $bug | any($tickets[]; . as $ticket | $bug.number > $ticket and ($bug.names | index($ticket)) != null)))),
          rework: ($lines[$pr | tostring] | if .reworked == null then null else . end)}
       | select(.week < $running))'
-# quality.sh says for itself what it could not read.
+# quality.sh reports its own read failures.
 rework=$("$script_dir/quality.sh" --json) || exit 1
 # Read as files: a year's pull requests are longer than one argument may be.
 merged=$(jq -cn --slurpfile pulls <(printf '%s\n' "$pulls") --slurpfile bugs <(printf '%s\n' "$bugs") \
@@ -122,15 +122,15 @@ if [ -n "${USAGE_ROWS:-}" ]; then
   # A ticket two pull requests closed is shown once.
   tickets=$(jq -cs 'map(.closingIssuesReferences.nodes[]) | unique_by(.number)[]' <<<"$pulls") \
     || die "The tickets the merged pull requests closed could not be read as GitHub returned them, so metrics.md is not written."
-  # usage.sh says for itself what it could not read.
+  # usage.sh reports its own read failures.
   usage=$("$script_dir/usage.sh" "$USAGE_ROWS" <(printf '%s\n' "$tickets")) || exit 1
 fi
 
 # shellcheck source=factory/scripts/sessions-branch.sh
 . "$script_dir/sessions-branch.sh"
 problem=""
-# write_page <clone>: what push_to_sessions runs in each fresh clone; a record it cannot read is said in $problem,
-# as a failure would read as a lost race and clone the branch again.
+# write_page <clone>: what push_to_sessions runs in each fresh clone. It reports an unreadable record in $problem,
+# because failing would look like a lost race and clone the branch again.
 write_page() {
   local clone="$1" record="" folders folder file count turns="" text
   [ ! -f "$clone/measures.jsonl" ] || record=$(cat "$clone/measures.jsonl")

@@ -2,7 +2,7 @@
 # Prints a ticket's or a pull request's text for an agent, without what an account that is not trusted wrote on it.
 # Usage: thread.sh <number>
 #        Prints the title and description, then each comment, review and review comment in the order written, each
-#        headed by who wrote it and when. One by an account trusted.sh refuses is left out and counted in the last
+#        headed by who wrote it and when. One by an account trusted.sh rejects is left out and counted in the last
 #        line; a title and description by one are withheld, and a line says so.
 #        Needs GH_TOKEN (issues and pull-requests: read, and what trusted.sh needs). A call that fails stops it with
 #        a message and exit 1, and nothing of the text is printed.
@@ -12,7 +12,7 @@ usage="Usage: thread.sh <number>"
 number="${1:?$usage}"
 script_dir="$(cd "$(dirname "$0")" && pwd)"
 die() { echo "$1" >&2; exit 1; }
-# It goes into each call's path, so anything that is not a number is refused.
+# It goes into each call's path, so anything that is not a number fails here.
 [[ "$number" =~ ^[0-9]+$ ]] || die "\"$number\" is not the number of a ticket or a pull request. $usage"
 
 # The REST API names each account in full: `gh issue view` and `gh pr view` shorten a bot's login to one a person could hold.

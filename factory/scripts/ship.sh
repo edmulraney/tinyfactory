@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Ships a tested group of pull requests: squash-merges each in turn, closes its ticket and marks it deployed.
+# Squash-merges a tested group of pull requests in turn, closes each one's ticket and marks it deployed.
 # Usage: ship.sh <result-file> <pr>:<head>...
-#        The pull requests are the group begin-group.sh listed, and the file holds what test-group.sh found of them.
+#        The pull requests are the group begin-group.sh listed; the file holds test-group.sh's result for them.
 #        ship.sh --merged <pr-number>   does what follows a merge for a pull request a person merged with GitHub's
 #                                       merge button, and nothing for one this script merged
 #        Needs GH_TOKEN (contents, pull-requests, issues and actions: write; statuses and checks: read) and PRODUCTION_URL.
@@ -49,14 +49,14 @@ Not merged: $why.$(run_log)"
   done
   status=1
 }
-# none_merged <why>: a fault that is no pull request's own, so the whole group is tested again.
+# none_merged <why>: for a fault that is no pull request's own: retests the whole group and exits.
 none_merged() {
   # shellcheck disable=SC2086
   test_again "$((try + 1))" "$1" $group
   exit "$status"
 }
 
-# not_finished <why>: stops the script as failed for a pull request a person merged, having said why.
+# not_finished <why>: comments why on a pull request a person merged, and exits 1.
 not_finished() {
   local body
   body="Run the failed \`approve-merge\` run for this pull request again: what follows a merge is done then.
@@ -67,18 +67,18 @@ Merged with GitHub's merge button, and nothing that follows a merge was done: $1
   exit 1
 }
 
-# GitHub can fail the call having made the commit, so main is looked at before every call.
+# GitHub can fail a merge call after making the commit, so main is checked before every call.
 on_main() {
   # GitHub titles a squash commit "<title> (#<pr>)".
   gh api "repos/{owner}/{repo}/commits?sha=$base&per_page=30" \
     --jq "[.[] | select(.commit.message | split(\"\n\")[0] | endswith(\" (#$1)\"))][0].sha // empty"
 }
-# settle <pr> <head>: pushes to the pull request's branch the merge with main that keeps the lines both added to a
-# marked list, and prints its commit. Exit 1 when no such conflict is known to stand; exit 2, having
-# kept why in $state/<pr>.detail, when the merge could not be pushed.
+# settle <pr> <head>: pushes to the pull request's branch a merge with main that keeps the lines both sides added to a
+# marked list, and prints its commit. Exits 1 when it finds no such conflict or fails before pushing; exits 2, with the
+# reason in $state/<pr>.detail, when it must not or cannot push.
 settle() {
   local pr="$1" head="$2" tip tree branch commit pushed whole=""
-  # The merge job's checkout holds one commit of main, and a merge reads the commit both began from.
+  # The merge job's checkout is shallow, and a merge needs the commit both branches began from.
   [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" != true ] || whole=--unshallow
   if ! { git fetch --quiet $whole origin "$base" && tip=$(git rev-parse FETCH_HEAD) \
     && git fetch --quiet origin "refs/pull/$pr/head" && [ "$(git rev-parse FETCH_HEAD)" = "$head" ]; }; then
@@ -110,8 +110,7 @@ settle() {
   echo "$commit"
 }
 
-# merge <pr> <head>: squash-merges it and keeps its commit, or says why it is not shipped here; $fault holds a fault
-# of GitHub's that stopped it.
+# merge <pr> <head>: squash-merges it and records its commit, or says why not; $fault holds a GitHub fault that stopped it.
 merge() {
   local pr="$1" head="$2" commit called=no tries=0 response="" merged body settled="" code
   while :; do
@@ -134,7 +133,7 @@ merge() {
       break
     fi
     echo "$response" >&2
-    # GitHub's merge reads no .gitattributes, so it refuses what the test merged: that merge is pushed, once.
+    # GitHub's merge ignores .gitattributes, so it rejects a merge whose conflict the test settled: that merge is pushed, once.
     if [ -z "$settled" ]; then
       code=0
       settled=$(settle "$pr" "$head") || code=$?
@@ -151,8 +150,8 @@ merge() {
   done
   if [ "$called" = no ]; then
     echo "\`$base\` already holds the commit of pull request #$pr, ${commit:0:7}; not merged a second time"
-    # A person's merge gets what follows it from `ship.sh --merged`, and a second time here would repeat every step.
-    # After a call of its own this script made the commit.
+    # `ship.sh --merged` runs the post-merge steps for a person's merge; running them here too would repeat each one.
+    # When tries is above 0, this script's own call made the commit.
     if [ "$tries" -eq 0 ]; then
       if ! merged=$(retry gh pr view "$pr" --json state,mergedBy); then
         body="Run the failed job of this run again: what follows a merge is done then, unless the merge button's run does it.
@@ -183,10 +182,9 @@ send_back() {
     why="its checks failed when it was tested with \`$base\` and the pull requests merged before it"
   fi
   detail=$(jq -r --argjson pr "$pr" '.pulls[] | select(.number == $pr) | .detail // ""' "$result")
-  # The test passed it, and its merge was refused.
+  # Empty when the test passed it and GitHub rejected its merge.
   [ -n "$detail" ] || detail=$(of "$pr" detail)
-  # A person's own gets no round, nor one with none left, as for any conflict.
-  # `app/claude` is how gh writes the app that opens the factory's pull requests.
+  # gh names the app that opens the factory's pull requests `app/claude`.
   if ! rounds=$(retry "$script_dir/fix-rounds.sh" "$pr") || ! before=$(retry "$script_dir/fix-rounds.sh" "$pr" conflict "$head") \
     || ! author=$(retry gh pr view "$pr" --json author --jq .author.login); then
     test_again "$((try + 1))" "pull request #$pr was left out, because $why, and its fix rounds and who opened it could not be read from GitHub" "$pr:$head"
@@ -214,7 +212,7 @@ Not merged: $why. It gets no fix round, because $person."
     test_again "$((try + 1))" "pull request #$pr was left out, because $why, and could not be told so" "$pr:$head"
   elif [ -n "$person" ]; then
     retry gh pr edit "$pr" --add-label needs-human >/dev/null || { echo "needs-human could not be added to pull request #$pr" >&2; status=1; }
-  # Asked again when it fails: a second round for one commit is refused when it begins.
+  # Retried on failure: a second round for one commit is rejected when it begins.
   elif ! retry "$script_dir/start-fix-round.sh" "$pr"; then
     fix_page=$("$script_dir/workflow-page.sh" fix.yml pr="$pr")
     retry gh pr comment "$pr" --body "Start the fix round on $fix_page. The fix round the comment before this one names could not be started.$(run_log)" >/dev/null \
@@ -224,7 +222,7 @@ Not merged: $why. It gets no fix round, because $person."
   fi
 }
 
-# From here they are merged: every step is tried, and what did not finish is kept for one comment each.
+# Past a merge, every step is tried, and each failure is collected for one comment per pull request.
 unfinished() { echo "- $2" >> "$state/$1.incomplete"; echo "did not finish for pull request #$1: $2" >&2; }
 of() { cat "$state/$1.$2" 2>/dev/null || true; }
 
@@ -234,7 +232,7 @@ if [ "$already_merged" = yes ]; then
   merged=$(retry gh pr view "$pr" --json state,mergedBy,mergeCommit) \
     || not_finished "GitHub did not say who merged this pull request, so whether what follows a merge was already done is not known"
   if [ "$(jq -r .state <<<"$merged")" != MERGED ]; then echo "pull request #$pr is not merged; nothing to do"; exit 0; fi
-  # `app/github-actions` is how gh writes the workflows' own token, which this script merges with.
+  # gh names the workflows' own token, which this script merges with, `app/github-actions`.
   if [ "$(jq -r '.mergedBy.login // ""' <<<"$merged")" = app/github-actions ]; then
     echo "the factory merged pull request #$pr, and did what follows a merge then; nothing to do"
     exit 0
@@ -257,7 +255,7 @@ else
     [ -n "$group" ] || { echo "No group was begun, and no pull request waits to merge."; exit 0; }
     # shellcheck disable=SC2086
     test_again "$((try + 1))" "the group it waits in could not be begun" $group
-    # The begin job failed, and has started the retro of this run: failing here would start a second.
+    # The begin job failed and already started this run's retro: failing here would start a second.
     exit 0
   fi
   [ -s "$result" ] || none_merged "the test of its group with \`$base\` ended with no result"
@@ -270,18 +268,18 @@ else
   now=$(retry gh api "repos/{owner}/{repo}/commits/$base" --jq .sha) \
     || none_merged "GitHub did not say which commit \`$base\` is at, so nothing shows its group was tested with it"
   if [ "$now" != "$tested" ]; then
-    # Nothing merges on a test of another main. No fault, so the next test is a first try.
+    # Not a fault, so the retest is try 1.
     # shellcheck disable=SC2086
     test_again 1 "\`$base\` moved from ${tested:0:7} to ${now:0:7} while the group was tested, and nothing merges on a test of another \`$base\`" $group
     exit "$status"
   fi
 
-  # Since the group was begun its owner may have sent one back, or its engineer pushed to it.
+  # Since the group began, the owner may have sent a pull request back, or its engineer may have pushed to it.
   waiting=$(retry "$script_dir/merge-queue.sh" list) \
     || none_merged "GitHub did not say which pull requests still wait to merge, so whether its owner has sent it back since its group was begun is not known"
   still_waits() { grep -qxF "${1%%:*} ${1#*:}" <<<"$waiting"; }
 
-  # The job that wrote the result ran the pull requests' code, so it names no commit the group was not begun with.
+  # The job that wrote the result ran the pull requests' code, so a result that names a commit outside the group merges nothing.
   found=$(jq -r '.pulls[] | "\(.number):\(.head):\(.result)"' "$result") \
     || none_merged "the result of the test of its group with \`$base\` could not be read"
   to_merge=""; left_out=""
@@ -330,7 +328,7 @@ else
   elif [ -n "$behind" ]; then test_again 1 "pull request #$stopped, before them in the group, did not merge" $behind
   fi
 
-  # The merges must have made the tree that was tested; a group of one its own checks tested names none.
+  # The merges must make the tree that was tested; a group of one that its own checks tested names no tree.
   tree=$(jq -r '.tree // empty' "$result")
   if [ -n "$shipped" ] && [ -z "$stopped" ] && [ -n "$tree" ] && [ -n "$(of "$last" commit)" ]; then
     if ! holds=$(retry gh api "repos/{owner}/{repo}/commits/$(of "$last" commit)" --jq .commit.tree.sha); then
@@ -356,14 +354,14 @@ for pr in $shipped; do
   [ -n "$issue" ] || continue
   retry gh issue edit "$issue" --remove-label in-progress --remove-label needs-human >/dev/null \
     || unfinished "$pr" "the \`in-progress\` and \`needs-human\` labels could not be taken off ticket #$issue"
-  # Closed here, before the queue is read, not in GitHub's own time after the merge.
+  # Closed here, before start-waiting.sh reads the board, rather than whenever GitHub closes it after the merge.
   retry gh issue close "$issue" >/dev/null || unfinished "$pr" "ticket #$issue could not be closed"
   closed+="--closed $issue "
   # Closing the ticket here starts no workflow, so the idea it is the last open slice of is closed here.
   retry "$script_dir/close-idea.sh" "$issue" || unfinished "$pr" "whether ticket #$issue was the last open slice of an idea is not known, so no idea was closed; close the idea by hand if every ticket under its \"Sub-issues\" has closed"
 done
 
-# A merge shows that jobs start again, and the sweep still runs again what this leaves.
+# A merge shows that jobs start again; flag-idle.yml's sweep reruns any this misses.
 "$script_dir/rerun-refused.sh" \
   || echo "The jobs GitHub refused for billing were not all run again (\`rerun-refused.sh\` failed); \`flag-idle.yml\` runs them again at its next look." >&2
 
@@ -371,8 +369,8 @@ done
 "$script_dir/cut-rule-files.sh" \
   || echo "Not every rule file over its word budget got its ticket (\`cut-rule-files.sh\` failed); the next merge files it." >&2
 
-# The places these merges freed go to tickets that wait, one that comes after a merged ticket
-# included: GitHub may still list that one as open.
+# The places these merges freed go to waiting tickets. --closed names the tickets closed here, which GitHub may
+# still list as open, so a ticket that follows one of them can start.
 # shellcheck disable=SC2086
 "$script_dir/start-waiting.sh" $closed || unfinished "$last" "the tickets that wait with \`ready\` were not all started (\`start-waiting.sh\` failed); each is started when a place next frees"
 
@@ -385,7 +383,7 @@ for pr in $shipped; do
   # A retro only after two fix rounds or an owner's round; a conflict's are in neither count.
   if rounds=$(retry "$script_dir/fix-rounds.sh" "$pr") && owner_rounds=$(retry "$script_dir/fix-rounds.sh" "$pr" owner); then
     if [ "$rounds" -ge 2 ] || [ "$owner_rounds" -gt 0 ]; then
-      # Kept, so a pull request also over its budget gets no second retro.
+      # Marks the retro started, so a pull request also over its budget gets no second one.
       : > "$state/$pr.retro"
       gh workflow run retro.yml -f pr="$pr" || unfinished "$pr" "the retro could not be started"
     fi
@@ -396,7 +394,7 @@ for pr in $shipped; do
   # Before the wait for production, as it does not depend on the deploy.
   "$script_dir/apply-setup.sh" "$pr" ${commit:+"$commit"} || unfinished "$pr" "the changes to setup scripts, if there were any, could not be applied (\`apply-setup.sh\` failed)"
 
-  # A merged revert reopens the ticket it took back.
+  # A merged revert reopens the ticket it reverted.
   [ -z "$issue" ] || "$script_dir/revert.sh" shipped "$issue" "$pr" \
     || unfinished "$pr" "if this pull request took a ticket back, that ticket was not reopened as \`reverted\` (\`revert.sh\` failed)"
 
@@ -443,7 +441,7 @@ fix_conflicting() {
           echo "pull request #$number conflicts with $base as GitHub merges it, and waits to merge: the test of its group says whether it fits; no fix round is started"
           continue
         fi
-        # Three rounds used, or a conflict round run at this head: a start would only be refused.
+        # With three rounds used, or a conflict round already run at this head, a start would only be rejected.
         if ! rounds=$("$script_dir/fix-rounds.sh" "$number") || ! before=$("$script_dir/fix-rounds.sh" "$number" conflict "$head"); then
           result=1
         elif [ "$rounds" -ge 3 ]; then
@@ -511,7 +509,7 @@ for pr in $shipped; do
     unfinished "$pr" "the deploy check: production at $PRODUCTION_URL did not report ${live:0:7} within 10 minutes. Check the Vercel deployment"
   fi
 
-  # Missing figures fail nothing: a failed merge job starts a retro.
+  # Missing figures fail nothing, because a failed merge job starts a retro.
   if [ -n "$issue" ]; then
     if figures=$("$script_dir/ticket-cost.sh" --json "$pr"); then
       "$script_dir/measures.sh" record <<<"$figures" || echo "the measures of ticket #$issue were not recorded" >&2
