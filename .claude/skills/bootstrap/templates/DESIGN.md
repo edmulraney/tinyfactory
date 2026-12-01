@@ -35,6 +35,7 @@ These need judgement. A reviewer checks them on every change to the interface.
 - **Every view has its empty, loading and error states.** A screen that only works with data is not finished.
 - **Works by keyboard.**
 - **Copy is plain.** Sentence case, no exclamation marks, and buttons say what they do.
+- **A screen does not narrate itself.** No sentence explains how the screen works, where its data comes from or what a control will do.
 - **Easy to read.** Numbers a user compares are tabular figures. Running text is at most 65 characters wide. A control sits beside what it changes. A number, amount or date is never cut short.
 
 ## Supported screens
