@@ -6,7 +6,7 @@
 job() { awk -v job="  $2:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/$1"; }
 step() { job "$1" "$2" | awk -v first="      - name: $3" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
 commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed -e 1d -e 's/^          //'; }
-after_e2e="Delete this preview's database branch once its end-to-end tests have run"
+after_e2e="Delete this preview's database branch once e2e has passed"
 scheduled="Delete the preview database branches of pull requests that are closed"
 api=https://console.neon.tech/api/v2/projects/proj/branches
 deleted() { echo "curl -fsS -X DELETE -H Authorization: Bearer key $api/$1"; }

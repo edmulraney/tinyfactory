@@ -409,7 +409,7 @@ jobs:
     permissions:
       pull-requests: read
     steps:
-      - name: Delete this preview's database branch once its end-to-end tests have run
+      - name: Delete this preview's database branch once e2e has passed
         # Housekeeping must not fail a pull request's checks; flag-idle.yml deletes what this leaves.
         continue-on-error: true
         env:
