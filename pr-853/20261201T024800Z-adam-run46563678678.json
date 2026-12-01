@@ -1,0 +1,938 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "tools": [
+      "Task",
+      "Bash",
+      "CronCreate",
+      "CronDelete",
+      "CronList",
+      "DesignSync",
+      "Edit",
+      "EnterWorktree",
+      "ExitWorktree",
+      "Glob",
+      "Grep",
+      "ListAgents",
+      "Monitor",
+      "NotebookEdit",
+      "PushNotification",
+      "Read",
+      "RemoteTrigger",
+      "ReportFindings",
+      "ScheduleWakeup",
+      "SendMessage",
+      "Skill",
+      "StructuredOutput",
+      "TaskStop",
+      "ToolSearch",
+      "WebFetch",
+      "WebSearch",
+      "Workflow",
+      "Write"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.333",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      },
+      {
+        "name": "cc-plugin-verbs",
+        "path": "builtin",
+        "source": "cc-plugin-verbs@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_soft_error_result_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "d1fa7867-575d-4714-8308-2b02d3e5ebbc",
+    "sandbox_enabled": false,
+    "memory_paths": {
+      "auto": "/home/runner/.claude/projects/-home-runner-work-tinyfactory-tinyfactory/memory/"
+    },
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/2844.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default",
+    "written_at": "2026-12-01T02:47:43.312Z"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChaF1oQq56NMpdVMTHP7e",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS6gUKEAgUGAI4AUIIdGhpbmtpbmcSDE/b0dxaIQ4jhba90hoMlG9a0aE2ZSnaNzWWIjBTlBsGgFbE5joRs6fUfBPogVqaCt0ay4ioEQGseF8My9VAtXzlVDyerudSIOeKhjUqhwUcg5eiGyDqfAPnnhT0PbVCFaw6sCqb5r0WeY1YMwsWXIxvA1x+RYyPVIktwSlln/HtcxnNbVTMDbBMeDjuYn9IfmXlzxEwvKvd6Et4nYPEyFa7MVnb9isz+X41t6idmBvIei+puXkR+Lq0HhM1DzL2qm+1sRPAg2Z3VERSoE6WzR7rBtbIR0K24KrombNfInjQZqz5OtbbCFtDFo3SiPg7bfnbBMVIg+D7PPDSPQtD+iQ8l3FNpA3nANCfFJFb8BLYAJOOHiUgNi1YohmnJQ7Gb1G/W/M8iz4ekDwM+3DDEe3+mtuCY0yFSGioHpHQ1YD2wXlK4V0Y/X77D7X9vSa9iKmdg03Kup2vVwk2T2bVjC0qLdCccXM1g7j85Y+w4jXMBeSntYzQSZVpVufZJ5usVATkpJ1ndrNrvI3Os2a4xIxJfAS8ncduF20ndzytcNTyKeSIeeSJSWpMbQE1WcBzoiWCaU46FXNX93+wL+ZG7UUb9XbXgGsHBFNPDqMYKIknoVyczGe+zg1OYesNQ4E9Uq6Jh0x5R02wGrU3Ao8lQnuy+2OdmqlUb4Ne+6y5CfluXMy2UwaDGHXROSWR5ZTHt7awfUFWfU4EYYztNdjA69MsX+k2CnDozZgsSyPKoSxTfIdl5I8kM/K+nM1O3WUzLj1KknVnWa/M++pPHpCiw8t1esF7Xh3dT52ZDFo1oIT6v8gCuvPS7WetkG9+bvwTuSH7QtwlPBsaX/QMMU13falbu8j9+kvCzWnjd0wReB5i0AgGktcAw0E4XwHOpanoS8wRzJwfrKdfuSdr7sM/6+j+6MBh2Ao+0W+jrwAkvmvOCp3vIGL1zGAT+tGt8NQ44VlnfkLXqBgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 12562,
+        "cache_read_input_tokens": 16865,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 12562
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "a8e0b505-7c42-49ac-972b-b77aafbed7cc",
+    "timestamp": "2026-12-01T02:47:48.562Z",
+    "request_id": "req_011ChaF1oH9Fx8ZbzU5GFdER",
+    "thinking_duration_ms": 859,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChaF1oQq56NMpdVMTHP7e",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01K9rFncFjEfU2SpQGnEt2m7",
+          "name": "Grep",
+          "input": {
+            "pattern": "#734|before the move|factory moved",
+            "path": "/home/runner/work/_temp/pull-request",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 12562,
+        "cache_read_input_tokens": 16865,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 12562
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "5831ba85-dfe1-42ad-b83b-0862843b35a8",
+    "timestamp": "2026-12-01T02:47:49.213Z",
+    "request_id": "req_011ChaF1oH9Fx8ZbzU5GFdER",
+    "wire_tool_inputs": {
+      "toolu_01K9rFncFjEfU2SpQGnEt2m7": {
+        "pattern": "#734|before the move|factory moved",
+        "path": "/home/runner/work/_temp/pull-request",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01K9rFncFjEfU2SpQGnEt2m7",
+          "type": "tool_result",
+          "content": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-inventory.sh:46:# nothing, and lets a held change merge (#734). A path is one into what the folder holds, so a folder of the app passes."
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "6f92b9da-de0d-4f42-8ff3-272a4b655ab9",
+    "timestamp": "2026-12-01T02:47:49.258Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/check-inventory.sh:46:# nothing, and lets a held change merge (#734). A path is one into what the folder holds, so a folder of the app passes.",
+      "numLines": 1,
+      "totalLines": 1
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01K9rFncFjEfU2SpQGnEt2m7",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChaF1oQq56NMpdVMTHP7e",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_0165qNji2rjFTzosbQ7DJAXk",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/_temp/pull-request && sed -n 1,40p .tinyfactory/scripts/merge-gate.sh; ls /home/runner/work/_temp/github",
+            "description": "Read the merge gate head and list GitHub records"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 12562,
+        "cache_read_input_tokens": 16865,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 12562
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "8e969015-da82-4e7d-bf7f-f900ab546f15",
+    "timestamp": "2026-12-01T02:47:50.118Z",
+    "request_id": "req_011ChaF1oH9Fx8ZbzU5GFdER",
+    "wire_tool_inputs": {
+      "toolu_0165qNji2rjFTzosbQ7DJAXk": {
+        "command": "cd /home/runner/work/_temp/pull-request && sed -n 1,40p .tinyfactory/scripts/merge-gate.sh; ls /home/runner/work/_temp/github",
+        "description": "Read the merge gate head and list GitHub records"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_0165qNji2rjFTzosbQ7DJAXk",
+    "decision_reason_type": "subcommandResults",
+    "message": "This Bash command contains multiple operations. The following parts require approval: cd /home/runner/work/_temp/pull-request, ls /home/runner/work/_temp/github",
+    "uuid": "a4953f43-15f5-4b60-b49f-ca72d19a5f67",
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "written_at": "2026-12-01T02:47:50.144Z"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This Bash command contains multiple operations. The following parts require approval: cd /home/runner/work/_temp/pull-request, ls /home/runner/work/_temp/github",
+          "is_error": true,
+          "tool_use_id": "toolu_0165qNji2rjFTzosbQ7DJAXk"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "83938932-5d9f-4885-95cb-69cbef2f5f49",
+    "timestamp": "2026-12-01T02:47:50.145Z",
+    "tool_use_result": "Error: This Bash command contains multiple operations. The following parts require approval: cd /home/runner/work/_temp/pull-request, ls /home/runner/work/_temp/github",
+    "tool_result_meta": [
+      {
+        "id": "toolu_0165qNji2rjFTzosbQ7DJAXk",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed_warning",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.35,
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.35,
+          "resetsAt": 1796641200,
+          "status": "allowed"
+        }
+      }
+    },
+    "uuid": "04bad510-75db-4eef-99a8-ee1dcdf04748",
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "written_at": "2026-12-01T02:47:50.152Z"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChaF2JdkceE86imRqDnqi",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01J6rMYGS583CerYp934GP33",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/merge-gate.sh",
+            "limit": 40
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 486,
+        "cache_read_input_tokens": 29427,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 486
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "1f42c673-822e-429d-aeb9-4c532f7ca72f",
+    "timestamp": "2026-12-01T02:47:52.119Z",
+    "request_id": "req_011ChaF2JVZThc6Hqi4AHZuL",
+    "wire_tool_inputs": {
+      "toolu_01J6rMYGS583CerYp934GP33": {
+        "file_path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/merge-gate.sh",
+        "limit": 40
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01J6rMYGS583CerYp934GP33",
+          "type": "tool_result",
+          "content": "1\t#!/usr/bin/env bash\n2\t# The merge gate: queues a pull request both reviews passed, or holds it for the owner when only they may decide it.\n3\t# Usage: merge-gate.sh <pr-number> <head-sha> <owner-login>\n4\t#        Needs GH_TOKEN (pull-requests, issues and actions: write; contents: read) and, when set, BOARD_TOKEN, by which\n5\t#        start-waiting.sh reads the order of the board. Run from the root of main's checkout.\n6\tset -euo pipefail\n7\t\n8\tpr=\"$1\"; head=\"$2\"; owner=\"$3\"\n9\tscript_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n10\t. \"$script_dir/shipping.sh\"\n11\t\n12\t# What the pull request changes is read from git: GitHub rejects the whole diff of a very large pull request.\n13\t# GitHub keeps the pull request's last commit at this ref.\n14\t# A run that an older ci.yml started checks out main's last commit alone, so the rest is fetched too.\n15\twhole=()\n16\t[ \"$(git rev-parse --is-shallow-repository)\" = false ] || whole=(--unshallow)\n17\tretry git fetch --quiet ${whole[@]+\"${whole[@]}\"} origin \"refs/pull/$pr/head\" \\\n18\t  || not_merged \"GitHub did not return this pull request's commits, so what it changes is not known\"\n19\t# Read on a line of its own (decisions H7).\n20\t# A moved file is listed at the path it left too: to the installer, a workflow moved away is a workflow change.\n21\tbase=$(git merge-base HEAD \"$head\") && files=$(git diff --no-renames --name-only \"$base\" \"$head\") \\\n22\t  || not_merged \"Git could not list the files this pull request changes, so whether it needs a person is not known\"\n23\t# Any end of protected-paths.sh but a clean \"none\" is a change to the factory's files. In a script, so that it is tested:\n24\t# written in a workflow, a file list GitHub failed to give read as no protected path (#67).\n25\tif protected=$(\"$script_dir/protected-paths.sh\" <<<\"$files\"); then touches=false; else touches=true; fi\n26\t# The installer that runs is the installed copy, and an older one rejects what nobody approved.\n27\tbehind=false\n28\tif grep -q '^\\.tinyfactory/workflows/' <<<\"$files\" \\\n29\t    && ! cmp -s .tinyfactory/workflows/install-workflows.yml .github/workflows/install-workflows.yml; then\n30\t  behind=true\n31\tfi\n32\t\n33\treviews=$(retry gh pr view \"$pr\" --json reviews) \\\n34\t  || not_merged \"GitHub did not return this pull request's reviews, so whether the owner approved it or sent it back is not known\"\n35\t# The commit the owner's latest review approved, if it approves. The gate runs again for a commit already approved.\n36\tapproved=$(jq -r --arg owner \"$owner\" \\\n37\t  '[.reviews[] | select(.author.login == $owner)] | last | select(.state == \"APPROVED\") | .commit.oid // \"\"' <<<\"$reviews\")\n38\t# An approval stands over commits that only merge main, unless an older installer runs: the owner otherwise approved\n39\t# one unchanged change again after each fix round that merged main (#409, #422).\n40\t# stale: why an approval of an older commit does not stand, for the owner who is asked again."
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "71c389e5-3463-495f-875c-fbe0a3dec23e",
+    "timestamp": "2026-12-01T02:47:52.138Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/merge-gate.sh",
+        "content": "#!/usr/bin/env bash\n# The merge gate: queues a pull request both reviews passed, or holds it for the owner when only they may decide it.\n# Usage: merge-gate.sh <pr-number> <head-sha> <owner-login>\n#        Needs GH_TOKEN (pull-requests, issues and actions: write; contents: read) and, when set, BOARD_TOKEN, by which\n#        start-waiting.sh reads the order of the board. Run from the root of main's checkout.\nset -euo pipefail\n\npr=\"$1\"; head=\"$2\"; owner=\"$3\"\nscript_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n. \"$script_dir/shipping.sh\"\n\n# What the pull request changes is read from git: GitHub rejects the whole diff of a very large pull request.\n# GitHub keeps the pull request's last commit at this ref.\n# A run that an older ci.yml started checks out main's last commit alone, so the rest is fetched too.\nwhole=()\n[ \"$(git rev-parse --is-shallow-repository)\" = false ] || whole=(--unshallow)\nretry git fetch --quiet ${whole[@]+\"${whole[@]}\"} origin \"refs/pull/$pr/head\" \\\n  || not_merged \"GitHub did not return this pull request's commits, so what it changes is not known\"\n# Read on a line of its own (decisions H7).\n# A moved file is listed at the path it left too: to the installer, a workflow moved away is a workflow change.\nbase=$(git merge-base HEAD \"$head\") && files=$(git diff --no-renames --name-only \"$base\" \"$head\") \\\n  || not_merged \"Git could not list the files this pull request changes, so whether it needs a person is not known\"\n# Any end of protected-paths.sh but a clean \"none\" is a change to the factory's files. In a script, so that it is tested:\n# written in a workflow, a file list GitHub failed to give read as no protected path (#67).\nif protected=$(\"$script_dir/protected-paths.sh\" <<<\"$files\"); then touches=false; else touches=true; fi\n# The installer that runs is the installed copy, and an older one rejects what nobody approved.\nbehind=false\nif grep -q '^\\.tinyfactory/workflows/' <<<\"$files\" \\\n    && ! cmp -s .tinyfactory/workflows/install-workflows.yml .github/workflows/install-workflows.yml; then\n  behind=true\nfi\n\nreviews=$(retry gh pr view \"$pr\" --json reviews) \\\n  || not_merged \"GitHub did not return this pull request's reviews, so whether the owner approved it or sent it back is not known\"\n# The commit the owner's latest review approved, if it approves. The gate runs again for a commit already approved.\napproved=$(jq -r --arg owner \"$owner\" \\\n  '[.reviews[] | select(.author.login == $owner)] | last | select(.state == \"APPROVED\") | .commit.oid // \"\"' <<<\"$reviews\")\n# An approval stands over commits that only merge main, unless an older installer runs: the owner otherwise approved\n# one unchanged change again after each fix round that merged main (#409, #422).\n# stale: why an approval of an older commit does not stand, for the owner who is asked again.",
+        "numLines": 40,
+        "startLine": 1,
+        "totalLines": 179
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01J6rMYGS583CerYp934GP33",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChaF2JdkceE86imRqDnqi",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01PLiaQCGDnDi9ZzG6t8P9ck",
+          "name": "Grep",
+          "input": {
+            "pattern": "734|merge base|pre-move|before the move",
+            "path": "/home/runner/work/_temp/pull-request/.tinyfactory/decisions",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 486,
+        "cache_read_input_tokens": 29427,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 486
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "de47a534-4707-4110-960a-03af0cc095cd",
+    "timestamp": "2026-12-01T02:47:52.965Z",
+    "request_id": "req_011ChaF2JVZThc6Hqi4AHZuL",
+    "wire_tool_inputs": {
+      "toolu_01PLiaQCGDnDi9ZzG6t8P9ck": {
+        "pattern": "734|merge base|pre-move|before the move",
+        "path": "/home/runner/work/_temp/pull-request/.tinyfactory/decisions",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01PLiaQCGDnDi9ZzG6t8P9ck",
+          "type": "tool_result",
+          "content": "No matches found"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "f19ee9d1-5d47-4529-9b23-18772063427b",
+    "timestamp": "2026-12-01T02:47:52.989Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "",
+      "numLines": 0,
+      "totalLines": 0
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01PLiaQCGDnDi9ZzG6t8P9ck",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "52922134-bdf4-46a9-9bf6-f79d565c92b9"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 255,
+    "estimated_tokens_delta": 205,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "353206a2-46bb-4b3a-9a00-209ad5b650ea"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChaF2WfJEFLtvnHD2hP1h",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS8wcKEAgUGAI4AUIIdGhpbmtpbmcSDKvAG/LTk8F6NoxjJRoMd0iswKiDMF5bxD4eIjA5X3lpFRIBX8EVkqlC1yVgAUX77QtYIGq63KAM0GKtt6AWGJ4jLEs0dpEo7WKtkc4qkAeH8UtGbIFe6IAKsGAGQ/R4u5mP5DXyu5g+dbR62UVuFTyAXR1BxygG6XB9gqAqrHbEk2ROWsnJl1AxwtYJy+9R9vLl+a0qTHdmwmLUrswusOR7DQh1LL+35VifGCZhpM4UwjBgGlDFKe6JYm7AQQndhE5YuIG/PVcOycdwS6y6UXonGK3PmUnfrbb9cemfkeBempZ2xStq6fmGF+5qwUDax4qtM1zOWeWbLiY6CtRkD9n0EN90wqABrGD0bRz5w/CQF7Io26QaKIcrRF89+UXi2RLqiJ80rlgSkLm660Z4rAoc7WL9YRHvVE5N1JZ9olli3zZzCE1vT3Yx8a1kCAJ6ZGFCNzQe6PQlAfDrVmwFiz9b3JGo/giTiAEdJ0ZjEJgSE5Jwx8a8sNwcJeVcaQ19RMh+mr2uC5trrHXIhebOZZKC4ojS9yV30cls7nuBCp6TLFYkGmr4phKv151I9kQ2Lo0W874/dqwciZBaTvYadXYAAdXOmpauOXzZu8mCH7TBgRB7lmoHO+ix3q/AolFyPTNAc0Ti/TN6B1MQTXroXDuSOLBLo50FFn56nOwrPXk9BUUFk87YCeIegKNpWf+YB/TQQ35JtxY6RmBn4OeTYUGB56sJAkCczr201jLArApUW0bqm3CXyLEnle1iUPpExMJosk9hmaTc7eIrh5XEGOpjSmqbm4wby8Oha6t0WYtLcCjojq1Ozt9fsEDdNivLfcS3XZiT2ipNjiLSgZ8oChxSBfYCNLvlXbkcsN6j7oEc/mEDkZmzNbr40pmijkoDjPLFcPCv+FrO/ckN5XZgWOiwGA7Z9Ro65mvbdBkhvxY5++lfHE2sAaJbtFuLMHUqlVKuCBDL1NnqHpB2n8LDt/sxv7sZvdgMKdsBkZsQotDSJqmc3PSSlr5E2LOZ97ar03EKxKh+qepH4XgzC9/DJP8EQfQDsGREkwFyKyAPft8mEC8VKuW+UnDRcRdNGbqI7D+wkxqifIMMOBoT8Iiy45h7RmoDci4AdYhV0T6NqAsq2OqJxUGgOenGnv3iB6jZ2+aDkbs9t83MpX8oiOXzxPPCEdbzdw8emUCk3hVKNkGBbHec4bmhOp028geSN4uEyNSNj0GAcdMrVHtOkKcz5Lk60ctBupoanLqXgD+LuR0lJflbE5w+HinQtRZB4kiV82IzuDRsxANob4zpNWGLDnrFg9NnalTXvwBUMZd1Q8IYAQ=="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1460,
+        "cache_read_input_tokens": 29913,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1460
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "3f57956e-5769-4884-b54a-ab2c75896a1d",
+    "timestamp": "2026-12-01T02:47:55.453Z",
+    "request_id": "req_011ChaF2WX7sxH6GDCEseRM3",
+    "thinking_duration_ms": 1572,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChaF2WfJEFLtvnHD2hP1h",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_015LVXgRiTj79M9tJz4gsa86",
+          "name": "StructuredOutput",
+          "input": {
+            "findings": [],
+            "assumptions": []
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1460,
+        "cache_read_input_tokens": 29913,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1460
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "88d2cf26-7f8c-4462-93a8-c330e57851ad",
+    "timestamp": "2026-12-01T02:47:55.807Z",
+    "request_id": "req_011ChaF2WX7sxH6GDCEseRM3",
+    "wire_tool_inputs": {
+      "toolu_015LVXgRiTj79M9tJz4gsa86": {
+        "findings": [],
+        "assumptions": []
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_015LVXgRiTj79M9tJz4gsa86",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "uuid": "32d3b8be-584a-40ad-9aaa-18330a2ff13d",
+    "timestamp": "2026-12-01T02:47:55.812Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_015LVXgRiTj79M9tJz4gsa86",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 12410,
+    "stop_reason": "tool_use",
+    "session_id": "ac8cd755-21c0-4449-b36a-3df893a0ce99",
+    "total_cost_usd": 0.146669,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 14508,
+      "cache_read_input_tokens": 76205,
+      "output_tokens": 767,
+      "output_tokens_details": {
+        "thinking_tokens": 189
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 14508,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 234,
+          "cache_read_input_tokens": 29913,
+          "cache_creation_input_tokens": 1460,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1460
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-opus-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 767,
+        "cacheReadInputTokens": 76205,
+        "cacheCreationInputTokens": 14508,
+        "webSearchRequests": 0,
+        "costUSD": 0.146669,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 189,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 14508,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_0165qNji2rjFTzosbQ7DJAXk",
+        "tool_input": {
+          "command": "cd /home/runner/work/_temp/pull-request && sed -n 1,40p .tinyfactory/scripts/merge-gate.sh; ls /home/runner/work/_temp/github",
+          "description": "Read the merge gate head and list GitHub records"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 6,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"findings\":[],\"assumptions\":[]}",
+    "structured_output": {
+      "findings": [],
+      "assumptions": []
+    },
+    "ttft_ms": 5347,
+    "type": "result",
+    "duration_ms": 12606,
+    "uuid": "2a7fc9b0-0a79-489a-ad1c-674deab01c43",
+    "ttft_stream_ms": 4487,
+    "time_to_request_ms": 142,
+    "first_content_frame_ms": 4487,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-opus-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 767,
+        "cacheReadInputTokens": 76205,
+        "cacheCreationInputTokens": 14508,
+        "webSearchRequests": 0,
+        "costUSD": 0.146669,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 189,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 14508,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "written_at": "2026-12-01T02:47:55.824Z"
+  }
+]
