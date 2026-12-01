@@ -233,7 +233,7 @@ $(cat "$work/diff")
     # A session with no tools could not read the diff, so its answer would be counted as a review of nothing.
     if [ "$variant" = no-tools ]; then
       jq -r --arg pr "$pr" --argjson reviewers "$reviewers" \
-        '.problems[] | "| #\($pr) | \(.problem) | \($reviewers | map("left out") | join(" | ")) |"' "$case"
+        '(.problems + (.known // []))[] | "| #\($pr) | \(.problem) | \($reviewers | map("left out") | join(" | ")) |"' "$case"
       left_out=$((left_out + 1))
       rm -rf "$work/tree"
       continue

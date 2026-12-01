@@ -658,6 +658,29 @@ expect_output "| Ryan | 1 | 1 | 3 |"
 [ "$(jq -c '.unmatched_findings | map([.reviewer, .file, .problem])' "$T/line")" = '[["Ryan","other.txt","The variable'"'"'s name says nothing."],["Ryan","change.txt","The second check was never built."],["Ryan","change.txt","The file has no trailing comment."]]' ] \
   || fail "expected only Ryan's three findings that match nothing as noise, found: $(cat "$T/line")"
 
+scenario "seeded, no-tools and a diff that does not fit in the prompt: each planted and known problem of the case is left out"
+repo
+git checkout -q --detach main
+head -c 100000 /dev/zero | tr '\0' a > big.txt
+echo 7 > small.txt
+git add big.txt small.txt && git commit -q -m "pull request 7"
+commit=$(git rev-parse HEAD)
+git checkout -q main
+seeded_case 7 'diff --git a/small.txt b/small.txt
+--- a/small.txt
++++ b/small.txt
+@@ -1 +1,2 @@
+ 7
++sleep 600
+' '{"problem": "The check sleeps for ten minutes", "files": ["small.txt"], "lines": [2, 2], "pattern": "sleep"}'
+edit_case 7 '.known = [{"problem": "The second check was never built", "files": ["big.txt"], "pattern": "never built"}]'
+run "$scripts/benchmark.sh" claude-fable-5-2 medium no-tools both seeded all
+expect_status 0
+expect_output "| #7 | The check sleeps for ten minutes | left out | left out |"
+expect_output "| #7 | The second check was never built | left out | left out |"
+expect_output "no-tools, 0 seeded cases and 1 left out, whose diff does not fit in the prompt: 0 of 0 planted or known problems found by either reviewer"
+expect_no_call "claude -p"
+
 scenario "seeded: a known problem or an accepted finding with no text, no files, no pattern or lines that are not two is no seeded case"
 repo
 for broken in '.known = {}' '.known = [{"files": ["change.txt"], "pattern": "x"}]' '.known = [{"problem": "x", "files": [], "pattern": "x"}]' \
