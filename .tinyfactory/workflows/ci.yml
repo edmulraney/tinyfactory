@@ -576,13 +576,13 @@ jobs:
           RYAN_SCHEMA: '{"type":"object","properties":{"findings":{"type":"array","description":"Each field is 40 words at most.","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"kind":{"type":"string","enum":["bug","out-of-scope"]},"problem":{"type":"string"},"fix":{"type":"string"}},"required":["file","kind","problem","fix"]}},"assumptions":{"type":"array","description":"Three at most, the costliest failure first. Each field is 40 words at most.","items":{"type":"object","properties":{"assumes":{"type":"string"},"if_wrong":{"type":"string"}},"required":["assumes","if_wrong"]}}},"required":["findings","assumptions"]}'
           # `format`, so that a count of 0 is never taken for no count.
           ADAM_PROMPT: |
-            You are Adam. Read .claude/skills/review-architecture/SKILL.md and follow it to review pull request #${{ github.event.pull_request.number }} in this repository.
+            You are Adam. Follow the review-architecture skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.
 
             Production's database, counted as this run started, holds an account for ${{ needs.e2e.outputs.users != '' && format('{0} people', needs.e2e.outputs.users) || 'a number of people that could not be read' }}.
 
             ${{ steps.scope-adam.outputs.brief }}
           RYAN_PROMPT: |
-            You are Ryan. Read .claude/skills/review-code/SKILL.md and follow it to review pull request #${{ github.event.pull_request.number }} in this repository.
+            You are Ryan. Follow the review-code skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.
 
             ${{ steps.scope-ryan.outputs.brief }}
         run: |

@@ -23,11 +23,11 @@ jobs:
           ADAM_SCHEMA: '{"kinds":["design"]}'
           RYAN_SCHEMA: '{"kinds":["bug"]}'
           ADAM_PROMPT: |
-            You are Adam. Read .claude/skills/review-architecture/SKILL.md and follow it to review pull request #${{ github.event.pull_request.number }} in this repository.
+            You are Adam. Follow the review-architecture skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.
 
             ${{ steps.scope-adam.outputs.brief }}
           RYAN_PROMPT: |
-            You are Ryan. Read .claude/skills/review-code/SKILL.md and follow it to review pull request #${{ github.event.pull_request.number }} in this repository.
+            You are Ryan. Follow the review-code skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.
         run: |
           .tinyfactory/scripts/review.sh "$PR" adam ryan -- \
             --model claude-fable-5-2 --effort medium --max-turns 40 \
@@ -161,13 +161,14 @@ expect_call "# Connect the database"
 expect_call "The health check reports the database."
 expect_call "--model claude-opus-5-5 --effort high --max-turns"
 
-scenario "each reviewer is given its own prompt and format, and the review job's turn limit and tools less gh, from ci.yml"
+scenario "each reviewer is given its own prompt and format, its skill in its system prompt, and the review job's turn limit and tools less gh, from ci.yml"
 repo
 benchmark
 expect_status 0
-expect_call "claude -p You are Adam. Read .claude/skills/review-architecture/SKILL.md and follow it to review pull request #7 in this repository."
-expect_call "claude -p You are Ryan. Read .claude/skills/review-code/SKILL.md and follow it to review pull request #7 in this repository."
-expect_call '--max-turns 40 --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*)'
+expect_call "claude -p You are Adam. Follow the review-architecture skill in your system prompt to review pull request #7 in this repository."
+expect_call "claude -p You are Ryan. Follow the review-code skill in your system prompt to review pull request #7 in this repository."
+expect_call '--max-turns 40 --append-system-prompt-file .claude/skills/review-architecture/SKILL.md --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*)'
+expect_call '--append-system-prompt-file .claude/skills/review-code/SKILL.md --allowedTools'
 expect_call '--json-schema {"kinds":["design"]} --output-format json'
 expect_call '--json-schema {"kinds":["bug"]} --output-format json'
 expect_no_call "nobody"
