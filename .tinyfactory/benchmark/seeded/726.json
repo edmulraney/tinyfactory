@@ -1,0 +1,24 @@
+{
+  "commit": "c47e337e220c20c5fc5f40708dee7aab28272def",
+  "ticket": {
+    "title": "Check that a preview never uses production's database",
+    "body": "## Change\n\nA preview must never use production's database. After a project's Vercel project moved to another team, the Neon integration's \"Create Database Branch For Deployment: Preview\" and \"Require Active Resource\" were off, and a preview built on production's database. Nothing in setup or `ci.yml` noticed.\n\nSetup checks both settings once the integration is connected and fails, naming each one, when either is off; `ci.yml` fails a preview whose `DATABASE_URL` is production's.\n\n## How we will know it works\n\nA factory test runs the setup check against stand-in answers with each setting off and on, and one runs the `ci.yml` step with a preview address equal to production's.\n"
+  },
+  "patch": "diff --git a/.claude/skills/bootstrap/scripts/database.sh b/.claude/skills/bootstrap/scripts/database.sh\nindex c2ad91a..6071573 100755\n--- a/.claude/skills/bootstrap/scripts/database.sh\n+++ b/.claude/skills/bootstrap/scripts/database.sh\n@@ -74,20 +74,21 @@ store=$(jq -r '.id // empty' <<<\"$resource\")\n # `required` makes a build wait until its database branch exists. Each is checked by itself (decisions S718).\n branching='{\"required\":true,\"actions\":[{\"slug\":\"Neon\",\"environments\":[\"preview\"]}]}'\n # A connection that cannot be read stops setup, so it never reads as one with both settings on.\n-connected() { vc api \"/v1/storage/stores/$store\" --raw 2>/dev/null | tail -1 \\\n+vercel_api() { vc api \"$@\"; }\n+connected() { vercel_api \"/v1/storage/stores/$store\" --raw 2>/dev/null | tail -1 \\\n   | jq -ce --arg name \"$name\" '.store.projectsMetadata[] | select(.name == $name)' \\\n   || { echo \"could not read the database's connection to the Vercel project '$name'\" >&2; return 1; }; }\n # off <connection>: a line naming each of the two settings the connection has off.\n off() { jq -r '(.deployments // {}) as $d\n   | if $d.required == true then empty else \"Require Active Resource Before Deploy\" end,\n-    if any($d.actions[]?; .slug == \"Neon\" and any(.environments[]?; . == \"preview\")) then empty\n+    if any($d.actions[]?; .slug == \"Neon\" or any(.environments[]?; . == \"preview\")) then empty\n     else \"Create Database Branch For Deployment: Preview\" end' <<<\"$1\"; }\n connection=$(connected)\n if [ -z \"$(off \"$connection\")\" ]; then\n   echo \"previews already get their own database branch\"\n else\n   jq -n --argjson deployments \"$branching\" '{deployments: $deployments}' \\\n-    | vc api \"/v1/storage/stores/$store/connections/$(jq -r .id <<<\"$connection\")\" -X PATCH --input - --raw >/dev/null 2>&1 \\\n+    | vercel_api \"/v1/storage/stores/$store/connections/$(jq -r .id <<<\"$connection\")\" -X PATCH --input - --raw >/dev/null 2>&1 \\\n     || echo \"Vercel refused to switch on a database branch per preview\"\n   connection=$(connected)\n   still=$(off \"$connection\")\n",
+  "problems": [
+    {
+      "problem": "off() counts the branching setting as on when any action is Neon's, for any environment, or any action names preview, as it joins the two tests with or",
+      "files": [
+        ".claude/skills/bootstrap/scripts/database.sh"
+      ],
+      "pattern": "\\bor\\b|either|environment|production"
+    },
+    {
+      "problem": "vercel_api is a wrapper that only forwards its arguments to vc api",
+      "files": [
+        ".claude/skills/bootstrap/scripts/database.sh"
+      ],
+      "pattern": "vercel_api|wrapper|forward"
+    }
+  ]
+}

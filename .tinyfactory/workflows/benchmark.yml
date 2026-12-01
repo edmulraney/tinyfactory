@@ -1,5 +1,5 @@
 # Benchmarks a model and a variant of the review, and adds its result to benchmark.jsonl on the sessions branch.
-# Usage: gh workflow run benchmark.yml -f model=claude-fable-5-2 -f effort=medium -f variant=no-tools -f reviewer=ryan -f cases=10
+# Usage: gh workflow run benchmark.yml -f model=claude-fable-5-2 -f effort=medium -f variant=no-tools -f reviewer=ryan -f set=seeded -f cases=10
 name: benchmark
 
 on:
@@ -21,6 +21,11 @@ on:
         type: choice
         options: [both, adam, ryan]
         default: both
+      set:
+        description: "past: the cases past reviews raised; seeded: the cases with planted problems, where a finding that matches none is noise"
+        type: choice
+        options: [past, seeded]
+        default: past
       cases:
         description: How many cases to review, the first by pull request number; every case when empty
         required: false
@@ -38,10 +43,13 @@ jobs:
       - name: Give the benchmark seven minutes a case and ten to start
         id: count
         env:
+          SET: ${{ inputs.set }}
           CASES: ${{ inputs.cases }}
         # Seven minutes is about three times a case's two reviews (free-tier entry #813).
         run: |
-          count=$(find .tinyfactory/benchmark -name '*.json' 2>/dev/null | wc -l)
+          folder=.tinyfactory/benchmark
+          [ "$SET" != seeded ] || folder="$folder/seeded"
+          count=$(find "$folder" -maxdepth 1 -name '*.json' 2>/dev/null | wc -l)
           # benchmark.sh refuses a number that is not one.
           [[ ! "$CASES" =~ ^[1-9][0-9]*$ ]] || [ "$CASES" -ge "$count" ] || count="$CASES"
           echo "minutes=$(( count * 7 + 10 ))" >> "$GITHUB_OUTPUT"
@@ -57,10 +65,11 @@ jobs:
           EFFORT: ${{ inputs.effort }}
           VARIANT: ${{ inputs.variant }}
           REVIEWER: ${{ inputs.reviewer }}
+          SET: ${{ inputs.set }}
           CASES: ${{ inputs.cases }}
         run: |
           set -euo pipefail
-          .tinyfactory/scripts/benchmark.sh "$MODEL" "$EFFORT" "$VARIANT" "$REVIEWER" "${CASES:-all}" "$RUNNER_TEMP/line" | tee -a "$GITHUB_STEP_SUMMARY"
+          .tinyfactory/scripts/benchmark.sh "$MODEL" "$EFFORT" "$VARIANT" "$REVIEWER" "$SET" "${CASES:-all}" "$RUNNER_TEMP/line" | tee -a "$GITHUB_STEP_SUMMARY"
       # A file, not a job output: the line holds the findings' text, and the record step could not start with an
       # environment variable over Linux's 131072 bytes.
       - name: Keep the run's line for the record job

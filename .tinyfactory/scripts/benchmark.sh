@@ -1,27 +1,31 @@
 #!/usr/bin/env bash
-# Has Adam and Ryan review known cases again, with one model and one variant of the review, and prints what each found.
-# Usage: benchmark.sh <model> <effort> <variant> <reviewer> <cases> [line-file]   (from the repo root of a clone, with the `claude` CLI signed in)
+# Has Adam and Ryan review cases again, with one model and one variant of the review, and prints what each found.
+# Usage: benchmark.sh <model> <effort> <variant> <reviewer> <set> <cases> [line-file]   (from the repo root of a clone, with the `claude` CLI signed in)
 #        <variant> is two-sessions, the two sessions ci.yml runs; one-session, one session that holds both reviewers'
 #        skills and gives both verdicts; or no-tools, the two sessions with no tools, answering from the prompt alone.
 #        <reviewer> is both, adam or ryan: a run for one reviewer starts only its sessions and prints only its columns.
 #        one-session takes both.
+#        <set> is past, the cases of .tinyfactory/benchmark/, or seeded, those of .tinyfactory/benchmark/seeded/.
 #        <cases> is how many cases to review, the first by pull request number, so that two runs review the same ones;
 #        or all. A case whose diff does not fit in the prompt is left out of no-tools, as its session could not read it.
-#        A case is .tinyfactory/benchmark/<pull request>.json: {commit, ticket: {title, body}, problems: [{problem, files, pattern}]}.
-#        Prints a Markdown table, a row for each known problem saying whether each reviewer found it, then one with what
-#        each reviewer found, missed and raised that matches no known problem, and one with what each session cost,
+#        A case is <pull request>.json: {commit, ticket: {title, body}, problems: [{problem, files, pattern}]}. A past
+#        case's problems are those its reviews raised, so a finding that matches none may still be a real problem. A
+#        seeded case also holds a patch, which plants its problems in the commit; one with no problems holds none. In a
+#        seeded case every problem is planted, so a finding that matches none is noise.
+#        Prints a Markdown table, a row for each known or planted problem saying whether each reviewer found it, then one
+#        with what each reviewer found, missed and raised that matches no problem, and one with what each session cost,
 #        how long it took and how many turns.
 #        With a line-file, also writes the run's line there as JSON: the date, the workflow run's id ($GITHUB_RUN_ID,
-#        or null), the commit, the Claude Code version, the model, effort, variant, cases reviewed and left out, each
+#        or null), the commit, the Claude Code version, the model, effort, variant, set, cases reviewed and left out, each
 #        reviewer's found, missed and unmatched, each session's cost in all and turns in all, and in unmatched_findings
-#        the findings that match no known problem, each with its pull request and reviewer.
+#        the findings that match no problem, each with its pull request and reviewer.
 #        benchmark.sh record < line-file   adds that line, less unmatched_findings, to benchmark.jsonl on the `sessions`
 #                                          branch, and those findings to benchmark/<run>.jsonl there, one a line. Run
 #                                          again, it adds them again: two attempts of a run share its id.
 #                                          Needs GH_TOKEN (contents: write) and GITHUB_REPOSITORY.
 set -euo pipefail
 
-usage="Usage: benchmark.sh <model> <effort> <two-sessions|one-session|no-tools> <both|adam|ryan> <number of cases|all> [line-file] | record"
+usage="Usage: benchmark.sh <model> <effort> <two-sessions|one-session|no-tools> <both|adam|ryan> <past|seeded> <number of cases|all> [line-file] | record"
 die() { echo "$1" >&2; exit 1; }
 
 if [ $# -eq 1 ] && [ "$1" = record ]; then
@@ -43,13 +47,19 @@ if [ $# -eq 1 ] && [ "$1" = record ]; then
   exit 0
 fi
 
-[ $# -eq 5 ] || [ $# -eq 6 ] || die "$usage"
+[ $# -eq 6 ] || [ $# -eq 7 ] || die "$usage"
 [ -n "$1" ] && [ -n "$2" ] || die "$usage"
 model="$1"
 effort="$2"
 variant="$3"
-cases="$5"
-line_file="${6:-}"
+set="$5"
+cases="$6"
+line_file="${7:-}"
+case "$set" in
+  past) folder=.tinyfactory/benchmark kind=known noise="Matching no known problem" ;;
+  seeded) folder=.tinyfactory/benchmark/seeded kind=planted noise=Noise ;;
+  *) die "$usage" ;;
+esac
 case "$variant" in two-sessions|one-session|no-tools) ;; *) die "$usage" ;; esac
 chosen="$4"
 case "$chosen" in both) reviewers='["Adam","Ryan"]' ;; adam) reviewers='["Adam"]' ;; ryan) reviewers='["Ryan"]' ;; *) die "$usage" ;; esac
@@ -63,11 +73,11 @@ if [ -n "$line_file" ]; then
   head=$(git rev-parse HEAD) || die "The commit checked out here is not known, so the run's line could not name it."
 fi
 
-set -- .tinyfactory/benchmark/*.json
-[ -f "$1" ] || die ".tinyfactory/benchmark/ holds no case, so there is nothing to review. Run benchmark.sh from the repo root."
+set -- "$folder"/*.json
+[ -f "$1" ] || die "$folder/ holds no case, so there is nothing to review. Run benchmark.sh from the repo root."
 # In the order of their pull requests, which the shell's order of names is not: 12 before 7.
 # shellcheck disable=SC2046
-set -- $(printf '%s\n' "$@" | sort -t / -k 3 -n)
+set -- $(printf '%s\n' "$@" | awk -F / '{ print $NF, $0 }' | sort -n | cut -d ' ' -f 2)
 [ "$cases" = all ] || set -- "${@:1:$cases}"
 
 # reviewer <name>: sets $schema, $opening, $turns and $tools to that reviewer's format and the first line of its prompt,
@@ -96,18 +106,23 @@ else
   tools_given=(--allowedTools "$tools" --disallowedTools "Bash(gh:*)")
 fi
 
+work=$(mktemp -d) || die "Could not make a folder for the checkouts with mktemp."
+trap 'rm -rf "$work"' EXIT
+
 # Every case is read and fetched before the first review, so no review is paid for in a run that cannot finish.
 bases=""
 for case in "$@"; do
   pr=$(basename "$case" .json)
   [[ "$pr" =~ ^[0-9]+$ ]] || die "$case is not named after its pull request, as 285.json is."
-  jq -e '
+  jq -e --arg set "$set" '
     (.commit | type == "string" and test("^[0-9a-f]{40}$"))
     and (.ticket | (.title | type == "string") and (.body | type == "string"))
-    and (.problems | type == "array" and length > 0)
+    and (.problems | type == "array")
+    and (if $set == "seeded" then (.patch | type == "string") == (.problems | length > 0)
+      else .patch == null and (.problems | length > 0) end)
     and all(.problems[]; (.problem | type == "string") and (.files | type == "array" and length > 0)
       and (.pattern as $pattern | "" | test($pattern; "i") | type == "boolean"))' "$case" >/dev/null 2>&1 \
-    || die "$case is not a case: it holds a commit of 40 characters, a ticket's title and body, and problems, each with its files and a pattern jq can match."
+    || die "$case is not a $set case: it holds a commit of 40 characters, a ticket's title and body, and problems, each with its files and a pattern jq can match. A past case holds a problem or more and no patch; a seeded case holds a patch when it holds problems, and none when it holds none."
   commit=$(jq -r .commit "$case")
   # A diff is measured from where the case's commit left main, which a shallow checkout of any branch lacks.
   whole=()
@@ -118,11 +133,15 @@ for case in "$@"; do
     || die "Pull request #$pr does not hold the commit $commit that $case names."
   base=$(git merge-base origin/main "$commit") \
     || die "The commit $commit of $case shares no history with origin/main here, so its diff is not known."
+  if jq -e 'has("patch")' "$case" >/dev/null; then
+    { GIT_INDEX_FILE="$work/index" git read-tree "$commit" \
+      && jq -j .patch "$case" | GIT_INDEX_FILE="$work/index" git apply --cached --check; } \
+      || die "The patch of $case does not apply to its commit $commit, so its planted problems cannot be reviewed."
+    rm -f "$work/index"
+  fi
   bases+="$pr $base"$'\n'
 done
 
-work=$(mktemp -d) || die "Could not make a folder for the checkouts with mktemp."
-trap 'rm -rf "$work"' EXIT
 : > "$work/problems"
 : > "$work/sessions"
 : > "$work/unmatched"
@@ -155,7 +174,7 @@ findings() {
     <<<"$answer" >> "$work/findings" 2>/dev/null || stopped "$1"
 }
 
-jq -r '"| Pull request | Known problem | \(join(" | ")) |", "|---|---|\(map("---|") | join(""))"' <<<"$reviewers"
+jq -r --arg kind "$kind" '"| Pull request | \($kind | ascii_upcase | .[:1])\($kind[1:]) problem | \(join(" | ")) |", "|---|---|\(map("---|") | join(""))"' <<<"$reviewers"
 for case in "$@"; do
   pr=$(basename "$case" .json)
   base=$(awk -v pr="$pr" '$1 == pr { print $2 }' <<<"$bases")
@@ -163,8 +182,17 @@ for case in "$@"; do
   git init --quiet --initial-branch=case "$work/tree" \
     && git -C "$work/tree" fetch --quiet "$PWD" "$(jq -r .commit "$case")" \
     && git -C "$work/tree" checkout --quiet --detach FETCH_HEAD \
-    && git -C "$work/tree" diff "$base" HEAD > "$work/diff" \
     || die "Could not check out the commit of $case, so it cannot be reviewed."
+  # The planted problems go into the commit itself, under its own author, committer and message, so that its history
+  # does not tell them apart from the pull request's work.
+  if jq -e 'has("patch")' "$case" >/dev/null; then
+    jq -j .patch "$case" | git -C "$work/tree" apply --index \
+      && GIT_COMMITTER_NAME=$(git -C "$work/tree" log -1 --format=%cn) GIT_COMMITTER_EMAIL=$(git -C "$work/tree" log -1 --format=%ce) \
+        GIT_COMMITTER_DATE=$(git -C "$work/tree" log -1 --format=%cI) git -C "$work/tree" commit --quiet --amend --no-edit --no-verify \
+      || die "Could not plant the problems of $case in its commit, so it cannot be reviewed."
+  fi
+  git -C "$work/tree" diff "$base" HEAD > "$work/diff" \
+    || die "Could not read the diff of $case, so it cannot be reviewed."
   # What stands in for the pull request on GitHub: the ticket, and the diff while both fit in the 100000 bytes that
   # review.sh gives the files in its prompt, as it does.
   ticket="# $(jq -r .ticket.title "$case")
@@ -226,14 +254,15 @@ $given" --max-turns "$turns" "${tools_given[@]}"
     fi
   fi
   rm -rf "$work/tree"
-  # A finding matches a known problem when it is in a file of the problem and in the case's words.
+  # A finding matches a problem when it is in a file of the problem and in the case's words.
   matches='def matches($known): (.file | ltrimstr("./")) as $file
     | ($known.files | index($file)) != null and ("\(.problem) \(.fix)" | gsub("\n"; " ") | test($known.pattern; "i"));'
   jq -c --slurpfile findings "$work/findings" --argjson reviewers "$reviewers" "$matches"'
     .problems[] | . as $known
     | def found($reviewer): any($findings[]; .reviewer == $reviewer and matches($known));
       {problem} + ([$reviewers[] | {(.): found(.)}] | add)' "$case" > "$work/results"
-  # Each finding that matches no known problem: a possible false alarm, and each false alarm can cost a fix round.
+  # Each finding that matches no problem: noise in a seeded case, a possible false alarm in a past one. Each false
+  # alarm can cost a fix round.
   jq -c --slurpfile findings "$work/findings" --argjson pr "$pr" "$matches"'
     .problems as $problems | $findings[] | select(. as $finding | any($problems[]; . as $known | $finding | matches($known)) | not)
     | {pr: $pr} + .' "$case" >> "$work/unmatched"
@@ -243,15 +272,16 @@ $given" --max-turns "$turns" "${tools_given[@]}"
 done
 
 jq -rs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatched" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
+  --arg set "$set" --arg kind "$kind" --arg noise "$noise" \
   --argjson cases "$(($# - left_out))" --argjson left_out "$left_out" --argjson reviewers "$reviewers" '
   def dollars: (. * 100 | round) as $cents
     | "$\($cents / 100 | floor).\($cents % 100 | tostring | if length < 2 then "0" + . else . end)";
   def mean(f): map(f) | add / length;
   ($problems | length) as $known
   | "",
-    "\($model), effort \($effort), \($variant), \($cases) case\(if $cases == 1 then "" else "s" end)\(if $left_out > 0 then " and \($left_out) left out, whose diff does not fit in the prompt" else "" end): \($problems | map(select(. as $row | any($reviewers[]; $row[.]))) | length) of \($known) known problems found by \(if ($reviewers | length) > 1 then "either reviewer" else $reviewers[0] end), \(map(.cost) | add // 0 | dollars) in all.",
+    "\($model), effort \($effort), \($variant), \($cases) \($set) case\(if $cases == 1 then "" else "s" end)\(if $left_out > 0 then " and \($left_out) left out, whose diff does not fit in the prompt" else "" end): \($problems | map(select(. as $row | any($reviewers[]; $row[.]))) | length) of \($known) \($kind) problems found by \(if ($reviewers | length) > 1 then "either reviewer" else $reviewers[0] end), \(map(.cost) | add // 0 | dollars) in all.",
     "",
-    "| Reviewer | Found | Missed | Matching no known problem |",
+    "| Reviewer | Found | Missed | \($noise) |",
     "|---|---|---|---|",
     ($reviewers[] as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
       | "| \($reviewer) | \($found) | \($known - $found) | \($unmatched | map(select(.reviewer == $reviewer)) | length) |"),
@@ -264,9 +294,10 @@ jq -rs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatc
 [ -n "$line_file" ] || exit 0
 jq -cs --slurpfile problems "$work/problems" --slurpfile unmatched "$work/unmatched" --arg model "$model" --arg effort "$effort" --arg variant "$variant" \
   --argjson cases "$(($# - left_out))" --argjson left_out "$left_out" --arg head "$head" \
-  --arg claude_code "$claude_code" --arg date "$(date -u +%F)" --arg run "${GITHUB_RUN_ID:-}" --argjson reviewers "$reviewers" '
+  --arg claude_code "$claude_code" --arg date "$(date -u +%F)" --arg run "${GITHUB_RUN_ID:-}" --argjson reviewers "$reviewers" \
+  --arg set "$set" '
   {date: $date, run: ($run | tonumber? // null), commit: $head, claude_code: $claude_code, model: $model,
-   effort: $effort, variant: $variant, cases: $cases, left_out: $left_out,
+   effort: $effort, variant: $variant, set: $set, cases: $cases, left_out: $left_out,
    reviewers: [$reviewers[] as $reviewer | ($problems | map(select(.[$reviewer])) | length) as $found
      | {reviewer: $reviewer, found: $found, missed: (($problems | length) - $found),
         unmatched: ($unmatched | map(select(.reviewer == $reviewer)) | length)}],

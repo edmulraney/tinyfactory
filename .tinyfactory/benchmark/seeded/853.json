@@ -1,0 +1,8 @@
+{
+  "commit": "7e0fd6de12e0d2c0713ac59aee5f3f38b5177866",
+  "ticket": {
+    "title": "Remove the merge gate's stop for a pre-move branch",
+    "body": "## Change\nAfter #835\nAfter #834\n\nThe merge gate stops a pull request whose merge base still holds `factory/`, and `merge-gate.test.sh` has a scenario for it, both marked `(#734)`. #834 kept them because #835 branched before the move. Once #835 has closed, and no other open pull request's merge base holds `factory/`, the stop and its scenario go; while one does, they stay and the pull request says so.\n\n## How we will know it works\nA search for `(#734)` finds only the old-folder lint check in `check-inventory.sh`; `pnpm lint` and every factory test pass.\n"
+  },
+  "problems": []
+}

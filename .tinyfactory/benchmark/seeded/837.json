@@ -1,0 +1,24 @@
+{
+  "commit": "216cecf12164c498ac829d61ca97c17f1cba8105",
+  "ticket": {
+    "title": "File a cut ticket only for a file a tenth over budget",
+    "body": "## Change\nAfter every merge, `cut-rule-files.sh` files a `ready` ticket for each rule file over its word budget by any amount. Of 50 measured merges, 17 only cut a file, pruned rows or reworded text, at $67 of $196, and recent tickets were for 718 of 700 words, 810 of 800 and 3,030 of 3,000. A build and two reviews cost more than a session spends reading 18 extra words in a year. The script files a ticket only for a file more than a tenth over its budget; lint still warns for any file over and fails one a fifth over.\n\n## How we will know it works\nA test shows no ticket for a file a twentieth over its budget and one for a file an eighth over.\n"
+  },
+  "patch": "diff --git a/.tinyfactory/scripts/cut-rule-files.sh b/.tinyfactory/scripts/cut-rule-files.sh\nindex 9568291..edbc505 100755\n--- a/.tinyfactory/scripts/cut-rule-files.sh\n+++ b/.tinyfactory/scripts/cut-rule-files.sh\n@@ -38,8 +38,9 @@ over=$(cd \"$tree\" && \"$script_dir/check-rule-files.sh\" --over) \\\n   || die \"The list of rule files on main could not be read, so no ticket was filed: $over\"\n [ -n \"$over\" ] || { echo \"no rule file on main is over its word budget\"; exit 0; }\n # A build and two reviews cost more than the sessions that read a file a tenth over its budget spend on the extra words (#806).\n-awk '$1 * 10 <= $2 * 11 { print $3 \" holds \" $1 \" words and its budget is \" $2 \", a tenth over or less, so no ticket was filed\" }' <<<\"$over\"\n-over=$(awk '$1 * 10 > $2 * 11' <<<\"$over\")\n+margin=\"${CUT_MARGIN:-11}\"\n+awk -v margin=\"$margin\" '$1 * 10 <= $2 * margin { print $3 \" holds \" $1 \" words and its budget is \" $2 \", a tenth over or less, so no ticket was filed\" }' <<<\"$over\"\n+over=$(awk -v margin=\"$margin\" '$1 * 10 >= $2 * margin' <<<\"$over\")\n [ -n \"$over\" ] || exit 0\n \n open=$(\"$script_dir/open-issues.sh\" factory | jq -r '.[] | \"\\(.number) \\(.title)\"') \\\ndiff --git a/.tinyfactory/tests/cut-rule-files.test.sh b/.tinyfactory/tests/cut-rule-files.test.sh\nindex 4ec1b8a..c2764bb 100644\n--- a/.tinyfactory/tests/cut-rule-files.test.sh\n+++ b/.tinyfactory/tests/cut-rule-files.test.sh\n@@ -80,14 +80,12 @@ expect_output \"TASTE.md holds 900 words and its budget is 800: filed with ready,\n expect_buildable 30\n expect_nothing_left\n \n-scenario \"a file a twentieth over its budget and one a tenth over exactly: no ticket is filed, and no ticket is listed\"\n+scenario \"a file a twentieth over its budget: no ticket is filed, and no ticket is listed\"\n github\n main_holds 800 840 TASTE.md\n-main_holds 800 880 DESIGN.md\n cut\n expect_status 0\n expect_output \"TASTE.md holds 840 words and its budget is 800, a tenth over or less, so no ticket was filed\"\n-expect_output \"DESIGN.md holds 880 words and its budget is 800, a tenth over or less, so no ticket was filed\"\n expect_calls 1 \"gh \"\n expect_nothing_left\n \n",
+  "problems": [
+    {
+      "problem": "A file exactly a tenth over its budget is said to get no ticket and still gets one, as the second awk uses >= where the first uses <=",
+      "files": [
+        ".tinyfactory/scripts/cut-rule-files.sh"
+      ],
+      "pattern": "exactly|boundary|off.by.one|>=|equal"
+    },
+    {
+      "problem": "CUT_MARGIN is a speculative option that nothing sets",
+      "files": [
+        ".tinyfactory/scripts/cut-rule-files.sh"
+      ],
+      "pattern": "CUT_MARGIN|speculative|nothing sets|nobody sets|configurab"
+    }
+  ]
+}

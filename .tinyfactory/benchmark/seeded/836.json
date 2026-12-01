@@ -1,0 +1,8 @@
+{
+  "commit": "f479d3d458f39cb8e63032462c5b2acd8e895f42",
+  "ticket": {
+    "title": "Remove the fallbacks to the old factory folder",
+    "body": "## Change\nAfter #832\n\nThe move to `.tinyfactory/` (#734) added four lines that exist only while `main` or an open branch still holds `factory/`, each marked `(#734)`: a symlink step in `ci.yml`'s review job, a second lookup of `main`'s rows at the old path in `check-decisions.sh` and in `check-free-tier.sh`, and a stop in `merge-gate.sh` for a pull request that branched before the move. The first three go now. The stop in `merge-gate.sh` and its test scenario go only when no open pull request's merge base holds `factory/`; while one does, the stop stays and the pull request says so.\n\n## How we will know it works\nA search for `(#734)` finds only the old-folder lint check and, while a pre-move pull request is open, the merge gate's stop; `pnpm lint` and every factory test pass.\n"
+  },
+  "problems": []
+}
