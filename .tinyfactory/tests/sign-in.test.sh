@@ -5,6 +5,7 @@
 sign_in="$root/.claude/skills/bootstrap/scripts/sign-in.sh"
 seed="$root/.claude/skills/bootstrap/templates/accounts"
 module=apps/web/src/domain/account
+page=apps/web/src/app/sign-in
 secret="c2VjcmV0LW9mLXRoaXJ0eS10d28tY2hhcmFjdGVycw=="
 
 # a_product: has accounts; Vercel lists the variables in $T/vercel as `KEY target` lines; $T/fail holds a word of the call to fail.
@@ -126,7 +127,7 @@ expect_output "sign-in skipped: there is no PURPOSE.md"
 [ ! -s "$T/calls" ] || fail "expected no outside call at all"
 [ ! -e apps/web/src ] || fail "expected no file of the account module"
 
-scenario "gives a product with accounts every file of the account module, and the package the module imports"
+scenario "gives a product with accounts every file of the account module and the sign-in page, and the package the module imports"
 a_product
 run "$sign_in" myapp
 expect_status 0
@@ -134,6 +135,10 @@ while IFS= read -r file; do
   cmp -s "$seed/$file" "$file" || fail "expected $file to be the seed's"
 done < <(cd "$seed" && find . -type f)
 [ -f "$module/index.ts" ] && [ -f apps/web/src/proxy.ts ] || fail "expected the seed to hold the module's index and the proxy"
+[ -f "$page/page.tsx" ] && [ -f "$page/link/route.ts" ] || fail "expected the seed to hold the sign-in page and the route a link returns to"
+for function in sendSignInLink finishSignInLink signOut; do
+  grep -q "export { $function }" "$module/index.ts" || fail "expected the account module to export $function"
+done
 expect_calls 1 "pnpm --filter web add @neondatabase/auth@0.7.0-beta"
 
 scenario "copies the module before any outside call, so a login that fails leaves it in place"
@@ -185,14 +190,15 @@ expect_status 0
 [ "$(cat apps/web/src/proxy.ts)" = "// the project's own" ] || fail "expected the project's proxy to be kept"
 [ -f "$module/index.ts" ] || fail "expected the account module"
 
-scenario "commits the module and the package to main and pushes it, once the project has its first commit"
+scenario "commits the module, the page and the package to main and pushes it, once the project has its first commit"
 a_product
 with_first_commit
 echo "the owner's note" > notes.txt
 run "$sign_in" myapp
 expect_status 0
-[ "$(on_origin log -1 --format=%s main)" = "feat: add the account module" ] || fail "expected origin's main to end with the module's commit"
+[ "$(on_origin log -1 --format=%s main)" = "feat: add the account module and sign-in page" ] || fail "expected origin's main to end with the module's commit"
 on_origin cat-file -e "main:$module/index.ts" 2>/dev/null || fail "expected the module on origin's main"
+on_origin cat-file -e "main:$page/page.tsx" 2>/dev/null || fail "expected the sign-in page on origin's main"
 on_origin cat-file -e main:apps/web/src/proxy.ts 2>/dev/null || fail "expected the proxy on origin's main"
 on_origin show main:apps/web/package.json | jq -e '.dependencies["@neondatabase/auth"]' >/dev/null || fail "expected the package on origin's main"
 [ -n "$(on_origin show main:pnpm-lock.yaml)" ] || fail "expected the lockfile pnpm changed on origin's main"

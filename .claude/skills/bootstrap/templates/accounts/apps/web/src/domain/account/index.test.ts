@@ -1,19 +1,27 @@
 import { connection, NextRequest, NextResponse } from "next/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DEFAULT_TIMEOUT_MS } from "@/lib/outbound";
+import { DEFAULT_TIMEOUT_MS, OutboundTimeout } from "@/lib/outbound";
 
-import { authenticateRequest, getAccount, requireAccount } from "./index";
+import { authenticateRequest, finishSignInLink, getAccount, requireAccount, sendSignInLink, signOut } from "./index";
 
 // Neon Auth's SDK reads the request through next/headers, and a unit test has no request.
-const sdk = vi.hoisted(() => ({ getSession: vi.fn(), middleware: vi.fn() }));
+const sdk = vi.hoisted(() => ({ magicLink: vi.fn(), getSession: vi.fn(), signOut: vi.fn(), middleware: vi.fn() }));
 vi.mock("@neondatabase/auth/next/server", () => ({
-  createNeonAuth: () => ({ getSession: sdk.getSession, middleware: () => sdk.middleware }),
+  createNeonAuth: () => ({
+    signIn: { magicLink: sdk.magicLink },
+    getSession: sdk.getSession,
+    signOut: sdk.signOut,
+    middleware: () => sdk.middleware,
+  }),
 }));
 vi.mock("next/server", async (importOriginal) => ({ ...(await importOriginal<typeof import("next/server")>()), connection: vi.fn() }));
 
 const signedIn = { data: { session: { id: "s1" }, user: { id: "u1", email: "ada@example.com" } }, error: null };
 const signedOut = { data: null, error: null };
+// What Neon Auth's SDK answers for a request it refuses, with its own normalised `code`.
+const refused = (status: number, code: string) => ({ data: null, error: { status, code, message: code, statusText: "" } });
+const returnedLink = (query: string) => new URL(`https://app.example/sign-in/link?${query}`);
 const pageRequest = () => new NextRequest("https://app.example/home", { headers: { cookie: "theme=light; session_data=expired" } });
 
 let log: ReturnType<typeof vi.spyOn>;
@@ -73,6 +81,85 @@ describe("with Neon Auth configured", () => {
     });
   });
 
+  describe("sendSignInLink", () => {
+    it("has Neon Auth send a link that returns to the app's own address in full", async () => {
+      sdk.magicLink.mockResolvedValue({ data: { status: true }, error: null });
+      expect(await sendSignInLink("ada@example.com", "https://app.example")).toBe("sent");
+      expect(sdk.magicLink).toHaveBeenCalledWith({ email: "ada@example.com", callbackURL: "https://app.example/sign-in/link" });
+    });
+
+    it("answers an address Neon Auth refuses as refused, and logs nothing", async () => {
+      sdk.magicLink.mockResolvedValue(refused(400, "email_address_invalid"));
+      expect(await sendSignInLink("ada@", "https://app.example")).toBe("email refused");
+      expect(log).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["Neon Auth refuses for another reason", () => sdk.magicLink.mockResolvedValue(refused(404, "not_found"))],
+      ["Neon Auth throws", () => sdk.magicLink.mockRejectedValue(new Error("socket hang up"))],
+    ])("answers unreachable when %s, and logs why", async (_, mockLink) => {
+      mockLink();
+      expect(await sendSignInLink("ada@example.com", "https://app.example")).toBe("unreachable");
+      expect(log).toHaveBeenCalledOnce();
+    });
+
+    it("answers unreachable when Neon Auth does not respond within the timeout", async () => {
+      vi.useFakeTimers();
+      sdk.magicLink.mockReturnValue(new Promise(() => {}));
+      const result = sendSignInLink("ada@example.com", "https://app.example");
+      await vi.advanceTimersByTimeAsync(DEFAULT_TIMEOUT_MS);
+      expect(await result).toBe("unreachable");
+    });
+  });
+
+  describe("finishSignInLink", () => {
+    it("signs in a returning link by trading its one-use code for the session", async () => {
+      sdk.getSession.mockResolvedValue(signedIn);
+      expect(await finishSignInLink(returnedLink("neon_auth_session_verifier=ml-1"))).toBe(true);
+      expect(sdk.getSession).toHaveBeenCalledWith({ query: { neon_auth_session_verifier: "ml-1" } });
+    });
+
+    it("signs nobody in when a link returns with no code, as a used or expired one does, and asks Neon Auth nothing", async () => {
+      expect(await finishSignInLink(returnedLink("error=INVALID_TOKEN"))).toBe(false);
+      expect(sdk.getSession).not.toHaveBeenCalled();
+    });
+
+    it("signs nobody in when Neon Auth trades the code for no session, and logs it", async () => {
+      sdk.getSession.mockResolvedValue(signedOut);
+      expect(await finishSignInLink(returnedLink("neon_auth_session_verifier=ml-used"))).toBe(false);
+      expect(log).toHaveBeenCalledOnce();
+    });
+
+    it("signs nobody in when Neon Auth does not respond within the timeout", async () => {
+      vi.useFakeTimers();
+      sdk.getSession.mockReturnValue(new Promise(() => {}));
+      const result = finishSignInLink(returnedLink("neon_auth_session_verifier=ml-1"));
+      await vi.advanceTimersByTimeAsync(DEFAULT_TIMEOUT_MS);
+      expect(await result).toBe(false);
+    });
+  });
+
+  describe("signOut", () => {
+    it("signs out", async () => {
+      sdk.signOut.mockResolvedValue({ data: { success: true }, error: null });
+      await signOut();
+      expect(sdk.signOut).toHaveBeenCalledOnce();
+    });
+
+    it("throws when Neon Auth does not sign out, so nobody is told they are signed out", async () => {
+      sdk.signOut.mockResolvedValue(refused(500, "internal_error"));
+      await expect(signOut()).rejects.toThrow("Neon Auth did not sign out");
+    });
+
+    it("throws when Neon Auth does not respond within the timeout", async () => {
+      vi.useFakeTimers();
+      sdk.signOut.mockReturnValue(new Promise(() => {}));
+      const rejected = expect(signOut()).rejects.toThrow(OutboundTimeout);
+      await vi.advanceTimersByTimeAsync(DEFAULT_TIMEOUT_MS);
+      await rejected;
+    });
+  });
+
   describe("requireAccount", () => {
     it("returns the signed-in account", async () => {
       sdk.getSession.mockResolvedValue(signedIn);
@@ -129,6 +216,11 @@ describe("with no Neon Auth configured", () => {
 
   it("returns no account", async () => {
     expect(await getAccount()).toBeNull();
+  });
+
+  it("sends no sign-in link, and signs in no returning one", async () => {
+    expect(await sendSignInLink("ada@example.com", "https://app.example")).toBe("unreachable");
+    expect(await finishSignInLink(returnedLink("neon_auth_session_verifier=ml-1"))).toBe(false);
   });
 
   it("redirects every request for a page that needs an account to sign in", async () => {

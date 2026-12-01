@@ -128,12 +128,13 @@ Every request to an external service goes through `outboundFetch` or `outboundCa
 
 ## Accounts
 
-A product with accounts gets `src/domain/account` and `src/proxy.ts` at setup. People sign in by an emailed link (`.tinyfactory/decisions.md` [S342a](.tinyfactory/decisions/342.md)). The sign-in page, at `/sign-in`, is the project's first accounts ticket.
+A product with accounts gets `src/domain/account`, `src/proxy.ts` and the sign-in page at setup. People sign in by an emailed link (`.tinyfactory/decisions.md` [S342a](.tinyfactory/decisions/342.md)).
 
 - **Only `src/domain/account` reads the session.** It is the one module that imports Next.js and React, because the session is read from the request.
 - **`getAccount()`** returns the `Account` or `null`, for code that accepts a signed-out visitor. A route handler answers 401 from it.
 - **`requireAccount()`** returns the `Account` or redirects to `/sign-in`, for a page or a server action that needs one. A request reads the session once.
 - **Both call `connection()` before they read the session.** Without it, a build prerenders a route that reads nothing else of the request, Neon Auth fails there, and Next.js serves that "signed out" response to every visitor.
+- **`/sign-in`** asks `sendSignInLink()` to email a link. The link opens `/sign-in/link`, which signs the visitor in with `finishSignInLink()` and goes back to `/sign-in`, where the page says who is signed in and offers to sign out. A used or expired link goes to `/sign-in?link=expired`, where the page says so. `signOut()` throws when Neon Auth does not sign out.
 - **A page that needs an account** adds its path to `matcher` in `src/proxy.ts` and calls `requireAccount()`. The proxy renews the session's cookies, which a page cannot set. With an empty `matcher` the proxy runs on no request.
 - **With no Neon Auth,** as on a local run, nobody is signed in.
 
