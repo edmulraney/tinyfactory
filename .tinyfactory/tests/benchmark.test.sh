@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Tests for benchmark.sh, on a repo of its own, an origin that holds its pull requests, and a stand-in for the model.
 . "$(dirname "$0")/helpers.sh"
+. "$(dirname "$0")/sessions-remote.sh"
 
 # A repo whose origin holds `main` and pull request #7, one commit ahead of it, and a ci.yml with the reviewers' job.
 # The stand-in for claude answers one session for both from $T/both, Adam from $T/adam and Ryan from $T/ryan, and notes
@@ -46,7 +47,9 @@ CI
   answer adam 1.00 60000
   answer ryan 0.50 80000
   both 2.00 90000 '[]' '[]'
+  echo "2.1.330 (Claude Code)" > "$T/version"
   stub claude '
+    if [ "$1" = --version ]; then cat "$T/version"; exit; fi
     git rev-parse HEAD >> "$T/heads"
     git log --all --format=%s >> "$T/reachable"
     git for-each-ref >> "$T/refs"
@@ -490,3 +493,114 @@ for wrong in 'claude-fable-5-2 ""' '"" medium' 'claude-fable-5-2 medium three-se
   expect_output "Usage: benchmark.sh <model> <effort>"
 done
 expect_no_call "claude"
+
+scenario "the run's line: the date, the run, the commit, Claude Code's version, what was asked, and each reviewer's and session's totals"
+repo
+pull_request 9
+a_case 9 '{"problem": "The route has no test", "files": ["src/route.ts"], "pattern": "test"}'
+answer ryan 0.504 80000 "$(finding src/health.ts "The query has no time limit, so the check never ends.")"
+export GITHUB_RUN_ID=46643595226
+run "$scripts/benchmark.sh" claude-opus-5-5 high two-sessions all "$T/line"
+unset GITHUB_RUN_ID
+expect_status 0
+expect_output "| Ryan | 1 | 1 |"
+expected=$(jq -nc --arg date "$(date -u +%F)" --arg commit "$(git rev-parse HEAD)" '{date: $date, run: 46643595226,
+  commit: $commit, claude_code: "2.1.330", model: "claude-opus-5-5", effort: "high", variant: "two-sessions", cases: 2,
+  left_out: 0, reviewers: [{reviewer: "Adam", found: 0, missed: 2}, {reviewer: "Ryan", found: 1, missed: 1}],
+  sessions: [{session: "Adam", cost: 2, turns: 18}, {session: "Ryan", cost: 1.01, turns: 18}]}')
+[ "$(cat "$T/line")" = "$expected" ] || fail "expected the line $expected, found: $(cat "$T/line")"
+expect_nothing_left
+
+scenario "the run's line of one session for both reviewers: the session's totals, and run null outside a workflow run"
+repo
+unset GITHUB_RUN_ID
+run "$scripts/benchmark.sh" claude-fable-5-2 medium one-session all "$T/line"
+expect_status 0
+[ "$(jq -c '[.run, .variant, .cases, .sessions]' "$T/line")" = '[null,"one-session",1,[{"session":"Adam and Ryan","cost":2,"turns":12}]]' ] \
+  || fail "expected one session's totals and no run, found: $(cat "$T/line")"
+
+scenario "the run's line of no-tools: counts the case left out apart from those reviewed, and no session when none ran"
+repo
+git checkout -q --detach main
+head -c 100000 /dev/zero | tr '\0' a > big.txt
+git add big.txt && git commit -q -m "pull request 12"
+commit=$(git rev-parse HEAD)
+git push -q origin "HEAD:refs/pull/12/head"
+git checkout -q main
+a_case 12 '{"problem": "A big problem", "files": ["big.txt"], "pattern": "a"}'
+run "$scripts/benchmark.sh" claude-fable-5-2 medium no-tools all "$T/line"
+expect_status 0
+[ "$(jq -c '[.cases, .left_out]' "$T/line")" = '[1,1]' ] || fail "expected one case reviewed and one left out, found: $(cat "$T/line")"
+rm .tinyfactory/benchmark/7.json
+run "$scripts/benchmark.sh" claude-fable-5-2 medium no-tools all "$T/line"
+expect_status 0
+[ "$(jq -c '[.cases, .left_out, .reviewers, .sessions]' "$T/line")" = '[0,1,[{"reviewer":"Adam","found":0,"missed":0},{"reviewer":"Ryan","found":0,"missed":0}],[]]' ] \
+  || fail "expected no case reviewed and no session, found: $(cat "$T/line")"
+
+scenario "claude --version prints no version: stops before any review, as the line could not say what ran it"
+repo
+rm "$T/version"
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions all "$T/line"
+expect_failure
+expect_output "claude --version printed no version"
+expect_no_call "claude -p"
+[ ! -e "$T/line" ] || fail "expected no line"
+
+scenario "the line cannot be written: fails after printing the tables, saying it will not be recorded"
+repo
+run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions all "$T/missing/line"
+expect_failure
+expect_output "| Adam | 0 | 1 |"
+expect_output "The run's line could not be written to $T/missing/line, so it will not be recorded"
+expect_nothing_left
+
+# a_run <id>: a run's line as benchmark.sh writes it.
+a_run() {
+  jq -nc --argjson run "$1" '{date: "2026-12-01", run: $run, commit: "8090f092e48f6af6d7d8a08736bb1e5cdc326d09",
+    claude_code: "2.1.330", model: "claude-opus-5-5", effort: "high", variant: "two-sessions", cases: 10, left_out: 0,
+    reviewers: [{reviewer: "Adam", found: 7, missed: 6}], sessions: [{session: "Adam", cost: 6.51, turns: 105}]}'
+}
+benchmarks() { on_github show sessions:benchmark.jsonl 2>/dev/null; }
+record() { run "$scripts/benchmark.sh" record; }
+
+scenario "record: adds the run's line after those already on the sessions branch"
+sessions_remote sessions
+record <<<"$(a_run 1)"
+record <<<"$(a_run 2)"
+expect_status 0
+expect_output "recorded benchmark run 2 in benchmark.jsonl on the sessions branch"
+[ "$(benchmarks)" = "$(a_run 1)"$'\n'"$(a_run 2)" ] || fail "expected the two lines in order, found: $(benchmarks)"
+[ "$(on_github log -1 --format=%s sessions)" = "benchmark: run 2" ] || fail "expected the commit to name the run"
+pushed_files | grep -qx pr-7/adam.json || fail "expected the transcript already there to stay"
+
+scenario "record: makes the sessions branch when there is none"
+sessions_remote
+record <<<"$(a_run 1)"
+expect_status 0
+[ "$(benchmarks)" = "$(a_run 1)" ] || fail "expected the line on a new sessions branch, found: $(pushed_files)"
+
+scenario "record: every push is refused: fails, saying the result is only in the run's summary"
+sessions_remote sessions
+refuses_pushes
+record <<<"$(a_run 1)"
+expect_failure
+expect_output "Benchmark run 1 could not be written to benchmark.jsonl on the sessions branch: its result is only in the run's summary."
+[ "$(pushes)" = 6 ] || fail "expected six tries, found $(pushes)"
+expect_nothing_left
+
+scenario "record: a line with no run, or no line: records nothing"
+sessions_remote sessions
+for line in "$(a_run null)" "" "not json"; do
+  record <<<"$line"
+  expect_failure
+  expect_output "The line on stdin is not a benchmark run's"
+done
+[ -z "$(benchmarks)" ] || fail "expected nothing recorded"
+
+scenario "record: GH_TOKEN or GITHUB_REPOSITORY is not set: records nothing"
+sessions_remote sessions
+unset GH_TOKEN
+record <<<"$(a_run 1)"
+expect_failure
+expect_output "GH_TOKEN and GITHUB_REPOSITORY are not both set, so benchmark run 1 is not recorded."
+[ -z "$(benchmarks)" ] || fail "expected nothing recorded"
