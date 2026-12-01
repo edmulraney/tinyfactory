@@ -60,7 +60,7 @@ scenario "a merge of main that needed a hand in the changed file is not the same
 a_branch
 on_main 'sed "s/^10$/TEN/" app.txt > app.new && mv app.new app.txt'
 git merge -q --no-edit main >/dev/null 2>&1 || true
-sed -e '/^<<<<<<<\|^=======\|^>>>>>>>/d' -e '/^TEN$/d' app.txt > app.new && mv app.new app.txt
+sed -E -e '/^(<<<<<<<|=======|>>>>>>>)/d' -e '/^TEN$/d' app.txt > app.new && mv app.new app.txt
 git commit -q -am "Merge main"
 same
 expect_status 1

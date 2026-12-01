@@ -113,6 +113,21 @@ run "$scripts/check-factory.sh"
 expect_status 0
 expect_output "factory scripts ok"
 
+scenario "fails on a brace list on the line after a backslash, inside the quoted substitution that line opened, naming the line it starts on"
+repo_with one.test.sh "json \"\$(jq --arg a \"\$1\" \\
+  \"$list\" \"\$2\")\""
+run "$scripts/check-factory.sh"
+expect_status 1
+expect_output ".tinyfactory/tests/one.test.sh: a brace list in double quotes"
+expect_output "  2:json"
+
+scenario "reads a line ending in an escaped backslash on its own"
+repo_with one.test.sh "y=\"\$(echo a\\\\
+  \"$list\")\""
+run "$scripts/check-factory.sh"
+expect_status 0
+expect_output "factory scripts ok"
+
 # Put together from two halves for the same reason.
 amp='&'
 pairs='-A'
@@ -189,6 +204,30 @@ printf '%s\n' '#!/usr/bin/env bash' "grep -oE 'a' \"\$1\"" "grep -E 'a' \"\$1\" 
   "grep -q -- '-$perl' \"\$1\"" "# BSD grep has no grep -$perl." "echo \"write grep -E, not grep -$perl or grep $long-regexp\"" \
   "mkdir -p out && cp -$perl \"\$1\" out" "pgrep -$perl 1 bash" > .tinyfactory/scripts/plain.sh
 git add .
+run "$scripts/check-factory.sh"
+expect_status 0
+expect_output "factory scripts ok"
+
+# Put together from two halves for the same reason.
+or='\|'
+
+scenario "fails on a sed basic regex with an escaped bar, in a script or a test file, naming the file, the line and the replacement"
+repo_with one.test.sh "true
+x=\$(sed -n -e '/a${or}b/p' \"\$1\")"
+printf '%s\n' '#!/usr/bin/env bash' "sed 's/^\\(a${or}b\\)/c/' \"\$1\"" > .tinyfactory/scripts/new.sh
+git add .
+run "$scripts/check-factory.sh"
+expect_status 1
+expect_output ".tinyfactory/scripts/new.sh: a sed basic regex with \`\\|\`, which GNU sed reads as \"or\" and the BSD sed of a Mac does not. Use \`sed -E\` and write \`|\`:"
+expect_output "  2:sed 's/^\\(a${or}b"
+expect_output ".tinyfactory/tests/one.test.sh: a sed basic regex"
+expect_output "  3:x=\$(sed -n -e"
+expect_no_output "factory scripts ok"
+
+scenario "passes sed -E, in which an escaped bar is a bar to both seds, and a bar in a basic regex"
+repo_with one.test.sh "sed -E 's/^(a|b)/c/' \"\$1\"
+sed -nE '/a${or}b/p' \"\$1\"
+sed 's/a|b/c/' \"\$1\""
 run "$scripts/check-factory.sh"
 expect_status 0
 expect_output "factory scripts ok"

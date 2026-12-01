@@ -243,7 +243,7 @@ marker() { sed -n 's/^----- begin \([0-9a-f]\{32\}\) -----$/\1/p' "$T/$1.prompt.
 # lines that open and close a file, as $T/<reviewer>.prompt.<n> keeps it.
 prompt_holds() {
   local prompt
-  prompt=$(sed 's/^----- \(begin\|end\) [0-9a-f]\{32\} -----$/----- \1 -----/' "$T/$1.prompt.$2")
+  prompt=$(sed -E 's/^----- (begin|end) [0-9a-f]{32} -----$/----- \1 -----/' "$T/$1.prompt.$2")
   [[ "$prompt" == *"$4"* ]] || fail "expected $1's prompt to hold $3, got: $(cat "$T/$1.prompt.$2")"
 }
 begin=$'\n'"----- begin -----"$'\n'

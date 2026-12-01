@@ -155,7 +155,7 @@ ready_to_ship() {
       # As collect-failures.sh reads it: open pull requests from open.json, any other from mergeable-<number>.
       "pr view "*" --json headRefOid,baseRefName,mergeable "*)
         json "$(jq -c --argjson n "$3" --arg sha "$(cat "$T/heads/$3" 2>/dev/null)" --arg m "$(cat "$T/mergeable-$3" 2>/dev/null || echo MERGEABLE)" \
-          "(map(select(.number == \$n)) | first) // {headRefOid: \$sha, mergeable: \$m} | . + {baseRefName: \"main\"}" "$T/open.json")" "$@" ;;
+          "(map(select(.number == \$n)) | first) // (null | .headRefOid = \$sha | .mergeable = \$m) | . + {baseRefName: \"main\"}" "$T/open.json")" "$@" ;;
       "pr view "*" --json headRefOid "*) json "{\"headRefOid\":\"$(cat "$T/heads/$3")\"}" "$@" ;;
       "pr view "*" --json isDraft,labels "*) json "{\"isDraft\":$(grep -qx "$3" "$T/drafts" 2>/dev/null && echo true || echo false),\"labels\":$(jq -c --argjson n "$3" "[.[] | select(.number == \$n) | .labels[]]" "$T/marked.json" 2>/dev/null || echo "[]")}" "$@" ;;
       "api repos/{owner}/{repo}/commits/main "*) json "{\"sha\":\"$(cat "$T/main")\"}" "$@" ;;
