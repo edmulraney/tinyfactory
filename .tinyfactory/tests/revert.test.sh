@@ -96,6 +96,16 @@ expect_output "and Fred opens the pull request"
 run env GH_TOKEN=workflow-token "$scripts/check-ticket.sh" 30
 expect_status 0
 
+scenario "a factory ticket taking back a pull request whose title names a skill passes the check every build begins with"
+shipped
+echo '[{"filename":".tinyfactory/scripts/ship.sh"}]' > "$T/files.json"
+jq '.title = "fix: Make the `operate` skill read the seed"' "$T/view.json" > "$T/titled.json" && mv "$T/titled.json" "$T/view.json"
+start 12
+expect_status 0
+expect_call "Take back pull request #7 (\`fix: Make the operate skill read the seed\`)"
+run env GH_TOKEN=workflow-token "$scripts/check-ticket.sh" 30
+expect_status 0
+
 scenario "a file moved out of a protected path makes it a factory ticket too"
 shipped
 echo '[{"filename":"docs/ci.yml","previous_filename":".tinyfactory/workflows/ci.yml"}]' > "$T/files.json"
