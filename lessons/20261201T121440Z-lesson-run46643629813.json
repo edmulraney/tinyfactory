@@ -1,0 +1,63 @@
+{
+  "pr": 871,
+  "issue": 868,
+  "facts": {
+    "pr": 871,
+    "issue": 868,
+    "title": "feat: Compare cheaper review variants on the benchmark",
+    "branch": "feat/868-compare-cheaper-review-variants",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T12:09:01Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 5.01,
+    "turns": 76
+  },
+  "lesson": {
+    "summary": "Nothing needs changing: #871 merged with no fix rounds and only one review round. It went 9 Actions minutes over its 60-minute budget because Fred's normal 27-minute build, draft review included, plus CI and the merge queue came to 69 minutes. No budget would skip this retro without also losing the useful retros of #832 and #876.",
+    "title": "",
+    "cause": "process",
+    "detail": "The friction was the budget alone: 69 Actions minutes in 6 runs against 60, with $5.01 of Claude usage against the $12.00 budget, 0 fix rounds, 0 owner rounds, and both reviews passing on the first commit. Fred's build session took 1637 s (about 27 minutes) and 53 turns. Inside it ran the draft review that step 7 of the factory-engineer skill asks for, as two subagents. The rest of the minutes went to CI, the merge queue and the installer. #858 (70 minutes) and #875 (67 minutes) were also clean, and their retros also found nothing, so the budget fires on normal factory builds. Loosening it is the first remedy for `process`, but it fails here. Raising the `factory` line to 75 would also have skipped #832 (74 minutes, 0 counted fix rounds, four review rounds) and #876 (71 minutes, a conflict round). Both retros found something to change: the CLAUDE.md hand-build rule and #878. ship.sh counts neither review re-runs nor conflict rounds, so for those pull requests the budget is the only trigger. No number from 67 to 74 separates the clean pull requests from those two.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/871",
+      "https://github.com/edmulraney/tinyfactory/issues/868",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46634885048",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46639363774"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing to change. The standard fix for an alert that fires on normal work is to raise its threshold above the normal range. Here that range overlaps the pull requests whose retros found faults: #832 at 74 minutes and #876 at 71. The clean ones were #858 at 70, #871 at 69 and #875 at 67. ship.sh's other trigger counts neither review re-runs nor conflict rounds, so the budget is the only signal for those faults. The minutes paid for the skill's draft review, which kept this pull request to one review round.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "9 Actions minutes over the 60-minute budget for a factory ticket (69 in 6 runs). No fix round, no owner round, no lost session. Claude usage was $5.01 of the $12.00 budget, $3.81 of it in Fred's 1637 s build.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "No change is proposed, so nothing is saved. A budget of 75 minutes would have skipped the three no-finding retros, on #858 (70 minutes), #875 (67) and #871 (69). It would also have lost the retros of #832 (74) and #876 (71), which each found a change.",
+    "repeats": [
+      "20261201T040444Z-lesson-run46572822994.json",
+      "20261201T115428Z-lesson-run46640593778.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
