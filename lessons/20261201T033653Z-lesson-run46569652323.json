@@ -1,0 +1,62 @@
+{
+  "pr": 857,
+  "issue": 809,
+  "facts": {
+    "run": 46568425986,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46568425986",
+    "conclusion": "failure",
+    "pr": 857,
+    "issue": 809,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 1.54,
+    "turns": 36,
+    "changed_by": {
+      "pr": 852,
+      "issue": 816,
+      "title": "fix: Delete a preview database whose tests were skipped",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": null,
+        "step": "Delete this preview's database branch once e2e has passed",
+        "conclusion": null
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The run never reached the step PR #852 changed: `delete-preview` was skipped because this repository has no `NEON_PROJECT_ID` variable, so nothing needs doing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #852 changed `delete-preview`'s condition from `needs.e2e.outputs.run == 'true' && vars.NEON_PROJECT_ID != ''` to `vars.NEON_PROJECT_ID != ''`, so a passed `e2e` that skipped its tests also deletes the preview's Neon branch. The installed `.github/workflows/ci.yml` carries the new condition. In run 46568425986 (PR #857), `e2e` passed with its tests skipped, which is the case the change covers. `delete-preview` was still skipped, because tinyfactory has no app and no Neon project: every other step guarded by `vars.NEON_PROJECT_ID != ''` in this run was skipped too (`checks`' reset and sign-in-link steps, `e2e`'s people steps). The run failed in `review`'s \"Post each verdict and save each transcript\" step. That step is not the changed one, and `start-fix` started a fix round for it. In this repository the changed step can only be checked in a project built with the factory.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46568425986",
+      "https://github.com/edmulraney/tinyfactory/pull/852",
+      "https://github.com/edmulraney/tinyfactory/pull/857"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing: the changed step never ran, and the run's $1.54 of reviews was spent on PR #857's own review.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: no fault to prevent.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
