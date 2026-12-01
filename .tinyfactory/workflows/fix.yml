@@ -95,7 +95,7 @@ jobs:
         if: steps.round.outputs.go == 'true'
         with:
           ref: ${{ steps.round.outputs.branch }}
-      # A merge with main needs the commit both began from. No other branch is fetched, `sessions` among them.
+      # A merge with main needs the commit both began from.
       - name: Fetch the history of the branch and of main
         if: steps.round.outputs.go == 'true'
         env:

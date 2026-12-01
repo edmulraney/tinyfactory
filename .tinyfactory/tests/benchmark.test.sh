@@ -254,10 +254,10 @@ expect_failure
 expect_output "Pull request #7 does not hold the commit 0123456789012345678901234567890123456789 that .tinyfactory/benchmark/7.json names."
 expect_no_call "claude"
 
-scenario "from a checkout of main's last commit alone, as benchmark.yml makes: fetches the history the diff's base needs"
+scenario "from a checkout of a branch's last commit alone, as benchmark.yml run from it makes: fetches main and the history the diff's base needs"
 repo
-echo later > later.txt && git add later.txt && git commit -q -m "later on main" && git push -q origin main
-git clone -q --depth 1 --branch main "file://$T/origin" "$T/shallow"
+echo later > later.txt && git add later.txt && git commit -q -m "later on main" && git push -q origin main HEAD:refs/heads/try
+git clone -q --depth 1 --branch try "file://$T/origin" "$T/shallow"
 cp -R .tinyfactory/benchmark "$T/shallow/.tinyfactory/"
 cd "$T/shallow" || exit 1
 benchmark

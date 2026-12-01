@@ -66,8 +66,9 @@ jobs:
           fi
           head=$(jq -r .headRefOid <<<"$view")
 
-          # The merged branch is deleted, but GitHub keeps the pull request's last commit here. With main's history and
-          # its own: the pull request's diff is measured from where it left main, and judged where it merged.
+          # The merged branch is deleted, but GitHub keeps the pull request's last commit here. The fetch takes main's
+          # history and the pull request's: the pull request's diff is measured from where it left main, and judged where
+          # it merged.
           whole=()
           [ "$(git rev-parse --is-shallow-repository)" = false ] || whole=(--unshallow)
           git fetch --quiet ${whole[@]+"${whole[@]}"} "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "refs/pull/$PR/head"
