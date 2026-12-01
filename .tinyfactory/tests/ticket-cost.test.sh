@@ -109,6 +109,16 @@ expect_output "- **Claude usage:** \$14.31 at API prices, in 7 sessions on claud
 expect_output "- **Actions minutes:** 24, in 6 runs"
 expect_output "- **Fix rounds:** 2"
 
+scenario "a review continued in a second transcript of its session: one session, and its cost counted once"
+github; one_build
+echo '[{"type":"system","subtype":"init","model":"claude-fable-5-2","session_id":"e936"},{"type":"result","total_cost_usd":1.55}]' \
+  > "$T/sessions/pr-72/20261116T080000Z-ryan-run801.json"
+echo '[{"type":"system","subtype":"init","model":"claude-fable-5-2","session_id":"e936"},{"type":"result","total_cost_usd":1.65}]' \
+  > "$T/sessions/pr-72/20261116T080003Z-ryan-run801.json"
+cost 72 "$T/sessions"
+expect_status 0
+expect_output "- **Claude usage:** \$10.31 at API prices, in 3 sessions on claude-fable-5-2"
+
 scenario "as JSON: one line that holds every figure, and the four lines can be had from it"
 github; one_build
 cost --json 72 "$T/sessions"

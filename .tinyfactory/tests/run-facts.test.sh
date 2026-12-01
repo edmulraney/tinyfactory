@@ -650,6 +650,42 @@ expect_fact .merged_at 2026-11-16T08:30:00Z
 expect_fact '.agents | map(select(.role == "ryan"))[0].model' claude-fable-5-2
 expect_fact '.agents | map(select(.role == "fred"))[0].model' null
 
+# The shape of Ryan's review of pull request #756, continued 3 s after it ended: one session, two transcripts.
+a_transcript() {  # a_transcript <folder> <saved at> <role> <run> <session id> <cost, or null when it ended with no result>
+  local result=""
+  [ "$6" = null ] || result=",{\"type\":\"result\",\"total_cost_usd\":$6,\"num_turns\":2,\"duration_ms\":17529}"
+  mkdir -p "$T/sessions/$1"
+  echo "[{\"type\":\"system\",\"subtype\":\"init\",\"session_id\":\"$5\"}$result]" > "$T/sessions/$1/$2-$3-run$4.json"
+}
+
+scenario "a pull request: a session continued in a second transcript costs its last running total, and the other sessions their own"
+github; a_pull_request
+rm "$T/sessions/pr-72/20261116T080000Z-ryan-run801.json"
+a_transcript pr-72 20261130T173003Z adam 801 925d 1.66
+a_transcript pr-72 20261130T173007Z ryan 801 e936 2.32
+a_transcript pr-72 20261130T173010Z ryan 801 e936 2.42
+run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" 72 "$T/sessions"
+expect_status 0
+expect_fact .cost_usd 12.45
+expect_fact '.agents | map(select(.role == "ryan") | .session_id) | unique | join(",")' e936
+expect_fact '.agents | map(select(.role == "ryan") | .cost_usd * 100 | round) | join(",")' 232,10
+
+scenario "a pull request: a session begun under the ticket and continued under the pull request, whose folder is listed first, costs its last running total"
+github; a_pull_request
+a_transcript issue-57 20261116T073527Z fred 800 9320 1.52
+a_transcript pr-72 20261116T073530Z fred 800 9320 1.57
+run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" 72 "$T/sessions"
+expect_status 0
+expect_fact .cost_usd 11.78
+
+scenario "a session continued after its first transcript ended with no result: the continuation gives its whole running total"
+github; a_pull_request
+a_transcript pr-72 20261130T173007Z ryan 801 e936 null
+a_transcript pr-72 20261130T173010Z ryan 801 e936 2.42
+run env GH_TOKEN=workflow-token "$scripts/run-facts.sh" 72 "$T/sessions"
+expect_status 0
+expect_fact '.agents | map(select(.session_id == "e936") | .cost_usd) | join(",")' ",2.42"
+
 scenario "a pull request with no failed run and no sessions folder"
 github; a_pull_request
 echo '{"workflow_runs":[]}' > "$T/ci-runs"
