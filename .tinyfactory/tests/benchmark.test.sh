@@ -629,13 +629,16 @@ expect_no_output "The query has no time limit"
   || fail "expected the seeded set, Ryan's totals and the noise, found: $(cat "$T/line")"
 expect_nothing_left
 
-scenario "seeded: the reviewers are given the commit with its problems planted, in the diff and in the checkout, under the commit's own message"
+scenario "seeded: the reviewers are given the commit with its problems planted, in the diff and in the checkout, and nothing that tells them apart"
 repo
 seeded_case 7 "$planted" '{"problem": "The check sleeps for ten minutes", "files": ["change.txt"], "pattern": "sleep"}'
 stub claude '
   if [ "$1" = --version ]; then cat "$T/version"; exit; fi
   cat change.txt >> "$T/checkout"
   git log --all --format=%s >> "$T/reachable"
+  git diff FETCH_HEAD HEAD >> "$T/fetched"
+  git log -g --format=%H | grep -vxF "$(git rev-parse HEAD)" >> "$T/reflog"
+  git log -1 --format="%an %ae %aI %cn %ce %cI" >> "$T/people"
   printf "%s\n" "$*" >> "$T/prompts"
   case "$*" in *"You are Adam."*) cat "$T/adam" ;; *) cat "$T/ryan" ;; esac'
 run "$scripts/benchmark.sh" claude-fable-5-2 medium two-sessions both seeded all
@@ -645,6 +648,10 @@ grep -qxF '+sleep 600' "$T/prompts" || fail "expected the planted line in the di
   || fail "expected the planted lines in the checkout, found: $(cat "$T/checkout")"
 [ "$(sort -u "$T/reachable" | paste -s -d , -)" = "main,pull request 7" ] \
   || fail "expected only the commit's own history, found: $(sort -u "$T/reachable")"
+[ ! -s "$T/fetched" ] || fail "expected FETCH_HEAD to be the planted commit, found the diff: $(cat "$T/fetched")"
+[ ! -s "$T/reflog" ] || fail "expected the reflog to name only the planted commit, found: $(cat "$T/reflog")"
+[ "$(sort -u "$T/people")" = "$(git log -1 --format="%an %ae %aI %cn %ce %cI" "$commit")" ] \
+  || fail "expected the commit's own author and committer, found: $(sort -u "$T/people")"
 
 scenario "seeded: a case with no problem planted counts each finding as noise, a past case is not reviewed, and the first by number come first"
 repo

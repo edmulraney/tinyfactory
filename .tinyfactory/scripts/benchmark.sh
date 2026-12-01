@@ -109,7 +109,25 @@ fi
 work=$(mktemp -d) || die "Could not make a folder for the checkouts with mktemp."
 trap 'rm -rf "$work"' EXIT
 
+# plant <case> <commit>: prints a new commit that is <commit> with the case's patch applied, under the same parents,
+# author, committer and message. The reviewer's checkout then holds no commit, ref or reflog entry without the planted
+# lines, so neither `git diff` nor `git log` can tell them apart from the pull request's work.
+plant() {
+  local tree parents
+  rm -f "$work/index"
+  GIT_INDEX_FILE="$work/index" git read-tree "$2" \
+    && jq -j .patch "$1" | GIT_INDEX_FILE="$work/index" git apply --cached \
+    && tree=$(GIT_INDEX_FILE="$work/index" git write-tree) \
+    && parents=$(git rev-parse "$2^@" | sed 's/^/-p /') || return 1
+  # shellcheck disable=SC2046,SC2086
+  git log -1 --format=%B "$2" | GIT_AUTHOR_NAME=$(git log -1 --format=%an "$2") GIT_AUTHOR_EMAIL=$(git log -1 --format=%ae "$2") \
+    GIT_AUTHOR_DATE=$(git log -1 --format=%aI "$2") GIT_COMMITTER_NAME=$(git log -1 --format=%cn "$2") \
+    GIT_COMMITTER_EMAIL=$(git log -1 --format=%ce "$2") GIT_COMMITTER_DATE=$(git log -1 --format=%cI "$2") \
+    git commit-tree "$tree" $parents
+}
+
 # Every case is read and fetched before the first review, so no review is paid for in a run that cannot finish.
+# Each line of $bases is "<pull request> <base> <commit to review>".
 bases=""
 for case in "$@"; do
   pr=$(basename "$case" .json)
@@ -133,13 +151,12 @@ for case in "$@"; do
     || die "Pull request #$pr does not hold the commit $commit that $case names."
   base=$(git merge-base origin/main "$commit") \
     || die "The commit $commit of $case shares no history with origin/main here, so its diff is not known."
+  reviewed="$commit"
   if jq -e 'has("patch")' "$case" >/dev/null; then
-    { GIT_INDEX_FILE="$work/index" git read-tree "$commit" \
-      && jq -j .patch "$case" | GIT_INDEX_FILE="$work/index" git apply --cached --check; } \
+    reviewed=$(plant "$case" "$commit") \
       || die "The patch of $case does not apply to its commit $commit, so its planted problems cannot be reviewed."
-    rm -f "$work/index"
   fi
-  bases+="$pr $base"$'\n'
+  bases+="$pr $base $reviewed"$'\n'
 done
 
 : > "$work/problems"
@@ -178,21 +195,14 @@ jq -r --arg kind "$kind" '"| Pull request | \($kind | ascii_upcase | .[:1])\($ki
 for case in "$@"; do
   pr=$(basename "$case" .json)
   base=$(awk -v pr="$pr" '$1 == pr { print $2 }' <<<"$bases")
-  # A repository that holds the case's commit and nothing later: main's history names the known problems.
+  reviewed=$(awk -v pr="$pr" '$1 == pr { print $3 }' <<<"$bases")
+  # A repository that holds the case's commit, its problems planted in a seeded case, and nothing later: main's history
+  # names the known problems.
   git init --quiet --initial-branch=case "$work/tree" \
-    && git -C "$work/tree" fetch --quiet "$PWD" "$(jq -r .commit "$case")" \
+    && git -C "$work/tree" fetch --quiet "$PWD" "$reviewed" \
     && git -C "$work/tree" checkout --quiet --detach FETCH_HEAD \
+    && git -C "$work/tree" diff "$base" HEAD > "$work/diff" \
     || die "Could not check out the commit of $case, so it cannot be reviewed."
-  # The planted problems go into the commit itself, under its own author, committer and message, so that its history
-  # does not tell them apart from the pull request's work.
-  if jq -e 'has("patch")' "$case" >/dev/null; then
-    jq -j .patch "$case" | git -C "$work/tree" apply --index \
-      && GIT_COMMITTER_NAME=$(git -C "$work/tree" log -1 --format=%cn) GIT_COMMITTER_EMAIL=$(git -C "$work/tree" log -1 --format=%ce) \
-        GIT_COMMITTER_DATE=$(git -C "$work/tree" log -1 --format=%cI) git -C "$work/tree" commit --quiet --amend --no-edit --no-verify \
-      || die "Could not plant the problems of $case in its commit, so it cannot be reviewed."
-  fi
-  git -C "$work/tree" diff "$base" HEAD > "$work/diff" \
-    || die "Could not read the diff of $case, so it cannot be reviewed."
   # What stands in for the pull request on GitHub: the ticket, and the diff while both fit in the 100000 bytes that
   # review.sh gives the files in its prompt, as it does.
   ticket="# $(jq -r .ticket.title "$case")
