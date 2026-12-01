@@ -1,0 +1,68 @@
+{
+  "pr": 854,
+  "issue": 849,
+  "facts": {
+    "pr": 854,
+    "issue": 849,
+    "title": "feat: Fail a ticket that names a skill without its file's path",
+    "branch": "feat/849-skill-tickets-name-paths",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T04:09:37Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 4.86,
+    "turns": 103
+  },
+  "lesson": {
+    "summary": "Nothing needs changing: #854's one fix round ($1.17, about 9 minutes) caught two gaps in a match Fred rewrote after his one draft review, which `factory-engineer` step 7 leaves to the review in ci by design.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "Fred's draft review of the first version found that matching bare \"skill\" or \"template\" refused retro proposals and revert tickets. Fred then rewrote the match to \"the `x` skill\" plus any path under `.claude/skills/`, and the draft review did not see the rewrite (step 7: \"review no second time\"). Ryan in ci found two gaps the rewrite opened. First, a folder such as `.claude/skills/operate/` passed, although Fred had read `allow-skill-write.sh` and knew it allows only an exact file. Second, a backticked \"`operate` skill\" in the PR title that `revert.sh` quotes would refuse an automatic revert. Adam failed one test comment that broke write pattern 17. One fix round passed both reviewers. #793 had the same cause, wordings written after the draft review, and its retro proposed nothing too: a second draft review in every build would cost about a review pair each time to save an occasional $1 round. Separately, the ticket used 120 Actions minutes against a budget of 60, mostly in Fred's 2,695 s build session.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/854",
+      "https://github.com/edmulraney/tinyfactory/issues/849",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46569507891",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46570083848",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46571092561"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "Nothing. The standard engineering solution is review before merge, and the review in ci caught both gaps and the wording in one round. The run had no stop, no lost work and no lost money. A second draft review after Fred's fixes is the loop `.claude/skills/factory-engineer/SKILL.md` step 7 rules out. It would cost about $1.25 of review in every build to save a round of about $1.17 in some builds.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round: Fred's fix session cost $0.68 over 472 s, and the second reviews cost $0.20 over 13 s and $0.28 over 30 s. That is $1.17 and 515 s in all.",
+      "minutes": 8.6,
+      "kind": []
+    },
+    "saves": "Nothing: no change is proposed, so none of the round's $1.17 or 8.6 minutes is saved.",
+    "repeats": [
+      "20261130T220212Z-lesson-run46522341514.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
