@@ -434,6 +434,15 @@ expect_posted "**Ryan (correctness): PASS**"
 [ "$(grep -c 'PASS' "$T/posted")" = 1 ] || fail "expected one verdict"
 expect_no_output "saved adam session"
 
+scenario "Adam alone reviews a pull request of Markdown files alone, and his pass passes the job the merge gate waits for"
+reviews; says adam 1 pass; says ryan 1 fail
+review adam
+expect_status 0
+expect_calls 1 "claude -p"
+expect_no_call "You are Ryan."
+expect_posted "**Adam (architecture and taste): PASS**"
+[ "$(grep -c 'Ryan' "$T/posted")" = 0 ] || fail "expected no verdict from Ryan"
+
 # This git also answers what stale-documents.sh asks, which the stand-in of `reviews` leaves empty.
 reads_history='rev-parse|worktree|config|merge-base|diff|ls-tree|grep|show|cat-file'
 scenario "each reviewer is told where the lines of documents that name what the pull request changes are, and the file holds them"
@@ -591,12 +600,27 @@ expect_no_call "claude"
 
 job() { awk -v job="  $1:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/ci.yml"; }
 permissions() { job "$1" | sed -n '/^    permissions:$/,/^    [a-z-]*:\( .*\)\{0,1\}$/p' | grep -E '^      [a-z-]+: ' | sed 's/ *#.*//' | tr -s ' ' | tr '\n' ';'; }
-carried="\${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} \${{ steps.carry-ryan.outputs.carried != 'true' && 'ryan' || '' }}"
+carried="\${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} \${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }}"
 step_named() { job review | awk -v name="      - name: $1" '$0 == name { on = 1; print; next } on && /^      (- |#)/ { exit } on'; }
 commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed -e 1d -e 's/^          //'; }
-unless_both_carried="        if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'"
+unless_both_carried="        if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'"
 
 # A change to either side must fail here: the workflow cannot run before it merges.
+scenario "ci.yml leaves Ryan out for Markdown files alone and when his pass was carried, and the merge gate waits for the job alone"
+job e2e | grep -qxF "      code: \${{ steps.reviewable.outputs.code }}   # \`false\` for Markdown files alone, which Ryan does not review" \
+  || fail "expected the e2e job to pass on whether more than Markdown files changed"
+grep -qxF "        if: needs.e2e.outputs.code != 'false'" <<<"$(step_named "Carry Ryan's earlier pass forward when the push only merged main")" \
+  || fail "expected Ryan's pass carried only when he reviews the pull request"
+ryan=$(step_named "Does Ryan review?")
+grep -qxF '        id: ryan' <<<"$ryan" || fail "expected the step the reviews read to be called ryan"
+grep -qxF "        run: echo \"reviews=\${{ needs.e2e.outputs.code != 'false' && steps.carry-ryan.outputs.carried != 'true' }}\" >> \"\$GITHUB_OUTPUT\"" <<<"$ryan" \
+  || fail "expected Ryan to review unless the pull request is Markdown files alone or his pass was carried"
+! grep -q 'if:' <<<"$ryan" || fail "expected the step to carry no condition"
+[ "$(job review | grep -c 'steps.carry-ryan.outputs')" = 1 ] || fail "expected every step after the carry to ask the ryan step, not the carry"
+scope=$(step_named "Find Ryan's last verdict and what was pushed since")
+grep -qxF "        if: steps.ryan.outputs.reviews == 'true'" <<<"$scope" || fail "expected Ryan's last verdict read only when he reviews"
+[ "$(job merge | grep -xF '    needs: [checks, e2e, review]')" ] || fail "expected the merge gate to wait for the review job, whichever reviewers it ran"
+
 scenario "ci.yml runs the sessions once, in a checkout of the base, with the reviewers whose pass does not stand, their prompts and formats"
 step=$(job review | sed -n '/^        id: reviews$/,/^      - name:/p')
 grep -qF ".tinyfactory/scripts/review.sh sessions \"\$PR\" \"\$HEAD_SHA\" $carried -- \\" <<<"$step" \

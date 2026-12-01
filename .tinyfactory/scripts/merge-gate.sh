@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The merge gate: queues a pull request both reviews passed, or holds it for the owner when only they may decide it.
+# The merge gate: queues a pull request its reviews passed, or holds it for the owner when only they may decide it.
 # Usage: merge-gate.sh <pr-number> <head-sha> <owner-login>
 #        Needs GH_TOKEN (pull-requests, issues and actions: write; contents: read) and, when set, BOARD_TOKEN, by which
 #        start-waiting.sh reads the order of the board. Run from the root of main's checkout.
@@ -161,11 +161,11 @@ assumptions=$(jq -rs '
 if [ -n "$hold" ]; then
   older=""
   [ -z "$approved" ] || older="The owner approved an older commit, \`${approved:0:7}\`, and that approval does not count for \`${head:0:7}\`${stale:+: $stale}."$'\n\n'
-  body=$(printf 'Approve this pull request: it merges as soon as the repo owner approves.\n\n%s%sBoth reviews passed, but this pull request %s:\n\n```\n%s\n```\n' "$older" "$assumptions" "$hold" "$shown")
+  body=$(printf 'Approve this pull request: it merges as soon as the repo owner approves.\n\n%s%sThe reviews passed, but this pull request %s:\n\n```\n%s\n```\n' "$older" "$assumptions" "$hold" "$shown")
 else
   body="Approve this pull request, or submit a \"Request changes\" review: an approval merges it, and a review sends it back to its engineer.
 
-${assumptions}Both reviews passed, but the repo owner asked for changes to this pull request, so only they can say it is now right."
+${assumptions}The reviews passed, but the repo owner asked for changes to this pull request, so only they can say it is now right."
 fi
 retry gh pr comment "$pr" --body "$body" >/dev/null
 retry gh pr edit "$pr" --add-label needs-human >/dev/null
