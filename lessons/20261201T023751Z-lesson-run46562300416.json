@@ -1,0 +1,62 @@
+{
+  "pr": 847,
+  "issue": 784,
+  "facts": {
+    "run": 46561216409,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46561216409",
+    "conclusion": "success",
+    "pr": 847,
+    "issue": 784,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 1.55,
+    "turns": 31,
+    "changed_by": {
+      "pr": 841,
+      "issue": 804,
+      "title": "feat: give a reviewer its skill and context in the prompt",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "review",
+        "step": "Adam reviews architecture and taste, and Ryan correctness, at the same time",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The change did what PR #841 claimed: on PR #847 both reviewers got their skill in the system prompt and the pull request, ticket and diff in the prompt, never opened SKILL.md, thread.sh or the diff themselves, and finished with verdicts posted, so nothing needs changing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #841 changed review.sh and ci.yml so that each reviewer is given its skill with --append-system-prompt-file, and the pull request, its ticket, the document lines and the diff in its prompt between per-run marker lines. Its first run (ci on PR #847) ran the changed review step to success. Adam finished in 12 turns and 71 seconds ($0.57), and Ryan in 19 turns and 173 seconds ($0.98). Both ended `completed` with no API retries and returned schema output that review.sh verdicts read. No tool call in either transcript reads a SKILL.md, runs thread.sh, reads pull-request.md or a ticket file, or runs `git diff` for the whole pull request. Yet each agent's first call goes straight to check-citations.sh, the file PR #847 adds. That shows the skill and the diff reached them through the prompts. Adam read ARCHITECTURE.md, as the review-architecture skill tells him to. The stream-json transcripts do not record the prompt text, so the marker lines cannot be seen directly.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46561216409",
+      "https://github.com/edmulraney/tinyfactory/pull/841",
+      "https://github.com/edmulraney/tinyfactory/pull/847"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing: the changed review step succeeded, and the two reviews ($1.55, 31 turns) bought PR #847's verdicts.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: there was no fault to prevent.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
