@@ -1,0 +1,67 @@
+{
+  "pr": 848,
+  "issue": 815,
+  "facts": {
+    "pr": 848,
+    "issue": 815,
+    "title": "fix: Start a conflict round after three fix rounds are used",
+    "branch": "fix/815-conflict-round-after-three",
+    "outcome": "merged",
+    "merged_at": "2026-12-01T03:43:04Z",
+    "fix_rounds": 2,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 2
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 10.12,
+    "turns": 224
+  },
+  "lesson": {
+    "summary": "Nothing to build now. #848's two fix rounds ($4.36) came from Fred keeping the rule \"a conflict round is not one of the three\" in three scripts, first with different lines and then by copying one regex into two of them. No earlier lesson has this cause, so this lesson stays on record in case it happens again.",
+    "title": "Decide in one script whether a fix round counts",
+    "cause": "agent-ignored",
+    "detail": "Ticket #815 named only `begin-fix-round.sh`. Fred found that `ship.sh` (send_back) and `start-fix-round.sh` also apply the three-round stop, and changed all three. His draft review led him to let only a conflict GitHub reports skip the stop in `begin-fix-round.sh` and `start-fix-round.sh`. send_back in `ship.sh` still let every merge-queue conflict skip it. Ryan failed the pull request because the three scripts disagreed, and the result was a comment saying a fix round would start while another script stopped the pull request. Fix round 1 matched the English sentence that send_back writes, with the same regex copied into two scripts. Adam failed that under TASTE's \"solved once\". Fix round 2 had `collect-failures.sh` write the `===== conflict with <base> =====` heading for a merge's conflict too, which both scripts already grep. Both rounds trace to one decision, whether a round counts against the three, still being made separately at `ship.sh:197`, `start-fix-round.sh:50` and `begin-fix-round.sh:100`. TASTE already asks for a general problem to be solved once.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/848",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46565601961",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46566120212",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46567496728",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46568109381",
+      "https://github.com/edmulraney/tinyfactory/issues/815"
+    ],
+    "change": {
+      "kind": "script",
+      "target": ".tinyfactory/scripts/fix-rounds.sh",
+      "proposal": "Move the decision on whether a pull request's next round counts against the three into one script. `fix-rounds.sh` already counts the rounds, so it would also read the failures from `collect-failures.sh` and answer \"conflict\", \"counted\" or \"stop\". `ship.sh`, `start-fix-round.sh` and `begin-fix-round.sh` would then act on that answer instead of each applying its own test. This is the standard solution of keeping one source of truth for a rule. Build it only if a second run hits the same split, since this one cost no lost work and no stop.",
+      "removes": "The separate three-round tests at `ship.sh:197`, `start-fix-round.sh:50` and `begin-fix-round.sh:100`."
+    },
+    "cost": {
+      "amount": "Two fix rounds for $4.36 and about 23 minutes. Round 1 was Fred's $1.10 and 636 s plus re-review of $0.75 and 64 s. Round 2 was Fred's $1.34 and 626 s plus re-review of $1.17 and 79 s. The ticket used 145 Actions minutes against a budget of 60.",
+      "minutes": 23,
+      "kind": []
+    },
+    "saves": "Both fix rounds: $4.36 and about 23 minutes of sessions, plus the Actions minutes of two extra CI and review runs.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
