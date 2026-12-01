@@ -1,0 +1,63 @@
+{
+  "pr": 900,
+  "issue": 898,
+  "facts": {
+    "run": 46710378113,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/46710378113",
+    "conclusion": "failure",
+    "pr": 900,
+    "issue": 898,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.84,
+    "turns": 16,
+    "changed_by": {
+      "pr": 895,
+      "issue": 891,
+      "title": "feat: Review a small pull request for design with no tools",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "review",
+        "step": "Adam reviews architecture and taste, and Ryan correctness, at the same time",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The first run of PR #895's change did what it claimed: on PR #900's first review Adam had no tools but the verdict's StructuredOutput, reviewed from his prompt alone in 3 turns, 38 seconds and $0.23, while Ryan kept his tools. No change is needed.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #895 set ADAM_WHOLE_REVIEW to true when Adam's brief is empty, and when every file fits in his prompt, review.sh starts his session with `--tools \"\"`. In run 46710378113 the step logged ADAM_WHOLE_REVIEW: true. Adam's session started with only the StructuredOutput tool and returned two design findings and one assumption. Two of his 3 turns went on a retry after his first StructuredOutput call left out the required `kind` field. Ryan ran with his tools: 13 turns, $0.61. The run concluded `failure` only because \"Post each verdict and save each transcript\" exits 1 on a FAIL verdict, which is what it is built to do. start-fix ran next, and Fred's fix session (run 46711812768) followed. Nothing broke.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46710378113",
+      "https://github.com/edmulraney/tinyfactory/pull/895",
+      "https://github.com/edmulraney/tinyfactory/pull/900#issuecomment-7320398224",
+      "https://github.com/edmulraney/tinyfactory/pull/900#issuecomment-7320401208"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing: Adam's session with no tools cost $0.23 over 38 seconds, and the failed conclusion is the FAIL verdict that starts a fix round.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: no fault to prevent.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
