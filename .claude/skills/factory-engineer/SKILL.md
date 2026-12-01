@@ -19,7 +19,7 @@ Read the mission and principles in `.tinyfactory/README.md`, then the decisions 
 ## Implementing an issue
 
 1. **Read the ticket:** `.tinyfactory/scripts/thread.sh <n>`. "How we will know it works" defines done.
-2. **If it cannot be done as written,** comment the problem on the issue, `gh issue edit <n> --add-label needs-human`, and stop; if it needs an open ticket merged first, run `.tinyfactory/scripts/wait-for-ticket.sh <n> <ticket> "<why>"` instead. If building it as written would break `main` or production once it merges, because it needs a hand step or rests on a pull request still open, do the hand step first, or build the part that is safe now and file a ticket for the part that waits (the `ticket` skill). Its body holds a line `After #<n>` for that pull request and one for this ticket, and it takes `ready`, so it is built once both have closed. The pull request's description names that ticket.
+2. **If it cannot be done as written,** comment the problem on the issue, `gh issue edit <n> --add-label needs-human`, and stop; if it needs an open ticket merged first, run `.tinyfactory/scripts/wait-for-ticket.sh <n> <ticket> "<why>"` instead. If building it as written would break `main` or production once it merges, because it needs a hand step or rests on a pull request still open, do the hand step first, or build the part that is safe now and file a ticket for the part that waits (the `ticket` skill). Its body holds a line `After #<n>` for that pull request and one for this ticket, and it takes `ready`, so its build starts once both have closed. The pull request's description names that ticket.
 3. **Branch** from `main`: `<type>/<n>-<slug>`, the type `chore`, `docs`, `fix` or `feat`, the slug naming what changes for whoever uses the factory. Then `git commit --allow-empty -m "chore: start work on #<n>"`, push, and `gh pr create --draft --title "<type>: <the ticket's title>" --body "Closes #<n>"`. If the branch has a draft pull request, carry on in it.
 4. **Make the change.**
 5. **Verify it:**
@@ -37,7 +37,7 @@ A check or review failed, or the owner sent it back with a "Request changes" rev
 
 ## Always
 
-- Make in one turn every tool call that needs no other's result.
+- Make in one turn each tool call needing no other's result.
 - Never push to `main`.
 - File any other ticket only for a defect you saw happen, linking the run or output that shows it.
 - Change code under `apps/` only when the ticket names the file there (the lint config, the test fixture, the health endpoint), or holds a review note that names it.

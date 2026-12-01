@@ -36,7 +36,7 @@ for file in "$root"/.tinyfactory/workflows/*.yml; do
   done < <(steps "$file")
 done
 
-# Two reviewer subagents spent 26 turns a build, and one session reviews for both as well (decisions A913).
+# Two reviewer subagents spent 26 turns a build (decisions A913), and one session found as many problems as two (A908).
 scenario "each engineer's review step starts one subagent, which follows both review skills"
 for skill in factory-engineer implement; do
   step=$(grep -E '^[0-9]+\. \*\*Review it\.\*\*' "$root/.claude/skills/$skill/SKILL.md") || fail "expected the $skill skill to have a review step"

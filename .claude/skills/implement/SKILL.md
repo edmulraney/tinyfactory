@@ -31,7 +31,7 @@ A check or review failed, or the owner sent it back with a "Request changes" rev
 
 ## Always
 
-- Make in one turn every tool call that needs no other's result.
+- Make in one turn each tool call needing no other's result.
 - Never push to `main`.
 - File a ticket only for a defect you saw happen, linking what shows it, to remove what you kept for the running deployment, or as `CLAUDE.md` asks for a decision off limits to you.
 - If you cannot finish, say so in a comment and add `needs-human`. A comment that leaves work to a person starts with one line: what they must do, or "Nothing to do", then what the factory does next and when.
