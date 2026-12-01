@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
 # Keeps facts that change by themselves out of rule files and script comments, and keeps rule files short.
-# Usage: check-rule-files.sh          (from the repo root) fails a rule file more than a fifth over its budget, and one over
-#                                     it that holds more words than it did where the branch left origin/main (or
-#                                     origin/$GITHUB_BASE_REF)
+# Usage: check-rule-files.sh          (from the repo root)
 #        check-rule-files.sh --over   prints "<words> <budget> <file>" for each rule file over its budget, and checks
 #                                     only the list; it needs no git repository
 set -euo pipefail
