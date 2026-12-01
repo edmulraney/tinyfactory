@@ -17,11 +17,11 @@ One command sets up, on free tiers:
 
 You bring a Claude subscription. Nothing else costs anything.
 
-tinyfactory is a small software factory for a technical founder, or a tiny team, with an idea. You bring the idea. AI agents refine it into tickets, build them, review them and ship them. You stay near the loop instead of in it: you decide what gets built, and you are asked only when a decision is yours.
+tinyfactory is for a technical founder, or a tiny team, with an idea. AI agents refine the idea into tickets, then build, review and ship each one. You stay near the loop instead of in it: you decide what gets built, and the factory asks you only for the decisions that are yours.
 
-It is deliberately narrow. Its job is to get an MVP validated with real users at zero cost, without the slow decay into slop that agents produce when they build a product by themselves. It is not an enterprise factory. If the idea gets traction, you carry on building in the same factory, on the same stack.
+Its one job is to get an MVP validated with real users at zero cost, without the slow decay into slop that agents produce when they build a product alone. It is not an enterprise factory. If the idea gets traction, you carry on building in the same factory, on the same stack.
 
-> **Status: version 0.0.1.** It is not ready for real work yet, and it is being improved every day to get there. tinyfactory is being built with tinyfactory: it grew inside one private project in November 2026, where it has merged 280 pull requests. This repository holds its files, and the factory runs here on its own pull requests too. Build, review and ship work. Refine and design are new. Observe is not built yet. [The first post about it](https://emul.dev/posts/introducing-tinyfactory/) says what it is for and how it is built.
+> **Status: an early version, not yet ready for real work.** tinyfactory is built with tinyfactory: it grew inside one private project in November 2026, where it has merged 280 pull requests. The factory also runs here, on its own pull requests. Build, review and ship work. Refine and design are new. Observe is not built yet. [The first post about it](https://emul.dev/posts/introducing-tinyfactory/) says what it is for and how it is built.
 
 ## The loop
 
@@ -33,13 +33,13 @@ flowchart LR
 | Step | Who | What happens |
 |---|---|---|
 | Idea | You or an agent | A ticket is added to the board. A rough idea is enough: who has the problem, what would change for the business, and notes. |
-| Refine | Peta, the product agent, and Dara, the designer | Peta turns a rough idea into small tickets with acceptance criteria, and asks you for the decisions that are yours. Dara shows each screen a ticket adds or changes as pictures, before anything is built. |
+| Refine | Peta, the product agent, and Dara, the designer | Peta turns a rough idea into small tickets with acceptance criteria, and asks you for the decisions that are yours. Dara mocks each screen a ticket adds or changes, before anything is built. |
 | Build | Esme, the product engineer | She writes the acceptance tests first, then the change, and opens a pull request. Fred does the same for a change to the factory itself. |
-| Review | Scripts, then Adam and Ryan | Lint, types, unit tests, a build, and end-to-end tests on a preview deployment. Adam reviews architecture and Ryan reviews correctness, and the pull request shows a screenshot for each acceptance criterion. A failure starts a fix round; after three, a person is asked. |
+| Review | Scripts, then Adam and Ryan | Lint, types, unit tests, a build, and end-to-end tests on a preview deployment. Adam reviews architecture and Ryan reviews correctness, and the pull request shows a screenshot for each acceptance criterion. A failure starts a fix round; after three fix rounds, the factory asks a person. |
 | Ship | The factory | The pull request merges and deploys, and the factory checks that production runs the merged commit. |
 | Observe | Not built yet | An incident or a bug in production will become a ticket. |
 
-Two more agents work beside the loop. Rosa answers a research ticket from public sources. The retro looks at a run that went wrong, or at a bug you met in the product, and proposes a change to the factory.
+Two more agents work beside the loop. Rosa answers a research ticket from public sources. The retro finds the cause of a run that went wrong, or of a bug you met in the product, and proposes a change to the factory.
 
 ## Product, as well as engineering
 
@@ -50,11 +50,11 @@ The factory aims at customer outcomes and business impact, not feature output. E
 - **A feature ticket** states the problem, a hypothesis and a success metric, with acceptance criteria that say what a user sees or does.
 - **The board** shows where every ticket is.
 
-Every agent starts from the purpose and from its ticket, so the engineer acts as a product engineer who knows why a change matters.
+Every agent reads the purpose and its ticket first, so the engineer knows why a change matters.
 
 ## How it is built
 
-**Events drive it.** The GitHub project board is where you run the factory from. You or an agent add a ticket. You add the `ready` label, and that event starts a workflow in which an engineer picks the ticket up. Every later step starts from an event too: a pull request opens, a check fails, a review passes, a merge lands.
+**Events drive it.** You run the factory from the GitHub project board. Adding the `ready` label to a ticket starts a workflow in which an engineer builds it. Every later step starts from an event too: a pull request opens, a check fails, a review passes, a merge lands.
 
 **Skills, then workflows, then the factory.** A skill is the instructions for one job (`.claude/skills/`). A workflow runs an agent with one skill when its event arrives (`factory/workflows/`). The factory is those workflows together.
 
@@ -80,7 +80,7 @@ Every agent starts from the purpose and from its ticket, so the engineer acts as
 
 Anything else that needs you is labelled `needs-human`, with a comment that says what to do.
 
-**One merge at a time, tested with `main`.** A pull request that has passed waits in a queue. The factory tests the waiting ones together with `main` as it is at that moment, merges those that pass, and sends back only the one that fails. A merge never leaves the others to be tested all over again.
+**One merge at a time, tested with `main`.** A pull request that has passed waits in a queue. The factory tests the waiting ones together with the current `main`, merges those that pass, and sends back only the one that fails. One merge never sends the others back to be tested again.
 
 **Only the team can start it.** The factory acts for an account with write access to the repository, and for its own two bots. Anyone else's issue, comment or review starts nothing, and no agent reads it. [`SECURITY.md`](SECURITY.md) says what that protects and what it does not.
 
@@ -90,14 +90,14 @@ Anything else that needs you is labelled `needs-human`, with a comment that says
 
 ## How it improves
 
-The factory you get improves itself while it builds your product. After a run that went wrong or cost more than it should, the retro finds the cause and proposes a change to the factory as a ticket: a new check, a clearer instruction or a better design. The factory builds that ticket like any other, so the same kind of mistake should not happen twice. Add the `bug` label to a ticket for a defect you met in the product, and a retro finds the step that let it through. `factory/decisions.md` records each decision the code cannot show, with its reason and its tradeoffs.
+The factory improves itself while it builds your product. After a run that went wrong or cost too much, the retro finds the cause and files a ticket for a change to the factory, such as a new check or a clearer instruction. The factory builds that ticket like any other, so the same mistake should not happen twice. Add the `bug` label to a ticket for a defect you met in the product, and a retro finds the step that let it through. `factory/decisions.md` records each decision the code cannot show, with its reason and its tradeoffs.
 
 ## What a project gets
 
 - **An app:** Next.js with TypeScript, Tailwind and shadcn/ui, with Vitest and Playwright set up and an accessibility scan on every end-to-end test.
 - **Hosting and a database:** a Vercel project and Neon Postgres. Every pull request that changes the app gets a preview deployment with its own copy of the database.
-- **A record of what users do, and its visitors:** a `usage` module and table, where a feature records an event with one line, and Vercel's Web Analytics for page views and visitors. The first feature records its event, and stores no email address with it.
-- **Database code and a first feature:** Drizzle, with migrations that run in the build, and a waitlist on the home page built from its page down to its table. The project's `ARCHITECTURE.md` names its files as the feature the engineer builds like.
+- **Usage analytics:** a `usage` module and table, where a feature records an event in one line, and Vercel's Web Analytics for page views and visitors. The first feature records its event without the visitor's email address.
+- **Database code and a first feature:** Drizzle, with migrations that run in the build, and a waitlist on the home page built from its page down to its table. The project's `ARCHITECTURE.md` names its files as the example the engineer follows.
 - **Sign-in:** Neon Auth switched on, for sign-in by an emailed link, unless you say the product has no accounts.
 - **A board and ticket templates:** a GitHub project with the columns Backlog, In progress and Deployed, and templates for Idea, Initiative, Bug, Tweak, Chore, Research and Factory tickets.
 
@@ -113,36 +113,36 @@ The factory you get improves itself while it builds your product. After a run th
 npx tinyfactory my-idea
 ```
 
-The command makes the folder `my-idea` and runs the setup in it. It checks your tools and logins, creates the app, interviews you about the product and writes `PURPOSE.md`. It then sets up the repository, hosting, the database, sign-in, the board and the agents' access, and asks you to agree to Neon's terms at the terminal and for a few approvals in the browser. Every step leaves alone what an earlier run finished, so after fixing what a step reports, run the same command again and it carries on from there. Inside the project's folder, `npx tinyfactory` alone does the same. The scripts are written never to print a secret or write one to disk. `.claude/skills/bootstrap/SKILL.md` describes every step.
+The command makes the folder `my-idea` and runs setup in it. Setup checks your tools and logins, creates the app, interviews you about the product and writes `PURPOSE.md`. It then sets up the repository, hosting, the database, sign-in, the board and the agents' access. It asks you to agree to Neon's terms at the terminal, and for a few approvals in the browser. Every step skips what an earlier run finished, so after you fix what a step reports, run the same command again and it carries on. Inside the project's folder, `npx tinyfactory` alone does the same. The scripts are written never to print a secret or write one to disk. `.claude/skills/bootstrap/SKILL.md` describes every step.
 
 To run the newest commit of this repository instead of the published package: `npx github:edmulraney/tinyfactory my-idea`.
 
 ## Using it
 
 1. **Start with an idea or a ticket.** Open an issue with the Idea template, and Peta proposes the tickets and the decisions that are yours; answer her, say "go" or add the `ready` label to the idea, and she files them. Or file a ticket yourself with one of the other templates.
-2. **Add the `ready` label** to a ticket to start its build. Five tickets are built at once at most, and the rest wait their turn.
+2. **Add the `ready` label** to a ticket to start its build. At most five tickets are built at once; the rest wait in a queue.
 3. **Answer what needs you:** approve a pull request that waits for you, or submit a "Request changes" review and the engineer makes the changes. GitHub's merge button counts as your approval.
 4. **Read what the factory proposes.** A retro's proposal is a ticket written to be built as it is. Add `ready` to accept it, or close it.
-5. **Take a change back** by adding the `revert` label to its ticket. An engineer opens the pull request that reverts it.
+5. **Revert a change** by adding the `revert` label to its ticket, and an engineer opens the pull request that reverts it.
 6. **Ask Claude for anything else** in a comment that holds `@claude`: something the factory did not handle by itself, or got wrong.
 
 `factory/README.md` is the full guide.
 
 ## Built around the free tiers
 
-The free tiers are the constraint the factory is designed around, so it is tuned to stretch them and keep you shipping without reaching a limit:
+The factory is designed to stay within the free tiers:
 
 - **GitHub Actions minutes:** it runs only the checks and tests a change can affect, runs both reviews in one job, and moves the board's cards with GitHub's own automations.
 - **Vercel deployments:** it builds no preview for a change to the factory's own folders alone.
 - **Neon database branches:** it deletes a preview's database branch once its pull request is gone, keeps previews for a day, and builds five tickets at a time at most.
 
-That tuning is still going on, and heavy use can still reach a limit. A public repository has no limit on Actions minutes; setup creates a private one. `factory/free-tier.md` records each limit and every setting made to stretch it.
+Heavy use can still reach a limit. A public repository has no limit on Actions minutes, but setup creates a private one. `factory/free-tier.md` records each limit and every setting made to stay under it.
 
 ## Known gaps
 
 - **A preview holds a copy of production's data.** Each pull request's preview database is a branch of production's, so once real people sign up, their data is copied where agents run tests.
-- **Visual design has only just started.** A project starts with `DESIGN.md`, a fixed grey-scale theme and an accessibility scan, and Dara shows a new screen before it is built. Nothing yet keeps taste in how a product feels and moves.
-- **A personal GitHub account only.** In an organisation your approvals would not count as the owner's, and Vercel's free plan refuses to deploy a private repository that an organisation owns.
+- **Visual design is basic.** A project starts with `DESIGN.md`, a fixed grey-scale theme and an accessibility scan, and Dara shows a new screen before it is built. Nothing yet keeps taste in how a product feels and moves.
+- **A personal GitHub account only.** In an organisation your approvals would not count as the owner's, and Vercel's free plan does not deploy a private repository that an organisation owns.
 - **The factory is built in a private project and published from here.** Each change is made there, where a product exercises it, and brought here with its decision records.
 
 ## Where things are

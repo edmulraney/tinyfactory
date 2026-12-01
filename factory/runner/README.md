@@ -6,20 +6,20 @@ Four jobs that run an agent (`implement`, `fix`, `retro`, `review`) run on GitHu
 
 - Docker running;
 - a `gh` login that administers the repository;
-- a private repository. In a public one a stranger's pull request could name the runner, so `pnpm runner` refuses it, the workflows do not read `AGENT_RUNNER` there, and `publicize-repo.sh` removes every runner first (decisions [A744c](../decisions/744.md)).
+- a private repository. In a public one a stranger's pull request could name the runner, so `pnpm runner` refuses it, the workflows do not read `AGENT_RUNNER` there, and `publicize-repo.sh` removes every runner first.
 
 ## What `pnpm runner` does
 
-1. It builds an image from GitHub's runner image (`Dockerfile`; decisions [A744b](../decisions/744.md)).
+1. It builds an image from GitHub's runner image (`Dockerfile`).
 1. It registers two runners, or as many as `pnpm runner <count>` names. Each runs in a container of its own and takes one job. When the job ends the container is gone, and a new one registers in its place.
-1. It sets `AGENT_RUNNER`, so the four jobs come to the machine (decisions [A744d](../decisions/744.md)), and writes the time to the variable `AGENT_RUNNER_SEEN` each minute that GitHub lists one of its runners online.
+1. It sets `AGENT_RUNNER`, so the four jobs come to the machine, and writes the time to the variable `AGENT_RUNNER_SEEN` each minute that GitHub lists one of its runners online.
 1. It stops by itself when GitHub says the repository is public.
 
 ## What a job can reach
 
 Each container holds none of the machine's files. It reaches the internet and neither the machine nor its network: its firewall (`firewall.sh`) refuses every private, multicast and broadcast address but its resolver's DNS port (decisions [A790a](../decisions/790.md)).
 
-Where Docker cannot set a container's firewall, `pnpm runner` says so as it starts, and runs each container without the firewall (decisions [A790b](../decisions/790.md)). There an agent job steered by a web page or a package can reach each service the machine offers at `host.docker.internal` and each device on its network. Running `pnpm runner` there accepts that exposure.
+Where Docker cannot set a container's firewall, `pnpm runner` says so as it starts, and runs each container without the firewall. There an agent job steered by a web page or a package can reach each service the machine offers at `host.docker.internal` and each device on its network. Running `pnpm runner` there accepts that exposure.
 
 ## When the machine goes
 

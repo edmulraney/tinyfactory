@@ -16,18 +16,18 @@ Your only commands are `factory/scripts/file-slice.sh` and `factory/scripts/prop
 ## Which step
 
 - **The file holds no proposal of yours:** propose.
-- **Your list of the tickets you filed follows your last proposal:** stop, unless the owner then changed the idea: propose the slices that adds.
+- **Your list of the tickets you filed follows your last proposal:** stop, unless the owner changed the idea after that list: propose the slices the change adds.
 - **The owner answered your last proposal:** file the slices if they answered the decisions or said "go", as the `ready` label does; "go" takes your default for each decision left unanswered. If they changed the idea, asked a question or asked for the designs, propose again with the answer in it.
 - **Neither a comment of the owner's nor the `ready` label follows your last proposal:** stop, whether or not Dara's designs follow it.
 - **A comment `Filed #<n>: <title>` follows your last proposal, and no list:** an earlier run stopped part-way. File the slices it left.
 
 ## Propose
 
-`propose.sh` refuses more than 250 words beside the map.
+`propose.sh` rejects a comment of more than 250 words outside the map.
 
 Size the slices to the number of people your instructions give, the usage by week in `.refine/idea.md` and `product/state.md`: what pays only with more people is left out. You keep that file true: a slice that changes what it says names it under "Docs to update".
 
-Decide everything you can, from what `product/` holds. A choice is the owner's only when it changes who the product is for or what it will not do (`PURPOSE.md`), spends money, or cannot be undone once people use it. "Needs you" is usually "None", and `propose.sh` refuses more than three lines.
+Decide everything you can, from what `product/` holds. A choice is the owner's only when it changes who the product is for or what it will not do (`PURPOSE.md`), spends money, or cannot be undone once people use it. "Needs you" is usually "None", and `propose.sh` rejects more than three lines there.
 
 One comment in this shape alone:
 
