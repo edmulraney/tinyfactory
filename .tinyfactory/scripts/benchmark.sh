@@ -229,7 +229,7 @@ for case in "$@"; do
     && git -C "$work/tree" diff "$base" HEAD > "$work/diff" \
     || die "Could not check out the commit of $case, so it cannot be reviewed."
   # What stands in for the pull request on GitHub: the ticket, and the diff while both fit in the 100000 bytes that
-  # review.sh gives the files in its prompt, as it does.
+  # review.sh gives the files in its prompt, without each changed file whole, which review.sh also gives.
   adam_tools=("${tools_given[@]}")
   ticket="# $(jq -r .ticket.title "$case")
 
