@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Installs a git hook in this checkout that rejects any push to the default branch.
+# Installs a git hook in this checkout that refuses any push to the default branch.
 # Usage: guard-main.sh [branch]   (default: main)
 set -euo pipefail
 

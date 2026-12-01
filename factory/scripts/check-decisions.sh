@@ -47,7 +47,7 @@ for record in "$@"; do
   if [ -d "$folder" ]; then
     for file in "$folder"/*; do
       if [ -f "$file" ] && [ ! -s "$file" ]; then
-        # awk never opens an empty file, so the check rejects it here.
+        # awk never opens an empty file, so it is refused here.
         echo "$file: a ticket's file holds at least one row"
         failed=1
       elif [ -f "$file" ]; then

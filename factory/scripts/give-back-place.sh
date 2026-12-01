@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gives back the queue slot of a build whose job ended before the engineer ran, and asks for a person.
+# Gives back the place of a build whose job ended before the engineer ran, and asks for a person.
 # Usage: give-back-place.sh <issue-number> [notified]
 #        notified  `true` when the ticket already carries a comment saying why it was not built.
 #        Needs GH_TOKEN (issues and actions: write; pull requests: read) and GITHUB_REPOSITORY.
@@ -12,14 +12,14 @@ notified="${2:-}"
 
 die() { echo "$1" >&2; exit 1; }
 
-# The number goes into calls, so anything that is not one is rejected.
+# The number goes into calls, so anything that is not one is refused.
 [[ "$issue" =~ ^[0-9]+$ ]] || die "\"$issue\" is not an issue number."
 
-# The label first: a queue slot given back and not explained costs less than one explained and still held.
+# The label first: a place given back and not explained costs less than one explained and still held.
 gh issue edit "$issue" --remove-label in-progress --add-label needs-human >/dev/null \
   || die "The build of issue #$issue never began, and in-progress could not be taken off it: it holds a place with no build until the label is removed by hand."
 
-# Only a ticket told why passes its queue slot to a waiting one: an outage or a usage limit would end each next build too.
+# Only a ticket told why passes its place to one that waits: an outage or a usage limit would end each next build too.
 if [ "$notified" = true ]; then
   echo "gave back the place of issue #$issue, which was told why it was not built"
   "$script_dir/start-waiting.sh" \

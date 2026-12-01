@@ -60,7 +60,7 @@ for pr in $waiting; do
       pending=1
       continue
     fi
-    # Of the events anyone can raise, only a run a trusted account started counts: any other shows only the workflow rejecting it.
+    # Of the events anyone can raise, only a run a trusted account started counts: any other shows only a refusal.
     id="" unknown=""
     while read -r _ run link event actor; do
       case "$event" in

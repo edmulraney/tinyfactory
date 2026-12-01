@@ -47,7 +47,7 @@ while IFS= read -r line; do
     echo "left: $what"
     continue
   fi
-  # start-waiting.sh starts a ticket that waits with ready for a queue slot.
+  # A ticket that waits with ready for a place is started by start-waiting.sh.
   if [[ "$what" == "#$ticket (waiting with ready; "* ]]; then
     echo "left: #$ticket waits with ready for a place"
     continue
@@ -129,7 +129,7 @@ while IFS=$'\t' read -r found next todo start; do
   read -r ticket minutes touched about <<<"$found"
   if [ "$start" != - ]; then
     pr=${start% *}
-    # The record first, so that a start GitHub rejects is not retried at the next run, and on the ticket,
+    # The record first, so that a start GitHub refuses is not retried at the next run, and on the ticket,
     # where this token may write.
     if ! gh api "repos/{owner}/{repo}/issues/$ticket/comments" -f body="<!-- factory:conflict-started ${start#* } -->Nothing to do: the factory is starting a fix round of pull request #$pr, which fits its branch to \`main\`.
 
@@ -161,7 +161,7 @@ Nothing is working on this ticket. It is in flight ($about), no run is going or 
     status=1
   fi
 done <<<"$to_flag"
-# A ticket flagged with no pull request gave its queue slot back, and the slot goes to a waiting ticket.
+# A ticket flagged with no pull request gave its place back, and it goes to a ticket that waits.
 if [ -n "$flagged" ] && ! "$script_dir/start-waiting.sh"; then
   echo "Tickets were flagged, and the tickets that wait with ready were not all started; each is started when a place next frees." >&2
   status=1

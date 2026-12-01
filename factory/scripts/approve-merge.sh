@@ -40,7 +40,7 @@ if [ -z "$run" ] && [ "$(jq -r '"\(.isDraft) \(.author.login)"' <<<"$view")" = "
       "Convert this pull request to a draft, then mark it ready for review: that starts its checks, and it merges when they pass." || exit 1
     exit 0
   fi
-  # The record first, so that a start GitHub rejects is not retried at the next approval.
+  # The record first, so that a start GitHub refuses is not retried at the next approval.
   retry gh pr comment "$pr" --body "<!-- factory:checks-started $head -->Nothing to do: the factory is starting the checks for ${head:0:7}, and this pull request merges when they pass, with the approval it has.
 
 No ci run of ${head:0:7} ran its jobs. A fix round that is not one of the three marks this pull request ready for review again, which starts them." >/dev/null \

@@ -6,9 +6,9 @@
 #        The folder holds the earlier lessons, each as retro.yml saved it. The execution file is the one the retro's
 #        session left, or with `--rewritten` the one the session asked to rewrite its proposal left; either may be missing.
 #        Prints the sentence for the run's ticket, or nothing for a lesson below the bar.
-#        A proposal `check-ticket.sh` rejects is not filed: the step's outputs `rewrite=true`, `session` and `prompt`
-#        have retro.yml ask the session to rewrite it. With `--rewritten`, or with no session to ask, a rejected
-#        proposal is filed with `needs-human` and the problems found, and no build is started.
+#        A proposal `check-ticket.sh` refuses is not filed: the step's outputs `rewrite=true`, `session` and `prompt`
+#        have retro.yml ask the session to rewrite it. With `--rewritten`, or with no session to ask, a refused
+#        proposal is filed with `needs-human` and what was refused, and no build is started.
 #        A filed proposal whose lesson counts minutes of cost and cites an earlier lesson, one the folder holds from
 #        another pull request, ticket and run, is labelled `ready` and its build started; one that cites neither, or
 #        whose build cannot be started, waits for a person.
@@ -80,7 +80,7 @@ while IFS= read -r name; do
 done <<<"$cited"
 [ "$seen_before" = true ] || accepted=false
 
-# Only an empty title is replaced, so no finding is lost; GitHub rejects one over 256 characters.
+# Only an empty title is replaced, so no finding is lost; GitHub refuses one over 256 characters.
 title=$(jq -r '.lesson.title // "" | split("\n")[0] // "" | gsub("^\\s+|\\s+$"; "")' "$lesson" | cut -c1-256)
 [ -n "$title" ] || title=$(jq -r '.lesson.summary | split("\n")[0]' "$lesson" | cut -c1-60)
 # A proposal the template refuses would have its build refused, so it is checked as the gate checks it (#394).
@@ -119,7 +119,7 @@ elif [ "$check" -ne 0 ]; then
   die "The proposal of the lesson in $saved could not be checked against the ticket template, so nothing is filed. The lesson is saved."
 fi
 
-# `retro` stays for good. GitHub rejects the labels until setup has made them.
+# `retro` stays for good. GitHub refuses the labels until setup has made them.
 labels=(--label factory --label proposal --label retro)
 # A ticket flagged for a person says first what they must do, and no build of it is started here.
 flagged="Add the \`ready\` label to have this proposal built, or close it: nothing is built until then.

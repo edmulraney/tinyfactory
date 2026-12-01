@@ -54,7 +54,7 @@ case "$kind" in
     esac
     if [ -n "$stopped" ]; then
       echo "the engineer stopped on purpose and $stopped"
-      # The queue slot it gave back goes to a waiting ticket.
+      # The place it gave back goes to a ticket that waits.
       "$script_dir/start-waiting.sh" \
         || die "Issue #$number gave its place back, and the tickets that wait with ready were not all started; each is started when a place next frees."
       exit 0
@@ -103,7 +103,7 @@ until=""
 
 # Each comment's first line says what a person must do.
 if [ "$kind" = build ]; then
-  # With ready, the ticket waits as one denied a queue slot does, and usage-limit.sh starts it.
+  # With ready, the ticket waits as one refused a place does, and usage-limit.sh starts it.
   again="Add the \`ready\` label again:"; label=needs-human
   [ -z "$until" ] || { again="Nothing to do: after the Claude usage limit resets on $until,"; label=ready; }
   # A build stopped at its time limit restarts without asking anyone; the second in a row asks to split the ticket.
@@ -140,7 +140,7 @@ The build ended with no pull request ready for review: $cause. $message$run_link
   gh issue edit "$number" --add-label "$label" --remove-label in-progress >/dev/null \
     || die "Could not add $label to issue #$number."
   echo "the build ended with no pull request ready for review: $cause"
-  # The queue slot goes to a waiting ticket when the ending was this ticket's own.
+  # The place goes to a ticket that waits, when the ending was this ticket's own.
   # A build that restarts is started here, as any ticket that waits with ready is.
   [ -z "$marker" ] || ended=time_limit
   case "$ended" in
@@ -179,7 +179,7 @@ case "$kept" in
     message="The fix round ended without handing over a fix: $cause. $lost" ;;
   nothing)
     if [ "$ended" = completed ] && [ "$marked" = true ]; then
-      # Flagged all the same, so that it holds no queue slot while it waits.
+      # Flagged all the same, so that it holds no place while it waits.
       todo="Nothing to do: the next merge to \`main\` tests this pull request again."
       message="The fix round pushed nothing: the engineer labelled this pull request \`waits-for-main\`, as what failed lies outside it, and the comment above says what it waits for."
       asks_person=false

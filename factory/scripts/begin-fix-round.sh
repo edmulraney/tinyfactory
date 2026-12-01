@@ -54,7 +54,7 @@ if [ -n "$owner" ]; then
   [ -z "$requested" ] || [ -z "$review_file" ] || cat "$review_file" >> "$failures"
 fi
 if [ -n "$requested" ]; then
-  # A request gets one owner's round. A second, started while the first ran and queued behind it, is skipped here.
+  # A request gets one owner's round. A second is skipped here, because one started while the first ran waits queued behind it.
   answered=$("$script_dir/fix-rounds.sh" "$pr" owner "$requested") \
     || die "The owner's fix rounds of pull request #$pr could not be counted, so no fix round was begun."
   [ "$answered" -eq 0 ] || skip "the owner's fix round already ran for what $owner asked for on pull request #$pr, and pushed nothing: it waits for its owner"
@@ -181,7 +181,7 @@ retry gh pr comment "$pr" --body "$message$run_link" >/dev/null \
   || die "Could not say on pull request #$pr that a fix round has begun, so it was not begun."
 
 # Last, so that a pull request no round was begun for still waits for its owner.
-# It is worked on again, so it counts again among the tickets in flight.
+# It is worked on again, so it takes a place among the tickets being built.
 # The label comes off with it: one retest for each time a pull request is labelled.
 unmark=""
 [ "$marked" != true ] || unmark=waits-for-main

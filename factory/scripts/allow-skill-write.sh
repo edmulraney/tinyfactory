@@ -16,7 +16,7 @@ file=$(jq -r '.tool_input.file_path // empty' <<<"$request") || {
 root=$(git rev-parse --show-toplevel)
 path=${file#"$root"/}
 
-# Printing no decision leaves the write denied, as with no hook.
+# Printing no decision leaves the write refused, as with no hook.
 # A build's new branch changes no file, so its ticket's text decides.
 if [ $# -gt 0 ] && [ "$1" != --owner-review ]; then
   [ -r "$1" ] || {

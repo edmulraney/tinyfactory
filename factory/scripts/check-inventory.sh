@@ -106,7 +106,7 @@ if [ -n "$differing" ]; then
     if [ "$(here_id "$sources/$1")" = "$(base_id "$sources/$1")" ]; then
       echo "$installed/$1 is not what $sources/$1 says, on $branch as well as here: a merged change was not installed. Start the install-workflows workflow for the pull request that made it; if it refused the change, put $sources/$1 back to what $installed/$1 holds, in a ticket of its own."
     else
-      # The installer would reject it once merged: the diff that was reviewed would start from a source that never ran.
+      # The installer would refuse it once merged: the diff that was reviewed would start from a source that never ran.
       echo "$sources/$1 on $branch already differs from $installed/$1, so a change on top of it could not be installed. First put $sources/$1 back to what $installed/$1 holds, in a ticket of its own; then make this change from there."
     fi
   }
