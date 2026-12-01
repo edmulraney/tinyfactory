@@ -254,7 +254,7 @@ expect_status 0
 [ "$(cat "$T/ryan.skill.2" 2>/dev/null)" = "main's skill" ] || fail "expected Ryan's continued session given the skill again"
 for reviewer in adam ryan; do
   prompt_holds "$reviewer" 1 "the pull request" "The pull request's title, description, comments and reviews, in $T/runner/github/pull-request.md:$begin# Pull request #7: feat: a change$end"
-  prompt_holds "$reviewer" 1 "the ticket" "The text and comments of ticket #12, which it closes, in $T/runner/github/ticket-12.md:${begin}The text of ticket #12.$end"
+  prompt_holds "$reviewer" 1 "the ticket" "The text and comments of ticket #12, which the pull request closes, in $T/runner/github/ticket-12.md:${begin}The text of ticket #12.$end"
   prompt_holds "$reviewer" 1 "the diff" "The pull request's diff, as \`git diff HEAD...$head\` prints it:${begin}diff --git a/.claude/settings.json b/.claude/settings.json"
   prompt_holds "$reviewer" 1 "the whole diff" "+the pull request's script$end"
 done
@@ -266,7 +266,7 @@ reviews; says ryan 1 pass
 head -c 99990 /dev/zero | tr '\0' a > "$T/runner/github/ticket-12.md"
 review ryan
 expect_status 0
-prompt_holds ryan 1 "where to read the ticket" "The text and comments of ticket #12, which it closes, in $T/runner/github/ticket-12.md, is too long for this prompt: read it there."
+prompt_holds ryan 1 "where to read the ticket" "Ticket #12, which the pull request closes, is too long for this prompt: read it in $T/runner/github/ticket-12.md."
 ! grep -q aaaaaaaaaa "$T/ryan.prompt.1" || fail "expected none of the ticket in the prompt"
 prompt_holds ryan 1 "the pull request" "# Pull request #7: feat: a change$end"
 prompt_holds ryan 1 "the diff" "+the pull request's script$end"
@@ -279,7 +279,7 @@ review ryan
 expect_status 0
 prompt_holds ryan 1 "the ticket, which fills what is left" "$begin$(cat "$T/runner/github/ticket-12.md")$end"
 prompt_holds ryan 1 "the empty list of document lines" "It is empty when no line does:$begin$end"
-prompt_holds ryan 1 "where to read the diff" "The pull request's diff, as \`git diff HEAD...$head\` prints it, is too long for this prompt: run that command."
+prompt_holds ryan 1 "where to read the diff" "The pull request's diff is too long for this prompt: run \`git diff HEAD...$head\`."
 ! grep -q "+the pull request's script" "$T/ryan.prompt.1" || fail "expected none of the diff in the prompt"
 
 scenario "the diff cannot be printed: the prompt says to run the command, and the review still runs"

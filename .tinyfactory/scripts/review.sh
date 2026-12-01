@@ -8,9 +8,9 @@
 #        review.sh sessions <pr-number> <head-sha> <adam|ryan>... -- <arguments for each claude session>
 #          From a checkout of the base that holds the commit <head-sha>, whose files it puts outside that checkout,
 #          in $RUNNER_TEMP/pull-request, and what stale-documents.sh prints for it in $RUNNER_TEMP/stale-documents.txt.
-#          Each reviewer named is given <NAME>_PROMPT and <NAME>_SCHEMA, as ADAM_PROMPT, its skill as the checkout has
-#          it as a system prompt, and in its prompt the files of `review.sh context`, that list and the diff, each one
-#          whole or, past 100000 bytes in all, named for the reviewer to read.
+#          Each reviewer named is given <NAME>_PROMPT and <NAME>_SCHEMA, as ADAM_PROMPT. Its system prompt holds its
+#          skill, as the checkout has it. Its prompt holds the files of `review.sh context`, that list and the diff, each
+#          one whole while 100000 bytes in all allow, or else named for the reviewer to read.
 #          Needs `claude` with CLAUDE_CODE_OAUTH_TOKEN, and no GitHub token: with GH_TOKEN or GITHUB_TOKEN set, or
 #          a token in the checkout's git config, it starts no session and exits 1, with
 #          workflow-behind.sh's sentence in a run whose ci.yml main no longer holds or is about to replace, which
@@ -117,7 +117,8 @@ skill() {
   esac
 }
 
-# part <what it is> <file> <where to read it instead>: the file in the prompt while it fits in $left bytes.
+# part <what it is> <file> <where to read it instead>: the file in the prompt while it fits in $left bytes, else the
+# sentence that says where to read it.
 part() {
   local size
   size=$(wc -c < "$2")
@@ -125,7 +126,7 @@ part() {
     left=$((left - size))
     printf '%s\n----- begin -----\n%s\n----- end -----\n\n' "$1:" "$(cat "$2")"
   else
-    printf '%s\n\n' "$1, is too long for this prompt: $3."
+    printf '%s\n\n' "$3"
   fi
 }
 
@@ -134,15 +135,19 @@ context() {
   local ticket left
   # A prompt is one argument, which Linux caps at 128 KiB (MAX_ARG_STRLEN); the rest of the prompt has what is left.
   left=100000
-  part "The pull request's title, description, comments and reviews, in $github/pull-request.md" "$github/pull-request.md" "read it there"
+  part "The pull request's title, description, comments and reviews, in $github/pull-request.md" "$github/pull-request.md" \
+    "The pull request's title, description, comments and reviews are too long for this prompt: read them in $github/pull-request.md."
   for ticket in "$github"/ticket-*.md; do
     [ -f "$ticket" ] || continue
     ticket="${ticket##*/ticket-}"; ticket="${ticket%.md}"
-    part "The text and comments of ticket #$ticket, which it closes, in $github/ticket-$ticket.md" "$github/ticket-$ticket.md" "read it there"
+    part "The text and comments of ticket #$ticket, which the pull request closes, in $github/ticket-$ticket.md" "$github/ticket-$ticket.md" \
+      "Ticket #$ticket, which the pull request closes, is too long for this prompt: read it in $github/ticket-$ticket.md."
   done
-  part "Each line of a document that names a file, label or command the pull request changes or removes, as that commit has the line, in $documents. It is empty when no line does" "$documents" "read it there"
+  part "Each line of a document that names a file, label or command the pull request changes or removes, as that commit has the line, in $documents. It is empty when no line does" "$documents" \
+    "The lines of documents that name what the pull request changes are too long for this prompt: read them in $documents."
   if git diff HEAD..."$head" > "$work/diff"; then
-    part "The pull request's diff, as \`git diff HEAD...$head\` prints it" "$work/diff" "run that command"
+    part "The pull request's diff, as \`git diff HEAD...$head\` prints it" "$work/diff" \
+      "The pull request's diff is too long for this prompt: run \`git diff HEAD...$head\`."
   else
     echo "The pull request's diff could not be printed here: run \`git diff HEAD...$head\`."
   fi
