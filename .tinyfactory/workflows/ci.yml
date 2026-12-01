@@ -552,7 +552,7 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          # Pinned, so that a new release reaches a reviewer only through a pull request: the version the pinned claude-code-action installs.
+          # The version claude-code-action v1.0.286 installs (#807).
           curl -fsSL https://claude.ai/install.sh | bash -s -- 2.1.330
           "$HOME/.local/bin/claude" --version
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
