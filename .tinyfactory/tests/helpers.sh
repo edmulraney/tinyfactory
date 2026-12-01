@@ -199,6 +199,25 @@ real() {
   done
 }
 
+# expression <context>: the value of the GitHub Actions expression on standard input, written without its ${{ }}, worked
+# out with the JSON <context>, such as {"vars": {"AGENT_EFFORT": "high"}}. Python's `or` and `and` give back an operand,
+# as `||` and `&&` do.
+expression() {
+  python3 -c '
+import json, re, sys
+context, values = json.loads(sys.argv[1]), {}
+def name(match):
+    if match.group(0).startswith("\x27"):
+        return match.group(0)
+    value = context
+    for key in match.group(0).split("."):
+        value = value.get(key) if isinstance(value, dict) else None
+    values[f"v{len(values)}"] = value
+    return f"v{len(values) - 1}"
+expression = re.sub(r"\x27[^\x27]*\x27|[A-Za-z_][\w.-]*", name, sys.stdin.read())
+print(eval(expression.replace("||", " or ").replace("&&", " and "), {}, values) or "")' "$1"
+}
+
 run() {
   status=0
   out=$("$@" 2>&1) || status=$?

@@ -28,9 +28,9 @@ labels: initiative
 - **AC1:** Given …, when …, then …
 
 ## States
-<!-- One row for each state a person can reach each screen this change touches in, such as signed out, signed in with nothing saved, signed in with a race. A state the scope leaves out gets its row too. A row says what the person sees and names the criterion that proves it, or says "unchanged". Write "No screen" if the change touches no screen. -->
-<!-- Example: - Dashboard, signed in with a race: I see the race and its date (AC1) -->
-<!-- Example: - Dashboard, signed in with no race: unchanged -->
+<!-- One row for each state a person can reach each screen this change touches in, such as signed out, signed in with nothing saved, signed in with one item saved. A state the scope leaves out gets its row too. A row says what the person sees and names the criterion that proves it, or says "unchanged". Write "No screen" if the change touches no screen. -->
+<!-- Example: - Dashboard, signed in with one item saved: I see the item and when it was added (AC1) -->
+<!-- Example: - Dashboard, signed in with nothing saved: unchanged -->
 
 ## Docs to update
 <!-- Which docs, diagrams or READMEs change with this work. Write "None" if none. -->

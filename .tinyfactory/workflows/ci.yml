@@ -382,10 +382,10 @@ jobs:
           PROOF: ${{ steps.proof.outputs.artifact-url }}
           PASSED: ${{ steps.playwright.outcome == 'success' }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        # needs-e2e.sh reads the commit a "passed" comment names.
+        # The report the bypass secret was taken out of, which names each failed test.
         run: |
-          if [ "$PASSED" = true ]; then said="passed for $HEAD_SHA"; else said="ran"; fi
-          gh pr comment "$PR" --body "End-to-end tests $said against $PREVIEW. Screenshots and test results - $PROOF"
+          .tinyfactory/scripts/e2e-comment.sh "$PASSED" "$HEAD_SHA" "$PREVIEW" "$PROOF" apps/web/test-results/results.json > "$RUNNER_TEMP/e2e-comment.md"
+          gh pr comment "$PR" --body-file "$RUNNER_TEMP/e2e-comment.md"
       # It runs only when every step before it passed, as `review` does. The pull request's code has run, so `review`
       # trusts the label only when it is the variable's.
       - name: Choose the owner's runner while its heartbeat is fresh, or GitHub's
@@ -401,14 +401,15 @@ jobs:
   delete-preview:
     # In a job of its own and with no checkout: `e2e` has run the pull request's code by then (decisions M15).
     needs: e2e
-    # No status function, so only once the tests ran and passed.
-    if: needs.e2e.outputs.run == 'true' && vars.NEON_PROJECT_ID != ''
+    # No status function, so only after a passed `e2e`, whose step deleting the people waited for Vercel to finish with
+    # the commit. Skipped tests delete the branch too: a branch kept for them reached Neon's branch limit (#816).
+    if: vars.NEON_PROJECT_ID != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       pull-requests: read
     steps:
-      - name: Delete this preview's database branch once its end-to-end tests have run
+      - name: Delete this preview's database branch once e2e has passed
         # Housekeeping must not fail a pull request's checks; flag-idle.yml deletes what this leaves.
         continue-on-error: true
         env:
@@ -435,7 +436,7 @@ jobs:
             exit 0
           fi
           curl -fsS -X DELETE -H "Authorization: Bearer $NEON_API_KEY" "$api/$preview" >/dev/null
-          echo "deleted preview/$BRANCH: its end-to-end tests have run, and the next build of the app makes it again"
+          echo "deleted preview/$BRANCH: its end-to-end tests have run or were skipped, and the next build of the app makes it again"
 
   review:
     # Not `checks`: the reviews start beside it. A failed `e2e` skips it, and a draft's skipped one.
@@ -551,8 +552,10 @@ jobs:
         if: steps.carry-adam.outputs.carried != 'true' || steps.carry-ryan.outputs.carried != 'true'
         continue-on-error: true
         run: |
-          curl -fsSL https://claude.ai/install.sh -o "$RUNNER_TEMP/install-claude.sh"
-          bash "$RUNNER_TEMP/install-claude.sh"
+          set -o pipefail
+          # The version claude-code-action v1.0.286 installs (#807).
+          curl -fsSL https://claude.ai/install.sh | bash -s -- 2.1.330
+          "$HOME/.local/bin/claude" --version
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       # A session has no token to ask GitHub with, as text it reads could have it send one out.
       # If it fails, review.sh says that each review was not finished.
@@ -575,18 +578,18 @@ jobs:
           RYAN_SCHEMA: '{"type":"object","properties":{"findings":{"type":"array","description":"Each field is 40 words at most.","items":{"type":"object","properties":{"file":{"type":"string"},"line":{"type":"integer"},"kind":{"type":"string","enum":["bug","out-of-scope"]},"problem":{"type":"string"},"fix":{"type":"string"}},"required":["file","kind","problem","fix"]}},"assumptions":{"type":"array","description":"Three at most, the costliest failure first. Each field is 40 words at most.","items":{"type":"object","properties":{"assumes":{"type":"string"},"if_wrong":{"type":"string"}},"required":["assumes","if_wrong"]}}},"required":["findings","assumptions"]}'
           # `format`, so that a count of 0 is never taken for no count.
           ADAM_PROMPT: |
-            You are Adam. Read .claude/skills/review-architecture/SKILL.md and follow it to review pull request #${{ github.event.pull_request.number }} in this repository.
+            You are Adam. Follow the review-architecture skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.
 
             Production's database, counted as this run started, holds an account for ${{ needs.e2e.outputs.users != '' && format('{0} people', needs.e2e.outputs.users) || 'a number of people that could not be read' }}.
 
             ${{ steps.scope-adam.outputs.brief }}
           RYAN_PROMPT: |
-            You are Ryan. Read .claude/skills/review-code/SKILL.md and follow it to review pull request #${{ github.event.pull_request.number }} in this repository.
+            You are Ryan. Follow the review-code skill in your system prompt to review pull request #${{ github.event.pull_request.number }} in this repository.
 
             ${{ steps.scope-ryan.outputs.brief }}
         run: |
           .tinyfactory/scripts/review.sh sessions "$PR" "$HEAD_SHA" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.carry-ryan.outputs.carried != 'true' && 'ryan' || '' }} -- \
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 40 \
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_REVIEW || vars.AGENT_EFFORT || 'medium' }} --max-turns 40 \
             --allowedTools "Read,Glob,Grep,WebSearch,WebFetch,Bash(git diff:*),Bash(git log:*)" \
             --settings "$AGENT_SETTINGS"
       # Also after a sessions' step that failed: each review is then said to be unfinished. No verdict is not a
