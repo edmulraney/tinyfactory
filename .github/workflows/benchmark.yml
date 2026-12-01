@@ -1,5 +1,5 @@
 # Benchmarks a model and a variant of the review, and adds its result to benchmark.jsonl on the sessions branch.
-# Usage: gh workflow run benchmark.yml -f model=claude-fable-5-2 -f effort=medium -f variant=no-tools -f cases=10
+# Usage: gh workflow run benchmark.yml -f model=claude-fable-5-2 -f effort=medium -f variant=no-tools -f reviewer=ryan -f cases=10
 name: benchmark
 
 on:
@@ -16,6 +16,11 @@ on:
         type: choice
         options: [two-sessions, one-session, no-tools]
         default: two-sessions
+      reviewer:
+        description: "both, or adam or ryan alone: one reviewer starts only its sessions; one-session takes both"
+        type: choice
+        options: [both, adam, ryan]
+        default: both
       cases:
         description: How many cases to review, the first by pull request number; every case when empty
         required: false
@@ -51,10 +56,11 @@ jobs:
           MODEL: ${{ inputs.model }}
           EFFORT: ${{ inputs.effort }}
           VARIANT: ${{ inputs.variant }}
+          REVIEWER: ${{ inputs.reviewer }}
           CASES: ${{ inputs.cases }}
         run: |
           set -euo pipefail
-          .tinyfactory/scripts/benchmark.sh "$MODEL" "$EFFORT" "$VARIANT" "${CASES:-all}" "$RUNNER_TEMP/line" | tee -a "$GITHUB_STEP_SUMMARY"
+          .tinyfactory/scripts/benchmark.sh "$MODEL" "$EFFORT" "$VARIANT" "$REVIEWER" "${CASES:-all}" "$RUNNER_TEMP/line" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "line=$(cat "$RUNNER_TEMP/line")" >> "$GITHUB_OUTPUT"
 
   # A job of its own, so that the reviewers' sessions run with a token that cannot write.
