@@ -1,13 +1,16 @@
-# Four times a day, deletes closed pull requests' preview databases, reruns jobs, acts on reviews, flags idle tickets.
+# Every six hours, or two with AGENT_RUNNER set: deletes old previews, reruns jobs, acts on reviews, flags idle tickets.
 name: flag-idle
 
 on:
   schedule:
     # Every six hours; off the hour, when GitHub starts late.
     - cron: "43 */6 * * *"
+    # The hours between, for a job left waiting for the owner's runner (free-tier.md entry #766).
+    - cron: "43 2,4,8,10,14,16,20,22 * * *"
 
 jobs:
   look:
+    if: github.event.schedule == '43 */6 * * *' || vars.AGENT_RUNNER != ''
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -54,9 +57,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: .tinyfactory/scripts/missed-reviews.sh
       # A refused run that could not be read or run again hides no idle ticket.
-      - name: Start again what the usage limit held, or flag each ticket in flight that nothing is working on
+      - name: Start again what the usage limit held, run again what waits for a stopped runner, or flag each ticket in flight that nothing is working on
         if: ${{ !cancelled() }}
         env:
           GH_TOKEN: ${{ github.token }}
           BOARD_TOKEN: ${{ secrets.BOARD_TOKEN }}   # lets start-waiting.sh read the order of the board
+          AGENT_RUNNER: ${{ vars.AGENT_RUNNER }}
+          AGENT_RUNNER_SEEN: ${{ vars.AGENT_RUNNER_SEEN }}
         run: .tinyfactory/scripts/flag-idle.sh

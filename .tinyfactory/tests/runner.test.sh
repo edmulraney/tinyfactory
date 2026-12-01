@@ -288,8 +288,9 @@ fallback='runs-on: ${{ needs.choose-runner.outputs.runner || (needs.choose-runne
 choose="Choose the owner's runner while its heartbeat is fresh, or GitHub's"
 found=$(grep -h -v '^[[:space:]]*#' "$root"/.tinyfactory/workflows/*.yml | grep -F AGENT_RUNNER | sed 's/^ *//' \
   | awk -v private="$private" -v label="$label" -v seen="$seen" \
-    -v review="$review" -v fallback="$fallback" '!($0 == label || $0 == seen || $0 == review || $0 == fallback || $0 == "if: " private || index($0, private " && (") == 1 || index($0, "if: " private " && (") == 1)' || true)
-[ -z "$found" ] || fail "expected a workflow to read AGENT_RUNNER only to choose a runner, in a job or step that runs only in a private repository, got:
+    -v review="$review" -v fallback="$fallback" '!($0 == label || $0 == seen || $0 == review || $0 == fallback || $0 == "if: " private || index($0, private " && (") == 1 || index($0, "if: " private " && (") == 1 || ($0 ~ /^if: / && $0 ~ /vars\.AGENT_RUNNER != \047\047/ && $0 !~ /AGENT_RUNNER[^ ]/))' || true)
+# A condition that asks only whether the variable is set chooses no runner: flag-idle.yml looks more often then.
+[ -z "$found" ] || fail "expected a workflow to read AGENT_RUNNER only to choose a runner, in a job or step that runs only in a private repository, or to ask whether it is set, got:
 $found"
 for workflow in implement fix retro ci; do
   if [ "$workflow" = ci ]; then chooser=e2e agent=review; else chooser=choose-runner agent=$workflow; fi

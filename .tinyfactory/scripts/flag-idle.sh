@@ -3,7 +3,10 @@
 # Usage: flag-idle.sh   (by flag-idle.yml, on its schedule)
 #        First it restarts what the Claude usage limit held, once the limit has reset, and then flags nothing.
 #        An idle pull request in conflict is given a fix round, once for a commit, before its ticket is flagged.
-#        Needs GH_TOKEN (actions and contents: write; pull-requests: read; issues: write) and GITHUB_REPOSITORY.
+#        A run of a ticket in flight whose agent job has waited 10 minutes for the owner's runner, with its heartbeat
+#        stale, is cancelled and run again in full, once for the ticket; a second such wait flags the ticket.
+#        Needs GH_TOKEN (actions and contents: write; pull-requests: read; issues: write) and GITHUB_REPOSITORY,
+#        and AGENT_RUNNER and AGENT_RUNNER_SEEN as agent-runner.sh reads them.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -31,12 +34,114 @@ fi
 running=""
 for state in queued in_progress waiting requested pending; do
   runs=$(gh api --method GET "repos/{owner}/{repo}/actions/runs" -f "status=$state" -f per_page=100 \
-    --jq '.workflow_runs[] | "\(.name) \(.head_branch)"') \
+    --jq '.workflow_runs[] | "\(.name) \(.head_branch) \(.id) \(.html_url) \(.display_title)"') \
     || die "The runs that are $state could not be read from GitHub"
   running+="$runs"$'\n'
 done
 # Only a `ci` run names its pull request's branch: a run of the others stands for every ticket.
 any=$(awk '$1 == "implement" || $1 == "fix" || $1 == "approve-merge" || $1 == "merge-group" { print $1; exit }' <<<"$running")
+
+status=0
+run_link=""
+[ -z "${GITHUB_RUN_ID:-}" ] || run_link=" Found by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+# GitHub chose an agent job's runner when the job was queued, so one queued for the owner's runner before it stopped,
+# or run again alone, waits for it until GitHub cancels it after 24 hours. agent-runner.sh names GitHub's runner once
+# the heartbeat is stale or AGENT_RUNNER is gone; while it is fresh, a job waits only for a runner that is busy.
+# Longer than a job waits for a runner that is busy with one session's start.
+stranded_minutes=10
+stranded=""
+if [ "$("$script_dir/agent-runner.sh")" = ubuntu-latest ]; then
+  while read -r name branch id url title; do
+    # Each run names its ticket: ci by its branch, implement and fix by their run-name. A retro holds no ticket's place,
+    # so its job is left to wait.
+    case "$name" in implement|fix|ci) ;; *) continue ;; esac
+    job=$(gh api "repos/{owner}/{repo}/actions/runs/$id/jobs?per_page=100" \
+      --jq '.jobs[] | select(.status == "queued" and (.name | IN("implement", "fix", "review")) and (.labels | index("ubuntu-latest") | not)) | "\(.name) \(.created_at)"') \
+      || die "The jobs of run $url could not be read from GitHub"
+    [ -n "$job" ] || continue
+    queued=${job#* }
+    job=${job%% *}
+    minutes=$(jq -rn --arg at "$queued" '(now - ($at | fromdateiso8601)) / 60 | floor') \
+      || die "How long the $job job of run $url has waited ($queued) could not be worked out"
+    [ "$minutes" -ge "$stranded_minutes" ] || continue
+    ticket=""
+    if [ "$name" = ci ] && [[ "$branch" =~ ^[a-z]+/([0-9]+)- ]]; then
+      ticket=${BASH_REMATCH[1]}
+    elif [ "$name" = implement ] && [[ "$title" =~ ^implement\ \#([0-9]+)$ ]]; then
+      ticket=${BASH_REMATCH[1]}
+    elif [ "$name" = fix ] && [[ "$title" =~ ^fix\ \#([0-9]+)$ ]]; then
+      ticket=$(awk -v pr="${BASH_REMATCH[1]}" '$1 != "-" && $0 ~ ("pull request #" pr "[;),]") { print $1; exit }' <<<"$in_flight")
+    fi
+    if [ -z "$ticket" ] || ! grep -q "^$ticket " <<<"$in_flight"; then
+      echo "left: run $url waits for the owner's runner, and names no ticket in flight"
+      continue
+    fi
+    waits=$(gh issue view "$ticket" --json labels,updatedAt --jq '[.labels[].name] | index("needs-human") != null') \
+      || die "Issue #$ticket could not be read from GitHub"
+    if [ "$waits" = true ]; then
+      echo "left: run $url waits for the owner's runner, and its ticket #$ticket waits for a person"
+      continue
+    fi
+    reruns=$("$script_dir/fix-rounds.sh" "$ticket" runner-rerun) \
+      || die "Whether a run of ticket #$ticket was run again before for the owner's runner could not be read"
+    stranded+="$ticket $id $reruns $minutes $job $url"$'\n'
+  done <<<"$running"
+fi
+
+while read -r ticket id reruns minutes job url; do
+  [ -n "$ticket" ] || continue
+  if [ "$reruns" -eq 0 ]; then
+    # The record first: a run whose cancel or rerun then fails is left to a person at the next look.
+    if ! gh api "repos/{owner}/{repo}/issues/$ticket/comments" -f body="<!-- factory:runner-rerun -->Nothing to do: the factory cancelled run $url and is running it again in full, so that it chooses its runner again.
+
+Its \`$job\` job waited $minutes minutes for the owner's runner, whose heartbeat is stale. A second such wait for this ticket is left for a person.$run_link" >/dev/null; then
+      echo "Run $url waits for the owner's runner, and the comment that records running it again could not be posted on ticket #$ticket, so it was left." >&2
+      status=1
+      continue
+    fi
+    if ! gh run cancel "$id" >/dev/null; then
+      echo "Run $url waits for the owner's runner, and GitHub did not cancel it, so it was not run again." >&2
+      status=1
+      continue
+    fi
+    # GitHub runs a run again only once it has ended, and a cancelled job that never started ends in seconds.
+    state=""
+    for _ in 1 2 3 4 5 6; do
+      state=$(gh api "repos/{owner}/{repo}/actions/runs/$id" --jq .status) || state=""
+      [ "$state" != completed ] || break
+      sleep 10
+    done
+    if [ "$state" != completed ]; then
+      echo "Run $url was cancelled, and GitHub did not say within a minute that it had ended, so it was not run again." >&2
+      status=1
+      continue
+    fi
+    # In full, not the agent job alone, which would keep the runner chosen first. Never retried: a start that failed
+    # may still have happened.
+    if gh run rerun "$id" >/dev/null; then
+      echo "running again: run $url of ticket #$ticket, whose $job job waited $minutes minutes for the owner's runner"
+    else
+      echo "Run $url was cancelled for the owner's runner, and GitHub did not run it again." >&2
+      status=1
+    fi
+    continue
+  fi
+  if ! gh issue edit "$ticket" --add-label needs-human >/dev/null; then
+    echo "Run $url waits for the owner's runner a second time for ticket #$ticket, and needs-human could not be added to it." >&2
+    status=1
+    continue
+  fi
+  # The first line says what a person must do.
+  if gh issue comment "$ticket" --body "Start \`pnpm runner\` on the owner's machine: run $url waits for it.
+
+Its \`$job\` job has waited $minutes minutes for the owner's runner, whose heartbeat is stale. A run of this ticket waited so once before, and the factory ran that one again in full. GitHub cancels this one 24 hours after it was queued.$run_link" >/dev/null; then
+    echo "flagged: #$ticket, whose run $url waits for the owner's runner a second time"
+  else
+    echo "Ticket #$ticket was flagged needs-human, with run $url waiting for the owner's runner, but it could not be told why." >&2
+    status=1
+  fi
+done <<<"$stranded"
 
 # All is read before anything is flagged, so a failed read leaves no ticket flagged and another not.
 to_flag=""
@@ -117,12 +222,9 @@ done <<<"$in_flight"
 
 if [ -z "$to_flag" ]; then
   echo "Every ticket in flight has a run going or queued, waits for a person, or was touched in the last $idle_minutes minutes: nothing to flag."
-  exit 0
+  exit "$status"
 fi
 
-run_link=""
-[ -z "${GITHUB_RUN_ID:-}" ] || run_link=" Found by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-status=0
 flagged=""
 while IFS=$'\t' read -r found next todo start; do
   [ -n "$found" ] || continue

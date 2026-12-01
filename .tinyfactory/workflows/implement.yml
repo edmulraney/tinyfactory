@@ -1,5 +1,7 @@
 # The `ready` label on an issue starts the build: an engineer builds the ticket and opens a pull request.
 name: implement
+# flag-idle.sh reads the ticket of a run from it.
+run-name: "implement #${{ github.event.issue.number || inputs.issue }}"
 
 on:
   issues:

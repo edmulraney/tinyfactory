@@ -3,10 +3,13 @@
 . "$(dirname "$0")/helpers.sh"
 . "$(dirname "$0")/sessions-remote.sh"
 export GITHUB_REPOSITORY=owner/repo
+# The owner's runner is stopped unless a scenario writes its heartbeat.
+unset AGENT_RUNNER AGENT_RUNNER_SEEN
 
 # $T/issues and $T/pulls are what in-flight.sh reads; $T/issue-<n> and $T/pull-<n> answer for each one;
 # $T/runs-<state> holds the runs in that state; $T/fail holds the start of each call that should fail.
 # $T/comments-<ticket> holds the comments of a ticket, the record of a fix round's start among them.
+# $T/jobs-<run> holds the jobs of a run; a run cancelled ends at once unless $T/never-ends exists.
 # A flagged ticket leaves $T/issues, as the label's removal has it leave flight; $T/ready is as waiting_on_github says.
 github() {
   echo '[]' > "$T/issues"
@@ -33,8 +36,16 @@ github() {
         pr=${2#*issues/}; pr=${pr%%/*}
         jq -nc --arg body "${4#body=}" "[{id: 1, user: {login: \"github-actions[bot]\"}, body: \$body}]" > "$T/comments-$pr" ;;
       "workflow run fix.yml -f pr="*) : ;;
+      "api repos/{owner}/{repo}/actions/runs/"*"/jobs?per_page=100 --jq "*)
+        id=${2#*runs/}; id=${id%%/*}
+        [ -e "$T/jobs-$id" ] || echo "[]" > "$T/jobs-$id"
+        json "$(jq "{jobs: .}" "$T/jobs-$id")" "$@" ;;
+      "run cancel "*) : ;;
+      "api repos/{owner}/{repo}/actions/runs/"*" --jq .status") [ -e "$T/never-ends" ] && echo in_progress || echo completed ;;
       "issue edit "*" --add-label needs-human --remove-label in-progress")
         jq -c --argjson n "$3" "map(select(.number != \$n))" "$T/issues" > "$T/issues.new" && mv "$T/issues.new" "$T/issues" ;;
+      "issue edit "*" --add-label needs-human")
+        jq -c ".labels += [{name: \"needs-human\"}]" "$T/issue-$3" > "$T/issue.new" && mv "$T/issue.new" "$T/issue-$3" ;;
       "issue comment "*) : ;;
       "run rerun "*) : ;;
       *) waiting_on_github "$@" ;;
@@ -54,7 +65,17 @@ pull() {
   jq -cn --arg branch "$2" --argjson ago "$3" --arg mergeable "${4:-MERGEABLE}" --argjson draft "${5:-false}" \
     '{updatedAt: (now - $ago * 60 | todate), headRefName: $branch, headRefOid: ("5" * 40), mergeable: $mergeable, isDraft: $draft}' > "$T/pull-$1"
 }
-a_run() { jq -cn --arg name "$2" --arg branch "$3" '{name: $name, head_branch: $branch}' >> "$T/runs-$1"; }
+# a_run <state> <workflow> <branch> [id] [run-name]
+a_run() {
+  jq -cn --arg name "$2" --arg branch "$3" --argjson id "${4:-1}" --arg title "${5:-$2}" \
+    '{name: $name, head_branch: $branch, id: $id, html_url: "https://github.com/owner/repo/actions/runs/\($id)", display_title: $title}' >> "$T/runs-$1"
+}
+# a_job <run> <job> <label> <minutes queued> [status]: a job of the run.
+a_job() {
+  [ -e "$T/jobs-$1" ] || echo "[]" > "$T/jobs-$1"
+  jq -c --arg name "$2" --arg label "$3" --argjson ago "$4" --arg status "${5:-queued}" \
+    '. + [{name: $name, labels: [$label], status: $status, created_at: (now - $ago * 60 | todate)}]' "$T/jobs-$1" > "$T/jobs.new" && mv "$T/jobs.new" "$T/jobs-$1"
+}
 flags() { grep -c '^gh issue edit' "$T/calls" || true; }
 
 scenario "flags a ticket idle past the hour, once, and says what was found"
@@ -415,13 +436,189 @@ expect_status 1
 expect_call "gh issue edit 64 --add-label needs-human --remove-label in-progress"
 expect_output "Ticket #64 was flagged needs-human, with nothing working on it, but it could not be told why."
 
+# A ticket in flight whose ci run's review waits for the owner's runner, stopped since `seen` minutes ago.
+stranded() {
+  github
+  ticket 64 30
+  pull 112 feat/64-three-in-flight 30
+  a_run in_progress ci feat/64-three-in-flight 900 "feat: Three in flight"
+  a_job 900 checks ubuntu-latest 40 completed
+  a_job 900 review agent-runner "${1:-30}"
+  export AGENT_RUNNER=agent-runner AGENT_RUNNER_SEEN=$(($(date +%s) - ${2:-60} * 60))
+}
+
+scenario "runs again in full, once, a run whose agent job waits for a stopped runner, and flags its ticket the second time"
+stranded
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_first_line "gh api repos/{owner}/{repo}/issues/64/comments -f body=<!-- factory:runner-rerun -->Nothing" "to do: the factory cancelled run https://github.com/owner/repo/actions/runs/900 and is running it again in full, so that it chooses its runner again."
+expect_call "Its \`review\` job waited 30 minutes for the owner's runner, whose heartbeat is stale."
+expect_call "gh run cancel 900"
+expect_call "gh run rerun 900"$'\n'
+expect_no_call "--failed"
+expect_output "running again: run https://github.com/owner/repo/actions/runs/900 of ticket #64, whose review job waited 30 minutes for the owner's runner"
+expect_no_call "gh issue edit"
+[ "$(grep -n -m1 'runner-rerun' "$T/calls" | cut -d: -f1)" -lt "$(grep -n -m1 '^gh run cancel' "$T/calls" | cut -d: -f1)" ] \
+  || fail "expected the rerun to be recorded before the run is cancelled"
+[ "$(grep -n -m1 '^gh run cancel' "$T/calls" | cut -d: -f1)" -lt "$(grep -n -m1 '^gh run rerun' "$T/calls" | cut -d: -f1)" ] \
+  || fail "expected the run to be cancelled before it is run again"
+# The next look finds it waiting again, with the record the first one left.
+: > "$T/calls"
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_no_call "gh run cancel"
+expect_no_call "gh run rerun"
+expect_call "gh issue edit 64 --add-label needs-human"$'\n'
+expect_first_line "gh issue comment 64 --body" "Start \`pnpm runner\` on the owner's machine: run https://github.com/owner/repo/actions/runs/900 waits for it."
+expect_call "A run of this ticket waited so once before, and the factory ran that one again in full."
+expect_output "flagged: #64, whose run https://github.com/owner/repo/actions/runs/900 waits for the owner's runner a second time"
+
+scenario "runs again a run waiting for a runner that was stopped with Ctrl-C, which deleted both variables"
+stranded
+unset AGENT_RUNNER AGENT_RUNNER_SEEN
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_call "gh run rerun 900"
+
+scenario "leaves a job that waits for the owner's runner while its heartbeat is fresh: the runner is busy"
+stranded 30 1
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_no_call "/jobs"
+expect_no_call "gh run cancel"
+
+scenario "leaves a job that has waited under 10 minutes"
+stranded 9
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_no_call "gh run cancel"
+expect_no_call "runner-rerun"
+
+scenario "leaves a job that waits for GitHub's runner, and one that is not an agent's"
+github
+ticket 64 30
+pull 112 feat/64-three-in-flight 30
+a_run in_progress ci feat/64-three-in-flight 900
+a_job 900 review ubuntu-latest 300
+a_job 900 e2e agent-runner 300
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_no_call "gh run cancel"
+
+scenario "finds the ticket of a build by its run-name, and of a fix round by its pull request's"
+stranded
+: > "$T/runs-in_progress"
+ticket 70 30
+pull 113 fix/70-other 30
+a_run queued implement main 901 "implement #64"
+a_job 901 implement agent-runner 30
+a_run in_progress fix main 902 "fix #113"
+a_job 902 fix agent-runner 30
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_call "gh api repos/{owner}/{repo}/issues/64/comments -f body=<!-- factory:runner-rerun -->"
+expect_call "gh api repos/{owner}/{repo}/issues/70/comments -f body=<!-- factory:runner-rerun -->"
+expect_call "gh run rerun 901"
+expect_call "gh run rerun 902"
+
+scenario "leaves a run that names no ticket in flight"
+stranded
+: > "$T/runs-in_progress"
+a_run in_progress fix main 902 "fix #200"
+a_job 902 fix agent-runner 30
+a_run in_progress implement main 903
+a_job 903 implement agent-runner 30
+a_run queued implement main 904 "implement #99"
+a_job 904 implement agent-runner 30
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_output "left: run https://github.com/owner/repo/actions/runs/902 waits for the owner's runner, and names no ticket in flight"
+expect_output "left: run https://github.com/owner/repo/actions/runs/903 waits for the owner's runner, and names no ticket in flight"
+expect_output "left: run https://github.com/owner/repo/actions/runs/904 waits for the owner's runner, and names no ticket in flight"
+expect_no_call "gh run cancel"
+
+scenario "leaves a run whose ticket waits for a person"
+stranded
+ticket 64 30 needs-human
+run "$scripts/flag-idle.sh"
+expect_status 0
+expect_output "left: run https://github.com/owner/repo/actions/runs/900 waits for the owner's runner, and its ticket #64 waits for a person"
+expect_no_call "gh run cancel"
+expect_no_call "gh issue edit"
+
+scenario "a rerun that cannot be recorded cancels nothing, and fails"
+stranded
+echo "api repos/{owner}/{repo}/issues/64/comments -f" > "$T/fail"
+run "$scripts/flag-idle.sh"
+expect_status 1
+expect_output "the comment that records running it again could not be posted on ticket #64, so it was left."
+expect_no_call "gh run cancel"
+
+scenario "a run GitHub does not cancel is not run again, and the next look flags its ticket"
+stranded
+echo "run cancel" > "$T/fail"
+run "$scripts/flag-idle.sh"
+expect_status 1
+expect_output "GitHub did not cancel it, so it was not run again."
+expect_no_call "gh run rerun"
+: > "$T/fail"
+run "$scripts/flag-idle.sh"
+expect_call "gh issue edit 64 --add-label needs-human"
+
+scenario "a cancelled run that does not end is not run again"
+stranded
+touch "$T/never-ends"
+stub sleep ':'
+run "$scripts/flag-idle.sh"
+expect_status 1
+expect_output "was cancelled, and GitHub did not say within a minute that it had ended, so it was not run again."
+expect_calls 6 "--jq .status"
+expect_no_call "gh run rerun"
+
+scenario "fails when GitHub does not run the cancelled run again"
+stranded
+echo "run rerun 900" > "$T/fail"
+run "$scripts/flag-idle.sh"
+expect_status 1
+expect_output "Run https://github.com/owner/repo/actions/runs/900 was cancelled for the owner's runner, and GitHub did not run it again."
+
+scenario "fails when the second wait cannot be flagged, or told why"
+stranded
+echo '[{"id":1,"user":{"login":"github-actions[bot]"},"body":"<!-- factory:runner-rerun -->Nothing to do"}]' > "$T/comments-64"
+echo "issue edit 64" > "$T/fail"
+run "$scripts/flag-idle.sh"
+expect_status 1
+expect_output "needs-human could not be added to it."
+expect_no_call "gh issue comment 64"
+echo "issue comment 64" > "$T/fail"
+run "$scripts/flag-idle.sh"
+expect_status 1
+expect_output "but it could not be told why."
+
+for words in "api repos/{owner}/{repo}/actions/runs/900/jobs" "issue view 64" "api repos/{owner}/{repo}/issues/64/comments?per_page"; do
+  scenario "runs nothing again, and flags nothing, when this fails: gh $words"
+  stranded
+  echo "$words" > "$T/fail"
+  run "$scripts/flag-idle.sh"
+  expect_status 1
+  expect_output "so nothing was flagged."
+  expect_no_call "gh run cancel"
+  expect_no_call "gh issue edit"
+done
+
+scenario "implement and fix name their run, which the look reads the ticket from"
+grep -qxF 'run-name: "implement #${{ github.event.issue.number || inputs.issue }}"' "$root/.tinyfactory/workflows/implement.yml" \
+  || fail "expected implement.yml to name each run after its ticket"
+grep -qxF 'run-name: "fix #${{ inputs.pr }}"' "$root/.tinyfactory/workflows/fix.yml" \
+  || fail "expected fix.yml to name each run after its pull request"
+
 workflow="$root/.tinyfactory/workflows/flag-idle.yml"
 scenario "the workflow runs rerun-refused.sh first, then missed-reviews.sh and flag-idle.sh, each even when a step before it failed"
 steps=$(grep -n 'run: .tinyfactory/scripts/' "$workflow" | sed 's/.*run: //' | tr '\n' ';')
 [ "$steps" = ".tinyfactory/scripts/rerun-refused.sh;.tinyfactory/scripts/missed-reviews.sh;.tinyfactory/scripts/flag-idle.sh;" ] \
   || fail "expected rerun-refused.sh, missed-reviews.sh, then flag-idle.sh, got: $steps"
 for script in missed-reviews flag-idle; do
-  grep -B4 "run: .tinyfactory/scripts/$script.sh" "$workflow" | grep -qF 'if: ${{ !cancelled() }}' \
+  grep -B6 "run: .tinyfactory/scripts/$script.sh" "$workflow" | grep -qF 'if: ${{ !cancelled() }}' \
     || fail "expected the $script.sh step to run after a failed step"
 done
 

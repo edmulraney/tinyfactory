@@ -1,5 +1,7 @@
 # A fix round: the engineer who built a pull request gets a fresh session to fix it, three rounds at most.
 name: fix
+# flag-idle.sh reads the pull request of a run from it.
+run-name: "fix #${{ inputs.pr }}"
 
 on:
   # A workflow of its own: a run started this way always uses this file as main has it.

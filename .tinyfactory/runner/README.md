@@ -6,7 +6,7 @@ Four jobs that run an agent (`implement`, `fix`, `retro`, `review`) run on GitHu
 
 - Docker running;
 - a `gh` login that administers the repository;
-- a private repository. In a public one a stranger's pull request could name the runner, so `pnpm runner` refuses it, the workflows do not read `AGENT_RUNNER` there, and `publicize-repo.sh` removes every runner first.
+- a private repository. In a public one a stranger's pull request could name the runner, so `pnpm runner` refuses it, no job is sent to `AGENT_RUNNER` there, and `publicize-repo.sh` removes every runner first.
 
 ## What `pnpm runner` does
 
@@ -23,7 +23,9 @@ Where Docker cannot set a container's firewall, `pnpm runner` says so as it star
 
 ## When the machine goes
 
-An agent job goes to the machine only while `AGENT_RUNNER_SEEN` is under 3 minutes old (decisions [A755a](../decisions/755.md)), or when GitHub refuses the job that reads it, as it does once the account's Actions minutes are spent (decisions [A789a](../decisions/789.md)). So when the machine sleeps, loses its network or dies, or Docker ends, the agent jobs started 3 minutes later run on GitHub's runner. Every agent job sent to the machine and not yet taken when it goes waits, unbilled, until it is back, or until GitHub cancels it after 24 hours. A job run again alone, as a review held by the Claude usage limit is, can wait the same way: it keeps the runner its run chose first.
+An agent job goes to the machine only while `AGENT_RUNNER_SEEN` is under 3 minutes old (decisions [A755a](../decisions/755.md)), or when GitHub refuses the job that reads it, as it does once the account's Actions minutes are spent (decisions [A789a](../decisions/789.md)). So when the machine sleeps, loses its network or dies, or Docker ends, the agent jobs started 3 minutes later run on GitHub's runner. An agent job sent to the machine and not yet taken when it goes still waits for it, as does a job run again alone, as a review held by the Claude usage limit is: it keeps the runner its run chose first.
+
+`flag-idle.yml` looks for such a job every two hours while `AGENT_RUNNER` is set, and every six hours once it is deleted (`free-tier.md` [entry #766](../free-tier/766.md)). A job of a ticket in flight that has waited 10 minutes, with the heartbeat stale, is cancelled and its run is run again in full, so that the run chooses its runner again. That happens once for a ticket. The second time, the ticket is flagged `needs-human`, and the job waits until the machine is back, or until GitHub cancels it 24 hours after it was queued. A retro's job is never run again this way.
 
 ## Stopping `pnpm runner`
 

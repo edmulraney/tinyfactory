@@ -130,6 +130,18 @@ expect_count 0
 run "$scripts/fix-rounds.sh" 7 conflict-started '55") or true or ("'
 expect_status 2
 
+scenario "the runs flag-idle.sh ran again for the owner's runner are counted from the factory's own record, and are in no other count"
+comments "$round" \
+  "$(comment 'github-actions[bot]' "<!-- factory:runner-rerun -->Nothing to do: the factory cancelled run 9.")" \
+  "$(comment 'repo-owner' "<!-- factory:runner-rerun -->Not the factory's record.")" \
+  "$(comment 'github-actions[bot]' "**Ryan (correctness): PASS**"$'\n'"<!-- factory:runner-rerun --> is quoted here.")"
+run "$scripts/fix-rounds.sh" 7 runner-rerun
+expect_count 1
+run "$scripts/fix-rounds.sh" 7
+expect_count 1
+run "$scripts/fix-rounds.sh" 7 runner-rerun 55
+expect_status 2
+
 scenario "the starts of the checks are counted for the commit asked about, from the factory's own record, and are in no other count"
 a=5555555555555555555555555555555555555555; b=6666666666666666666666666666666666666666
 comments "$round" \
@@ -147,7 +159,7 @@ scenario "anything else asked for is refused, and nothing is read"
 comments "$round"
 run "$scripts/fix-rounds.sh" 7 everyone
 expect_status 2
-expect_output "Usage: fix-rounds.sh <pr-number> [owner [review-id] | conflict <head|all> | fresh-run <ci.yml-id> | start-checks <head> | review-started <review-id> | conflict-started <head>]"
+expect_output "Usage: fix-rounds.sh <pr-number> [owner [review-id] | conflict <head|all> | fresh-run <ci.yml-id> | start-checks <head> | review-started <review-id> | conflict-started <head> | runner-rerun]"
 run "$scripts/fix-rounds.sh" 7 start-checks
 expect_status 2
 run "$scripts/fix-rounds.sh" 7 start-checks '55") or true or ("'
