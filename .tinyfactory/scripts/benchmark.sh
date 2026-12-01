@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Has Adam and Ryan review cases again, with one model and one variant of the review, and prints what each found.
 # Usage: benchmark.sh <model> <effort> <variant> <reviewer> <set> <cases> [line-file]   (from the repo root of a clone, with the `claude` CLI signed in)
-#        <variant> is two-sessions, the two sessions ci.yml runs, Adam's with no tools when the diff fits; one-session,
-#        one session that holds both reviewers' skills and gives both verdicts; or no-tools, the two sessions with no tools, answering from the prompt alone.
+#        <variant> is one-session, the one session review.sh runs for both reviewers, which holds both skills and gives
+#        both verdicts; two-sessions, a session for each, as review.sh ran them before decisions A908, Adam's with no tools
+#        when the diff fits; or no-tools, the two sessions with no tools, answering from the prompt alone.
 #        <reviewer> is both, adam or ryan: a run for one reviewer starts only its sessions and prints only its columns.
 #        one-session takes both.
 #        <set> is past, the cases of .tinyfactory/benchmark/, or seeded, those of .tinyfactory/benchmark/seeded/.
@@ -91,16 +92,17 @@ set -- "$folder"/*.json
 set -- $(printf '%s\n' "$@" | awk -F / '{ print $NF, $0 }' | sort -n | cut -d ' ' -f 2)
 [ "$cases" = all ] || set -- "${@:1:$cases}"
 
-# reviewer <name>: sets $schema, $opening, $turns, $available and $tools to that reviewer's format and the first line of
-# its prompt, and the turn limit, the tools it holds and the tools less `gh` it may use of the `review` job in ci.yml,
-# read from there so the two cannot differ.
+# reviewer <name>: sets $schema, $opening, $turns, $both_turns, $available and $tools to that reviewer's format and the
+# first line of its prompt, and the turn limits of one review and of one session for both, the tools it holds and the
+# tools less `gh` it may use of the `review` job in ci.yml, read from there so the two cannot differ.
 reviewer() {
-  local job
+  local job limit
   job=$(awk '/^  [A-Za-z0-9_-]+:/ { at = $1; sub(/:.*/, "", at) } at == "review"' .tinyfactory/workflows/ci.yml)
   schema=$(sed -n "s/^ *$1_SCHEMA: '\(.*\)'[^']*$/\1/p" <<<"$job" | head -n 1 | jq -ce 'select(type == "object")') \
     && opening=$(awk -v key="$1_PROMPT:" '$1 == key && $2 == "|" { getline; sub(/^ */, ""); print; exit }' <<<"$job") \
     && [[ "$opening" == *"$number"* ]] \
-    && turns=$(grep -o -- '--max-turns [0-9][0-9]*' <<<"$job" | head -n 1 | cut -d ' ' -f 2) \
+    && limit=$(grep -oE -- '--max-turns ([0-9]+|\$\{\{[^}]* [0-9]+ \}\})' <<<"$job" | head -n 1) \
+    && both_turns=$(grep -oE '[0-9]+' <<<"$limit" | head -n 1) && turns=$(grep -oE '[0-9]+' <<<"$limit" | tail -n 1) \
     && available=$(grep -o -- '--tools "[^"]*"' <<<"$job" | head -n 1 | cut -d '"' -f 2) && [ -n "$available" ] \
     && tools=$(grep -o -- '--allowedTools "[^"]*"' <<<"$job" | head -n 1 | cut -d '"' -f 2 | tr , '\n' | grep -v '^Bash(gh[ :]' | paste -s -d , -) \
     || die "The review job in .tinyfactory/workflows/ci.yml does not hold $1_SCHEMA, $1_PROMPT for pull request #$number, --max-turns, --tools and --allowedTools, so what a review is given is not known."
@@ -260,19 +262,12 @@ $diff"
   ryan="${ryan_opening//$number/$pr}"
   : > "$work/findings"
   if [ "$variant" = one-session ]; then
-    { cat "$work/tree/$adam_skill" && echo && cat "$work/tree/$ryan_skill"; } > "$work/skills.md" \
+    ADAM_PROMPT="$adam" RYAN_PROMPT="$ryan" ADAM_SCHEMA="$adam_schema" RYAN_SCHEMA="$ryan_schema" \
+      "$(dirname "$0")/join-reviews.sh" "$work/tree/$adam_skill" "$work/tree/$ryan_skill" "$work/one" 2>/dev/null \
       || die "The commit of $case holds no $adam_skill or no $ryan_skill, so one session cannot be given both."
-    # Both reviews' turns, in one session.
-    session "Adam and Ryan" "$work/skills.md" \
-      "$(jq -cn --argjson adam "$adam_schema" --argjson ryan "$ryan_schema" \
-        '{type: "object", properties: {adam: $adam, ryan: $ryan}, required: ["adam", "ryan"], additionalProperties: false}')" \
-      "One session gives both reviews: Adam's findings go in adam, and Ryan's in ryan.
+    session "Adam and Ryan" "$work/one/skills.md" "$(cat "$work/one/schema.json")" "$(cat "$work/one/prompt.md")
 
-$adam
-
-$ryan
-
-$given" --max-turns $((turns * 2)) "${tools_given[@]}"
+$given" --max-turns "$both_turns" "${tools_given[@]}"
     findings Adam .adam.findings
     findings Ryan .ryan.findings
   else
