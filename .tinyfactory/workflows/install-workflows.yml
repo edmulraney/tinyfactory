@@ -20,7 +20,7 @@ concurrency:
 env:
   PR: ${{ inputs.pr || github.event.pull_request.number }}
   DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-  RULE: b0ffd06ffb8e70f0f859263e5eb8ae1d1f2ee418   # the git id of .tinyfactory/scripts/owner-decides.sh (decisions W272b)
+  RULE: f65e362c6d416d457a992b4292c85cf773bea124   # the git id of .tinyfactory/scripts/owner-decides.sh (decisions W272b)
   CARRY: b359bdf73b3616d9d5de42fc40280fe01d192f0e   # the git id of .tinyfactory/scripts/only-merged-main.sh (decisions W456)
 
 jobs:

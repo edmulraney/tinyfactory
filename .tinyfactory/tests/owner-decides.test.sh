@@ -100,13 +100,21 @@ expect_flagged "spend or limits: .tinyfactory/workflows/build.yml: timeout-minut
 spend or limits: .tinyfactory/workflows/build.yml: timeout-minutes: 360"
 
 scenario "flags a change to how many tickets may be built at once, or wait for the owner, as main's in-progress.sh writes them"
-for limit in building_limit=5 owner_limit=5; do
+for limit in 'building_limit=${IN_PROGRESS_LIMIT:-5}' owner_limit=5; do
   grep -qxF "$limit" "$scripts/in-progress.sh" || fail "in-progress.sh no longer holds $limit on a line that names the word limit, so a change to it would not be held"
   change .tinyfactory/scripts/in-progress.sh "$limit" "${limit}0"
   decides
   expect_status 1
   expect_output "spend or limits: .tinyfactory/scripts/in-progress.sh: ${limit}0"
 done
+
+scenario "flags a change to the limit of builds a workflow passes to in-progress.sh"
+grep -qxF '  IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}' "$root/.tinyfactory/workflows/implement.yml" \
+  || fail "implement.yml no longer passes IN_PROGRESS_LIMIT on a line of its own, so a change to it would not be held"
+change .tinyfactory/workflows/implement.yml '  IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}' '  IN_PROGRESS_LIMIT: 50'
+decides
+expect_status 1
+expect_output "spend or limits: .tinyfactory/workflows/implement.yml: IN_PROGRESS_LIMIT: 50"
 
 scenario "lets through another change to in-progress.sh"
 change .tinyfactory/scripts/in-progress.sh 'die() { echo "$1" >&2; exit 1; }' 'die() { echo "in-progress.sh: $1" >&2; exit 1; }'
@@ -144,7 +152,7 @@ a permission the action is given|allowed_bots: claude|additional_permissions: >
 a server of tools|--allowedTools "Read,Glob,Grep"|--mcp-config tools.json
 EOF
 
-for script in agent-token board-token database-key workflow-app preview-access vercel board signing-key; do
+for script in agent-token board-token database-key workflow-app console-app github-app preview-access vercel board signing-key; do
   scenario "flags a change to the setup script $script.sh, which makes, stores or is run with a credential"
   change ".claude/skills/bootstrap/scripts/$script.sh" "echo one" "echo two"
   decides

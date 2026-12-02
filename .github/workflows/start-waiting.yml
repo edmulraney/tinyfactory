@@ -6,6 +6,10 @@ on:
   pull_request_target:
     types: [closed]
 
+env:
+  # How many tickets in-progress.sh lets be built or checked at once (decisions T935a).
+  IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}
+
 jobs:
   start:
     # A person's pull request held no slot.

@@ -12,7 +12,7 @@ setup() {
   : > "$T/fails"
   : > "$T/asks"
   local step
-  for step in preflight scaffold purpose github vercel database database-key sign-in preview-access board board-token workflow-app agent-token deploy; do
+  for step in preflight scaffold purpose github vercel database database-key sign-in preview-access board board-token workflow-app console-app agent-token deploy; do
     cat > "$T/setup/$step.sh" <<EOF
 #!/usr/bin/env bash
 . "\$(dirname "\$0")/present.sh"
@@ -69,14 +69,14 @@ expect_output "Setup stopped at vercel."
 ran github
 did_not_run database
 
-scenario "in a terminal, heads each step in bold with its number out of fourteen, and marks each end in its colour"
+scenario "in a terminal, heads each step in bold with its number out of fifteen, and marks each end in its colour"
 setup
 echo vercel > "$T/fails"
 echo purpose > "$T/asks"
 run in_terminal "$T/setup/bootstrap.sh" shop
 expect_status 1
-expect_output $'\033[1m[1/14] preflight\033[0m'
-expect_output $'\033[1m[5/14] vercel\033[0m'
+expect_output $'\033[1m[1/15] preflight\033[0m'
+expect_output $'\033[1m[5/15] vercel\033[0m'
 expect_output $'\033[32m✓\033[0m preflight ok'
 expect_output $'\033[33m!\033[0m purpose: a click is left for you'
 expect_output $'\033[31m✗\033[0m Setup stopped at vercel.'
@@ -85,7 +85,7 @@ scenario "ends a run that left nothing to the owner by saying where production a
 setup
 run "$T/setup/bootstrap.sh" shop
 expect_status 0
-expect_output "$(printf '\n\n[14/14] deploy\n')"
+expect_output "$(printf '\n\n[15/15] deploy\n')"
 expect_output "✓ shop is live: https://shop.example runs the commit on main"
 expect_output "File a ticket, then add the \`ready\` label to it"
 expect_no_output "run the same command again"
@@ -120,14 +120,14 @@ expect_no_output $'\033'
 expect_no_output "┌"
 [ "$(tr -d '\r' <<<"$out")" = "$piped" ] || fail "expected NO_COLOR to print what a pipe gets, which was: $piped"
 
-scenario "starts each of the fourteen steps with gh told never to page, also where the owner's shell names a pager"
+scenario "starts each of the fifteen steps with gh told never to page, also where the owner's shell names a pager"
 setup
 run env GH_PAGER=less "$T/setup/bootstrap.sh" shop
 expect_status 0
-[ "$(sort "$T/pagers" | uniq -c | tr -s ' ')" = " 14 cat" ] || fail "expected GH_PAGER=cat in all fourteen steps, got: $(tr '\n' ' ' < "$T/pagers")"
+[ "$(sort "$T/pagers" | uniq -c | tr -s ' ')" = " 15 cat" ] || fail "expected GH_PAGER=cat in all fifteen steps, got: $(tr '\n' ' ' < "$T/pagers")"
 
 # purpose.sh, scaffold.sh and database.sh call no gh, so they have nothing to page.
-for step in preflight github vercel database-key sign-in preview-access board board-token workflow-app agent-token deploy; do
+for step in preflight github vercel database-key sign-in preview-access board board-token workflow-app console-app agent-token deploy; do
   scenario "$step.sh, run by itself, calls gh told never to page"
   stub gh 'echo "${GH_PAGER-unset}" >> "$T/pagers"; exit 1'
   # sign-in.sh reads PURPOSE.md, the app's packages and the Vercel project's variables before it calls gh.

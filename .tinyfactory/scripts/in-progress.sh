@@ -6,13 +6,16 @@
 #        in-progress.sh full   reads such a list on standard input, and calls nothing. When a further build may start
 #                            it prints nothing. Otherwise it prints three things: what is at its limit, on one line;
 #                            what frees a slot, on one line; then each line of the list that holds one.
+#                            Builds are limited to IN_PROGRESS_LIMIT, which the workflows pass from the repository variable.
 set -euo pipefail
 
-# Each is a judgement, not a measurement.
-building_limit=5
+# Each is a judgement, not a measurement. Five builds where the variable is unset (decisions T935a).
+building_limit=${IN_PROGRESS_LIMIT:-5}
 owner_limit=5
 
 if [ "${1:-}" = full ]; then
+  [[ "$building_limit" =~ ^[1-9][0-9]*$ ]] \
+    || { echo "The repository variable IN_PROGRESS_LIMIT holds '$building_limit', where it must be a whole number of builds above 0." >&2; exit 1; }
   # An interrupted ticket that waits with `ready` holds no slot, or the waiting tickets would fill the slots they wait for.
   list=$(grep -v '^[0-9]* #[0-9]* (waiting with ready; ' || true)
   # A ticket waits for the owner when each of its pull requests ready for review does.

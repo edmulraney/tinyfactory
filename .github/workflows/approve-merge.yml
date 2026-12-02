@@ -14,6 +14,10 @@ on:
         description: Pull request number, already approved by the owner
         required: true
 
+env:
+  # How many tickets in-progress.sh lets be built or checked at once (decisions T935a).
+  IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}
+
 jobs:
   test-main:
     # The button skips the test with main as it is now, and only the factory's own are reverted. #415, merged with

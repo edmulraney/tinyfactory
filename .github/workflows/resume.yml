@@ -5,6 +5,10 @@ on:
   # By hand, for an owner who lifted the limit before its reset time; flag-idle.yml does the same once the time has passed.
   workflow_dispatch:
 
+env:
+  # How many tickets in-progress.sh lets be built or checked at once (decisions T935a).
+  IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}
+
 jobs:
   resume:
     runs-on: ubuntu-latest

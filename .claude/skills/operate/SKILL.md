@@ -21,7 +21,7 @@ Comment only for what happened at one moment and stays true: a permission the ow
 
 ## Starting tickets
 
-1. **Start each ticket in the queue** with the `promote` skill as soon as this section's rules allow it. Tickets labelled `ready` wait for a slot in progress and start highest in the board's Backlog column first. One waiting for the owner goes in the state issue.
+1. **Start each ticket in the queue** with the `promote` skill as soon as this section's rules allow it. Tickets labelled `ready` wait for one of `IN_PROGRESS_LIMIT` slots and start highest in the board's Backlog column first. One waiting for the owner goes in the state issue.
 2. **Choose tickets that share no file:** read each for the scripts, skills and documents it names, and start the second of two that share one when the first has merged.
 3. **Start alone** a ticket that rewrites what every merge goes through (the merge scripts, the workflow that runs the checks).
 4. **A fix for something in "What breaks" goes first.**

@@ -25,7 +25,7 @@ exec awk '
         path ~ "^\\.tinyfactory/workflows/(install-workflows|approve-merge)\\.yml$" || path ~ "^\\.github/workflows/")
       flag("this rule", path)
     # The scripts that make or store a credential, that a merge runs with one (apply-setup.sh), or that grant a session a write.
-    if (path ~ "^\\.claude/skills/bootstrap/scripts/([a-z-]+-(token|key)|workflow-app|preview-access|vercel|board)\\.sh$" ||
+    if (path ~ "^\\.claude/skills/bootstrap/scripts/([a-z-]+-(token|key)|(workflow|console|github)-app|preview-access|vercel|board)\\.sh$" ||
         path == ".tinyfactory/scripts/apply-setup.sh" || path ~ "^\\.claude/settings[^/]*\\.json$" ||
         path == ".tinyfactory/scripts/allow-skill-write.sh")
       flag("secrets or permissions", path)
@@ -47,6 +47,8 @@ exec awk '
     if (workflow(file)) {
       # The machine that runs a job is billed, or is one the owner keeps (decisions M426).
       if (low ~ /model|effort|max-turns|timeout|runs-on/) flag("spend or limits", entry)
+      # How many tickets are built at once (decisions T935a).
+      if (low ~ /in_progress_limit/) flag("spend or limits", entry)
       # A permission is also a line of its own under `permissions:`, which a hunk may not show.
       if (low ~ /permission|secrets|private-key|client-id|allowed|tools|bots|mcp|settings/ ||
           low ~ /^[ \t]*[a-z-]+:[ \t]*(read|write|none)[ \t]*(#.*)?$/)

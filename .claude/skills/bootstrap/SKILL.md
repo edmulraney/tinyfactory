@@ -9,7 +9,7 @@ Ask the human nothing about setup: they only answer the purpose interview, agree
 
 ## Steps
 
-From the project root, `scripts/bootstrap.sh` runs every step in order. Each is a script in `scripts/` that is safe to re-run; run them one at a time to handle a failure or an approval in between: `preflight.sh`, `scaffold.sh`, `purpose.sh`, `github.sh`, `vercel.sh`, `database.sh`, `database-key.sh`, `sign-in.sh`, `preview-access.sh`, `board.sh`, `board-token.sh`, `workflow-app.sh`, `agent-token.sh`, `deploy.sh`.
+From the project root, `scripts/bootstrap.sh` runs every step in order. Each is a script in `scripts/` that is safe to re-run; run them one at a time to handle a failure or an approval in between: `preflight.sh`, `scaffold.sh`, `purpose.sh`, `github.sh`, `vercel.sh`, `database.sh`, `database-key.sh`, `sign-in.sh`, `preview-access.sh`, `board.sh`, `board-token.sh`, `workflow-app.sh`, `console-app.sh`, `agent-token.sh`, `deploy.sh`.
 
 Run a script that waits for the human in the background, and pass on the code, URL or clicks it prints word for word. Never hand the human a command to type, except the one `database.sh` prints.
 
@@ -20,7 +20,7 @@ Run a script that waits for the human in the background, and pass on the code, U
 - `database-key.sh` may open a Neon sign-in: the human signs in the way the Vercel account does.
 - `sign-in.sh` skips a product whose `PURPOSE.md` says it has no accounts. If Neon fails to switch sign-in on, it prints clicks: pass them on, then re-run it.
 - `board-token.sh` waits up to 15 minutes: the human approves as the account that owns the repo.
-- `workflow-app.sh` waits up to 10 minutes for each of two approvals: the human clicks **Create GitHub App**, then installs it on **only this repo**.
+- `workflow-app.sh` and `console-app.sh`: the human clicks **Create GitHub App**, then installs it on **only this repo**; 10 minutes each.
 - `agent-token.sh` waits up to 10 minutes for a browser approval.
 - The Claude GitHub App must be installed on the account, by the human: `https://github.com/apps/claude`.
 

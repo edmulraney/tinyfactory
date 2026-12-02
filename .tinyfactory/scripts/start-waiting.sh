@@ -60,6 +60,8 @@ held=$(sed -n '/left unfinished)$/!s/ .*//p' <<<"$in_progress")
 waiting=$(grep -vxF -e "$held" <<<"$ready" || true)
 [ -n "$waiting" ] || none "every ticket labelled ready is in progress: nothing was started"
 
+# Asked once, before anything starts: free() below reads a failure as a free slot.
+"$script_dir/in-progress.sh" full </dev/null >/dev/null || die "No waiting ticket was started: the limit of builds could not be read."
 # free <ticket>: whether a slot is free for it. A build started here is added to $in_progress.
 started=0
 free() { [ -z "$({ grep -v "^$1 " <<<"$in_progress" || true; } | "$script_dir/in-progress.sh" full)" ]; }

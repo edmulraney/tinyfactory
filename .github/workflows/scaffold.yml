@@ -51,6 +51,13 @@ jobs:
           git config --global user.email scaffold-check@users.noreply.github.com
           mkdir demo && cd demo
           "$RUNNER_TEMP/package/.claude/skills/bootstrap/scripts/scaffold.sh" demo
+      # The console signs in to a stand-in for GitHub outside production, so its tests need no login. The waitlist's
+      # acceptance test is left out: it needs a database.
+      - name: Run the factory console's browser tests in the new project
+        run: |
+          cd demo/apps/web
+          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright test e2e/factory-console.spec.ts e2e/smoke.spec.ts
       # The scaffold leaves them out: they take minutes and prove the factory, not the project.
       - name: Run the factory's own tests in the new project
         run: |

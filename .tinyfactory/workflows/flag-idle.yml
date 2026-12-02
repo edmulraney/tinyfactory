@@ -6,6 +6,10 @@ on:
     # Every six hours; off the hour, when GitHub starts late.
     - cron: "43 */6 * * *"
 
+env:
+  # How many tickets in-progress.sh lets be built or checked at once (decisions T935a).
+  IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}
+
 jobs:
   look:
     runs-on: ubuntu-latest

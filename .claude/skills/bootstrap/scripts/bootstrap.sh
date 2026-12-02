@@ -15,7 +15,7 @@ SETUP_PRODUCTION=$(mktemp)
 export SETUP_NEEDS_OWNER SETUP_PRODUCTION
 trap 'rm -f "$SETUP_NEEDS_OWNER" "$SETUP_PRODUCTION"' EXIT
 
-steps=(preflight scaffold purpose github vercel database database-key sign-in preview-access board board-token workflow-app agent-token deploy)
+steps=(preflight scaffold purpose github vercel database database-key sign-in preview-access board board-token workflow-app console-app agent-token deploy)
 number=0
 for step in "${steps[@]}"; do
   number=$((number + 1))

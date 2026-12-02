@@ -78,7 +78,8 @@ if [ ! -d apps/web ]; then
   rm -f apps/web/pnpm-workspace.yaml apps/web/README.md apps/web/src/app/page.tsx
   # create-next-app titles every page "Create Next App", which a visitor reads in the tab and in a shared link.
   # Every page also renders Vercel's Analytics, which reports each visit to the Web Analytics that vercel.sh turns on,
-  # inside the QueryProvider that client components read data through (ARCHITECTURE.md, "Structure").
+  # inside the QueryProvider that client components read data through (ARCHITECTURE.md, "Structure"), and the factory
+  # console's badge (ARCHITECTURE.md, "Factory console").
   python3 - "$name" apps/web/src/app/layout.tsx <<'PY'
 import json, pathlib, re, sys
 name, layout = sys.argv[1], pathlib.Path(sys.argv[2])
@@ -89,9 +90,16 @@ for old, new in (
 ):
     assert text.count(old) == 1, f"create-next-app's `{old}` was not found in {layout}"
     text = text.replace(old, new)
-text, found = re.subn(r">\s*\{children\}\s*</body>", ">\n        <QueryProvider>{children}</QueryProvider>\n        <Analytics />\n      </body>", text)
+badge = (
+    "          {/* No fallback: the badge shows only once the browser has read what waits. The path it reads is known only at run time. */}\n"
+    "          <Suspense>\n            <FactoryBadge />\n          </Suspense>\n"
+)
+text, found = re.subn(r">\s*\{children\}\s*</body>", ">\n        <QueryProvider>\n          {children}\n" + badge + "        </QueryProvider>\n        <Analytics />\n      </body>", text)
 assert found == 1, f"create-next-app's `{{children}}</body>` was not found in {layout}"
-layout.write_text('import { Analytics } from "@vercel/analytics/next";\nimport { QueryProvider } from "@/lib/query/query-provider";\n' + text)
+layout.write_text(
+    'import { Analytics } from "@vercel/analytics/next";\nimport { Suspense } from "react";\n'
+    'import { FactoryBadge } from "@/app/_components/factory-badge";\nimport { QueryProvider } from "@/lib/query/query-provider";\n' + text
+)
 PY
 
   (
@@ -159,7 +167,7 @@ design_foundation() {
   local css=apps/web/src/app/globals.css
   if [ ! -f apps/web/components.json ]; then
     (cd apps/web && pnpm dlx shadcn@latest init -d -y --no-monorepo --no-rtl \
-      button input label card badge table </dev/null)
+      button input label card badge table breadcrumb textarea </dev/null)
   fi
   # Each helper in src/lib is a folder (ARCHITECTURE.md, "Structure"). `@/lib/utils` names the
   # folder's index as it named the file, so nothing that imports it changes.
@@ -224,7 +232,8 @@ if [ "$fresh" = yes ]; then
   pnpm --filter web add -D vitest happy-dom @testing-library/react @testing-library/dom @testing-library/user-event \
     @playwright/test "@types/node@^24" \
     eslint-plugin-better-tailwindcss "@shadcn/lint@0.2.5" @axe-core/playwright drizzle-kit
-  pnpm --filter web add drizzle-orm @neondatabase/serverless @vercel/analytics server-only @tanstack/react-query
+  # shadcn installs lucide-react for its components; the factory console's own files import it too.
+  pnpm --filter web add drizzle-orm @neondatabase/serverless @vercel/analytics server-only @tanstack/react-query lucide-react
   rm "$unfinished"
 else
   install_factory_files

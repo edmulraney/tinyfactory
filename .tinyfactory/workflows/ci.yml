@@ -14,6 +14,8 @@ concurrency:
   cancel-in-progress: ${{ github.event.pull_request.draft == false && github.run_attempt == '1' }}
 
 env:
+  # How many tickets in-progress.sh lets be built or checked at once (decisions T935a).
+  IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}
   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's
   # first step writes MODEL, the one its agents run on. The defaults are here, as a new project sets neither variable.
   AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}

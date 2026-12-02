@@ -16,7 +16,7 @@ description: Add the `ready` label, which starts an unattended build, to a backl
 5. **An Initiative has** a hypothesis, a success metric, and a signal with three independent sources in `product/signals.md`, none of them synthetic, or the owner's explicit request. A Tweak or Bug is cheap and plainly right.
 6. **It is one pull request's worth,** or split it and promote the first.
 7. **Its builder may touch it.** Esme builds initiative, bug, tweak and chore tickets and changes none of the factory's files (`CLAUDE.md`, "Off limits"). Rosa builds `research` tickets and changes only `product/`. Fred builds `factory` tickets. Tell the owner the pull request waits for them if the ticket changes what only they decide, the product's bar or `CLAUDE.md`.
-8. **It is not in progress** (`.tinyfactory/scripts/in-progress.sh`). The exception: this ticket's line ending `left unfinished` is an interrupted build, which `ready` builds again. With five others being built or checked, or five pull requests waiting for the owner, it waits with `ready`, and starts when a slot frees.
+8. **It is not in progress** (`.tinyfactory/scripts/in-progress.sh`). The exception: this ticket's line ending `left unfinished` is an interrupted build, which `ready` builds again. With five others (or `IN_PROGRESS_LIMIT`) being built or checked, or five pull requests waiting for the owner, it waits with `ready`, and starts when a slot frees.
 
 ## Steps
 

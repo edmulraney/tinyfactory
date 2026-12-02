@@ -135,8 +135,18 @@ create_next_app_titled "Create Next App"
 run "$scaffold" demo
 expect_status 0
 grep -qxF 'import { Analytics } from "@vercel/analytics/next";' apps/web/src/app/layout.tsx || fail "expected the layout to import Vercel's Analytics component"
-grep -A1 -F '{children}' apps/web/src/app/layout.tsx | grep -qF '<Analytics />' || fail "expected the layout to render <Analytics /> after the page in its body"
+awk '/[{]children[}]/ { page = NR } /<Analytics \/>/ { analytics = NR } END { exit !(page && analytics > page) }' apps/web/src/app/layout.tsx \
+  || fail "expected the layout to render <Analytics /> after the page in its body"
 grep -F "pnpm --filter web add " "$T/calls" | grep -qw -- "@vercel/analytics" || fail "expected scaffold.sh to install @vercel/analytics"
+
+scenario "mounts the factory console's badge on every page of a new app, inside the QueryProvider it reads through"
+create_next_app_titled "Create Next App"
+run "$scaffold" demo
+expect_status 0
+grep -qxF 'import { FactoryBadge } from "@/app/_components/factory-badge";' apps/web/src/app/layout.tsx || fail "expected the layout to import the factory badge"
+awk '/<QueryProvider>/ { opened = NR } /<FactoryBadge \/>/ { badge = NR } /<\/QueryProvider>/ { closed = NR } END { exit !(opened && opened < badge && badge < closed) }' apps/web/src/app/layout.tsx \
+  || fail "expected the layout to render <FactoryBadge /> inside <QueryProvider>"
+[ -f apps/web/src/app/_components/factory-badge.tsx ] || fail "expected the factory badge the layout imports"
 
 scenario "finishes an app that an earlier run left half-made, with its seeds, packages and scripts"
 create_next_app_titled "A Title The Scaffold Does Not Know"

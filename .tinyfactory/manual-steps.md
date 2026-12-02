@@ -28,6 +28,7 @@ When a merged pull request changes a setup script, `.tinyfactory/scripts/apply-s
 | `database-key.sh` | The owner's Vercel login, a Neon sign-in approved in the browser, and admin rights on the repo to store the secret |
 | `sign-in.sh` | The owner's Vercel login, a Neon sign-in approved in the browser, a GitHub login that reads the repo's variables, and admin rights on the repo to push the account module to `main` |
 | `agent-token.sh`, `board-token.sh`, `workflow-app.sh` | A browser approval by the owner, and admin rights on the repo to store the secret |
+| `console-app.sh` | A browser approval by the owner, and the owner's Vercel login to store the app's client secret |
 
 ## Human-only (technical limits)
 
@@ -41,6 +42,7 @@ A script starts each of these steps and waits while the human approves in a brow
 | Claude subscription token | OAuth consent; `agent-token.sh` starts it and stores the token |
 | Board token | A one-time code approved in the browser; `board-token.sh` starts it and stores the token, which has the `project` scope only |
 | The workflow app | Two clicks in the browser: GitHub creates an app only from its owner's browser, and no API installs one. `workflow-app.sh` opens both pages, waits, and stores the key |
+| The console app | The same two clicks; `console-app.sh` opens both pages, waits, and gives production on Vercel the app's client ID and client secret |
 | Installing GitHub Apps (Claude, Vercel) | No API creates an installation. It is done once per account: with "All repositories" chosen, later projects need nothing |
 | Neon sign-in | OAuth consent in the browser; `database-key.sh` starts it with Neon's CLI and waits, and `sign-in.sh` uses the same session. It works for a Neon account that Vercel created. The session stays on the owner's machine; only a key limited to this project is stored in GitHub |
 | Neon terms | Only the person who is bound by Neon's marketplace terms can agree to them. `database.sh` prints the links and asks at the terminal before it accepts them through the Vercel CLI. With no terminal, as when an agent runs setup, it stops and prints the command for the human to run in one |

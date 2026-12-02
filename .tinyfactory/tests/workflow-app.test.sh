@@ -22,7 +22,7 @@ an_app() {
       "api apps/myapp-workflows "*) json "{\"id\":77}" "$@" ;;
       "api repos/owner/myapp/rulesets/5") cat "$T/ruleset" ;;
       "api -X PUT repos/owner/myapp/rulesets/5 --input -") cat > "$T/put" ;;
-      "api -X POST app-manifests/code-1/conversions") echo "{\"slug\":\"myapp-workflows\",\"client_id\":\"Iv1\",\"pem\":\"key\"}" ;;
+      "api -X POST app-manifests/code-1/conversions") echo "{\"slug\":\"myapp-workflows\",\"client_id\":\"Iv1\",\"client_secret\":\"cs\",\"pem\":\"key\"}" ;;
       "variable set WORKFLOW_APP_CLIENT_ID -R owner/myapp --body Iv1" | "variable set WORKFLOW_APP_SLUG -R owner/myapp --body myapp-workflows") ;;
       "secret set WORKFLOW_APP_PRIVATE_KEY -R owner/myapp") cat > /dev/null ;;
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;

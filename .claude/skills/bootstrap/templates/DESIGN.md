@@ -45,7 +45,3 @@ These need judgement. A reviewer checks them on every change to the interface.
 - **Mobile:** narrower than 640px, tested at 375px wide.
 - **Desktop:** 640px or wider, tested at 1280px wide.
 - **One breakpoint:** Tailwind's `sm:`. A product component uses no other.
-
-## What checks what
-
-Lint refuses what breaks the system above, by the rules in `apps/web/eslint.config.mjs`. Every end-to-end test (`e2e/test.ts`) fails a page that scrolls sideways or fails the accessibility scan.

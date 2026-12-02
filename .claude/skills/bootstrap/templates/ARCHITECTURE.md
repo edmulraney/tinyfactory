@@ -14,7 +14,7 @@ Where code goes and what constrains it: a rule that spans the codebase, a limit 
 
 ```
 apps/web/src/
-  domain/<module>/     what the product knows and does. No React and no Next.js, except in the account module (Accounts).
+  domain/<module>/     what the product knows and does. No React and no Next.js, except in the account and factory modules.
     index.ts           the module's interface: its use cases and types
     types.ts           its entity, value objects, states and events
     state.ts           pure state transitions
@@ -140,6 +140,17 @@ A product with accounts gets `src/domain/account`, `src/proxy.ts` and the sign-i
 - **A page that needs an account** adds its path to `matcher` in `src/proxy.ts` and calls `requireAccount()`. The proxy renews the session's cookies, which a page cannot set. With an empty `matcher` the proxy runs on no request.
 - **With no Neon Auth,** as on a local run, nobody is signed in.
 - **An end-to-end test signs in** with `signInByLink(page, email)` from `e2e/sign-in-link.ts`, as an address at `example.com`, and checks `hasNeonAuth` first. It gets the link from `POST /api/test/sign-in-link`, which answers 404 in production and for any other address, and is the only code that writes to Neon Auth's tables.
+
+## Factory console
+
+The repository's owner follows the factory at `/factory`: Needs me, In progress, and Cost and time. A "TF" badge on every other page leads there. Its files are the factory's, listed in `.claude/skills/bootstrap/manifest.txt`, so only a `factory` ticket changes them (`.tinyfactory/decisions.md` [S935a](.tinyfactory/decisions/935.md)).
+
+- **`src/domain/factory` is the only code that calls GitHub,** the console's only source, and it stores nothing. It imports Next.js, for the console's cookies.
+- **Its sign-in is its own,** apart from Accounts: GitHub's sign-in for the console's GitHub App, which `console-app.sh` makes at setup ([S935b](.tinyfactory/decisions/935.md)). `/factory/sign-in` keeps a state in a cookie and sends the owner to GitHub, which returns them to `/factory/callback` on production alone.
+- **The owner's token is kept in a cookie,** encrypted under a key derived from `CONSOLE_COOKIE_SECRET`, for as long as GitHub says the token lasts. A token GitHub refuses signs the owner out.
+- **The owner is an account GitHub says is the admin** of the repository the deployment was built from (`VERCEL_GIT_REPO_OWNER`, `VERCEL_GIT_REPO_SLUG`). To any other account the console answers not found.
+- **The tests use a stand-in.** Outside production, `stand-in.ts` answers each code and token that starts with `stand-in-` in place of GitHub, and the cookie's key is a fixed one when no secret is set ([S935f](.tinyfactory/decisions/935.md)). `e2e/factory-console.spec.ts` signs in through it.
+- **Cost and time reads `measures.jsonl` on the `sessions` branch, and no transcript** ([S935i](.tinyfactory/decisions/935.md)). Its days are UTC, and a week starts on Monday.
 
 ## Usage
 

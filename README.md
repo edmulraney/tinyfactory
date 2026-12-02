@@ -99,6 +99,7 @@ The factory improves itself while it builds your product. After a run that went 
 - **Usage analytics:** a `usage` module and table, where a feature records an event in one line, and Vercel's Web Analytics for page views and visitors. The first feature records its event without the visitor's email address.
 - **Database code and a first feature:** Drizzle, with migrations that run in the build, and a waitlist on the home page built from its page down to its table. The project's `ARCHITECTURE.md` names its files as the example the engineer follows.
 - **Sign-in:** Neon Auth switched on, for sign-in by an emailed link, unless you say the product has no accounts.
+- **A factory console:** `/factory` in the app shows what waits for you, with the buttons to answer it, the tickets in progress, and what each ticket merged today cost and took. You sign in with GitHub, through an app setup creates.
 - **A board and ticket templates:** a GitHub project with the columns Backlog, In progress and Deployed, and templates for Idea, Initiative, Bug, Tweak, Chore, Research and Factory tickets.
 
 ## What you need
@@ -120,8 +121,8 @@ To run the newest commit of this repository instead of the published package: `n
 ## Using it
 
 1. **Start with an idea or a ticket.** Open an issue with the Idea template, and Peta proposes the tickets and the decisions that are yours; answer her, say "go" or add the `ready` label to the idea, and she files them. Or file a ticket yourself with one of the other templates.
-2. **Add the `ready` label** to a ticket to start its build. At most five tickets are built at once; the rest wait in a queue.
-3. **Answer what needs you:** approve a pull request that waits for you, or submit a "Request changes" review and the engineer makes the changes. GitHub's merge button counts as your approval.
+2. **Add the `ready` label** to a ticket to start its build. At most five tickets are built at once, or as many as the repository variable `IN_PROGRESS_LIMIT` says; the rest wait in a queue.
+3. **Answer what needs you,** on GitHub or in the factory console: approve a pull request that waits for you, or submit a "Request changes" review and the engineer makes the changes. GitHub's merge button counts as your approval.
 4. **Read what the factory proposes.** A retro's proposal is a ticket written to be built as it is. Add `ready` to accept it, or close it.
 5. **Revert a change** by adding the `revert` label to its ticket, and an engineer opens the pull request that reverts it.
 6. **Ask Claude for anything else** in a comment that holds `@claude`: something the factory did not handle by itself, or got wrong.

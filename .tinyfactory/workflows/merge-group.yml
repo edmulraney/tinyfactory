@@ -15,6 +15,10 @@ on:
 concurrency:
   group: merge-group
 
+env:
+  # How many tickets in-progress.sh lets be built or checked at once (decisions T935a).
+  IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}
+
 jobs:
   begin:
     runs-on: ubuntu-latest

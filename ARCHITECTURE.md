@@ -13,7 +13,7 @@ There is no app in this repository.
 |---|---|
 | `bin/` | The command a person runs |
 | `.claude/skills/` | One skill for each agent's job. `bootstrap/` is setup: its scripts, the manifest and the templates. `write/` is how every agent writes, and `TASTE.md` imports it |
-| `.claude/skills/bootstrap/templates/` | What a new project starts with and tinyfactory does not use itself: seed documents, and the app's lint and test setup |
+| `.claude/skills/bootstrap/templates/` | What a new project starts with and tinyfactory does not use itself: seed documents, the app's lint and test setup, and the factory console |
 | `.tinyfactory/workflows/` | The source of every workflow |
 | `.github/workflows/` | The copies GitHub runs, installed from the sources after a merge. Never edited |
 | `.tinyfactory/scripts/` | What the workflows run, and the scripts that release tinyfactory. Bash, each with its use in its first lines |

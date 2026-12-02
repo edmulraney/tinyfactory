@@ -165,6 +165,15 @@ expect_output "5 tickets are being built or checked, so no waiting ticket was st
 expect_no_call "gh workflow run"
 expect_no_call "/events"
 
+scenario "starts nothing, and says why, when IN_PROGRESS_LIMIT is no number of builds"
+github
+in_progress 20
+waits 30 700
+IN_PROGRESS_LIMIT=0 start
+expect_failure
+expect_output "IN_PROGRESS_LIMIT holds '0'"
+expect_no_call "gh workflow run"
+
 scenario "two pull requests waiting for the owner hold no slot a build needs: beside three tickets being built, two that wait are started"
 github
 in_progress 20 28 29

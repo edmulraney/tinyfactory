@@ -67,6 +67,30 @@ one of them has merged, been closed or been flagged for a person
 24 #24 (being built)
 25 #25 (pull request #35)"
 
+scenario "the repository variable sets the limit of builds: at three, three being built or checked are the limit"
+github
+IN_PROGRESS_LIMIT=3 full "20 #20 (being built)" "21 #21 (pull request #31)" "24 #24 (being built)"
+expect_status 0
+expect_lines "3 tickets are being built or checked
+one of them has merged, been closed or been flagged for a person
+20 #20 (being built)
+21 #21 (pull request #31)
+24 #24 (being built)"
+
+scenario "the repository variable sets the limit of builds: at seven, five being built or checked leave a slot"
+github
+IN_PROGRESS_LIMIT=7 full "20 #20 (being built)" "21 #21 (pull request #31)" "24 #24 (being built)" "25 #25 (pull request #35)" "26 #26 (being built)"
+expect_status 0
+expect_lines ""
+
+for limit in 0 five; do
+  scenario "stops, saying what the variable holds, when IN_PROGRESS_LIMIT is $limit, which is no number of builds"
+  github
+  IN_PROGRESS_LIMIT=$limit full "20 #20 (being built)"
+  expect_failure
+  expect_output "IN_PROGRESS_LIMIT holds '$limit'"
+done
+
 scenario "a pull request waiting for the owner is not being built: four of them beside four builds leave a slot"
 github
 full "20 #20 (being built)" "21 #21 (pull request #31)" "26 #26 (being built)" "27 #27 (being built)" "22 #22 (pull request #32, waiting for a person)" \
