@@ -23,7 +23,7 @@ vercel_holds() {
         if [ -e "$T/new" ]; then rm "$T/new"; exit 1; fi
         [ "$(cat "$T/project")" = ok ] || { echo "Error: could not reach Vercel" >&2; exit 1; }
         echo "{\"id\":\"prj_1\",\"name\":\"shop\"}" ;;
-      "api /v11/projects -X POST --input - --raw") cat > /dev/null; echo "{\"id\":\"prj_1\"}" ;;
+      "api /v11/projects -X POST --input - --raw") cat > /dev/null; echo "{\"id\":\"prj_1\",\"name\":\"shop\",\"framework\":\"nextjs\"}" ;;
       "api /web/insights/toggle?projectId=prj_1 -X POST --input - --raw")
         cat > "$T/toggled"
         case "$(cat "$T/toggle")" in
@@ -44,13 +44,15 @@ expect_calls 1 "api /web/insights/toggle?projectId=prj_1 -X POST"
 [ "$(jq -r .value "$T/toggled")" = true ] || fail "expected the switch to be sent {\"value\": true}, got $(cat "$T/toggled")"
 expect_output "vercel ok: project 'shop' linked to owner/shop (root apps/web), Web Analytics on"
 
-scenario "switches on Web Analytics for a project it makes"
+scenario "switches on Web Analytics for a project it makes, saying it made it in one line"
 vercel_holds
 touch "$T/new"
 run "$vercel" shop
 expect_status 0
 expect_calls 1 "api /v11/projects -X POST"
 expect_calls 1 "api /web/insights/toggle?projectId=prj_1 -X POST"
+expect_output "created vercel project 'shop'"
+expect_no_output '"framework"'
 expect_output "Web Analytics on"
 
 scenario "carries on when the switch fails, with Vercel's answer and the owner's one click"

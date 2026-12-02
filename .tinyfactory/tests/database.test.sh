@@ -4,9 +4,10 @@
 
 database="$root/.claude/skills/bootstrap/scripts/database.sh"
 
-# vercel_holds: Vercel has the project shop, with previews kept one day, and the links to Neon's terms. It has the
-# database once $T/created is there, connected with $T/deployments, which starts with a branch per preview and
-# changes with each PATCH Vercel takes; $T/fail holds a word of the call to fail.
+# vercel_holds: the login is in two teams, and Vercel has the project shop in the team team_2, with previews kept one
+# day, and the links to Neon's terms. It has the database once $T/created is there, connected with $T/deployments,
+# which starts with a branch per preview and changes with each PATCH Vercel takes; $T/fail holds a word of the call
+# to fail.
 on='{"required":true,"actions":[{"slug":"Neon","environments":["preview"]}]}'
 vercel_holds() {
   echo none > "$T/fail"
@@ -15,7 +16,10 @@ vercel_holds() {
     if grep -qF -- "$(cat "$T/fail")" <<<"$*"; then echo "Error: could not reach Vercel" >&2; exit 1; fi
     shift 2
     case "$*" in
-      "link "*) ;;
+      "link "*)
+        [ ! -t 0 ] || echo "vercel link read the terminal" >> "$T/calls"
+        [ "$*" = "link --yes --project shop --scope team_2" ] \
+          || { echo "Error: Multiple teams found. Re-run this command with \"--scope <slug>\"." >&2; exit 1; } ;;
       "integration resource inspect shop --json")
         [ -e "$T/created" ] || exit 1
         echo "{\"resource\":{\"id\":\"store_1\",\"dashboard\":\"https://vercel.com/team/shop\"}}" ;;
@@ -27,7 +31,7 @@ vercel_holds() {
       "api /v1/storage/stores/store_1 --raw")
         jq -c "{store: {projectsMetadata: [{id: \"connection_1\", name: \"shop\", deployments: .}]}}" "$T/deployments" ;;
       "api /v1/storage/stores/store_1/connections/connection_1 -X PATCH --input - --raw") jq -c .deployments > "$T/deployments" ;;
-      "api /v9/projects/shop --raw") echo "{\"deploymentExpiration\":{\"expirationDays\":1,\"expirationDaysCanceled\":1,\"expirationDaysErrored\":1}}" ;;
+      "api /v9/projects/shop --raw") echo "{\"accountId\":\"team_2\",\"deploymentExpiration\":{\"expirationDays\":1,\"expirationDaysCanceled\":1,\"expirationDaysErrored\":1}}" ;;
       *) echo "unexpected call: vercel $*" >&2; exit 1 ;;
     esac'
 }
@@ -57,6 +61,30 @@ expect_the_links
 expect_calls 1 "integration accept-terms neon --yes"
 expect_calls 1 "integration add neon --name shop"
 expect_output "created database 'shop'"
+
+scenario "links to the team that holds the project, without reading the terminal, where the login is in two teams"
+vercel_holds
+run at_terminal y "$database" shop
+expect_status 0
+expect_calls 1 "link --yes --project shop --scope team_2"
+expect_no_call "vercel link read the terminal"
+
+scenario "stops with Vercel's message when the link fails, and creates no database"
+vercel_holds
+echo "link " > "$T/fail"
+run at_terminal y "$database" shop
+expect_status 1
+expect_output "could not reach Vercel"
+expect_output "could not link this directory to the Vercel project 'shop'"
+expect_no_call "integration"
+
+scenario "stops, linking nothing, when the project's team cannot be read"
+vercel_holds
+echo "/v9/projects/shop --raw" > "$T/fail"
+run "$database" shop </dev/null
+expect_status 1
+expect_output "could not read which Vercel team holds the project 'shop'"
+expect_no_call "link"
 
 scenario "shows the links, and accepts nothing for a person who answers no"
 vercel_holds

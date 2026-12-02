@@ -30,7 +30,7 @@ NOTE
     fi
     exit 1
   fi
-  echo "$created"
+  echo "created vercel project '$name'"
 fi
 
 # Web Analytics counts the visitors that the layout's Analytics component reports.

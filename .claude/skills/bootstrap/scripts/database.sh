@@ -12,8 +12,16 @@ vc() { npx --yes vercel@latest "$@"; }
 
 # `integration add` connects the resource to the project this directory is linked to.
 if [ ! -f .vercel/project.json ]; then
+  # A login in two or more teams makes `link` ask which team to use, so it is told the team that holds the project.
+  scope=$(vc api "/v9/projects/$name" --raw 2>/dev/null </dev/null | tail -1 | jq -er '.accountId') \
+    || { echo "could not read which Vercel team holds the project '$name'"; exit 1; }
   had_env_local=$([ -f .env.local ] && echo yes || echo no)
-  vc link --yes --project "$name" >/dev/null 2>&1
+  # With no terminal to read, a question `link` asks fails at once instead of waiting unseen.
+  if ! linked=$(vc link --yes --project "$name" --scope "$scope" </dev/null 2>&1); then
+    echo "$linked" >&2
+    echo "could not link this directory to the Vercel project '$name'"
+    exit 1
+  fi
   # link drops a .env.local holding a short-lived Vercel token; remove it unless it was already there.
   [ "$had_env_local" = yes ] || rm -f .env.local
 fi
