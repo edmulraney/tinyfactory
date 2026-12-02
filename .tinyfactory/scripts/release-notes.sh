@@ -7,8 +7,8 @@ set -euo pipefail
 
 die() { echo "$1" >&2; exit 1; }
 
-# The latest release by version, of those the checked-out commit holds.
-tags=$(git tag --list 'v*' --sort=-v:refname --merged HEAD 2>/dev/null) \
+# The latest release by version. Its tag need not be on main: v0.0.3 names a commit that was rebased after it was tagged.
+tags=$(git tag --list 'v*' --sort=-v:refname 2>/dev/null) \
   || die "release-notes.sh must be run in a clone of the repository, with a commit checked out: git could not list its tags."
 latest=$(head -n 1 <<<"$tags")
 if [ -n "$latest" ]; then

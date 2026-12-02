@@ -36,6 +36,20 @@ prompt_holds "feat: Show what a ticket cost"
 prompt_lacks "feat: Review a pull request"
 prompt_lacks "feat: Set up a board"
 
+scenario "starts from the latest v tag when main does not hold its commit"
+a_repo
+commit "feat: Set up a board"
+git checkout -q -b released
+commit "0.1.0"
+git tag v0.1.0
+git checkout -q main
+commit "0.1.0, rebased"
+commit "feat: Review a pull request"
+run "$scripts/release-notes.sh"
+expect_status 0
+prompt_holds "feat: Review a pull request"
+prompt_lacks "feat: Set up a board"
+
 scenario "gives the agent every commit's title when no v tag exists"
 a_repo
 commit "feat: Set up a board"
