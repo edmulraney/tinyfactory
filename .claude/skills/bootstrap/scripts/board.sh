@@ -192,29 +192,23 @@ LIST
 }
 off=$(automations_off)
 
-if [ -n "$off" ]; then
+# The next step opens a page of its own, so a person at the terminal finishes this one first.
+if [ -n "$off" ] && [ -t 0 ]; then
   owner_block <<NOTE
 Switch on the board's automations in the browser: GitHub's API cannot.
 $url/workflows
 $off
 They are what put each ticket on the board and move it; without them the board stays empty.
 NOTE
-  # The next step opens a page of its own, so a person at the terminal finishes this one first.
-  if [ -t 0 ]; then
-    (open "$url/workflows" || xdg-open "$url/workflows") >/dev/null 2>&1 || true
-    read -r -p "Press Enter once they are on: " _
-    board=$(read_board)
-    off=$(automations_off)
-    if [ -n "$off" ]; then
-      echo "these automations are still off:"
-      sed -n 's/^   select   /  - /p' <<<"$off"
-    fi
-  fi
+  (open "$url/workflows" || xdg-open "$url/workflows") >/dev/null 2>&1 || true
+  read -r -p "Press Enter once they are on: " _
+  board=$(read_board)
+  off=$(automations_off)
 fi
 
 if [ -z "$off" ]; then
   echo "all five automations are on"
   mark done "board ok: $url"
 else
-  mark needs-owner "board: its automations are left for you to switch on at $url/workflows"
+  mark needs-owner "board: GitHub's API cannot switch on these automations, so switch them on at $url/workflows"$'\n'"$off"
 fi

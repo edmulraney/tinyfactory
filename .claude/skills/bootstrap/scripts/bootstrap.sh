@@ -17,8 +17,21 @@ trap 'rm -f "$SETUP_NEEDS_OWNER" "$SETUP_PRODUCTION"' EXIT
 
 steps=(preflight scaffold purpose github vercel database database-key sign-in preview-access board board-token workflow-app console-app agent-token deploy)
 number=0
+left=""   # each step that left something for the owner, by name
 for step in "${steps[@]}"; do
   number=$((number + 1))
+  # The owner may have done by now what an earlier step left. Each such step runs again, quietly and with no terminal
+  # to wait at, so the closing list holds only what is still left, and deploy sees whether anything is.
+  if [ "$step" = deploy ] && [ -n "$left" ]; then
+    : > "$SETUP_NEEDS_OWNER"
+    for again in $left; do
+      if ! checked=$("$here/$again.sh" "$name" </dev/null 2>&1); then
+        printf '%s\n' "$checked" >&2
+        mark failed "Setup stopped at $again, checking again what it left for you. Fix what it reports, then run the same command again." >&2
+        exit 1
+      fi
+    done
+  fi
   heading "[$number/${#steps[@]}] $step"
   # The scaffold ends by proving the project, which takes minutes. A project whose first commit
   # holds the app and the factory's scripts was scaffolded and proven by the run that made the
@@ -28,16 +41,18 @@ for step in "${steps[@]}"; do
     mark done "scaffold ok: $name has its first commit already"
     continue
   fi
+  before=$(($(wc -c < "$SETUP_NEEDS_OWNER")))
   if ! "$here/$step.sh" "$name"; then
     mark failed "Setup stopped at $step. Fix what it reports, then run the same command again: it carries on from here." >&2
     exit 1
   fi
+  [ "$(($(wc -c < "$SETUP_NEEDS_OWNER")))" -eq "$before" ] || left+=" $step"
 done
 
 heading "What to do next"
 [ ! -s "$SETUP_PRODUCTION" ] || mark done "$name is live: $(cat "$SETUP_PRODUCTION") runs the commit on main"
 if [ -s "$SETUP_NEEDS_OWNER" ]; then
-  { echo "Do what these steps ask above, then run the same command again: it confirms each."; cat "$SETUP_NEEDS_OWNER"; } | owner_block
+  { echo "Do what each step left for you, then run the same command again: it confirms each."; cat "$SETUP_NEEDS_OWNER"; } | owner_block
 else
   mark done "bootstrap complete: $name"
   echo "File a ticket, then add the \`ready\` label to it, which starts its build: .tinyfactory/owner-guide.md says how."

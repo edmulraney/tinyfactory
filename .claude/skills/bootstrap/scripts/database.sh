@@ -117,29 +117,29 @@ retention() { vc api "/v9/projects/$name" --raw 2>/dev/null | tail -1 \
   | jq -r '.deploymentExpiration | [.expirationDays, .expirationDaysCanceled, .expirationDaysErrored] | map(. // 30) | max'; }
 keep=$(retention)
 
-if [ "${keep:-30}" -gt 1 ]; then
-  owner_block <<NOTE
-Keep previews for one day, in the browser: Vercel's API rejects this setting (now: up to ${keep:-30} days).
-$settings
-   find     Deployment Retention Policy
+clicks="   find     Deployment Retention Policy
    set      Canceled Deployments → 1 day
             Errored Deployments → 1 day          (a failed preview holds a database branch too)
             Pre-Production Deployments → 1 day
             Production Deployments → leave at 30 days, so production can be rolled back
-   click    Save
+   click    Save"
+
+# A database made in this run had a person at the terminal agree to Neon's terms. A later step opens a page of its
+# own, so that person finishes this one first.
+if [ "${keep:-30}" -gt 1 ] && [ "$created" = yes ]; then
+  owner_block <<NOTE
+Keep previews for one day, in the browser: Vercel's API rejects this setting (now: up to ${keep:-30} days).
+$settings
+$clicks
 It keeps the project inside Neon's free plan: see .tinyfactory/free-tier/entry-1.md.
 NOTE
-  # A database made in this run had a person at the terminal agree to Neon's terms. A later step opens a page of
-  # its own, so that person finishes this one first.
-  if [ "$created" = yes ]; then
-    (open "$settings" || xdg-open "$settings") >/dev/null 2>&1 || true
-    read -r -p "Press Enter once you have saved it: " _
-    keep=$(retention)
-  fi
+  (open "$settings" || xdg-open "$settings") >/dev/null 2>&1 || true
+  read -r -p "Press Enter once you have saved it: " _
+  keep=$(retention)
 fi
 
 if [ "${keep:-30}" -le 1 ]; then
   mark done "database ok: '$name' is connected, and previews are kept for one day"
 else
-  mark needs-owner "database: the retention of previews is left for you to set at $settings"
+  mark needs-owner "database: Vercel's API rejects the retention of previews, so set it to one day at $settings (now: up to ${keep:-30} days)"$'\n'"$clicks"
 fi

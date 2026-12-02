@@ -3,14 +3,17 @@
 . "$(dirname "$0")/helpers.sh"
 
 # setup: a copy of bootstrap.sh beside stubs for its steps. Each writes its name to $T/steps and the pager gh
-# would use to $T/pagers; the one named in $T/fails exits 1,
-# the one named in $T/asks leaves a click to the owner, and deploy gives the closing summary production's address.
+# would use to $T/pagers; the one named in $T/fails exits 1, and the one in $T/fails-again exits 1 when run a second
+# time. The one named in $T/asks leaves a click to the owner, and the one in $T/asks-once leaves it on its first run
+# only. Deploy gives the closing summary production's address.
 setup() {
   mkdir -p "$T/setup"
   cp "$root/.claude/skills/bootstrap/scripts/bootstrap.sh" "$root/.claude/skills/bootstrap/scripts/present.sh" "$T/setup/"
   : > "$T/steps"
   : > "$T/fails"
   : > "$T/asks"
+  : > "$T/asks-once"
+  : > "$T/fails-again"
   local step
   for step in preflight scaffold purpose github vercel database database-key sign-in preview-access board board-token workflow-app console-app agent-token deploy; do
     cat > "$T/setup/$step.sh" <<EOF
@@ -18,9 +21,14 @@ setup() {
 . "\$(dirname "\$0")/present.sh"
 echo "$step" >> "\$T/steps"
 echo "\${GH_PAGER-unset}" >> "\$T/pagers"
-if grep -qx "$step" "\$T/asks"; then mark needs-owner "$step: a click is left for you"; else mark done "$step ok"; fi
+runs=\$(grep -cx "$step" "\$T/steps")
+if grep -qx "$step" "\$T/asks" || { grep -qx "$step" "\$T/asks-once" && [ "\$runs" = 1 ]; }; then
+  mark needs-owner "$step: a click is left for you"
+else
+  mark done "$step ok"
+fi
 [ "$step" != deploy ] || [ -s "\$SETUP_NEEDS_OWNER" ] || echo https://shop.example > "\$SETUP_PRODUCTION"
-! grep -qx "$step" "\$T/fails"
+! grep -qx "$step" "\$T/fails" && ! { grep -qx "$step" "\$T/fails-again" && [ "\$runs" -gt 1 ]; }
 EOF
     chmod +x "$T/setup/$step.sh"
   done
@@ -99,6 +107,33 @@ expect_output "$(printf 'run the same command again: it confirms each.\n  databa
 expect_no_output "bootstrap complete"
 expect_no_output "is live"
 [ -z "$(ls -A "$TMPDIR")" ] || fail "left behind in the temporary directory: $(ls -A "$TMPDIR")"
+
+scenario "leaves out of the closing list what the owner did before setup ended"
+setup
+printf 'database\nboard\n' > "$T/asks"
+echo vercel > "$T/asks-once"
+run "$T/setup/bootstrap.sh" shop
+expect_status 0
+expect_output "$(printf 'run the same command again: it confirms each.\n  database: a click is left for you\n  board: a click is left for you\n')"
+expect_no_output "  vercel: a click is left for you"
+
+scenario "ends as a run that left nothing to the owner when the owner did everything before setup ended"
+setup
+printf 'vercel\nboard\n' > "$T/asks-once"
+run "$T/setup/bootstrap.sh" shop
+expect_status 0
+expect_output "✓ shop is live: https://shop.example runs the commit on main"
+expect_output "bootstrap complete: shop"
+expect_no_output "run the same command again"
+
+scenario "stops, saying which step, when a step that left something fails when asked again"
+setup
+echo board > "$T/asks"
+echo board > "$T/fails-again"
+run "$T/setup/bootstrap.sh" shop
+expect_status 1
+expect_output "Setup stopped at board, checking again what it left for you."
+did_not_run deploy
 
 # words <text>: the text without escape codes and the box, its spaces and line ends as one space each.
 words() { sed -E $'s/\033\\[[0-9;]*m//g' <<<"$1" | tr -d '\r' | sed 's/[┌─│└]//g' | tr -s ' \n' ' '; }

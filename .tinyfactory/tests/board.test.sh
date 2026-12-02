@@ -280,7 +280,7 @@ run "$board" myapp </dev/null
 expect_status 0
 expect_output "select   Pull request linked to issue"
 expect_output "set      Set value: Status → In progress"
-expect_output "$(printf 'cannot.\n  https://github.com/users/owner/projects/4/workflows\n')"
+expect_output "$(printf 'so switch them on at https://github.com/users/owner/projects/4/workflows\n   select   Pull request linked to issue')"
 expect_no_output "select   Item closed"
 expect_no_output "all five automations are on"
 
@@ -291,7 +291,7 @@ run "$board" myapp </dev/null
 expect_status 0
 expect_no_call "open https://"
 expect_no_output "Press Enter"
-expect_output "board: its automations are left for you to switch on at https://github.com/users/owner/projects/4/workflows"
+expect_output "board: GitHub's API cannot switch on these automations, so switch them on at https://github.com/users/owner/projects/4/workflows"
 
 scenario "waits at a terminal, and ends done when the owner switches the automations on in the page it opens"
 github_holds
@@ -305,13 +305,20 @@ expect_output "all five automations are on"
 expect_output "board ok: https://github.com/users/owner/projects/4"
 expect_no_output "left for you"
 
-scenario "names the automations still off after the owner presses Enter, and leaves them to the owner"
+scenario "leaves the owner the clicks for each automation still off after they press Enter"
 github_holds
-change '.workflows.nodes[2].enabled = false | .workflows.nodes[3].enabled = false'
+change '.workflows.nodes[2].enabled = false | .workflows.nodes[4].enabled = false'
+export SETUP_NEEDS_OWNER="$T/needs-owner"
 run at_terminal "" "$board" myapp
+unset SETUP_NEEDS_OWNER
 expect_status 0
-expect_output "$(printf 'these automations are still off:\n  - Pull request linked to issue\n  - Item closed')"
-expect_output "board: its automations are left for you to switch on at https://github.com/users/owner/projects/4/workflows"
+[ "$(cat "$T/needs-owner")" = "board: GitHub's API cannot switch on these automations, so switch them on at https://github.com/users/owner/projects/4/workflows
+   select   Pull request linked to issue
+   set      Set value: Status → In progress
+   click    Save and turn on workflow
+   select   Item reopened
+   set      Set value: Status → Backlog
+   click    Save and turn on workflow" ] || fail "expected the owner to be left each click, got: $(cat "$T/needs-owner")"
 expect_no_output "board ok"
 
 scenario "stops when the board cannot be read, and changes nothing"

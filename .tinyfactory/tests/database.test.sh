@@ -66,13 +66,13 @@ expect_output "Press Enter once you have saved it"
 expect_output "database ok: 'shop' is connected, and previews are kept for one day"
 expect_no_output "left for you"
 
-scenario "leaves the retention to the owner when it is still longer than a day after they press Enter"
+scenario "leaves the owner the clicks for the retention when it is still longer than a day after they press Enter"
 vercel_holds
 echo 30 > "$T/keep"
 stub open 'exit 0'
 run at_terminal $'y\n' "$database" shop
 expect_status 0
-expect_output "database: the retention of previews is left for you to set at https://vercel.com/team/shop/settings"
+expect_output "$(printf 'database: Vercel'"'"'s API rejects the retention of previews, so set it to one day at https://vercel.com/team/shop/settings/build-and-deployment#deployment-retention-policy (now: up to 30 days)\n   find     Deployment Retention Policy')"
 expect_no_output "database ok"
 
 scenario "links to the team that holds the project, without reading the terminal, where the login is in two teams"
