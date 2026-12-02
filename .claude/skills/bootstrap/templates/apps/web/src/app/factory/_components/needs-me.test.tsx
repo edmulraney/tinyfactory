@@ -67,13 +67,15 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-test('signed out of the console, a factory page shows a "Sign in with GitHub" button and nothing of the factory', () => {
+test('signed out of the console, a factory page says what the console is and who may sign in, with a "Sign in with GitHub" button and nothing of the factory', () => {
   renderWith(<NeedsMe />, [[needsMeQuery.queryKey, { status: "signed out" }]]);
 
   expect(screen.getByRole("button", { name: "Sign in with GitHub" }).closest("form")?.getAttribute("action")).toBe("/factory/sign-in");
   expect(screen.queryByRole("navigation")).toBeNull();
-  expect(screen.queryByRole("heading")).toBeNull();
-  expect(document.body.textContent).toBe("Sign in with GitHub");
+  expect(screen.getAllByRole("heading").map((heading) => heading.textContent)).toEqual(["Factory console"]);
+  expect(document.body.textContent).toBe(
+    "Factory consoleIt shows what waits for this product's owner and what its factory is building. Only the GitHub account that owns the product's repository can sign in.Sign in with GitHub",
+  );
 });
 
 test("with GitHub unreachable, a factory page says GitHub could not be read, and Retry reads GitHub again", async () => {

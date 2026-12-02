@@ -2,7 +2,7 @@
 # Deploys main to production, waits until its health endpoint reports main's commit, then opens the factory console.
 # Usage: deploy.sh [name]   (name defaults to the directory name)
 #        Runs after every step that sets an environment variable, which a deployment reads when it is built.
-#        Opens the console's sign-in in the browser, or prints its address, unless an earlier step waits for the owner.
+#        Opens the console's sign-in in the browser, or prints its address.
 #        Safe to re-run: production that already reports main's commit, built after its variables last changed,
 #        is not deployed again.
 set -euo pipefail
@@ -25,8 +25,8 @@ live() {
   local console="$url/factory/sign-in"
   mark done "deploy ok: $url runs main ($sha)"
   [ -z "${SETUP_PRODUCTION:-}" ] || printf '%s\n' "$url" > "$SETUP_PRODUCTION"
-  # Setup ends signed in to the console (decisions S939a), once nothing is left for the owner.
-  [ ! -s "${SETUP_NEEDS_OWNER:-/dev/null}" ] || return 0
+  # Setup ends signed in to the console (decisions S939a).
+  echo "the factory console shows what waits for you and what the factory is building; only your GitHub account, $owner, can open it"
   # xdg-open first: on Linux, `open` can be openvt, which starts a program on a virtual console.
   if (xdg-open "$console" || open "$console") >/dev/null 2>&1; then
     echo "opened the factory console in the browser: $console"

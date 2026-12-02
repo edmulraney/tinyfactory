@@ -75,6 +75,7 @@ run "$deploy" shop
 expect_status 0
 expect_call "open https://shop.example/factory/sign-in"
 expect_output "opened the factory console in the browser: https://shop.example/factory/sign-in"
+expect_output "the factory console shows what waits for you and what the factory is building; only your GitHub account, owner, can open it"
 
 scenario "opens the console with xdg-open where it can"
 a_project "$main"
@@ -92,16 +93,14 @@ expect_status 0
 expect_output "open the factory console in a browser: https://shop.example/factory/sign-in"
 expect_no_output "opened the factory console"
 
-scenario "opens no console while an earlier step waits for the owner"
+scenario "opens the console also while an earlier step waits for the owner, whose Needs me shows it"
 a_project "$old"
 stub open 'exit 0'
-stub xdg-open 'exit 0'
 echo "board: switch on the board's automations" > "$T/needs-owner"
 run "$deploy" shop
 expect_status 0
 expect_output "deploy ok"
-expect_no_call "/factory/sign-in"
-expect_no_output "factory console"
+expect_call "open https://shop.example/factory/sign-in"
 
 scenario "deploys again when production reports main's commit but was built before a variable was set"
 a_project "$main"
