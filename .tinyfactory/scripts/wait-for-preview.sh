@@ -30,11 +30,12 @@ done
 
 # The address is sent a secret, so a comment counts only by the app that writes it, which the REST list names in full (decisions U563l).
 comment=$(gh api "repos/$GITHUB_REPOSITORY/issues/$pr/comments?per_page=100" --paginate \
-    --jq '.[] | select(.user.login == "vercel[bot]") | {node_id, body: (.body // "")}') \
+    --jq '.[] | select(.user.login == "vercel[bot]") | {node_id, updated_at, body: (.body // "")}') \
   || die "Could not read the comments of pull request #$pr from GitHub, so there is no preview URL"
 url='[scan("https://[a-z0-9-]+\\.vercel\\.app")][0] // ""'
-# Two lines, either empty: the URL in Vercel's newest comment, and that comment's ID.
-found=$(jq -rs "last // {} | (.body // \"\" | $url), .node_id // \"\"" <<<"$comment") \
+# Two lines, either empty: the URL in the comment Vercel edited last, and that comment's ID.
+# Vercel can leave two comments and keep the preview in the one it wrote first.
+found=$(jq -rs "sort_by(.updated_at) | last // {} | (.body // \"\" | $url), .node_id // \"\"" <<<"$comment") \
   || die "The comments of pull request #$pr could not be read as GitHub returned them, so there is no preview URL"
 { read -r deployed; read -r comment_id; } <<<"$found" || true
 earlier=$(gh pr view "$pr" --json commits --jq '.commits | map(.oid) | .[:(index("'"$sha"'") // 0)] | reverse | join(" ")') \

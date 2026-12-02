@@ -31,7 +31,8 @@ github() {
 }
 earlier() { echo "$2" > "$T/statuses-$1.json"; }
 vercel() { printf '[{"context":"Vercel","state":"%s","description":"%s"}]' "$1" "$2"; }
-comment() { printf '{"user":{"login":"%s"},"node_id":"IC_%s","body":"%s"}' "$1" "$1" "$2"; }
+# comment <author> <body> [when last edited]
+comment() { printf '{"user":{"login":"%s"},"node_id":"IC_%s","body":"%s","updated_at":"%s"}' "$1" "$1" "$2" "${3:-}"; }
 # edits <body, newest first>...: what Vercel's comment said before; an edit GitHub no longer holds has a null body.
 edits() {
   printf '%s\n' "$@" | jq -R '{diff: (if . == "null" then null else gsub("\\\\n"; "\n") end)}' \
@@ -63,6 +64,13 @@ expect_call "sleep 10"
 scenario "takes Vercel's newest comment, and no URL from anyone else's"
 github "$(vercel success "Deployment has completed")" \
   "[$(comment "vercel[bot]" "[Preview](https://old-one.vercel.app)"),$(comment "vercel[bot]" "$ready"),$(comment someone "Try https://mine.vercel.app"),$(comment vercel "[Preview](https://mine.vercel.app)")]"
+wait_for
+expect_status 0
+expect_url "$preview"
+
+scenario "takes the comment Vercel edited last when it left two"
+github "$(vercel success "Deployment has completed")" \
+  "[$(comment "vercel[bot]" "$ready" 2026-01-01T00:47:58Z),$(comment "vercel[bot]" "$skipped" 2026-01-01T00:12:15Z)]"
 wait_for
 expect_status 0
 expect_url "$preview"
