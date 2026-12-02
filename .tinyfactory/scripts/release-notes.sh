@@ -45,6 +45,7 @@ Under a heading, write one list item for each change, on one line: what the read
 - Put several commits about one feature in one item. A feature has one item, or two when it does two things for the reader.
 - Leave out a commit that changes nothing for the reader: a fix to something this version itself added, a change to how tinyfactory's own repository is tested, released or benchmarked, a refactor, a document.
 - Use the reader's words, never a script's or a file's name, unless it is a command they type.
+- A title may describe a thing without naming it. Write its name: an agent's \"context\", not \"the block of text it reads\".
 - Write in the present tense with no \"now\" and no \"new\": every item is new.
 - Print only the Markdown, with nothing before or after it.
 
