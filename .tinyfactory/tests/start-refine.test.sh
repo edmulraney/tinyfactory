@@ -337,8 +337,9 @@ answer_label_calls() {
   replace_first "$(cat "$T/bin/gh")" '"issue comment 12 --body "*) ;;' '"issue comment 12 --body "*) ;; "issue edit 12 --remove-label ready") ;;'
   printf '%s\n' "$replaced" > "$T/bin/gh"
 }
+accepted="gh issue comment 12 --body Peta's proposal is accepted, and she is filing its tickets."
 
-scenario "the ready label on an idea whose last comment is Peta's proposal starts her, and her file ends with it as the owner's go"
+scenario "the ready label on an idea whose last comment is Peta's proposal starts her, the idea is told it is accepted, and her file ends with it as the owner's go"
 github
 answer_label_calls
 proposed
@@ -349,7 +350,10 @@ grep -qxF "## Tickets" .refine/idea.md || fail "expected the file to hold Peta's
 [ "$(tail -n 2 .refine/idea.md)" = '===== the `ready` label, added by owner ====='$'\n'"go" ] \
   || fail "expected the file to end with the ready label as the owner's go, got: $(tail -n 2 .refine/idea.md)"
 expect_calls 1 "gh issue edit 12 --remove-label ready"
-expect_no_call "gh issue comment"
+expect_calls 1 "gh issue comment"
+expect_calls 1 "$accepted"
+[ "$(grep -n 'remove-label ready' "$T/calls" | cut -d: -f1)" -lt "$(grep -n 'proposal is accepted' "$T/calls" | cut -d: -f1)" ] \
+  || fail "expected the label off before the idea is told the proposal is accepted"
 
 scenario "Peta files the slices on the owner's go, and her skill says that the ready label is one"
 grep -qF 'file the slices if they answered the decisions or said "go", as the `ready` label does' "$root/.claude/skills/refine/SKILL.md" \
@@ -379,6 +383,7 @@ expect_output "issue #12 holds no proposal of Peta's for the ready label to acce
 expect_first_line "gh issue comment 12 --body" 'Add the `ready` label again once Peta'"'"'s proposal is on this idea, and she files its tickets.'
 expect_call "this idea holds no proposal yet"
 expect_calls 1 "gh issue edit 12 --remove-label ready"
+expect_no_call "proposal is accepted"
 expect_no_file
 
 scenario "a proposal the owner quotes, or a comment of Peta's that proposes nothing, is no proposal for the ready label"
@@ -415,7 +420,7 @@ grep -qxF "A: after the race." .refine/idea.md || fail "expected the file to hol
 [ "$(tail -n 2 .refine/idea.md)" = '===== the `ready` label, added by owner ====='$'\n'"go" ] \
   || fail "expected the file to end with the ready label as the owner's go, got: $(tail -n 2 .refine/idea.md)"
 expect_calls 1 "gh issue edit 12 --remove-label ready"
-expect_no_call "gh issue comment"
+expect_calls 1 "$accepted"
 
 scenario "a ready label another account added last is no go when the owner's comment starts Peta, and stays on the idea"
 github
@@ -439,6 +444,7 @@ expect_status 0
 expect_written true
 expect_call "this idea holds no proposal yet"
 expect_calls 1 "gh issue edit 12 --remove-label ready"
+expect_no_call "proposal is accepted"
 grep -qxF "A: after the race. Go." .refine/idea.md || fail "expected the file to hold the owner's answer"
 ! grep -q 'ready' .refine/idea.md || fail "expected the file to name no ready label"
 
@@ -479,6 +485,18 @@ expect_status 1
 expect_written false
 expect_output "The ready label could not be taken off issue #12, so Peta did not run."
 expect_no_file
+
+scenario "Peta still starts with the owner's go when the idea cannot be told the proposal is accepted"
+github
+answer_label_calls
+proposed
+echo "issue comment 12" > "$T/fail"
+labelled_ready
+expect_status 0
+expect_written true
+expect_output "Could not say on issue #12 that its proposal is accepted. Peta runs anyway."
+expect_calls 1 "gh issue edit 12 --remove-label ready"
+[ "$(tail -n 1 .refine/idea.md)" = go ] || fail "expected the file to end with the owner's go"
 
 scenario "stops when an idea with no proposal cannot be notified, and leaves the label on"
 github

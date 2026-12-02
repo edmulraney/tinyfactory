@@ -3,8 +3,8 @@
 # Usage: start-refine.sh <issue-number> <owner-login> <file> [comment-id] [label]
 #        The comment is the one that started the run; with none, the label did.
 #        A `ready` label the owner added to the idea is their "go" to Peta's proposal, whatever started the run:
-#        it comes off the idea, and the file ends with it. On an idea with no proposal it accepts nothing, and
-#        the idea is notified.
+#        it comes off the idea, the idea is told the proposal is accepted, and the file ends with it. On an idea
+#        with no proposal it accepts nothing, and the idea is notified.
 #        The file holds the usage section of the weekly page too, when the page has one.
 #        Writes start=true or start=false to GITHUB_OUTPUT. Needs GH_TOKEN (issues and contents: write) and GITHUB_REPOSITORY.
 set -euo pipefail
@@ -90,6 +90,9 @@ The label accepted nothing, because this idea holds no proposal yet. It was take
     # The label is the owner's word once, so it comes off and a later proposal can be given it again.
     gh issue edit "$issue" --remove-label ready >/dev/null \
       || die "The ready label could not be taken off issue #$issue, so Peta did not run. Take it off and add it again."
+    # A failed comment does not stop Peta: the label is off already, so stopping would lose the owner's go.
+    gh issue comment "$issue" --body "Peta's proposal is accepted, and she is filing its tickets." >/dev/null \
+      || echo "Could not say on issue #$issue that its proposal is accepted. Peta runs anyway." >&2
   fi
 fi
 
