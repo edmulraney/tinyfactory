@@ -206,6 +206,15 @@ for file in .github/workflows/*; do
   cmp -s "$file" ".tinyfactory/workflows/${file##*/}" || fail "expected $file to be a copy of .tinyfactory/workflows/${file##*/}"
 done
 
+scenario "gives a new project none of the files only tinyfactory's own repository uses"
+create_next_app_titled "Create Next App"
+run "$scaffold" demo
+expect_status 0
+for file in .tinyfactory/workflows/scaffold.yml .github/workflows/scaffold.yml .tinyfactory/scripts/release-notes.sh \
+  .tinyfactory/tests/release-notes.test.sh; do
+  [ ! -e "$file" ] || fail "expected a new project to have no $file"
+done
+
 scenario "stops with a message when the registry cannot be read, and writes no package.json"
 create_next_app_titled "Create Next App"
 rm "$T/integrity"
