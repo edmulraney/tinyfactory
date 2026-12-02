@@ -36,13 +36,23 @@ session() {
     # Behind the result sits the message the session ended on; the retries are behind that.
     | ($back | lead(.type == "result" or .type == "assistant")) as $skip
     | (first($all[] | select(.type == "system" and .subtype == "init")) // {}) as $init
+    # Claude Code gives a rate_limit_event no time. It comes as the answer to a request begins, so it takes the time of the
+    # next message that has one, or of the last before it when the session ended first. Its utilization is optional.
+    | ([$all | to_entries[] | select(.value.type == "rate_limit_event" and .value.rate_limit_info.rateLimitType? == "seven_day"
+         and (.value.rate_limit_info.utilization | type) == "number")]
+       | last) as $week
     | {role: $role, file: $file, model: ($init.model // null), session_id: ($init.session_id // null),
        # A transcript that ends with no result has no cost to give: null, which is not a cost of nothing.
        cost_usd: $end.total_cost_usd, turns: ($end.num_turns // 0),
        seconds: ((($end.duration_ms // 0) / 1000) | round), error: ($end.is_error // false),
        terminal_reason: ($end.terminal_reason // null), api_error_status: ($end.api_error_status // null),
        api_retries: ($back[$skip:] | lead(.type == "system" and .subtype == "api_retry")),
-       result: (if $end.is_error == true then ($end.result // "" | tostring | .[0:300]) else null end)}' "$file" 2>/dev/null) && [ -n "$facts" ] && echo "$facts" \
+       result: (if $end.is_error == true then ($end.result // "" | tostring | .[0:300]) else null end),
+       context_tokens: ([$all[] | select(.type == "assistant") | .message.usage? // empty
+         | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0)] | max),
+       weekly_utilization: ($week.value.rate_limit_info.utilization // null),
+       weekly_utilization_at: (if $week == null then null
+         else first(($all[$week.key:][], ($all[:$week.key] | reverse[])) | .timestamp? // empty) // null end)}' "$file" 2>/dev/null) && [ -n "$facts" ] && echo "$facts" \
     || jq -nc --arg role "$role" --arg file "${file#"$sessions"/}" '{role: $role, file: $file, unreadable: true}'
 }
 

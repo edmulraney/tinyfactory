@@ -131,7 +131,7 @@ expect_status 0
 [ "$(grep -c . <<<"$out")" = 1 ] || fail "expected one line"
 [ "$(jq -c '[.pr, .issue, .title, .merged_at, .cost_usd, .sessions, .minutes, .runs, .fix_rounds, .owner_rounds, .seconds, .stops]' <<<"$out")" \
   = '[72,57,"feat: test with main","2026-11-16T09:12:00Z",10.21,3,11,2,0,0,4320,0]' ] || fail "expected the figures of the four lines"
-[ "$(jq -c '.agents | sort_by(.role)' <<<"$out")" = '[{"role":"adam","turns":20,"cost_usd":1.84,"terminal_reason":null},{"role":"fred","turns":20,"cost_usd":6.82,"terminal_reason":null},{"role":"ryan","turns":20,"cost_usd":1.55,"terminal_reason":null}]' ] \
+[ "$(jq -c '.agents | sort_by(.role) | map({role, turns, cost_usd, terminal_reason})' <<<"$out")" = '[{"role":"adam","turns":20,"cost_usd":1.84,"terminal_reason":null},{"role":"fred","turns":20,"cost_usd":6.82,"terminal_reason":null},{"role":"ryan","turns":20,"cost_usd":1.55,"terminal_reason":null}]' ] \
   || fail "expected each session's agent, turns, cost and ending, found: $(jq -c .agents <<<"$out")"
 figures="$out"
 : > "$T/calls"
@@ -143,6 +143,43 @@ expect_output "- **Ready to merged:** 1 h 12 min"
 expect_no_call "gh "
 
 over() { run "$scripts/ticket-cost.sh" --over-budget; }
+
+scenario "as JSON: each session's most tokens one request read, and the weekly share its last seven-day event recorded, at the time of the request after it"
+github; one_build
+# Fred's session: a seven-day event, two requests (the second split into two messages), a tool's answer, a seven-day then a five-hour event, and a third request.
+cat > "$T/sessions/issue-57/20261116T080000Z-fred-run800.json" <<'JSON'
+[{"type":"system","subtype":"init","model":"claude-fable-5-2","session_id":"f1"},
+ {"type":"rate_limit_event","rate_limit_info":{"rateLimitType":"seven_day","utilization":0.61}},
+ {"type":"assistant","timestamp":"2026-11-16T08:01:05.120Z","message":{"id":"m1","usage":{"input_tokens":2,"cache_creation_input_tokens":7000,"cache_read_input_tokens":5000}}},
+ {"type":"assistant","timestamp":"2026-11-16T08:01:30.000Z","message":{"id":"m2","usage":{"input_tokens":1,"cache_creation_input_tokens":3000,"cache_read_input_tokens":40000}}},
+ {"type":"assistant","timestamp":"2026-11-16T08:01:31.000Z","message":{"id":"m2","usage":{"input_tokens":1,"cache_creation_input_tokens":3000,"cache_read_input_tokens":40000}}},
+ {"type":"user","timestamp":"2026-11-16T08:01:40.000Z","message":{"content":"a tool's answer"}},
+ {"type":"rate_limit_event","rate_limit_info":{"rateLimitType":"seven_day","utilization":0.63}},
+ {"type":"rate_limit_event","rate_limit_info":{"rateLimitType":"five_hour","utilization":0.9}},
+ {"type":"assistant","timestamp":"2026-11-16T08:02:00.000Z","message":{"id":"m3","usage":{"input_tokens":1,"cache_creation_input_tokens":500,"cache_read_input_tokens":20000}}},
+ {"type":"result","is_error":false,"total_cost_usd":6.82,"num_turns":3}]
+JSON
+cost --json 72 "$T/sessions"
+expect_status 0
+[ "$(jq -c '.agents[] | select(.role == "fred") | [.context_tokens, .weekly_utilization, .weekly_utilization_at]' <<<"$out")" = '[43001,0.63,"2026-11-16T08:02:00.000Z"]' ] \
+  || fail "expected Fred's 43001 tokens, and 0.63 of the week at 08:02, found: $(jq -c .agents <<<"$out")"
+# Adam's transcript holds no request and no rate-limit event.
+[ "$(jq -c '.agents[] | select(.role == "adam") | [.context_tokens, .weekly_utilization, .weekly_utilization_at]' <<<"$out")" = '[null,null,null]' ] \
+  || fail "expected no context and no weekly share for a transcript with neither, found: $(jq -c .agents <<<"$out")"
+
+scenario "as JSON: a seven-day event after the session's last request takes the time of the last message before it, and a later one with no utilization is passed over"
+github; one_build
+cat > "$T/sessions/pr-72/20261116T080000Z-adam-run801.json" <<'JSON'
+[{"type":"system","subtype":"init","model":"claude-fable-5-2","session_id":"a1"},
+ {"type":"assistant","timestamp":"2026-11-16T08:11:00.000Z","message":{"id":"m1","usage":{"input_tokens":10,"cache_read_input_tokens":900}}},
+ {"type":"rate_limit_event","rate_limit_info":{"rateLimitType":"seven_day","utilization":0.7}},
+ {"type":"rate_limit_event","rate_limit_info":{"rateLimitType":"seven_day"}},
+ {"type":"result","is_error":false,"total_cost_usd":1.84,"num_turns":1}]
+JSON
+cost --json 72 "$T/sessions"
+expect_status 0
+[ "$(jq -c '.agents[] | select(.role == "adam") | [.context_tokens, .weekly_utilization, .weekly_utilization_at]' <<<"$out")" = '[910,0.7,"2026-11-16T08:11:00.000Z"]' ] \
+  || fail "expected 910 tokens, and 0.7 of the week at 08:11, found: $(jq -c .agents <<<"$out")"
 
 scenario "a ticket that cost its budget to the minute and the cent: each figure beside its budget, and over neither"
 github; one_build
