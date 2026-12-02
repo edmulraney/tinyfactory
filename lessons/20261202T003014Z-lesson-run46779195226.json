@@ -1,0 +1,70 @@
+{
+  "pr": 934,
+  "issue": 933,
+  "facts": {
+    "pr": 934,
+    "issue": 933,
+    "title": "feat: Flag a browser test a unit test could replace",
+    "branch": "feat/933-flag-replaceable-browser-tests",
+    "outcome": "merged",
+    "merged_at": "2026-12-02T00:27:00Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 2.54,
+    "turns": 52
+  },
+  "lesson": {
+    "summary": "No change needed. #934's one fix round ($0.56, about 4 minutes) reworded a hard-to-read clause. Fred's draft reviewer suggested the clause on its second and final pass, and Fred pasted it in unchanged. The CI review exists to catch work done after that final pass, and it caught this one cheaply.",
+    "title": "",
+    "cause": "process",
+    "detail": "Fred's draft review (factory-engineer step 7) ran twice. On the second pass, the draft Ryan found that \"opens only pages another browser test opens\" lets two tests of the same new page cover each other. As the fix, he proposed the wording \"opens only pages a browser test that stays opens\". Fred used that wording unchanged (\"I'm using the wording he proposed\") and marked the PR ready. Step 7 says \"review no third time\", so nobody reviewed the new wording before CI. The CI Adam then failed it under write-skill pattern 7, because the clause can be read two ways. One fix session ($0.21, 221 s) and one CI re-review ($0.35, 8 s) passed both reviewers. Earlier lessons share the cause: a change made after the last draft pass reaches CI unreviewed. After #864 and #865, step 7 gained the second pass. Adding a third pass would cost about as much as the CI review it replaces, and every build with a final fix would pay it. On this run it would have saved about $0.20, so no change is proposed.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/934",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46773267048",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46776952725",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46777601677",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46778263929"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round: Fred's fix session cost $0.21 over 221 s, and the CI re-review cost $0.35 over 8 s. In all, $0.56 and 229 s.",
+      "minutes": 3.8,
+      "kind": []
+    },
+    "saves": "A third draft pass would have saved the $0.56 round on this run. It would cost about $0.35 itself, close to the CI review's price, so the net saving is about $0.20. Every build that makes a fix after the second pass would also pay that $0.35.",
+    "repeats": [
+      "20261201T112209Z-lesson-run46635241328.json",
+      "20261201T112209Z-lesson-run46635307805.json",
+      "20261201T041308Z-lesson-run46573893609.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
