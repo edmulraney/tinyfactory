@@ -32,6 +32,23 @@ for step in "${steps[@]}"; do
       fi
     done
   fi
+  # What is left is kept in one issue, so it outlives the terminal and shows in the console's Needs me.
+  if [ "$step" = deploy ]; then
+    repo="$(gh api user --jq .login)/$name"
+    title="Finish setting up the factory"
+    if ! issue=$(gh issue list -R "$repo" --state open --label needs-human --author @me --limit 100 --json number,title \
+      --jq ".[] | select(.title == \"$title\") | .number" | head -1); then
+      echo "could not read the issues of $repo, so no issue keeps what setup left for you" >&2
+    elif [ -s "$SETUP_NEEDS_OWNER" ]; then
+      body=$(printf 'Do what each step left for you, then run `.claude/skills/bootstrap/scripts/bootstrap.sh` in the project folder: it checks each again, and closes this issue when nothing is left.\n\n```text\n%s\n```' "$(cat "$SETUP_NEEDS_OWNER")")
+      if [ -n "$issue" ]; then gh issue edit "$issue" -R "$repo" --body "$body" >/dev/null
+      else gh issue create -R "$repo" --title "$title" --label needs-human --body "$body" >/dev/null; fi \
+        || echo "could not keep what setup left for you in an issue on $repo" >&2
+    elif [ -n "$issue" ]; then
+      gh issue close "$issue" -R "$repo" --reason completed >/dev/null \
+        || echo "could not close issue #$issue on $repo, though setup left nothing for you" >&2
+    fi
+  fi
   heading "[$number/${#steps[@]}] $step"
   # The scaffold ends by proving the project, which takes minutes. A project whose first commit
   # holds the app and the factory's scripts was scaffolded and proven by the run that made the

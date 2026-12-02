@@ -5,7 +5,7 @@
 # setup: a copy of bootstrap.sh beside stubs for its steps. Each writes its name to $T/steps and the pager gh
 # would use to $T/pagers; the one named in $T/fails exits 1, and the one in $T/fails-again exits 1 when run a second
 # time. The one named in $T/asks leaves a click to the owner, and the one in $T/asks-once leaves it on its first run
-# only. Deploy gives the closing summary production's address.
+# only. Deploy gives the closing summary production's address. GitHub holds the open issues in $T/issues.json.
 setup() {
   mkdir -p "$T/setup"
   cp "$root/.claude/skills/bootstrap/scripts/bootstrap.sh" "$root/.claude/skills/bootstrap/scripts/present.sh" "$T/setup/"
@@ -14,6 +14,14 @@ setup() {
   : > "$T/asks"
   : > "$T/asks-once"
   : > "$T/fails-again"
+  echo '[]' > "$T/issues.json"
+  stub gh '
+    case "$1 $2" in
+      "api user") json "{\"login\":\"owner\"}" "$@" ;;
+      "issue list") json "$(cat "$T/issues.json")" "$@" ;;
+      "issue create"|"issue edit"|"issue close") ;;
+      *) echo "unexpected call: gh $*" >&2; exit 1 ;;
+    esac'
   local step
   for step in preflight scaffold purpose github vercel database database-key sign-in preview-access board board-token workflow-app console-app agent-token deploy; do
     cat > "$T/setup/$step.sh" <<EOF
@@ -97,6 +105,7 @@ expect_output "$(printf '\n\n[15/15] deploy\n')"
 expect_output "✓ shop is live: https://shop.example runs the commit on main"
 expect_output "File a ticket, then add the \`ready\` label to it"
 expect_no_output "run the same command again"
+expect_no_call "gh issue create"
 
 scenario "ends a run by listing each step that left something to the owner, in one block"
 setup
@@ -134,6 +143,34 @@ run "$T/setup/bootstrap.sh" shop
 expect_status 1
 expect_output "Setup stopped at board, checking again what it left for you."
 did_not_run deploy
+
+setup_issue='[{"number":7,"title":"Finish setting up the factory"}]'
+
+scenario "files what is left for the owner as one needs-human issue, with each step's clicks"
+setup
+echo board > "$T/asks"
+run "$T/setup/bootstrap.sh" shop
+expect_status 0
+expect_calls 1 "gh issue create -R owner/shop --title Finish setting up the factory --label needs-human --body Do what each step left for you"
+expect_call "$(printf '```text\nboard: a click is left for you\n```')"
+
+scenario "updates the open issue with what is left, and files no second"
+setup
+echo board > "$T/asks"
+echo "$setup_issue" > "$T/issues.json"
+run "$T/setup/bootstrap.sh" shop
+expect_status 0
+expect_calls 1 "gh issue edit 7 -R owner/shop --body Do what each step left for you"
+expect_no_call "issue create"
+
+scenario "closes the open issue when nothing is left for the owner, and files none"
+setup
+echo "$setup_issue" > "$T/issues.json"
+run "$T/setup/bootstrap.sh" shop
+expect_status 0
+expect_calls 1 "gh issue close 7 -R owner/shop --reason completed"
+expect_no_call "issue create"
+expect_output "bootstrap complete: shop"
 
 # words <text>: the text without escape codes and the box, its spaces and line ends as one space each.
 words() { sed -E $'s/\033\\[[0-9;]*m//g' <<<"$1" | tr -d '\r' | sed 's/[┌─│└]//g' | tr -s ' \n' ' '; }
