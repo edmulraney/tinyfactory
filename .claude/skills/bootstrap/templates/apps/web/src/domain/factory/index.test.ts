@@ -188,6 +188,21 @@ describe("what needs the owner", () => {
     expect(await getNeedsMe()).toEqual({ status: "ok", items: [] });
   });
 
+  it("lists an idea whose proposal is followed by a designs comment, and not one the owner answered or the factory filed tickets for", async () => {
+    const designs: Comment = { author: { login: "claude" }, body: "Dara's designs for the screens the proposal above adds or changes." };
+    const answer: Comment = { author: { login: OWNER }, body: "Go, but leave out slice 3.\n\n> ## Should it be built" };
+    const withComments = (number: number, ...nodes: Comment[]) => ({ ...issue(number, ["idea"]), comments: { nodes } });
+    // The console's Approve adds `ready` and no comment; the factory takes the label off and files the tickets.
+    const filed: Comment = { author: { login: "claude" }, body: "Filed #7: Export the report" };
+    github({ graphql: repository({ issues: [withComments(4, proposal, designs), withComments(5, proposal, designs, answer), withComments(6, proposal, designs, filed), withComments(7, proposal, { author: { login: "stranger" }, body: filed.body })] }) });
+    await signIn();
+    const listed = await getNeedsMe();
+    expect(listed.status === "ok" && listed.items.map(({ kind, number, summary }) => [kind, number, summary])).toEqual([
+      ["idea", 4, ["The idea, in slices."]],
+      ["idea", 7, ["The idea, in slices."]],
+    ]);
+  });
+
   it("summarises each item by what it says to the owner", async () => {
     github({
       graphql: repository({

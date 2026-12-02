@@ -1,4 +1,4 @@
-import { askAsAdmin } from "./github";
+import { askAsAdmin, FACTORY_APP } from "./github";
 import { summarise } from "./summary";
 import type { ActionKind, Item, ItemKind, NeedsMe } from "./types";
 
@@ -12,7 +12,8 @@ type Repository = { viewerPermission: string | null; pullRequests: { nodes: Pull
 type NeedsMeData = { viewer: { login: string }; repository: Repository | null };
 
 // One request for everything Needs me shows, so a page waits on one answer. An issue list for each
-// label, which holds whichever way GitHub combines several labels in one filter.
+// label, which holds whichever way GitHub combines several labels in one filter. The last 100 comments,
+// the most GitHub gives in one page, reach back past what follows an idea's proposal, such as its designs.
 const NEEDS_ME = `query NeedsMe($owner: String!, $name: String!) {
   viewer { login }
   repository(owner: $owner, name: $name) {
@@ -26,11 +27,13 @@ const NEEDS_ME = `query NeedsMe($owner: String!, $name: String!) {
   }
 }
 fragment waiting on IssueConnection {
-  nodes { number title body url labels(first: 20) { nodes { name } } comments(last: 1) { nodes { author { login } body } } }
+  nodes { number title body url labels(first: 20) { nodes { name } } comments(last: 100) { nodes { author { login } body } } }
 }`;
 
 // The factory's proposal on an idea opens its decision with this heading (.claude/skills/refine).
 const PROPOSAL_HEADING = "## Should it be built";
+// The factory's comment on an idea for each ticket it files from the proposal (.tinyfactory/scripts/file-slice.sh).
+const FILED = "Filed #";
 
 /** What waits for the owner, as `.tinyfactory/scripts/in-progress.sh` reads "waiting for a person". */
 export async function readNeedsMe(token: string): Promise<NeedsMe> {
@@ -76,6 +79,10 @@ function waitingIssue(issue: Issue, owner: string): { kind: ItemKind; summary: s
   }
   if (labels.includes("ready")) return null;
   if (labels.includes("proposal")) return { kind: "retro proposal", summary: summarise(issue.body, "Change") };
-  if (labels.includes("idea") && latest?.body.includes(PROPOSAL_HEADING)) return { kind: "idea", summary: summarise(latest.body, "Building") };
-  return null;
+  if (!labels.includes("idea")) return null;
+  const proposed = issue.comments.nodes.findLastIndex((comment) => comment.body.includes(PROPOSAL_HEADING));
+  // The owner answers in a comment, or with the `ready` label, which the factory takes off before it files the tickets.
+  const answered = (comment: Comment) => comment.author?.login === owner || (comment.author?.login === FACTORY_APP && comment.body.startsWith(FILED));
+  if (proposed === -1 || issue.comments.nodes.slice(proposed).some(answered)) return null;
+  return { kind: "idea", summary: summarise(issue.comments.nodes[proposed].body, "Building") };
 }

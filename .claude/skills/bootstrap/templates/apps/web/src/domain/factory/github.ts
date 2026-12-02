@@ -5,6 +5,8 @@ import type { Refusal } from "./types";
 
 const API = "https://api.github.com";
 const TOKEN_URL = "https://github.com/login/oauth/access_token";
+// How GitHub's GraphQL API names the app the factory writes as, which gh writes `app/claude`.
+export const FACTORY_APP = "claude";
 export const AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
 
 /** What GitHub answered, or why it gave nothing to read: it refused the request, with the HTTP status code it gave, or did not answer it. */

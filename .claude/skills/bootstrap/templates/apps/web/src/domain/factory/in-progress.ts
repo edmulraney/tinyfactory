@@ -1,4 +1,4 @@
-import { askAsAdmin, askGitHub, repository } from "./github";
+import { askAsAdmin, askGitHub, FACTORY_APP, repository } from "./github";
 import type { InProgress, PullRequestLink, TicketInProgress } from "./types";
 
 // GitHub's answer to IN_PROGRESS, as far as the console reads it. An author is null once their account is deleted.
@@ -35,8 +35,6 @@ fragment ticket on Issue {
 
 // Five builds where the variable is unset (.tinyfactory/decisions.md T935a), as in-progress.sh takes.
 const DEFAULT_LIMIT = 5;
-// How GitHub's GraphQL API names the app that opens the factory's pull requests, which gh writes `app/claude`.
-const FACTORY_APP = "claude";
 const TICKET_BRANCH = /^[a-z]+\/(\d+)-/;
 // The workflow whose run on a pull request ready for review holds Adam's and Ryan's reviews. Its runs are read over REST: the
 // console's app may read actions, not checks (.tinyfactory/decisions.md S935c).
