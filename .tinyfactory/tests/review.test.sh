@@ -884,3 +884,7 @@ run env PR=7 bash -eo pipefail -c "$(commands "$asks")"
 expect_status 0
 expect_posted "The review job was stopped at its time limit, so a verdict was not posted"
 expect_call "gh pr edit 7 --add-label needs-human"
+
+scenario "Ryan's skill sends back a browser test that a Vitest test could replace"
+rule='a new test under `apps/web/e2e/` that proves none of the ticket'"'"'s key behaviours, opens only pages that a browser test kept in the suite also opens, and checks a rule with other inputs or a screen'"'"'s detail, is a `bug`'
+grep -qF "$rule" "$root/.claude/skills/review-code/SKILL.md" || fail "expected the review-code skill to hold the rule: $rule"
