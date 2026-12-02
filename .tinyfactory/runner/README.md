@@ -25,6 +25,17 @@ Where Docker cannot set a container's firewall, `pnpm runner` says so as it star
 
 An agent job goes to the machine only while `AGENT_RUNNER_SEEN` is under 3 minutes old (decisions [A755a](../decisions/755.md)), or when GitHub rejects the job that reads it, as it does once the account's Actions minutes are spent (decisions [A789a](../decisions/789.md)). So when the machine sleeps, loses its network or dies, or Docker ends, the agent jobs started 3 minutes later run on GitHub's runner. Every agent job sent to the machine and not yet taken when it goes waits, unbilled, until it is back, or until GitHub cancels it after 24 hours. A job rerun alone, as a review held by the Claude usage limit is, can wait the same way: it keeps the runner its run chose first.
 
+## Seeing what the runners do
+
+In a second terminal, in the repository:
+
+- `pnpm runner status` lists this machine's runners: the job each runs, with its page on GitHub, and its container's CPU and memory.
+- `pnpm runner logs <number>` follows the log of one runner, numbered as `status` names it.
+- `pnpm runner shell <number>` opens a shell in that runner's container. The job's files are under `/home/runner/_work`.
+- `pnpm runner help` prints these.
+
+They show the containers of this repository's runners and no other container on the machine.
+
 ## Stopping `pnpm runner`
 
 Ctrl-C stops `pnpm runner`. It then deletes `AGENT_RUNNER` and `AGENT_RUNNER_SEEN`, unless another machine's runner is online, kills its containers and removes its runners from GitHub, so the next agent job runs on GitHub's runner.

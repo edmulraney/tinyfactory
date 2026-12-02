@@ -106,12 +106,13 @@ expect_no_call "docker run"
 expect_no_call "registration-token"
 expect_no_call "gh variable"
 
-scenario "a count that is not a whole number above zero is rejected before GitHub is asked anything"
+scenario "a count that is not a whole number above zero, an unknown command, and logs or shell with no runner's number print the usage before GitHub is asked anything"
 github; machine 2
-for count in 0 two 1.5 -1; do
-  run "$scripts/runner.sh" "$count"
+for arguments in 0 two 1.5 -1 restart logs shell "logs one"; do
+  # shellcheck disable=SC2086
+  run "$scripts/runner.sh" $arguments
   expect_status 2
-  expect_output "Usage: runner.sh [count]"
+  expect_output "Usage: pnpm runner [count]"
 done
 [ ! -s "$T/calls" ] || fail "expected no outside call"
 
@@ -332,3 +333,98 @@ EOF
   job "$workflow" "$chooser" | awk -v output="$output" 'index($0, output) == 1' | grep -q . || fail "expected $chooser of $workflow.yml to give the label it chose as its output runner"
   [ "$(job "$workflow" "$agent" | grep -c -x -F -- "$home")" = 1 ] || fail "expected $agent of $workflow.yml to give itself a home folder on a self-hosted runner: $home"
 done
+
+# watched: the machine mac, where Docker lists the containers of mac-1 and mac-2 for owner/myapp. GitHub lists the
+# runners in $T/runners, the runs in progress in $T/runs, and the jobs of run 7 in $T/jobs, begun ten minutes ago.
+watched() {
+  busy() { a_runner "$1" "$2" "$3" | jq -c --argjson busy "$4" '.busy = $busy'; }
+  echo "[$(busy 2 mac-2 online false),$(busy 1 mac-1 online true),$(busy 3 other-1 online true)]" > "$T/runners"
+  echo '{"workflow_runs":[{"id":7,"name":"ci","display_title":"feat: export forecast as CSV"}]}' > "$T/runs"
+  jq -n '{jobs: [
+    {name: "review", workflow_name: "ci", status: "in_progress", runner_name: "mac-1", started_at: (now - 600 | todate),
+     html_url: "https://github.com/owner/myapp/actions/runs/7/job/70"},
+    {name: "checks", workflow_name: "ci", status: "in_progress", runner_name: "GitHub Actions 5", started_at: (now | todate), html_url: "x"},
+    {name: "merge", workflow_name: "ci", status: "queued", runner_name: null, started_at: null, html_url: "x"}]}' > "$T/jobs"
+  stub gh 'case "$*" in
+    "repo view --json nameWithOwner --jq .nameWithOwner") echo owner/myapp ;;
+    "api repos/owner/myapp/actions/runners --paginate --jq "*) json "{\"runners\":$(cat "$T/runners")}" "$@" ;;
+    "api repos/owner/myapp/actions/runs?status=in_progress&per_page=100 --jq "*) json "$(cat "$T/runs")" "$@" ;;
+    "api repos/owner/myapp/actions/runs/7/jobs --jq "*) json "$(cat "$T/jobs")" "$@" ;;
+    *) echo "unexpected call: gh $*" >&2; exit 1 ;;
+  esac'
+  stub hostname 'echo mac'
+  # As slot() starts them: the runner's name is the second from last of the container's arguments.
+  echo '[{"Id":"aaaaaaaaaaaa0000","Args":["bash","-c","./run.sh","https://github.com/owner/myapp","mac-1","agent-runner"]},
+         {"Id":"bbbbbbbbbbbb0000","Args":["bash","-c","./run.sh","https://github.com/owner/myapp","mac-2","agent-runner"]}]' > "$T/inspect"
+  stub docker 'case "$1" in
+    info) ;;
+    ps) [ "$*" = "ps --quiet --filter label=tinyfactory-runner=owner/myapp" ] && printf "%s\n" aaaaaaaaaaaa bbbbbbbbbbbb ;;
+    inspect) [ "$*" = "inspect aaaaaaaaaaaa bbbbbbbbbbbb" ] && cat "$T/inspect" ;;
+    stats) printf "%s\n" "aaaaaaaaaaaa CPU 6.39%, memory 838MiB / 7.654GiB" "bbbbbbbbbbbb CPU 0.00%, memory 47MiB / 7.654GiB" ;;
+    logs | exec) ;;
+    *) echo "unexpected call: docker $*" >&2; exit 1 ;;
+  esac'
+}
+
+scenario "help prints what each command does and asks nothing outside"
+watched
+run "$scripts/runner.sh" help
+expect_status 0
+for line in "pnpm runner [count]" "pnpm runner status" "pnpm runner logs <number>" "pnpm runner shell <number>" "pnpm runner help"; do
+  expect_output "$line"
+done
+[ ! -s "$T/calls" ] || fail "expected no outside call"
+
+scenario "status shows this machine's runners alone: the job one runs with its page, and each one's container with its CPU and memory"
+watched
+run "$scripts/runner.sh" status
+expect_status 0
+expect_output "mac-1  ci / review: feat: export forecast as CSV, for 10 minutes
+  https://github.com/owner/myapp/actions/runs/7/job/70
+  container aaaaaaaaaaaa CPU 6.39%, memory 838MiB / 7.654GiB
+mac-2  waiting for a job
+  container bbbbbbbbbbbb CPU 0.00%, memory 47MiB / 7.654GiB"
+expect_no_output "other-1"
+expect_no_output "GitHub Actions 5"
+expect_no_call "docker run"
+expect_no_call "registration-token"
+expect_no_call "gh variable"
+
+scenario "status names once the job of a run started by hand, and says of a runner what GitHub does: busy with no job listed, or offline"
+watched
+echo "[$(busy 1 mac-1 online true),$(busy 2 mac-2 online true),$(busy 4 mac-3 offline false)]" > "$T/runners"
+echo '{"workflow_runs":[{"id":7,"name":"implement","display_title":"implement"}]}' > "$T/runs"
+jq -n '{jobs: [{name: "implement", workflow_name: "implement", status: "in_progress", runner_name: "mac-1",
+  started_at: (now - 600 | todate), html_url: "https://github.com/owner/myapp/actions/runs/7/job/70"}]}' > "$T/jobs"
+run "$scripts/runner.sh" status
+expect_status 0
+expect_output "mac-1  implement, for 10 minutes"
+expect_output "mac-2  busy with a job GitHub does not list yet"
+expect_output "mac-3  offline"
+
+scenario "status with no runner of this machine says how to start them"
+watched
+echo "[$(busy 3 other-1 online true)]" > "$T/runners"
+run "$scripts/runner.sh" status
+expect_status 0
+expect_output "No runner of this machine takes the agent jobs of owner/myapp. Start them with: pnpm runner"
+expect_no_call "docker ps"
+
+scenario "logs follows the log of the runner's container, and shell opens a shell in it"
+watched
+run "$scripts/runner.sh" logs 1
+expect_status 0
+expect_call "docker logs --follow --tail 100 aaaaaaaaaaaa"
+run "$scripts/runner.sh" shell 2
+expect_status 0
+expect_call "docker exec --interactive --tty bbbbbbbbbbbb bash"
+
+scenario "logs and shell of a runner with no container on this machine say so and touch no container"
+watched
+for command in logs shell; do
+  run "$scripts/runner.sh" "$command" 3
+  expect_status 1
+  expect_output "No container runs mac-3 for owner/myapp. \`pnpm runner status\` lists this machine's runners."
+done
+expect_no_call "docker logs"
+expect_no_call "docker exec"
