@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for bootstrap's deploy.sh: main is deployed to production and waited for, unless production already runs it.
+# Tests for bootstrap's deploy.sh: main is deployed to production unless it runs there, and the console is opened.
 . "$(dirname "$0")/helpers.sh"
 
 deploy="$root/.claude/skills/bootstrap/scripts/deploy.sh"
@@ -68,6 +68,41 @@ expect_output "production already reports $main, built after its variables last 
 expect_output "deploy ok: https://shop.example runs main ($main)"
 [ "$(cat "$T/production")" = https://shop.example ] || fail "expected the closing summary to be given https://shop.example"
 
+scenario "ends by opening the console's sign-in on production in the browser"
+a_project "$old"
+stub open 'exit 0'
+run "$deploy" shop
+expect_status 0
+expect_call "open https://shop.example/factory/sign-in"
+expect_output "opened the factory console in the browser: https://shop.example/factory/sign-in"
+
+scenario "opens the console with xdg-open where it can"
+a_project "$main"
+stub xdg-open 'exit 0'
+run "$deploy" shop
+expect_status 0
+expect_call "xdg-open https://shop.example/factory/sign-in"
+
+scenario "prints the console's address where no browser can be opened"
+a_project "$main"
+stub open 'exit 1'
+stub xdg-open 'exit 3'
+run "$deploy" shop
+expect_status 0
+expect_output "open the factory console in a browser: https://shop.example/factory/sign-in"
+expect_no_output "opened the factory console"
+
+scenario "opens no console while an earlier step waits for the owner"
+a_project "$old"
+stub open 'exit 0'
+stub xdg-open 'exit 0'
+echo "board: switch on the board's automations" > "$T/needs-owner"
+run "$deploy" shop
+expect_status 0
+expect_output "deploy ok"
+expect_no_call "/factory/sign-in"
+expect_no_output "factory console"
+
 scenario "deploys again when production reports main's commit but was built before a variable was set"
 a_project "$main"
 echo 3000 > "$T/changed"
@@ -129,6 +164,7 @@ expect_status 1
 expect_output "timed out: https://shop.example/api/health reports '$old', expected $main"
 expect_output "deploy.sh: production did not report main's commit"
 expect_no_output "deploy ok"
+expect_no_output "factory console"
 [ ! -s "$T/production" ] || fail "expected no production address for the closing summary"
 
 scenario "stops, deploying nothing, when GitHub cannot say which commit is on main"

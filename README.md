@@ -114,7 +114,7 @@ The factory improves itself while it builds your product. After a run that went 
 npx tinyfactory my-idea
 ```
 
-The command makes the folder `my-idea` and runs setup in it. Setup checks your tools and logins, creates the app, interviews you about the product and writes `PURPOSE.md`. It then sets up the repository, hosting, the database, sign-in, the board and the agents' access. It asks you to agree to Neon's terms at the terminal, and for a few approvals in the browser. Every step skips what an earlier run finished, so after you fix what a step reports, run the same command again and it carries on. Inside the project's folder, `npx tinyfactory` alone does the same. The scripts are written never to print a secret or write one to disk. `.claude/skills/bootstrap/SKILL.md` describes every step.
+The command makes the folder `my-idea` and runs setup in it. Setup checks your tools and logins, creates the app, interviews you about the product and writes `PURPOSE.md`. It then sets up the repository, hosting, the database, sign-in, the board and the agents' access. It asks you to agree to Neon's terms at the terminal, and for a few approvals in the browser. It ends by opening the factory console in your browser, where you authorise the console's GitHub App once to be signed in. Every step skips what an earlier run finished, so after you fix what a step reports, run the same command again and it carries on. Inside the project's folder, `npx tinyfactory` alone does the same. The scripts are written never to print a secret or write one to disk. `.claude/skills/bootstrap/SKILL.md` describes every step.
 
 To run the newest commit of this repository instead of the published package: `npx github:edmulraney/tinyfactory my-idea`.
 

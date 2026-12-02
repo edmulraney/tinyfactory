@@ -22,6 +22,7 @@ Run a script that waits for the human in the background, and pass on the code, U
 - `board-token.sh` waits up to 15 minutes: the human approves as the account that owns the repo.
 - `workflow-app.sh` and `console-app.sh`: the human clicks **Create GitHub App**, then installs it on **only this repo**; 10 minutes each.
 - `agent-token.sh` waits up to 10 minutes for a browser approval.
+- `deploy.sh` opens the console: pass on its address.
 - The Claude GitHub App must be installed on the account, by the human: `https://github.com/apps/claude`.
 
 ## What belongs where
