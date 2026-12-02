@@ -34,7 +34,7 @@ got:
 $out"
 }
 
-scenario "a failed run names each failed test once, with its file, line, the widths it failed at and its first error line"
+scenario "a failed run starts by counting its failed tests, then names each once, with its file, line, the widths it failed at and its first error line"
 spec acceptance/12-join.spec.ts 8 "AC1: a visitor joins the waitlist" \
   "$(test_at mobile unexpected $'Error: expect(locator).toBeVisible() failed\n\nLocator: getByRole(heading)')" \
   "$(test_at desktop unexpected 'Error: expect(locator).toBeVisible() failed')"
@@ -45,12 +45,12 @@ spec smoke.spec.ts 3 "the home page loads" "$(test_at mobile expected)" "$(test_
 report
 comment false
 expect_status 0
-expect_comment "$first
-
-Failed tests, each with its first error line:
+expect_comment "2 end-to-end tests failed:
 
 - **AC1: a visitor joins the waitlist** (acceptance/12-join.spec.ts:8, at mobile and desktop width): Error: expect(locator).toBeVisible() failed
-- **the home page loads** (smoke.spec.ts:3, at desktop width): Test timeout of 30000ms exceeded."
+- **the home page loads** (smoke.spec.ts:3, at desktop width): Test timeout of 30000ms exceeded.
+
+$first"
 
 scenario "a run that passed names no test, and names its commit for needs-e2e.sh"
 spec smoke.spec.ts 3 "the home page loads" "$(test_at mobile flaky 'Error: once')" "$(test_at desktop unexpected 'Error: stale')"
@@ -86,13 +86,15 @@ comment false
 expect_status 0
 [ "$(grep -c '^- \*\*test ' <<<"$out")" -eq 50 ] || fail "expected 50 failed tests named, found $(grep -c '^- \*\*test ' <<<"$out")"
 grep -qxF -- "- **test 50** (smoke.spec.ts:50, at mobile width): Error: down" <<<"$out" || fail "expected the 50th failed test named"
-[ "$(tail -n 1 <<<"$out")" = "- and 2 more, which the test results name" ] || fail "expected the comment to end by counting the 2 tests it does not name"
+[ "$(head -n 1 <<<"$out")" = "52 end-to-end tests failed:" ] || fail "expected the comment to start by counting all 52 failed tests"
+grep -qxF -- "- and 2 more, which the test results name" <<<"$out" || fail "expected the list to end by counting the 2 tests it does not name"
 
 scenario "a test that failed with no error message says so"
 spec smoke.spec.ts 3 "no message" "$(test_at mobile unexpected)"
 report
 comment false
 expect_status 0
+[ "$(head -n 1 <<<"$out")" = "1 end-to-end test failed:" ] || fail "expected one failed test counted in the singular"
 grep -qxF -- "- **no message** (smoke.spec.ts:3, at mobile width): no error message" <<<"$out" || fail "expected the test named, with no error message"
 
 scenario "a failed run whose report names no failed test says that the job's log names what failed"
