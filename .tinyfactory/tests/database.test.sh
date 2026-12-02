@@ -5,13 +5,14 @@
 database="$root/.claude/skills/bootstrap/scripts/database.sh"
 
 # vercel_holds: the login is in two teams, and Vercel has the project shop in the team team_2, with previews kept one
-# day, and the links to Neon's terms. It has the database once $T/created is there, connected with $T/deployments,
-# which starts with a branch per preview and changes with each PATCH Vercel takes; $T/fail holds a word of the call
-# to fail.
+# day unless $T/keep holds another number of days, and the links to Neon's terms. It has the database once $T/created
+# is there, connected with $T/deployments, which starts with a branch per preview and changes with each PATCH Vercel
+# takes; $T/fail holds a word of the call to fail.
 on='{"required":true,"actions":[{"slug":"Neon","environments":["preview"]}]}'
 vercel_holds() {
   echo none > "$T/fail"
   echo "$on" > "$T/deployments"
+  echo 1 > "$T/keep"
   stub npx '
     if grep -qF -- "$(cat "$T/fail")" <<<"$*"; then echo "Error: could not reach Vercel" >&2; exit 1; fi
     shift 2
@@ -31,17 +32,9 @@ vercel_holds() {
       "api /v1/storage/stores/store_1 --raw")
         jq -c "{store: {projectsMetadata: [{id: \"connection_1\", name: \"shop\", deployments: .}]}}" "$T/deployments" ;;
       "api /v1/storage/stores/store_1/connections/connection_1 -X PATCH --input - --raw") jq -c .deployments > "$T/deployments" ;;
-      "api /v9/projects/shop --raw") echo "{\"accountId\":\"team_2\",\"deploymentExpiration\":{\"expirationDays\":1,\"expirationDaysCanceled\":1,\"expirationDaysErrored\":1}}" ;;
+      "api /v9/projects/shop --raw") echo "{\"accountId\":\"team_2\",\"deploymentExpiration\":{\"expirationDays\":$(cat "$T/keep"),\"expirationDaysCanceled\":1,\"expirationDaysErrored\":1}}" ;;
       *) echo "unexpected call: vercel $*" >&2; exit 1 ;;
     esac'
-}
-# at_terminal <answer> <command>...: runs the command with a terminal as its input, at which a person types the answer.
-at_terminal() {
-  python3 -c '
-import os, pty, subprocess, sys
-terminal, keyboard = pty.openpty()
-os.write(terminal, (sys.argv[1] + "\n").encode())
-sys.exit(subprocess.run(sys.argv[2:], stdin=keyboard).returncode)' "$@"
 }
 expect_the_links() {
   expect_output "Vercel marketplace addendum: https://vercel.com/legal/integration-marketplace-end-users-addendum"
@@ -61,6 +54,26 @@ expect_the_links
 expect_calls 1 "integration accept-terms neon --yes"
 expect_calls 1 "integration add neon --name shop"
 expect_output "created database 'shop'"
+
+scenario "waits after opening the retention page for a database it made, and ends done once previews are kept a day"
+vercel_holds
+echo 30 > "$T/keep"
+stub open 'echo 1 > "$T/keep"'
+run at_terminal $'y\n' "$database" shop
+expect_status 0
+expect_call "open https://vercel.com/team/shop/settings/build-and-deployment#deployment-retention-policy"
+expect_output "Press Enter once you have saved it"
+expect_output "database ok: 'shop' is connected, and previews are kept for one day"
+expect_no_output "left for you"
+
+scenario "leaves the retention to the owner when it is still longer than a day after they press Enter"
+vercel_holds
+echo 30 > "$T/keep"
+stub open 'exit 0'
+run at_terminal $'y\n' "$database" shop
+expect_status 0
+expect_output "database: the retention of previews is left for you to set at https://vercel.com/team/shop/settings"
+expect_no_output "database ok"
 
 scenario "links to the team that holds the project, without reading the terminal, where the login is in two teams"
 vercel_holds

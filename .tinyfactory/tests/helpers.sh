@@ -232,6 +232,15 @@ import os, pty, sys
 sys.exit(os.waitstatus_to_exitcode(pty.spawn(sys.argv[1:])))' "$@" </dev/null
 }
 
+# at_terminal <answer> <command>...: runs the command with a terminal as its input, at which a person types the answer.
+at_terminal() {
+  python3 -c '
+import os, pty, subprocess, sys
+terminal, keyboard = pty.openpty()
+os.write(terminal, (sys.argv[1] + "\n").encode())
+sys.exit(subprocess.run(sys.argv[2:], stdin=keyboard).returncode)' "$@"
+}
+
 fail() { _problems+="$1"$'\n'; }
 
 # replace_first <text> <old> <new>: sets $replaced to the text with its first <old> replaced, as written.

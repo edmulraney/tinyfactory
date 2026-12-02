@@ -112,12 +112,12 @@ fi
 # API rejects this setting (`deploymentExpiration`), so the owner sets it and the script reads it back.
 team=$(jq -r '.dashboard // empty' <<<"$resource" | sed -E 's|https://vercel.com/([^/]+)/.*|\1|')
 settings="https://vercel.com/${team:-<your-team>}/$name/settings/build-and-deployment#deployment-retention-policy"
-keep=$(vc api "/v9/projects/$name" --raw 2>/dev/null | tail -1 \
-  | jq -r '.deploymentExpiration | [.expirationDays, .expirationDaysCanceled, .expirationDaysErrored] | map(. // 30) | max')
+# retention: the most days Vercel keeps a preview of the project.
+retention() { vc api "/v9/projects/$name" --raw 2>/dev/null | tail -1 \
+  | jq -r '.deploymentExpiration | [.expirationDays, .expirationDaysCanceled, .expirationDaysErrored] | map(. // 30) | max'; }
+keep=$(retention)
 
-if [ "${keep:-30}" -le 1 ]; then
-  mark done "database ok: '$name' is connected, and previews are kept for one day"
-else
+if [ "${keep:-30}" -gt 1 ]; then
   owner_block <<NOTE
 Keep previews for one day, in the browser: Vercel's API rejects this setting (now: up to ${keep:-30} days).
 $settings
@@ -129,6 +129,17 @@ $settings
    click    Save
 It keeps the project inside Neon's free plan: see .tinyfactory/free-tier/entry-1.md.
 NOTE
-  if [ "$created" = yes ]; then (open "$settings" || xdg-open "$settings") >/dev/null 2>&1 || true; fi
+  # A database made in this run had a person at the terminal agree to Neon's terms. A later step opens a page of
+  # its own, so that person finishes this one first.
+  if [ "$created" = yes ]; then
+    (open "$settings" || xdg-open "$settings") >/dev/null 2>&1 || true
+    read -r -p "Press Enter once you have saved it: " _
+    keep=$(retention)
+  fi
+fi
+
+if [ "${keep:-30}" -le 1 ]; then
+  mark done "database ok: '$name' is connected, and previews are kept for one day"
+else
   mark needs-owner "database: the retention of previews is left for you to set at $settings"
 fi

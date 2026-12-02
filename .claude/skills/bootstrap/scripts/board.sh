@@ -79,7 +79,7 @@ else
   echo "board linked to $owner/$name"
 fi
 
-board=$(gh api graphql -f owner="$owner" -F number="$number" -f query='
+read_board() { gh api graphql -f owner="$owner" -F number="$number" -f query='
   query($owner: String!, $number: Int!) {
     user(login: $owner) { projectV2(number: $number) {
       id
@@ -88,7 +88,8 @@ board=$(gh api graphql -f owner="$owner" -F number="$number" -f query='
       views(first: 20) { nodes { id name layout filter configuration { visibleFields(first: 50) { nodes { ... on ProjectV2FieldCommon { id name } } } } } }
       workflows(first: 50) { nodes { name enabled } }
     } }
-  }' --jq '.data.user.projectV2')
+  }' --jq '.data.user.projectV2'; }
+board=$(read_board)
 
 # Each column that stays is sent with its option id: an option sent without one is new, and replacing an option
 # clears its cards' status and resets every automation that pointed at it, which once broke the automations.
@@ -173,32 +174,47 @@ Proofs|label:proof is:open
 LIST
 
 # GitHub's own automations add and move the tickets; no workflow moves a card. The API can read whether each is on,
-# but cannot turn one on or read its settings, so the owner does it: the script prints the clicks and checks on its
-# next run. A copied board lacks only the first. GitHub gives the first a default filter that leaves most tickets out.
-off=""
-while IFS='|' read -r workflow setting; do
-  if [ "$(jq -r --arg n "$workflow" '[.workflows.nodes[] | select(.name == $n) | .enabled] | any' <<<"$board")" != true ]; then
-    off+="   select   $workflow"$'\n'"   set      $setting"$'\n'"   click    Save and turn on workflow"$'\n'
-  fi
-done <<LIST
+# but cannot turn one on or read its settings, so the owner does it: the script prints the clicks and checks again.
+# A copied board lacks only the first. GitHub gives the first a default filter that leaves most tickets out.
+# automations_off: the clicks for each automation that is off on $board.
+automations_off() {
+  while IFS='|' read -r workflow setting; do
+    if [ "$(jq -r --arg n "$workflow" '[.workflows.nodes[] | select(.name == $n) | .enabled] | any' <<<"$board")" != true ]; then
+      printf '   select   %s\n   set      %s\n   click    Save and turn on workflow\n' "$workflow" "$setting"
+    fi
+  done <<LIST
 Auto-add to project|Filters: the repository $owner/$name, and the text is:issue is:open -label:console
 Item added to project|Set value: Status → Backlog
 Pull request linked to issue|Set value: Status → In progress
 Item closed|Set value: Status → Deployed
 Item reopened|Set value: Status → Backlog
 LIST
+}
+off=$(automations_off)
 
-if [ -z "$off" ]; then
-  echo "all five automations are on"
-  mark done "board ok: $url"
-else
-  off=${off%$'\n'}
+if [ -n "$off" ]; then
   owner_block <<NOTE
 Switch on the board's automations in the browser: GitHub's API cannot.
 $url/workflows
 $off
 They are what put each ticket on the board and move it; without them the board stays empty.
 NOTE
-  (open "$url/workflows" || xdg-open "$url/workflows") >/dev/null 2>&1 || true
+  # The next step opens a page of its own, so a person at the terminal finishes this one first.
+  if [ -t 0 ]; then
+    (open "$url/workflows" || xdg-open "$url/workflows") >/dev/null 2>&1 || true
+    read -r -p "Press Enter once they are on: " _
+    board=$(read_board)
+    off=$(automations_off)
+    if [ -n "$off" ]; then
+      echo "these automations are still off:"
+      sed -n 's/^   select   /  - /p' <<<"$off"
+    fi
+  fi
+fi
+
+if [ -z "$off" ]; then
+  echo "all five automations are on"
+  mark done "board ok: $url"
+else
   mark needs-owner "board: its automations are left for you to switch on at $url/workflows"
 fi

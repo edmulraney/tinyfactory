@@ -190,7 +190,7 @@ scenario "prints one click, auto-add with the repository it names and the text o
 github_holds
 echo '[]' > "$T/projects.json"
 change '.workflows.nodes |= map(select(.name != "Auto-add to project"))'
-run "$board" myapp
+run "$board" myapp </dev/null
 expect_status 0
 expect_output "select   Auto-add to project"
 expect_output "set      Filters: the repository owner/myapp, and the text is:issue is:open -label:console"
@@ -276,13 +276,43 @@ expect_no_call "gh project link"
 scenario "prints the clicks for an automation that is off, with the column it moves a card to"
 github_holds
 change '.workflows.nodes[2].enabled = false'
-run "$board" myapp
+run "$board" myapp </dev/null
 expect_status 0
 expect_output "select   Pull request linked to issue"
 expect_output "set      Set value: Status → In progress"
 expect_output "$(printf 'cannot.\n  https://github.com/users/owner/projects/4/workflows\n')"
 expect_no_output "select   Item closed"
 expect_no_output "all five automations are on"
+
+scenario "opens no browser where nobody is at a terminal, and leaves the automations to the owner"
+github_holds
+change '.workflows.nodes[2].enabled = false'
+run "$board" myapp </dev/null
+expect_status 0
+expect_no_call "open https://"
+expect_no_output "Press Enter"
+expect_output "board: its automations are left for you to switch on at https://github.com/users/owner/projects/4/workflows"
+
+scenario "waits at a terminal, and ends done when the owner switches the automations on in the page it opens"
+github_holds
+change '.workflows.nodes[2].enabled = false'
+stub open 'jq ".workflows.nodes[].enabled = true" "$T/board.json" > "$T/board.tmp" && mv "$T/board.tmp" "$T/board.json"'
+run at_terminal "" "$board" myapp
+expect_status 0
+expect_call "open https://github.com/users/owner/projects/4/workflows"
+expect_output "Press Enter once they are on"
+expect_output "all five automations are on"
+expect_output "board ok: https://github.com/users/owner/projects/4"
+expect_no_output "left for you"
+
+scenario "names the automations still off after the owner presses Enter, and leaves them to the owner"
+github_holds
+change '.workflows.nodes[2].enabled = false | .workflows.nodes[3].enabled = false'
+run at_terminal "" "$board" myapp
+expect_status 0
+expect_output "$(printf 'these automations are still off:\n  - Pull request linked to issue\n  - Item closed')"
+expect_output "board: its automations are left for you to switch on at https://github.com/users/owner/projects/4/workflows"
+expect_no_output "board ok"
 
 scenario "stops when the board cannot be read, and changes nothing"
 github_holds
@@ -321,7 +351,7 @@ expect_no_output "board ok"
 scenario "asks for the automation that moves a reopened ticket's card out of Deployed"
 github_holds
 change '.workflows.nodes |= map(select(.name != "Item reopened"))'
-run "$board" myapp
+run "$board" myapp </dev/null
 expect_status 0
 expect_output "select   Item reopened"
 expect_output "set      Set value: Status → Backlog"
