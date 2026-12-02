@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Files a ticket that cuts each rule file `main` holds more than a tenth over its word budget, labelled `ready`.
 # Usage: cut-rule-files.sh                   after a merge. A file with such a ticket open gets no second, and the third
-#                                            for one file in a calendar month (UTC) is a proposal that waits for the owner
+#                                            for one file in a calendar month (UTC) is a proposal that waits for the owner.
+#                                            It closes such a ticket whose file is back within its budget, unless the
+#                                            ticket is labelled in-progress
 #        cut-rule-files.sh count <yyyy-mm>   prints "<tickets> <file>" for each file such a ticket was opened for that month,
 #                                            one closed as a duplicate apart
-#        Needs GH_TOKEN (contents: read; issues: write). A failed call to GitHub exits 1 with a message.
+#        Needs GH_TOKEN (contents: read; issues: write). A failed call to GitHub exits 1 with a message, except one
+#        that lists or closes the tickets to close: it says so on stderr, and the next merge tries again.
 set -euo pipefail
 
 script_dir="$(cd "$(dirname "$0")" && pwd)"
@@ -15,11 +18,12 @@ die() { echo "$1" >&2; exit 1; }
 # two strangers' titles turned the next real ticket into a proposal (#812). Not open-issues.sh: it lists open issues
 # only, and keeps writers' tickets. The title says "to budget" because "to its budget" takes the longest path past the
 # 60 characters a ticket title may have.
+bots='.user.type == "Bot" and (.user.login == "github-actions[bot]" or .user.login == "claude[bot]")'
 opened() {
   local titles
   titles=$(gh api --method GET "repos/{owner}/{repo}/issues" -f state=all -f labels=factory -f since="$1-01T00:00:00Z" -f per_page=100 --paginate \
-    --jq ".[] | select(.pull_request == null and (.created_at | startswith(\"$1\")) and .state_reason != \"duplicate\"
-      and .user.type == \"Bot\" and (.user.login == \"github-actions[bot]\" or .user.login == \"claude[bot]\")) | .title") || return 1
+    --jq ".[] | select(.pull_request == null and (.created_at | startswith(\"$1\")) and .state_reason != \"duplicate\" and $bots) | .title") \
+    || return 1
   sed -n 's/^Cut `\(.*\)` to budget$/\1/p' <<<"$titles"
 }
 
@@ -38,6 +42,25 @@ gh api "repos/{owner}/{repo}/tarball/main" | tar -xz --strip-components=1 -C "$t
   || die "Could not download main from GitHub, so whether a rule file is over its word budget is not known, and no ticket was filed."
 over=$(cd "$tree" && "$script_dir/check-rule-files.sh" --over) \
   || die "The list of rule files on main could not be read, so no ticket was filed: $over"
+
+# Another change can bring a file back within its budget, and its ticket would ask the owner to approve work already done.
+# A ticket whose file is still over its budget, if only by a tenth or less, stays open: it asks to cut the file to its budget.
+met=$(gh api --method GET "repos/{owner}/{repo}/issues" -f state=open -f labels=factory -f per_page=100 --paginate \
+    --jq ".[] | select(.pull_request == null and $bots and all(.labels[]; .name != \"in-progress\")) | \"\\(.number) \\(.title)\"") \
+  || { echo "Could not list the open tickets that cut a rule file, so none was closed; the next merge tries again." >&2; met=""; }
+while read -r number file; do
+  budget=$(awk -v file="$file" '{ sub(/\r$/, "") } $1 ~ /^[0-9]+$/ && substr($0, length($1) + 2) == file { print $1; exit }' \
+    "$tree/.tinyfactory/rule-files.txt")
+  [ -n "$budget" ] && [ -f "$tree/$file" ] || continue
+  words=$(wc -w < "$tree/$file" | tr -d ' ')
+  [ "$words" -le "$budget" ] || continue
+  if gh issue close "$number" --reason completed \
+    --comment "\`$file\` holds $words words on \`main\`, and its budget in \`.tinyfactory/rule-files.txt\` is $budget words, so nothing is left to cut." >/dev/null; then
+    echo "$file holds $words words and its budget is $budget: issue #$number was closed, as nothing is left to cut"
+  else
+    echo "Could not close issue #$number, though $file holds $words words and its budget is $budget; the next merge tries again." >&2
+  fi
+done < <(sed -n 's/^\([0-9]*\) Cut `\(.*\)` to budget$/\1 \2/p' <<<"$met")
 [ -n "$over" ] || { echo "no rule file on main is over its word budget"; exit 0; }
 # A build and two reviews cost more than the sessions that read a file a tenth over its budget spend on the extra words (#806).
 awk '$1 * 10 <= $2 * 11 { print $3 " holds " $1 " words and its budget is " $2 ", a tenth over or less, so no ticket was filed" }' <<<"$over"

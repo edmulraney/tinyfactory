@@ -50,6 +50,11 @@ github() {
       "api repos/{owner}/{repo}/issues?state=open&sort=created&direction=desc&per_page=100")
         jq -sc "map(select(.state == \"open\")) | reverse" "$T/tickets" ;;
       "issue edit "*" --remove-label ready") ;;
+      "api --method GET repos/{owner}/{repo}/issues -f state=open -f labels=factory -f per_page=100 --paginate --jq "*)
+        json "$(jq -sc "map(select(.state == \"open\"))" "$T/tickets")" "$@" ;;
+      "issue close "*" --reason completed --comment "*)
+        jq -c "if .number == $3 then .state = \"closed\" | .state_reason = \"completed\" else . end" "$T/tickets" > "$T/tickets.new"
+        mv "$T/tickets.new" "$T/tickets" ;;
       "issue close "*" --reason duplicate --comment "*)
         jq -c "if .number == $3 then .state = \"closed\" | .state_reason = \"duplicate\" else . end" "$T/tickets" > "$T/tickets.new"
         mv "$T/tickets.new" "$T/tickets" ;;
@@ -80,7 +85,7 @@ expect_output "TASTE.md holds 900 words and its budget is 800: filed with ready,
 expect_buildable 30
 expect_nothing_left
 
-scenario "a file a twentieth over its budget and one a tenth over exactly: no ticket is filed, and no ticket is listed"
+scenario "a file a twentieth over its budget and one a tenth over exactly: no ticket is filed, and tickets are listed only to close one"
 github
 main_holds 800 840 TASTE.md
 main_holds 800 880 DESIGN.md
@@ -88,7 +93,8 @@ cut
 expect_status 0
 expect_output "TASTE.md holds 840 words and its budget is 800, a tenth over or less, so no ticket was filed"
 expect_output "DESIGN.md holds 880 words and its budget is 800, a tenth over or less, so no ticket was filed"
-expect_calls 1 "gh "
+expect_calls 1 "gh api --method GET repos/{owner}/{repo}/issues -f state=open "
+expect_calls 2 "gh "
 expect_nothing_left
 
 scenario "a file a twentieth over its budget beside one an eighth over: only the file an eighth over gets a ticket"
@@ -218,14 +224,73 @@ expect_status 0
 expect_call 'gh issue create --title Cut `TASTE.md` to budget --label factory --label ready '
 expect_no_call "--label proposal"
 
-scenario "no file over its budget: nothing is filed, and no ticket is listed"
+scenario "no file over its budget: nothing is filed, and tickets are listed only to close one"
 github
 main_holds 700 700 TASTE.md
 cut
 expect_status 0
 expect_output "no rule file on main is over its word budget"
-expect_calls 1 "gh "
+expect_calls 1 "gh api --method GET repos/{owner}/{repo}/issues -f state=open "
+expect_calls 2 "gh "
 expect_nothing_left
+
+scenario "a ticket open to cut a file that main now holds within its budget: it is closed as completed, with the words and the budget"
+github
+main_holds 800 790 TASTE.md
+main_holds 600 600 DESIGN.md
+a_ticket 21 open "2026-10-30T09:00:00Z" 'Cut `TASTE.md` to budget'
+a_ticket 22 open "2026-11-02T09:00:00Z" 'Cut `DESIGN.md` to budget'
+cut
+expect_status 0
+expect_call 'gh issue close 21 --reason completed --comment `TASTE.md` holds 790 words on `main`, and its budget in `.tinyfactory/rule-files.txt` is 800 words, so nothing is left to cut.'
+expect_call 'gh issue close 22 --reason completed --comment `DESIGN.md` holds 600 words on `main`, and its budget in `.tinyfactory/rule-files.txt` is 600 words, so nothing is left to cut.'
+expect_output "TASTE.md holds 790 words and its budget is 800: issue #21 was closed, as nothing is left to cut"
+expect_no_call "gh issue create"
+
+scenario "a ticket open to cut a file still over its budget, if only a twentieth, stays open, and a stranger's for a file within it too"
+github
+main_holds 800 840 TASTE.md
+main_holds 600 500 DESIGN.md
+a_ticket 21 open "2026-10-30T09:00:00Z" 'Cut `TASTE.md` to budget'
+a_ticket 22 open "2026-11-02T09:00:00Z" 'Cut `DESIGN.md` to budget'
+jq -c 'if .number == 22 then .user = {login: "stranger", type: "User"} | .author_association = "NONE" else . end' "$T/tickets" > "$T/tickets.new" && mv "$T/tickets.new" "$T/tickets"
+cut
+expect_status 0
+expect_no_call "gh issue close"
+
+scenario "a ticket open to cut a file within its budget stays open while it is in progress, or when main has no budget line for its file"
+github
+main_holds 800 790 TASTE.md
+a_ticket 21 open "2026-10-30T09:00:00Z" 'Cut `TASTE.md` to budget'
+a_ticket 22 open "2026-11-02T09:00:00Z" 'Cut `OLD.md` to budget'
+jq -c 'if .number == 21 then .labels += [{name: "in-progress"}] else . end' "$T/tickets" > "$T/tickets.new" && mv "$T/tickets.new" "$T/tickets"
+echo "an old rule file" > "$T/main/repo/OLD.md"
+cut
+expect_status 0
+expect_no_call "gh issue close"
+
+scenario "a close that GitHub refuses is said on stderr, and the ticket due for another file is still filed"
+github
+main_holds 800 790 TASTE.md
+main_holds 600 700 DESIGN.md
+a_ticket 21 open "2026-10-30T09:00:00Z" 'Cut `TASTE.md` to budget'
+echo "issue close 21" > "$T/fail"
+status=0
+out=$("$scripts/cut-rule-files.sh" 2> "$T/stderr") || status=$?
+expect_status 0
+grep -qF "Could not close issue #21, though TASTE.md holds 790 words and its budget is 800; the next merge tries again." "$T/stderr" \
+  || fail "expected stderr to say issue #21 could not be closed, got: $(cat "$T/stderr")"
+expect_call 'gh issue create --title Cut `DESIGN.md` to budget --label factory --label ready '
+expect_output "DESIGN.md holds 700 words and its budget is 600: filed with ready"
+
+scenario "the open tickets cannot be listed to close one: it is said on stderr, and the ticket due is still filed"
+github
+main_holds 800 900 TASTE.md
+echo "api --method GET repos/{owner}/{repo}/issues -f state=open" > "$T/fail"
+cut
+expect_status 0
+expect_output "Could not list the open tickets that cut a rule file, so none was closed; the next merge tries again."
+expect_call 'gh issue create --title Cut `TASTE.md` to budget --label factory --label ready '
 
 for words in "api repos/{owner}/{repo}/tarball/main" "api repos/{owner}/{repo}/issues?state=open" "api --method GET repos/{owner}/{repo}/issues -f state=all"; do
   scenario "stops with a message, having filed nothing, when GitHub fails: gh $words"
