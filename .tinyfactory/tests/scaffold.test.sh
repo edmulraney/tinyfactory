@@ -211,7 +211,7 @@ create_next_app_titled "Create Next App"
 run "$scaffold" demo
 expect_status 0
 for file in .tinyfactory/workflows/scaffold.yml .github/workflows/scaffold.yml .tinyfactory/scripts/release-notes.sh \
-  .tinyfactory/tests/release-notes.test.sh; do
+  .tinyfactory/scripts/release.sh .tinyfactory/tests/release-notes.test.sh .tinyfactory/tests/release.test.sh; do
   [ ! -e "$file" ] || fail "expected a new project to have no $file"
 done
 

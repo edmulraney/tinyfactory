@@ -16,7 +16,7 @@ There is no app in this repository.
 | `.claude/skills/bootstrap/templates/` | What a new project starts with and tinyfactory does not use itself: seed documents, and the app's lint and test setup |
 | `.tinyfactory/workflows/` | The source of every workflow |
 | `.github/workflows/` | The copies GitHub runs, installed from the sources after a merge. Never edited |
-| `.tinyfactory/scripts/` | What the workflows run, and the script that drafts tinyfactory's release notes. Bash, each with its use in its first lines |
+| `.tinyfactory/scripts/` | What the workflows run, and the scripts that release tinyfactory. Bash, each with its use in its first lines |
 | `.tinyfactory/tests/` | A test file for each script; `helpers.sh` makes the stubs for outside commands |
 | `.tinyfactory/decisions/`, `.tinyfactory/free-tier/` | The records: one file for each ticket |
 | `product/` | What users of tinyfactory said, and product decisions |
@@ -30,7 +30,7 @@ Setup copies two things into a new project, and nothing else:
 
 Everything at the root of this repository (`PURPOSE.md`, this file, `TASTE.md`, `SECURITY.md`, `CLAUDE.md`, `README.md`, `package.json`, `product/`) is tinyfactory's own and reaches no project. The copy is one-way and happens once: a project owns its files from then on.
 
-So a change to a file in the manifest changes every project set up afterwards. `scaffold.sh` leaves out by name what only this repository needs: the workflow `scaffold.yml`, and `release-notes.sh`, which drafts tinyfactory's release notes, with its test. It sits among the factory's own files so that `pnpm test` and `pnpm lint` run and check it as they do the rest; a folder at the root would need `test-factory.sh` and `check-factory.sh`, which every project gets, to name it.
+So a change to a file in the manifest changes every project set up afterwards. `scaffold.sh` leaves out by name what only this repository needs: the workflow `scaffold.yml`, and `release.sh` and `release-notes.sh`, which publish tinyfactory, with their tests. They sit among the factory's own files so that `pnpm test` and `pnpm lint` run and check them as they do the rest; a folder at the root would need `test-factory.sh` and `check-factory.sh`, which every project gets, to name it.
 
 `create-next-app@latest` writes part of a new project before the copy, so what a project starts with is read from one that `scaffold.sh demo` sets up, never from the templates alone.
 

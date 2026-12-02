@@ -32,10 +32,10 @@ install_factory_files() {
       exit 1
     fi
     (cd "$from" && find "$path" -type f 2>/dev/null) | while IFS= read -r file; do
-      # What only tinyfactory's own repository uses: scaffold.yml tests the published package, and release-notes.sh drafts
-      # its release notes.
+      # What only tinyfactory's own repository uses: scaffold.yml tests the published package, and release.sh publishes it.
       case "$file" in
-        .tinyfactory/workflows/scaffold.yml | .tinyfactory/scripts/release-notes.sh | .tinyfactory/tests/release-notes.test.sh) continue ;;
+        .tinyfactory/workflows/scaffold.yml | .tinyfactory/scripts/release.sh | .tinyfactory/scripts/release-notes.sh \
+          | .tinyfactory/tests/release.test.sh | .tinyfactory/tests/release-notes.test.sh) continue ;;
       esac
       if [ "$mode" = overwrite ] || [ ! -e "$file" ]; then
         mkdir -p "$(dirname "$file")"
