@@ -20,7 +20,9 @@ jobs:
   claude:
     # Nobody's comment but the owner's, and no ticket's body (decisions A372a).
     # And only on a ticket or pull request a trusted account opened: the session reads it.
+    # Never in a conversation of the factory console, whose operator answers each message there (decisions A938a).
     if: contains(github.event.comment.body, '@claude') && github.event.comment.user.login == github.repository_owner &&
+      !contains(github.event.issue.labels.*.name, 'console') &&
       (contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association || github.event.pull_request.author_association) ||
       contains(fromJSON('["claude[bot]","github-actions[bot]"]'), github.event.issue.user.login || github.event.pull_request.user.login))
     runs-on: ubuntu-latest

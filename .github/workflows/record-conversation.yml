@@ -1,0 +1,34 @@
+# Records an ended conversation with the operator on the sessions branch: its transcript, and a line of its figures.
+name: record-conversation
+
+on:
+  # The factory console closes a conversation when the owner starts a new one.
+  issues:
+    types: [closed]
+
+jobs:
+  record:
+    # Only a conversation, which only an account that may write can label, and one a trusted account opened: the
+    # script reads its comments.
+    if: >-
+      contains(github.event.issue.labels.*.name, 'console') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write   # to push to the sessions branch
+      issues: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      # The event's word is no proof that an account may write, so GitHub is asked before anything is done.
+      - name: Stop unless the account that started this run may write to the repository
+        id: trusted
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SENDER: ${{ github.event.sender.login }}
+        run: .tinyfactory/scripts/trusted.sh "$SENDER"
+      - name: Record the conversation's transcript and figures on the sessions branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: .tinyfactory/scripts/record-conversation.sh "$ISSUE"

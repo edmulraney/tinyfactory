@@ -53,3 +53,16 @@ export type WeekUsage = { spentUsd: number; utilization: number | null };
 
 /** Today's cost and time, UTC, from the factory's record on the `sessions` branch. */
 export type CostAndTime = Refusal | { status: "ok"; spentUsd: number; merged: MergedTicket[]; agents: AgentDay[]; week: WeekUsage };
+
+/** A message of a conversation with the operator: the owner's, or the operator's answer with what it did and why it stopped short, if it did. */
+export type ConversationMessage = { from: "owner" | "operator"; text: string; actions: string[]; error: string | null };
+
+/** The owner's open conversation with the operator, by its issue's number and address, or none: `number` is `null`. */
+export type Conversation = Refusal | { status: "ok"; number: number | null; url: string | null; messages: ConversationMessage[] };
+
+/** What the panel shows while the operator answers: the answer as it is written, each thing it does, and why it stopped short. */
+export type OperatorEvent = { type: "text"; text: string } | { type: "action"; text: string } | { type: "error"; text: string };
+
+/** The operator answering a message, or why it does not: the console refuses an empty message. */
+export type MessageAnswer = Refusal | { status: "refused" } | { status: "answering"; events: ReadableStream<OperatorEvent> };
+

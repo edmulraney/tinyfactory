@@ -181,7 +181,7 @@ while IFS='|' read -r workflow setting; do
     off+="   select   $workflow"$'\n'"   set      $setting"$'\n'"   click    Save and turn on workflow"$'\n'
   fi
 done <<LIST
-Auto-add to project|Filters: the repository $owner/$name, and the text is:issue is:open
+Auto-add to project|Filters: the repository $owner/$name, and the text is:issue is:open -label:console
 Item added to project|Set value: Status → Backlog
 Pull request linked to issue|Set value: Status → In progress
 Item closed|Set value: Status → Deployed

@@ -1,18 +1,23 @@
+import { readConversation } from "./conversation";
 import { readCostAndTime } from "./cost";
-import { AUTHORIZE_URL, exchangeCode } from "./github";
+import { askGitHub, AUTHORIZE_URL, exchangeCode, repository } from "./github";
 import { readInProgress } from "./in-progress";
 import { readNeedsMe } from "./needs-me";
+import { operatorClient } from "./operator";
 import { readProductChange } from "./product-change";
 import { isSignInState, keepToken, newSignInState, readToken } from "./session";
-import type { CostAndTime, InProgress, ItemAnswer, NeedsMe } from "./types";
+import type { ActionAnswer, Conversation, CostAndTime, InProgress, ItemAnswer, NeedsMe } from "./types";
 
 export { actOnItem } from "./act-on-item";
+export { sendMessage } from "./operator";
 export type {
   AcceptanceTests,
   Action,
   ActionAnswer,
   ActionKind,
   AgentDay,
+  Conversation,
+  ConversationMessage,
   CostAndTime,
   InProgress,
   Item,
@@ -20,7 +25,9 @@ export type {
   ItemDetail,
   ItemKind,
   MergedTicket,
+  MessageAnswer,
   NeedsMe,
+  OperatorEvent,
   ProductChange,
   TicketInProgress,
   WeekUsage,
@@ -69,4 +76,28 @@ export async function getItem(number: number): Promise<ItemAnswer> {
   const product = await readProductChange(token, number);
   if (product.status === "refused") return { status: "unreachable" };
   return product.status === "ok" ? { status: "ok", item: { ...item, product: product.body }, waiting } : product;
+}
+
+/** The owner's open conversation with the operator, which exists only where the Claude API can be called. */
+export async function getConversation(): Promise<Conversation> {
+  const token = await readToken();
+  if (!token) return { status: "signed out" };
+  if (!operatorClient()) return { status: "not found" };
+  const read = await readConversation(token);
+  if (read.status !== "ok") return read;
+  const { conversation } = read;
+  return { status: "ok", number: conversation?.number ?? null, url: conversation?.url ?? null, messages: conversation?.messages ?? [] };
+}
+
+/** Closes the owner's open conversation, so their next message opens another. Closing it records its transcript and figures. */
+export async function endConversation(): Promise<ActionAnswer> {
+  const token = await readToken();
+  if (!token) return { status: "signed out" };
+  if (!operatorClient()) return { status: "not found" };
+  const read = await readConversation(token);
+  if (read.status !== "ok") return read;
+  if (!read.conversation) return { status: "done" };
+  const closed = await askGitHub(token, `/repos/${repository()}/issues/${read.conversation.number}`, { method: "PATCH", body: JSON.stringify({ state: "closed" }) });
+  if (closed.status === "refused") return { status: "refused" };
+  return closed.status === "ok" ? { status: "done" } : closed;
 }

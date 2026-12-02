@@ -167,7 +167,7 @@ design_foundation() {
   local css=apps/web/src/app/globals.css
   if [ ! -f apps/web/components.json ]; then
     (cd apps/web && pnpm dlx shadcn@latest init -d -y --no-monorepo --no-rtl \
-      button input label card badge table breadcrumb textarea </dev/null)
+      button input label card badge table breadcrumb textarea sheet </dev/null)
   fi
   # Each helper in src/lib is a folder (ARCHITECTURE.md, "Structure"). `@/lib/utils` names the
   # folder's index as it named the file, so nothing that imports it changes.
@@ -232,8 +232,10 @@ if [ "$fresh" = yes ]; then
   pnpm --filter web add -D vitest happy-dom @testing-library/react @testing-library/dom @testing-library/user-event \
     @playwright/test "@types/node@^24" \
     eslint-plugin-better-tailwindcss "@shadcn/lint@0.2.5" @axe-core/playwright drizzle-kit
-  # shadcn installs lucide-react for its components; the factory console's own files import it too.
-  pnpm --filter web add drizzle-orm @neondatabase/serverless @vercel/analytics server-only @tanstack/react-query lucide-react
+  # shadcn installs lucide-react for its components; the factory console's own files import it too. The console's
+  # operator calls the Claude API with Anthropic's SDK, checks each tool input with zod, and renders its Markdown.
+  pnpm --filter web add drizzle-orm @neondatabase/serverless @vercel/analytics server-only @tanstack/react-query lucide-react \
+    @anthropic-ai/sdk zod react-markdown remark-gfm
   rm "$unfinished"
 else
   install_factory_files

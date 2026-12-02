@@ -49,6 +49,18 @@ expect_status 0
 [ "$(jq -c '.[0]' <<<"$out")" = '{"number":12,"title":"Issue 12","labels":["factory"],"pull_request":false}' ] \
   || fail "expected each issue as its number, title, label names and whether it is a pull request, got: $(jq -c '.[0]' <<<"$out")"
 
+scenario "a conversation of the factory console is no ticket, and is listed neither by label nor by a search"
+github
+everyone
+jq -cn '{number: 30, title: "Conversation with the operator", labels: [{name: "console"}], user: {login: "owner", type: "User"},
+  author_association: "OWNER", repository_url: "https://api.github.com/repos/owner/myapp"}' >> "$T/issues"
+run "$scripts/open-issues.sh"
+expect_status 0
+[ "$(numbers "$out")" = "12 13 14" ] || fail "expected the conversation left out, got: $(numbers "$out")"
+run "$scripts/open-issues.sh" --search "Driving the backlog in:title"
+expect_status 0
+[ "$(numbers "$out")" = "12 13 14" ] || fail "expected the conversation left out of a search, got: $(numbers "$out")"
+
 scenario "an organisation member's issue is kept when they may write, and a collaborator's that may only read is not"
 github
 everyone

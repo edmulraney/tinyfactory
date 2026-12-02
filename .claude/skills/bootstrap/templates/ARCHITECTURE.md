@@ -123,7 +123,7 @@ The version under the waitlist is the example of data a client component reads.
 Every request to an external service goes through `outboundFetch` or `outboundCall` in `apps/web/src/lib/outbound`, so each has a timeout.
 
 - **The timeout is 5 seconds for the whole response,** a database query included: `src/db/client.ts` gives the driver `outboundFetch`.
-- **A call that needs longer passes `timeoutMs`** and is listed here with its reason.
+- **A call that needs longer passes `timeoutMs`** and is listed here with its reason. The operator's requests to the Claude API share 4 minutes for one answer, which streams as it is written ([A938f](.tinyfactory/decisions/938.md)).
 - **An SDK that makes its own requests** is called through `outboundCall`, which gives it the same timeout. Pass a function that hands its `AbortSignal` to the SDK, so the timeout cancels the request. Pass the SDK's promise only when the SDK takes no signal: the timeout then stops the wait, and the request runs on.
 - **Two errors.** A request that fails throws an `OutboundError`, and one that times out throws an `OutboundTimeout`, which is an `OutboundError`. A response with an error status is returned for the caller to read.
 - **Lint fails a `fetch` anywhere else** in `src`, except one that calls the app's own route by its path.
@@ -143,14 +143,17 @@ A product with accounts gets `src/domain/account`, `src/proxy.ts` and the sign-i
 
 ## Factory console
 
-The repository's owner follows the factory at `/factory`: Needs me, In progress, and Cost and time. A "TF" badge on every other page leads there. Its files are the factory's, listed in `.claude/skills/bootstrap/manifest.txt`, so only a `factory` ticket changes them (`.tinyfactory/decisions.md` [S935a](.tinyfactory/decisions/935.md)).
+The repository's owner follows the factory at `/factory`: Needs me, In progress, and Cost and time, beside the operator's panel. A "TF" badge on every other page leads there. Its files are the factory's, listed in `.claude/skills/bootstrap/manifest.txt`, so only a `factory` ticket changes them (`.tinyfactory/decisions.md` [S935a](.tinyfactory/decisions/935.md)).
 
 - **`src/domain/factory` is the only code that calls GitHub,** the console's only source, and it stores nothing. It imports Next.js, for the console's cookies.
 - **Its sign-in is its own,** apart from Accounts: GitHub's sign-in for the console's GitHub App, which `console-app.sh` makes at setup ([S935b](.tinyfactory/decisions/935.md)). `/factory/sign-in` keeps a state in a cookie and sends the owner to GitHub, which returns them to `/factory/callback` on production alone.
 - **The owner's token is kept in a cookie,** encrypted under a key derived from `CONSOLE_COOKIE_SECRET`, for as long as GitHub says the token lasts. A token GitHub refuses signs the owner out.
 - **The owner is an account GitHub says is the admin** of the repository the deployment was built from (`VERCEL_GIT_REPO_OWNER`, `VERCEL_GIT_REPO_SLUG`). To any other account the console answers not found.
 - **The tests use a stand-in.** Outside production, `stand-in.ts` answers each code and token that starts with `stand-in-` in place of GitHub, and the cookie's key is a fixed one when no secret is set ([S935f](.tinyfactory/decisions/935.md)). `e2e/factory-console.spec.ts` signs in through it.
-- **Cost and time reads `measures.jsonl` on the `sessions` branch, and no transcript** ([S935i](.tinyfactory/decisions/935.md)). Its days are UTC, and a week starts on Monday.
+- **Cost and time reads `measures.jsonl` and `conversations.jsonl` on the `sessions` branch, and no transcript** ([S935i](.tinyfactory/decisions/935.md)). Its days are UTC, and a week starts on Monday.
+- **The operator answers in `POST /api/factory/conversation`,** open to the owner alone, with Anthropic's SDK in a loop over the tools in `operator-tools.ts` ([A938b](.tinyfactory/decisions/938.md)). Each tool acts with the owner's token, within the console app's permissions, and a read leaves out what an account without write access wrote ([A938c](.tinyfactory/decisions/938.md)). The answer streams as a line of JSON for each event, which the panel reads with `fetch`: a write, not a read for TanStack Query.
+- **A conversation is an issue labelled `console`,** whose comments hold the owner's messages and the operator's replies with the API's token counts ([A938a](.tinyfactory/decisions/938.md)). When it closes, `record-conversation.yml` writes its transcript and figures on the `sessions` branch ([S938c](.tinyfactory/decisions/938.md)).
+- **With no `ANTHROPIC_API_KEY` on production there is no operator:** the route answers not found and no panel shows. Outside production with no key, `stand-in-model.ts` answers in place of the Claude API ([S938a](.tinyfactory/decisions/938.md)).
 
 ## Usage
 

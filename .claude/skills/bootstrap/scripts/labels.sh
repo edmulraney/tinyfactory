@@ -24,6 +24,7 @@ gh label create retro       -R "$repo" --force --color D4C5F9 --description "Fil
 gh label create waits-for-main -R "$repo" --force --color C2E0C6 --description "What failed lies outside this pull request; the next merge tests it again"
 gh label create proof       -R "$repo" --force --color FEF2C0 --description "Something to confirm once a merged change has run; nothing to build"
 gh label create idea        -R "$repo" --force --color F9D0C4 --description "A rough idea; Peta turns it into tickets with the owner"
+gh label create console     -R "$repo" --force --color EDEDED --description "A conversation with the operator in the factory console; no ticket"
 
 # GitHub's default labels sit beside the real ones in every picker. One that an
 # open ticket or pull request carries is left, and said, because deleting a label takes it off

@@ -429,7 +429,7 @@ run "$scripts/check-ticket.sh" --draft factory "$name" draft.md
 expect_status 1
 expect_output 'names the label `escaped-defect`, which the factory does not have'
 expect_output "Its labels are: ready, needs-human, factory,"
-expect_output ", proof, idea. Use one of them"
+expect_output ", proof, idea, console. Use one of them"
 expect_output 'add the line "New label: escaped-defect. <existing label> cannot serve because <reason>"'
 expect_no_output 'the label `bug`'
 expect_no_output 'the label `ticket`'

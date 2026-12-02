@@ -104,7 +104,7 @@ test("sending a comment from an idea's detail page leaves my comment on it, and 
 
   await page.getByRole("button", { name: "Comment", exact: true }).click();
   await page.getByRole("textbox", { name: "Comment" }).fill("Go, in one slice.");
-  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await page.getByRole("main").getByRole("button", { name: "Send", exact: true }).click();
 
   await expect(page).toHaveURL("/factory");
   await expect(needsMe(page)).toBeVisible();
@@ -146,6 +146,62 @@ test("Cost and time, opened from the subnav, shows each ticket merged today with
     /^Adam and Ryan\s*1\s*17\s*96k tokens$/,
   ]);
   await expect(page.getByRole("meter", { name: "This week" })).toHaveAttribute("aria-valuetext", "62% of the plan's weekly limit used, 38% left");
+});
+
+/** The operator's panel: beside the page on a wide screen, and on a phone the sheet its button opens. */
+async function openOperator(page: Page) {
+  if ((page.viewportSize()?.width ?? 0) >= 640) return page.getByRole("complementary", { name: "Operator" });
+  await page.getByRole("button", { name: "Ask the operator", exact: true }).click();
+  return page.getByRole("dialog", { name: "Operator" });
+}
+
+async function sendToOperator(page: Page, text: string) {
+  const operator = await openOperator(page);
+  await operator.getByRole("textbox", { name: "Message" }).fill(text);
+  await operator.getByRole("button", { name: "Send", exact: true }).click();
+  return operator;
+}
+
+// What the stand-in for the model answers a message, a few words at a time (src/domain/factory/stand-in-model.ts).
+const STAND_IN_ANSWER = "This answer comes from the stand-in for the model, a few words at a time, as the Claude API streams one.";
+
+test("a message sent to the operator shows in the panel, and its answer streams in under it as it is written", async ({ page }) => {
+  await openSignedIn(page);
+
+  const operator = await sendToOperator(page, "What waits for me?");
+
+  const conversation = operator.getByRole("list", { name: "Conversation" });
+  await expect(conversation.getByRole("listitem").first()).toHaveText("YouWhat waits for me?");
+  // The first words show while the operator is still answering, before the rest arrive.
+  await expect(conversation).toContainText("This answer comes");
+  await expect(operator.getByText("The operator is answering", { exact: true })).toBeVisible();
+  await expect(conversation.getByRole("listitem").nth(1)).toHaveText(`Operator${STAND_IN_ANSWER}`);
+  await expect(operator.getByText("The operator is answering", { exact: true })).toHaveCount(0);
+});
+
+test("asked to file a ticket, the operator files it on GitHub and shows what it did, with the ticket's number and link", async ({ page }) => {
+  await openSignedIn(page);
+
+  const operator = await sendToOperator(page, "File a ticket: Export the report as PDF");
+
+  // The stand-in for GitHub numbers the conversation #200 and the ticket #201.
+  await expect(operator.getByRole("list", { name: "What the operator did" })).toHaveText("Filed #201: Export the report as PDF");
+  await expect(operator.getByRole("link", { name: "https://github.com/stand-in/repository/issues/201" })).toBeVisible();
+});
+
+test("New conversation ends the conversation, and the next message opens another", async ({ page }) => {
+  await openSignedIn(page);
+  const operator = await sendToOperator(page, "What waits for me?");
+  await expect(operator.getByRole("link", { name: "Open on GitHub" })).toHaveAttribute("href", "https://github.com/stand-in/repository/issues/200");
+  await expect(operator.getByText("The operator is answering", { exact: true })).toHaveCount(0);
+
+  await operator.getByRole("button", { name: "New conversation", exact: true }).click();
+
+  await expect(operator.getByText("No messages yet.", { exact: true })).toBeVisible();
+  await expect(operator.getByRole("link", { name: "Open on GitHub" })).toHaveCount(0);
+  await operator.getByRole("textbox", { name: "Message" }).fill("And now?");
+  await operator.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(operator.getByRole("link", { name: "Open on GitHub" })).toHaveAttribute("href", "https://github.com/stand-in/repository/issues/201");
 });
 
 test(`given I am not signed in to the console, when I press Cmd+. or Ctrl+. on a page of the product, then I see a "TF" badge, and following it takes me to the factory's sign-in`, async ({ page }) => {

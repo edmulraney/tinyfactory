@@ -10,7 +10,7 @@ export const AUTHORIZE_URL = "https://github.com/login/oauth/authorize";
 /** What GitHub answered, or why it gave nothing to read: it refused the request, with the HTTP status code it gave, or did not answer it. */
 export type GitHubAnswer<Body> = { status: "ok"; body: Body } | { status: "signed out" } | { status: "refused"; statusCode: number } | { status: "unreachable" };
 /** `raw` asks for a file's contents as GitHub holds them, answered as text. */
-export type GitHubRequest = { method?: "GET" | "POST" | "PATCH"; body?: string; raw?: boolean };
+export type GitHubRequest = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: string; raw?: boolean };
 export type GrantedToken = { token: string; expiresInS: number | undefined };
 type TokenAnswer = { access_token?: string; expires_in?: number; error?: string };
 

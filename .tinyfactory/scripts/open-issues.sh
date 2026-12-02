@@ -2,7 +2,8 @@
 # Lists the open issues whose titles an agent or a script may read: those the owner or the factory's own bots opened.
 # Usage: open-issues.sh [<label>]          the open issues, with that label when one is given, and no pull request
 #        open-issues.sh --search <words>   the open issues and pull requests that GitHub's search finds for the words
-#        Prints `[{number, title, labels, pull_request}]`, lowest number first; one no account that may write opened is left out.
+#        Prints `[{number, title, labels, pull_request}]`, lowest number first; one no account that may write opened is left out,
+#        and so is a conversation of the factory console, labelled `console`, which is no ticket.
 #        Needs GH_TOKEN (issues: read; for --search, pull-requests: read). A call to GitHub that fails stops it with
 #        a message and exit 1, and prints nothing.
 set -euo pipefail
@@ -12,7 +13,8 @@ die() { echo "$1" >&2; exit 1; }
 
 # The owner, and the factory's two bots by full login and type, which no person's account can be (decisions A653a).
 # An organisation's member or a collaborator may write, which only GitHub can say: each such author is asked once below.
-ours='select(.author_association == "OWNER" or .author_association == "MEMBER" or .author_association == "COLLABORATOR"
+ours='select(all(.labels[]; .name != "console"))
+  | select(.author_association == "OWNER" or .author_association == "MEMBER" or .author_association == "COLLABORATOR"
     or (.user.type == "Bot" and (.user.login == "github-actions[bot]" or .user.login == "claude[bot]")))
   | {number, title, labels: [.labels[].name], pull_request: has("pull_request"),
      check: (if .author_association == "MEMBER" or .author_association == "COLLABORATOR" then .user.login else null end)}'

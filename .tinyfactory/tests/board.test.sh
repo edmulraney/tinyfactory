@@ -193,7 +193,7 @@ change '.workflows.nodes |= map(select(.name != "Auto-add to project"))'
 run "$board" myapp
 expect_status 0
 expect_output "select   Auto-add to project"
-expect_output "set      Filters: the repository owner/myapp, and the text is:issue is:open"
+expect_output "set      Filters: the repository owner/myapp, and the text is:issue is:open -label:console"
 [ "$(grep -c '^ *select ' <<<"$out")" = 1 ] || fail "expected one click, got: $(grep '^ *select ' <<<"$out")"
 
 scenario "creates the board when the only one of that name is closed"

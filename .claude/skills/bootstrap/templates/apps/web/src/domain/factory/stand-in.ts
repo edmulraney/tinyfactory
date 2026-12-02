@@ -8,7 +8,8 @@ import { cookies } from "next/headers";
  * production (ARCHITECTURE.md, "Factory console").
  *
  * What the owner changes is kept in the browser's cookie, so each test's browser holds its own
- * GitHub, whichever server instance answers it.
+ * GitHub, whichever server instance answers it. A write made once a response has begun to stream, as the operator's
+ * are, is answered and not kept: a cookie can no longer be set then.
  */
 export const STAND_IN_PREFIX = "stand-in-";
 const TOKEN_PREFIX = `${STAND_IN_PREFIX}token-`;
@@ -18,7 +19,13 @@ const OWNER_LOGIN = "stand-in-owner";
 /** What the console sends with a request: the part of fetch's options it uses. */
 type StandInRequest = { method?: string; body?: string; headers: Record<string, string> };
 /** A change the owner asked of an issue or pull request: its number, the part of GitHub's API it went to, and what it sent. */
-type Write = { number: number; part: "reviews" | "comments" | "labels" | "issue"; body: { event?: string; body?: string; labels?: string[]; state?: string } };
+type Write = {
+  number: number;
+  part: "reviews" | "comments" | "labels" | "issue" | "new issue" | "new label";
+  body: { event?: string; body?: string; labels?: string[]; state?: string; title?: string; name?: string };
+};
+// The number of the first issue the owner opens; the stand-in's own end below it.
+const FIRST_OPENED = 200;
 
 const productPullRequest = {
   number: 101,
@@ -119,7 +126,28 @@ async function readWrites(): Promise<Write[]> {
 
 async function keepWrite(write: Write) {
   const writes = [...(await readWrites()), write];
+  // Once the response has begun to stream, Next.js sets no cookie, and the write is not kept (see above).
   (await cookies()).set(WRITES_COOKIE, Buffer.from(JSON.stringify(writes)).toString("base64url"), { httpOnly: true, sameSite: "lax", path: "/" });
+}
+
+/** The issues the owner opened, as GitHub numbers them, each with its comments and whether it was closed. */
+async function opened() {
+  const writes = await readWrites();
+  return writes
+    .filter((write) => write.part === "new issue")
+    .map(({ body }, i) => {
+      const number = FIRST_OPENED + i;
+      const of = (part: Write["part"]) => writes.filter((write) => write.number === number && write.part === part).map((write) => write.body);
+      return {
+        number,
+        title: body.title ?? "",
+        url: `https://github.com/stand-in/repository/issues/${number}`,
+        author: { login: OWNER_LOGIN },
+        labels: body.labels ?? [],
+        closed: of("issue").some(({ state }) => state === "closed"),
+        comments: { nodes: of("comments").map((comment) => ({ author: { login: OWNER_LOGIN }, body: comment.body ?? "" })) },
+      };
+    });
 }
 
 /** The account's open pull requests and issues, as the owner's writes left them. */
@@ -150,6 +178,11 @@ export async function standInGitHub(url: string, init: StandInRequest): Promise<
   if (!account) return new Response(null, { status: 401 });
 
   if (pathname === "/graphql" && init.method === "POST" && init.body?.includes("query InProgress")) return Response.json({ data: { repository: inProgress() } });
+  if (pathname === "/graphql" && init.method === "POST" && init.body?.includes("query Conversation")) {
+    const labelled = (await readWrites()).some((write) => write.part === "new label");
+    const conversations = (await opened()).filter((issue) => issue.labels.includes("console") && !issue.closed).reverse();
+    return Response.json({ data: { viewer: { login: OWNER_LOGIN }, repository: { viewerPermission: "ADMIN", label: labelled ? { name: "console" } : null, issues: { nodes: conversations } } } });
+  }
   if (pathname === "/graphql" && init.method === "POST") {
     const { pullRequests, issues } = await current(account);
     const labelled = (label: string) => ({ nodes: issues.filter((issue) => issue.labels.nodes.some(({ name }) => name === label)) });
@@ -157,10 +190,21 @@ export async function standInGitHub(url: string, init: StandInRequest): Promise<
     return Response.json({ data: { viewer: { login: OWNER_LOGIN }, repository } });
   }
   if (pathname.endsWith("/contents/measures.jsonl")) return new Response(measures());
+  if (pathname.endsWith("/SKILL.md")) return new Response(`The ${pathname.split("/").at(-2)} skill.`);
+  if (init.method === "POST" && /^\/repos\/[^/]*\/[^/]*\/(issues|labels)$/.test(pathname)) {
+    const body = JSON.parse(init.body ?? "{}") as Write["body"];
+    if (pathname.endsWith("/labels")) {
+      await keepWrite({ number: 0, part: "new label", body });
+      return Response.json(body, { status: 201 });
+    }
+    const number = FIRST_OPENED + (await readWrites()).filter((write) => write.part === "new issue").length;
+    await keepWrite({ number, part: "new issue", body });
+    return Response.json({ number, title: body.title, html_url: `https://github.com/stand-in/repository/issues/${number}` }, { status: 201 });
+  }
   // Adam and Ryan review pull request #109.
   if (pathname.endsWith("/actions/runs")) return Response.json({ workflow_runs: [{ name: "ci", head_branch: "feat/108-stand-in" }] });
   const [, number, part = "issue"] = /^\/repos\/[^/]*\/[^/]*\/(?:pulls|issues)\/(\d+)(?:\/(files|comments|reviews|labels))?$/.exec(pathname) ?? [];
-  const held = [...account.pullRequests, ...account.issues].some((open) => open.number === Number(number));
+  const held = [...account.pullRequests, ...account.issues, ...(await opened())].some((open) => open.number === Number(number));
   if (!held) return new Response(null, { status: 404 });
   if (init.method === "POST" || init.method === "PATCH") {
     await keepWrite({ number: Number(number), part: part as Write["part"], body: JSON.parse(init.body ?? "{}") as Write["body"] });
