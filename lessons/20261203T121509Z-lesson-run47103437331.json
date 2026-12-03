@@ -1,0 +1,71 @@
+{
+  "pr": 959,
+  "issue": 958,
+  "facts": {
+    "pr": 959,
+    "issue": 958,
+    "title": "fix: Fix setup stopping at sign-in on a newer pnpm",
+    "branch": "fix/958-sign-in-on-newer-pnpm",
+    "outcome": "merged",
+    "merged_at": "2026-12-03T12:10:47Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 3.32,
+    "turns": 75
+  },
+  "lesson": {
+    "summary": "Build #749: in #959 Fred guessed what pnpm leaves in allowBuilds after an install it stops, without reading pnpm's documentation. Ryan read that page and failed the PR, which cost one fix round of $0.83.",
+    "title": "Base a check on a provider's behaviour on its documentation",
+    "cause": "skill-missing",
+    "detail": "Ticket #958 asked `sign-in.sh` to rule on core-js's build in `allowBuilds` before it adds @neondatabase/auth. Fred's script skipped the ruling whenever any `core-js:` line already sat under `allowBuilds`. Fred never opened pnpm's documentation. His draft reviewer looked at the re-run case and wrote \"a second run finds the ruling already in the file\", with no assumptions listed. Neither of them checked what pnpm 11+ writes when it stops. Ryan's CI review cited pnpm.io/cli/approve-builds: on a stop, pnpm writes `core-js: set this to true or false`. So an owner already stopped by #958 would be stopped again on a re-run. The fix round accepted only `true` or `false` as a ruling, and both reviewers passed it. The cause matches #726, #840 and #861: a check depended on an outside tool's behaviour, and nobody confirmed that behaviour in the tool's documentation. Open ticket #749 holds that change, and its wording covers a package manager as it covers Neon, GitHub and Claude Code.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/959",
+      "https://github.com/edmulraney/tinyfactory/issues/958",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47099321511",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47100135043",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47102066899",
+      "https://github.com/edmulraney/tinyfactory/issues/749"
+    ],
+    "change": {
+      "kind": "skill",
+      "target": ".claude/skills/factory-engineer/SKILL.md",
+      "proposal": "Build #749 as written. Under step 5 (Verify it), add: a step that judges by how an outside service or tool behaves cites that service's documentation in its decision row. When the documentation does not settle it, Fred builds the rest and files a ticket for that step. The standard engineering solution is to read the vendor's documentation or to run a contract test. Here pnpm.io/cli/approve-builds names the placeholder that pnpm 11+ writes when it stops. The wording already covers a package manager, so #749 needs no edit.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round: Fred's fix at $0.45 over 666 s and the re-review at $0.38 over 21 s, so $0.83 over 687 s. The ticket also used 187 Actions minutes against a budget of 75.",
+      "minutes": 11.5,
+      "kind": []
+    },
+    "saves": "The fix round: $0.83 and about 11.5 minutes of sessions, plus the Actions minutes of the second CI and review pass.",
+    "repeats": [
+      "20261130T154555Z-lesson-run46453736517.json",
+      "20261201T025211Z-lesson-run46564050919.json",
+      "20261201T151841Z-lesson-run46677154559.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 749
+  }
+}
