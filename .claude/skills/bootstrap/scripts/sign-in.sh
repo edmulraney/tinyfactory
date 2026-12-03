@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Gives the app its account module, sign-in page and end-to-end sign-in, switches Neon Auth on with the app's address trusted, and sets Vercel's variables.
 # Usage: sign-in.sh [name]   (name defaults to the directory name; run after vercel.sh and database-key.sh)
-#        Copies templates/accounts into the app, adds @neondatabase/auth to it, and commits both to main.
+#        Copies templates/accounts into the app, adds @neondatabase/auth to it, rules on core-js's build in
+#        pnpm-workspace.yaml, and commits all three to main.
 #        Sets NEON_AUTH_BASE_URL and NEON_AUTH_COOKIE_SECRET on the Vercel project.
 #        Does nothing for a product whose PURPOSE.md says it has no accounts.
 #        Safe to re-run: an app that has @neondatabase/auth, a branch that has auth, an address Neon trusts, a
@@ -46,13 +47,22 @@ if ! has_package "$(cat apps/web/package.json)"; then
     cp "$seed/$file" "$file"
   done
   echo "copied the account module, the sign-in page and the end-to-end tests' sign-in into apps/web"
+  # The package brings in core-js, whose build script pnpm 11 and later stop the install on until allowBuilds rules on
+  # it (#958). The script only prints a request for donations, so it is ruled out. The placeholder pnpm writes for a
+  # build it stopped on, `core-js: set this to true or false`, is no ruling and is replaced.
+  if ! awk '/^allowBuilds:$/ { map = 1; next } /^[^ ]/ { map = 0 } map && /^  core-js: (true|false)$/' pnpm-workspace.yaml | grep -q .; then
+    awk '/^allowBuilds:$/ { print; print "  core-js: false"; map = 1; found = 1; next } /^[^ ]/ { map = 0 }
+      map && /^  core-js:/ { next } { print } END { if (!found) printf "allowBuilds:\n  core-js: false\n" }' \
+      pnpm-workspace.yaml > pnpm-workspace.yaml.new
+    mv pnpm-workspace.yaml.new pnpm-workspace.yaml
+  fi
   # The version the module was tested with: the package is in beta, and a newer one may change `getSession()`, its
   # middleware or its tables under a module no project has checked.
   pnpm --filter web add "@neondatabase/auth@0.7.0-beta"
 fi
 if has_first_commit; then
   if ! in_commit HEAD; then
-    files=(apps/web/package.json pnpm-lock.yaml)
+    files=(apps/web/package.json pnpm-lock.yaml pnpm-workspace.yaml)
     while IFS= read -r file; do [ ! -e "$file" ] || files+=("$file"); done < <(seeded)
     git add -- "${files[@]}"
     git commit -q -m "feat: add the account module and sign-in page" -- "${files[@]}"
