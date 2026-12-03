@@ -32,7 +32,7 @@ for failed in checks e2e review; do
   grep -qF "needs.$failed.result == 'failure'" <<<"$fix" || fail "expected start-fix to run when $failed failed"
 done
 
-# Four jobs of tests billed 12 minutes where checks alone billed 7, for a wait 3 minutes shorter (#960).
+# Jobs of their own for the tests billed more minutes for a shorter wait (free-tier entry #960).
 scenario "ci.yml runs the factory's tests in checks, which uploads the record of which main it passed with on every passing run"
 for gone in factory-tests tested-with-main; do
   [ -z "$(job "$gone")" ] || fail "expected no $gone job in ci.yml"
