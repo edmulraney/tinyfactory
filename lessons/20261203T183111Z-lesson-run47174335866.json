@@ -1,0 +1,61 @@
+{
+  "pr": 962,
+  "issue": 960,
+  "facts": {
+    "pr": 962,
+    "issue": 960,
+    "title": "chore: Run the factory's tests in one CI job again",
+    "branch": "chore/960-factory-tests-in-one-job",
+    "outcome": "merged",
+    "merged_at": "2026-12-03T18:26:55Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 3.06,
+    "turns": 55
+  },
+  "lesson": {
+    "summary": "Nothing needs changing. #962 merged with no fix rounds but used 121 Actions minutes against a budget of 75, because it edited `test-factory.sh` and `ci.yml`, so every test file ran on every run, under the four-shard `ci.yml` that this pull request removes.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#962 merged with 0 fix rounds and 0 owner rounds, and both reviews passed on the first try. It spent $3.06 against a $12.00 budget. The only overrun is Actions minutes: 121 in 6 runs against 75. Fred's build session took 1,269 s, which is about 21 of those minutes, including a local `pnpm test`. The pull request changes `test-factory.sh`, `ci.yml` and four test files, so `test-factory.sh` picks every test file. The installed `ci.yml` stays the sharded one until the pull request merges, so the pull request's `ci` run and its merge-queue run each ran four `factory-tests` jobs plus `tested-with-main`. The ticket measures that layout at 12 billed minutes a run, against 7 for one `checks` job. That extra cost is the one this ticket removes, and open ticket #961 speeds up the slowest test files. The earlier lesson on #957 had the same symptom from a different cause: tests picked by a file's base name. Here every test file had to run. I could not list the runs, so the split by run is worked out from the ticket's figures, not measured.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/962",
+      "https://github.com/edmulraney/tinyfactory/issues/960",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47159123056",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47090730484",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/46758902080"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None. The overrun came from the four-shard layout that #962 removes once it is installed. A pull request that changes the test runner has to run every test file. #961 already holds the work of making the test files faster.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "No session or fix round was wasted. The ticket used 121 Actions minutes in 6 runs against a budget of 75, so 46 over. About 21 of the 121 were Fred's 1,269 s build. By the ticket's figures, the sharded layout added about 5 billed minutes to each of the pull request's ci and merge-queue runs.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "No change is proposed. With #962 installed, a run of every test file bills about 7 minutes, not 12, so the same pull request today would save about 10 of its 46 minutes over budget across its two test runs.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
