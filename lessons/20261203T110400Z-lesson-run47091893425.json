@@ -1,0 +1,173 @@
+{
+  "pr": 953,
+  "issue": 952,
+  "facts": {
+    "run": 47090730484,
+    "workflow": "ci",
+    "event": "pull_request",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/47090730484",
+    "conclusion": "failure",
+    "pr": 953,
+    "issue": 952,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.49,
+    "turns": 7,
+    "changed_by": {
+      "pr": 946,
+      "issue": 944,
+      "title": "feat: Run the factory's tests across four jobs in CI",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "checks",
+        "step": "Do the factory's tests need jobs of their own?",
+        "conclusion": "success"
+      },
+      {
+        "job": "checks",
+        "step": "Run ./.github/actions/setup",
+        "conclusion": "success"
+      },
+      {
+        "job": "checks",
+        "step": "Run .tinyfactory/scripts/test-factory.sh HEAD^1",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "checks",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      },
+      {
+        "job": "checks",
+        "step": "Upload the record of which main this passed with",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "e2e",
+        "step": "Run ./.github/actions/setup",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "e2e",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      },
+      {
+        "job": "review",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (3)",
+        "step": "Run ./.github/actions/setup",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (3)",
+        "step": "Run .tinyfactory/scripts/test-factory.sh HEAD^1 --shard \"$SHARD\"",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (3)",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (2)",
+        "step": "Run ./.github/actions/setup",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (2)",
+        "step": "Run .tinyfactory/scripts/test-factory.sh HEAD^1 --shard \"$SHARD\"",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (2)",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (4)",
+        "step": "Run ./.github/actions/setup",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (4)",
+        "step": "Run .tinyfactory/scripts/test-factory.sh HEAD^1 --shard \"$SHARD\"",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (4)",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (1)",
+        "step": "Run ./.github/actions/setup",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (1)",
+        "step": "Run .tinyfactory/scripts/test-factory.sh HEAD^1 --shard \"$SHARD\"",
+        "conclusion": "success"
+      },
+      {
+        "job": "factory-tests (1)",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      },
+      {
+        "job": "tested-with-main",
+        "step": "Upload the record of which main this passed with",
+        "conclusion": "success"
+      },
+      {
+        "job": "tested-with-main",
+        "step": "Write which commit of main this passed with",
+        "conclusion": "success"
+      },
+      {
+        "job": "start-fix",
+        "step": "Run actions/checkout@11d5960a326750d5838078e36cf38b85af677262",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The first ci run after #946 behaved as the pull request said: checks counted 54 test files and wrote four shards, then skipped its own test step and upload; four factory-tests jobs each ran a quarter of the files and passed; tested-with-main uploaded the record. The run failed only because the review returned a failing verdict on #953, and start-fix and merge handled that correctly.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #946 split the factory's tests across four factory-tests jobs from 20 test files. In run 47090730484 for PR #953, the step \"Do the factory's tests need jobs of their own?\" found 54 of the 150 test files and wrote the shards. Checks then skipped its own test-factory.sh step and its upload of the record. The four shards ran 14, 14, 13 and 13 files, which is 54 with none left out, and all passed. tested-with-main uploaded tested-with-main-d952cc7. The run's conclusion is failure because the review job failed: both reviewers posted verdicts (comments 7375978847 and 7375979300) and the step exited 1. That outcome has nothing to do with the workflow change. start-fix waited for every shard to finish, then started the fix round. merge was skipped because review had failed, which is what its new condition requires. The shard jobs finished 54 to 151 seconds after they started, within the ticket's estimate that the tests end about 3 minutes after checks starts.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47090730484",
+      "https://github.com/edmulraney/tinyfactory/pull/946",
+      "https://github.com/edmulraney/tinyfactory/pull/953#issuecomment-7375978847",
+      "https://github.com/edmulraney/tinyfactory/pull/953#issuecomment-7375979300"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "Nothing from the workflow change. The run's one session, the review at $0.49 and 53 seconds, gave a verdict that a fix round acts on.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the change worked as claimed. 54 test files ran across four jobs that ended 54 to 151 seconds after they started.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
