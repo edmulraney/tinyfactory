@@ -134,6 +134,7 @@ expect_status 0
 expect_calls 1 "claude -p"
 expect_call "claude -p One session gives both reviews: Adam's findings go in adam, and Ryan's in ryan."$'\n\n'"You are Adam. Review pull request #7."$'\n\n'"You are Ryan. Review pull request #7."
 prompt_holds review 1 "where the pull request's files are" "$there $head has them, are in $T/runner/pull-request: read them there. \`git diff\` and \`git log\` know that commit from this directory."
+prompt_holds review 1 "which commands Bash runs" "Bash runs one \`git diff\` or \`git log\` command alone, with no \`cd\`, \`;\`, \`|\` or variable; search and read the files with Grep, Glob and Read."
 prompt_holds review 1 "where GitHub's text is" "You have no \`gh\`. What it would print is in $T/runner/github, without what an account with no write access to the repository wrote."
 [ "$(cat "$T/review.skill.1")" = "main's architecture skill"$'\n\n'"main's skill" ] || fail "expected the session given both skills as main has them, got: $(cat "$T/review.skill.1")"
 expect_call "--model some-model --max-turns 40 --tools Read,Bash --allowedTools Read,Bash(git diff:*) --json-schema {\"type\":\"object\",\"properties\":{\"adam\":{\"for\":\"adam\"},\"ryan\":{\"for\":\"ryan\"}},\"required\":[\"adam\",\"ryan\"],\"additionalProperties\":false} --output-format stream-json --verbose"
@@ -174,6 +175,7 @@ review adam
 expect_status 0
 prompt_holds adam 1 "that he has no tools" "You have no tools: review what this prompt holds."
 ! grep -q "read them there" "$T/adam.prompt.1" || fail "expected Adam, who has no tools, not told to read the pull request's files"
+! grep -q "Bash runs" "$T/adam.prompt.1" || fail "expected Adam, who has no tools, not told which commands Bash runs"
 expect_call "claude -p You are Adam. Review pull request #7."
 expect_call "----- --append-system-prompt-file .claude/skills/review-architecture/SKILL.md --model some-model --max-turns 40 --allowedTools Read,Bash(git diff:*) --tools  --json-schema {\"for\":\"adam\"} --output-format stream-json --verbose"
 expect_posted "**Adam (architecture and taste): PASS**"
