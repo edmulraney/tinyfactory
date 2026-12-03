@@ -211,7 +211,7 @@ session() {
 review() {
   local role="$1" file="$reviews_dir/$1.json" wait tools=() where
   mkdir -p "$work/$role"
-  where="This directory is a checkout of the branch the pull request merges into. The pull request's files, as its commit $head has them, are in $files: read them there. \`git diff\` and \`git log\` know that commit from this directory.
+  where="This directory is a checkout of the branch the pull request merges into. The pull request's files, as its commit $head has them, are in $files: read them there. \`git diff\` and \`git log\` know that commit from this directory. Bash runs one \`git diff\` or \`git log\` command alone, with no \`cd\`, \`;\`, \`|\` or variable; search and read the files with Grep, Glob and Read.
 
 You have no \`gh\`. What it would print is in $github, without what an account with no write access to the repository wrote."
   # Adam finds as many problems with no tools, at half the cost (decisions A891). A later review's brief names the
