@@ -1,0 +1,71 @@
+{
+  "pr": null,
+  "issue": 954,
+  "facts": {
+    "run": 47087213409,
+    "workflow": "implement",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/47087213409",
+    "conclusion": "success",
+    "pr": null,
+    "issue": 954,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.82,
+    "turns": 21,
+    "changed_by": {
+      "pr": 950,
+      "issue": 948,
+      "title": "feat: Run a new project's agents on Opus 5.5 at high effort",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "implement",
+        "step": "Continue the session",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "implement",
+        "step": "Continue the session a second time",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "implement",
+        "step": "The engineer builds the ticket",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "Implement ran as #950 said it would: Fred ran on claude-opus-5-5, the fallback was claude-fable-5-2, and the session finished and opened a ready pull request for #954, so nothing needs changing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #950 changed the default model in implement.yml from claude-fable-5-2 to claude-opus-5-5, made claude-fable-5-2 the fallback, and raised the default effort from medium to high. This run did what the pull request claimed. The step log shows AGENT_MODEL and MODEL set to claude-opus-5-5 and AGENT_MODEL_FALLBACK set to claude-fable-5-2, and every assistant message in Fred's transcript names claude-opus-5-5. The session ended `completed` after 21 turns, 198 seconds and $0.82, with no API errors or retries. Neither continue step ran, because continue-session.sh found a pull request already ready for review for #954. The log and transcript do not print the effort, so high effort is inferred from the diff rather than seen in the run. Neither reviewer listed an assumption.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47087213409",
+      "https://github.com/edmulraney/tinyfactory/pull/950"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "None: the one session cost $0.82 over 21 turns and 198 seconds, and it built the ticket.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the change worked on its first run.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
