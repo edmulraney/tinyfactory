@@ -1,0 +1,72 @@
+{
+  "pr": 951,
+  "issue": 949,
+  "facts": {
+    "run": 47087335852,
+    "workflow": "fix",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/47087335852",
+    "conclusion": "success",
+    "pr": 951,
+    "issue": 949,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.35,
+    "turns": 13,
+    "changed_by": {
+      "pr": 950,
+      "issue": 948,
+      "title": "feat: Run a new project's agents on Opus 5.5 at high effort",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "fix",
+        "step": "Continue the session",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "fix",
+        "step": "Continue the session a second time",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "fix",
+        "step": "The engineer fixes the pull request",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The first fix run after #950 did what the pull request claimed: Fred's fix session ran on claude-opus-5-5 at high effort, with claude-fable-5-2 as the fallback model, so nothing needs changing.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "PR #950 changed the defaults in fix.yml. AGENT_MODEL became claude-opus-5-5, AGENT_MODEL_FALLBACK became claude-fable-5-2, and every claude_args effort became 'high'. In run 47087335852, the step \"The engineer fixes the pull request\" logged `--model claude-opus-5-5 --effort high --max-turns 200 --max-budget-usd 8.99`, and its env showed AGENT_MODEL_FALLBACK set to claude-fable-5-2. The session completed in 13 turns for $0.35 and pushed its work. The two \"Continue the session\" steps were skipped because nothing had interrupted the session. Their changed effort flag is the same edit as the step that did run.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47087335852",
+      "https://github.com/edmulraney/tinyfactory/pull/950",
+      "https://github.com/edmulraney/tinyfactory/pull/951"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "No fault: the one fix session cost $0.35 over 477 seconds and completed as intended.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing: the run had no fault to prevent.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
