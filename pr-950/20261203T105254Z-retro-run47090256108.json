@@ -1,0 +1,1346 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "tools": [
+      "Bash",
+      "Glob",
+      "Grep",
+      "Read",
+      "StructuredOutput"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "claude-code-guide",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "ship-local",
+      "steward",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "17bc2ae4-8bd2-42a9-a931-c748275522a2",
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/2909.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chefb1oSz2E8S3gsMqAfk",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01735zVPGDgwwgVmAyENe4HD",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 8359,
+        "cache_read_input_tokens": 6273,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 8359
+        },
+        "output_tokens": 17,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "a8acb7bd-0aac-4a6d-81ed-40616a63b205",
+    "timestamp": "2026-12-03T10:52:21.998Z",
+    "request_id": "req_011Chefb1hzywRJRA1EsX1cr",
+    "wire_tool_inputs": {
+      "toolu_01735zVPGDgwwgVmAyENe4HD": {
+        "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed_warning",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.75,
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.75,
+          "resetsAt": 1796641200,
+          "status": "allowed"
+        }
+      }
+    },
+    "uuid": "05d67917-e4e1-4303-a09d-447b9164bfd3",
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01735zVPGDgwwgVmAyENe4HD",
+          "type": "tool_result",
+          "content": "1\t---\n2\tname: retro\n3\tdescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n4\t---\n5\t\n6\t# Retro\n7\t\n8\tFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\n9\t\n10\t## What you are given\n11\t\n12\t- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or interrupted at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n13\t- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n14\t- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n15\t- `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n16\t\n17\t## Steps\n18\t\n19\t1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session the prompt names as unusual may show an agent that lacked context.\n20\t2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n21\t3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n22\t   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n23\t   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n24\t   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n25\t4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n26\t5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:\n27\t   1. for `process`, removing or loosening what caused it: a check that rejected good work is deleted or loosened, never given an exception (`TASTE.md`);\n28\t   2. a script, lint rule or check that fails earlier;\n29\t   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n30\t   4. removing or rewording an instruction in a skill;\n31\t   5. adding an instruction to a skill.\n32\t\n33\t   For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n34\t\n35\t   \"Nothing\" is a valid answer for a one-off the factory handled well.\n36\t6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; an interrupted session, what it had spent. `cost.kind` lists each that is true:\n37\t   - `lost-work`: as in step 3;\n38\t   - `lost-money`: a session's cost bought nothing;\n39\t   - `stopped`: the run stopped for a person.\n40\t\n41\t## A changed workflow's first run, or a request for help\n42\t\n43\tIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n44\t\n45\t## A defect met in use\n46\t\n47\tIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n48\t\n49\t## When to propose\n50\t\n51\tFor every kind of retro, `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n52\t\n53\t- `cost.kind` is not empty;\n54\t- step 4 lists a lesson.\n55\t\n56\tA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n57\t\n58\t## Output\n59\t\n60\t- `summary`: one sentence a person can act on.\n61\t- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n62\t- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n63\t- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n64\t- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n65\t- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n66\t- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n67\t- `repeats`: the file names of step 4's lessons.\n68\t- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n69\t- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n70\t"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "e3433f1b-213e-4c75-aa0a-44d3373a0c6d",
+    "timestamp": "2026-12-03T10:52:22.037Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/SKILL.md",
+        "content": "---\nname: retro\ndescription: Find the cause of a run's friction (a fix round, a failed review, a stop for a human) or of a failed factory workflow run, check a changed workflow's first run, or learn from a request for help or from a defect met in use. Records a lesson, and proposes a change for a fault that cost enough or repeats. Use with a pull request number, a workflow run id, both, or the number of a defect's ticket.\n---\n\n# Retro\n\nFind the cause of the run's friction and write it down. Fix nothing and change no files. The goal of a change you propose is the same quality for less cost, or better quality for the same cost.\n\n## What you are given\n\n- **The facts** as JSON, in the prompt. The prompt also names each session over twice its agent's median turns or interrupted at its turn limit. `owner_rounds` are the fix rounds the owner asked for, in their \"Request changes\" review; `reviews.<name>.assumptions` is what a reviewer could not check; `terminal_reason`, `api_error_status`, `api_retries` and `result` say how a session ended.\n- **The transcripts** the facts list. Never read one end to end: Grep for the failing step, the error text and the moment the agent changed course.\n- **Earlier lessons**, one JSON file each, in the folder the prompt names.\n- `.tinyfactory/scripts/thread.sh <n>`, the text of a ticket or a pull request, and, for a failed run, `gh run view <id> --log-failed`.\n\n## Steps\n\n1. **Read the facts** for where the friction was. A merged pull request with no friction went over its budget or had an unusual session: the cost comment on its ticket says which, and the cause is what spent it. A session the prompt names as unusual may show an agent that lacked context.\n2. **Find the cause, not the symptom.** \"The type check failed\" is a symptom; the cause is why work that failed it was pushed: the ticket left something out, a skill's instruction was missing or wrong, a check does not exist, the agent ignored an instruction, something outside the factory broke, or the factory's own rule, check or step cost more than the work needed (`process`).\n3. **For a failure, separate what broke from what the factory did about it.** A service being down (GitHub answering `502`, the model's API overloaded) is `outside`. Then read what the factory did next, in the workflow or script that was running, the ticket's and pull request's comments and labels, and `main`. `handling` lists each that is true:\n   - `lost-work`: finished work was thrown away, such as a session's changes never pushed;\n   - `left-wrong`: something wrong was left behind, such as a label that no longer fits, a second merge, a half-done step;\n   - `told-nobody`: it stopped without a comment or label that tells a person what happened.\n4. **List the earlier lessons that repeat:** those with the same cause, not the same symptom, and those whose facts hold an assumption (`unverified` in an older lesson) of the same kind as one in this run's (the same tool or service, the same sort of question). The change for the second kind is whatever would let a reviewer or a check confirm such an assumption.\n5. **Decide what would have prevented it.** Ask first what the standard engineering solution to this fault is: where there is one, it is the change, and an instruction in a skill (items 4 and 5) is proposed only when there is none. Otherwise prefer the earliest that works:\n   1. for `process`, removing or loosening what caused it: a check that rejected good work is deleted or loosened, never given an exception (`TASTE.md`);\n   2. a script, lint rule or check that fails earlier;\n   3. a change to a ticket template or `check-ticket.sh`, so the gap cannot be filed;\n   4. removing or rewording an instruction in a skill;\n   5. adding an instruction to a skill.\n\n   For a failure outside the factory, first consider retrying the failed call after a wait. `retry` says whether that would have been `enough`, `not-enough` (the service stayed down longer than a retry would wait, or the loss had already happened) or `harmful` (the call may have taken effect before it failed, as a merge can). Propose the retry when `enough`; otherwise what the facts show is needed, such as checking what happened before trying again, or saving the work first. For any other cause it is `not-applicable`.\n\n   \"Nothing\" is a valid answer for a one-off the factory handled well.\n6. **Give what the fault cost and what the change would save,** each with a figure from the facts: a fix round costs about its session's cost and minutes; an interrupted session, what it had spent. `cost.kind` lists each that is true:\n   - `lost-work`: as in step 3;\n   - `lost-money`: a session's cost bought nothing;\n   - `stopped`: the run stopped for a person.\n\n## A changed workflow's first run, or a request for help\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/first-run-and-help.md`.\n\n## A defect met in use\n\nIn place of steps 2 and 3, follow `.claude/skills/retro/defect.md`.\n\n## When to propose\n\nFor every kind of retro, `propose` is true only when step 6 gives a figure for the cost and for the saving, and one of these holds:\n\n- `cost.kind` is not empty;\n- step 4 lists a lesson.\n\nA proposal that adds a check needs an earlier lesson with the same cause, unless this run lost work or money.\n\n## Output\n\n- `summary`: one sentence a person can act on.\n- `title`: the change, not what went wrong. Empty when `change.kind` is `none`.\n- `cause`: `ticket`, `skill-missing`, `skill-wrong`, `check-missing`, `agent-ignored`, `process`, `outside` or `one-off`.\n- `detail`: a short paragraph on what happened and why. For a failure: what broke, then what the factory did about it.\n- `evidence`: a link to each run, pull request or comment that shows it, never the story.\n- `change`: `kind`, `target` (the file), `proposal` (the exact change and its one reason, small enough for one edit, in 100 words at most, naming the standard engineering solution to the fault or saying there is none; a change that makes the factory act by itself says what stops it when every run shares the cause) and `removes`.\n- `cost`: `cost.amount` and `cost.kind`, as step 6; `cost.minutes`, from the facts' seconds.\n- `repeats`: the file names of step 4's lessons.\n- `handling`: as step 3; empty for a pull request's friction or a failure handled well.\n- `held_by`: the open ticket the prompt names that holds this change, or `0`.\n",
+        "numLines": 70,
+        "startLine": 1,
+        "totalLines": 70
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01735zVPGDgwwgVmAyENe4HD",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chefb9VoZhi2nBaQA3Gnf",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01JFsLMnSEgZRoyqQGUTfuNS",
+          "name": "Read",
+          "input": {
+            "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 2418,
+        "cache_read_input_tokens": 14632,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 2418
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "8ae86d6f-b925-4387-b718-7d36716db954",
+    "timestamp": "2026-12-03T10:52:23.293Z",
+    "request_id": "req_011Chefb9Pro1usqD5iowHfG",
+    "wire_tool_inputs": {
+      "toolu_01JFsLMnSEgZRoyqQGUTfuNS": {
+        "file_path": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01JFsLMnSEgZRoyqQGUTfuNS",
+          "type": "tool_result",
+          "content": "1\t# The retro of a changed workflow's first run, or of a request for help\n2\t\n3\tIn place of steps 2 and 3 of the `retro` skill, follow the section for the run you were given.\n4\t\n5\t## A changed workflow's first run\n6\t\n7\tIn the facts, `changed_by` holds the pull request that changed the workflow and its reviewers' assumptions, and `changed_steps` holds each step its diff names in that workflow: its job, its conclusion and the end of its log, or none of them when the run never reached it.\n8\t\n9\tCompare what the pull request in `changed_by` claimed (`gh pr diff`) with what the run did (`changed_steps`). `summary` says whether it did, did not, or never reached the change. Only \"did not\" has a `change`. One that did has `cause` `one-off`, no `handling` and `retry` `not-applicable`.\n10\t\n11\t## A request for help\n12\t\n13\tIn the facts, `ask` holds the comment that asked `@claude` and its link.\n14\t\n15\tThe owner asked `@claude` for what the factory did not do by itself. Find what would have made the ask unneeded: the event that should have started the work, the script that should have done it, or what a comment should have told the owner. An ask that cost the owner time and is likely to come again has `cost.kind` `stopped`. A one-off, such as a setup step, has `cause` `one-off` and proposes nothing.\n16\t"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "80ed47ee-f33d-4112-9a18-f61e7dc42c4f",
+    "timestamp": "2026-12-03T10:52:23.310Z",
+    "tool_use_result": {
+      "type": "text",
+      "file": {
+        "filePath": "/home/runner/work/tinyfactory/tinyfactory/.claude/skills/retro/first-run-and-help.md",
+        "content": "# The retro of a changed workflow's first run, or of a request for help\n\nIn place of steps 2 and 3 of the `retro` skill, follow the section for the run you were given.\n\n## A changed workflow's first run\n\nIn the facts, `changed_by` holds the pull request that changed the workflow and its reviewers' assumptions, and `changed_steps` holds each step its diff names in that workflow: its job, its conclusion and the end of its log, or none of them when the run never reached it.\n\nCompare what the pull request in `changed_by` claimed (`gh pr diff`) with what the run did (`changed_steps`). `summary` says whether it did, did not, or never reached the change. Only \"did not\" has a `change`. One that did has `cause` `one-off`, no `handling` and `retry` `not-applicable`.\n\n## A request for help\n\nIn the facts, `ask` holds the comment that asked `@claude` and its link.\n\nThe owner asked `@claude` for what the factory did not do by itself. Find what would have made the ask unneeded: the event that should have started the work, the script that should have done it, or what a comment should have told the owner. An ask that cost the owner time and is likely to come again has `cost.kind` `stopped`. A one-off, such as a setup step, has `cause` `one-off` and proposes nothing.\n",
+        "numLines": 16,
+        "startLine": 1,
+        "totalLines": 16
+      }
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01JFsLMnSEgZRoyqQGUTfuNS",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChefbEwEDPMrBXtufwfS3",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_017A82eND5VCwKMc96fPKhvQ",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory; gh pr diff 950 2>&1 | head -200; ls .sessions .sessions/lessons | head -50",
+            "description": "Show PR 950 diff and session files"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 551,
+        "cache_read_input_tokens": 17050,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 551
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "ecdba380-673e-44b2-8471-101715767250",
+    "timestamp": "2026-12-03T10:52:25.029Z",
+    "request_id": "req_011ChefbEqmUvpCZ2pm5rkfB",
+    "wire_tool_inputs": {
+      "toolu_017A82eND5VCwKMc96fPKhvQ": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory; gh pr diff 950 2>&1 | head -200; ls .sessions .sessions/lessons | head -50",
+        "description": "Show PR 950 diff and session files"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_017A82eND5VCwKMc96fPKhvQ",
+          "type": "tool_result",
+          "content": "diff --git a/.tinyfactory/decisions/344.md b/.tinyfactory/decisions/344.md\nindex e3eed29..ad67988 100644\n--- a/.tinyfactory/decisions/344.md\n+++ b/.tinyfactory/decisions/344.md\n@@ -1,3 +1,3 @@\n | ID | Decision | Why | Tradeoffs | Rejected | Source |\n |---|---|---|---|---|---|\n-| A344 | Every agent runs on Fable 5.2 at medium effort by default, though Opus 5.5 costs about half as much a review. | On 17 November 2026 Adam and Ryan reviewed six pull requests again on each model, and Fable 5.2 found 6 of 7 known problems at $1.21 a review. | Each review costs about $0.64 more than on Opus 5.5 at medium effort. In that test the reviewers found three times as many known problems, which would otherwise reach `main`. | Opus 5.5: at medium effort it found 2 of 7 for $0.57 a review, and at high effort 5 of 7 for $0.50. | #344 |\n+| A344 | Every agent runs on Opus 5.5 at high effort by default, and starts on Fable 5.2 while Opus's usage limit holds it. | On the seeded benchmark of 1 December 2026, Opus 5.5 at high effort found the same 16 of 16 planted problems as Fable 5.2, for $7.11 against $25.02. | A review costs under a third as much. Builds and fixes move to Opus too, unmeasured on a build until the engineer's benchmark (#904) runs. | Fable 5.2 at medium effort, the default before #948: it found 6 of 7 known problems at $1.21 a review, and Opus at high 5 of 7 for $0.50. | #344, #948 |\ndiff --git a/.tinyfactory/owner-guide.md b/.tinyfactory/owner-guide.md\nindex b661947..9aaea61 100644\n--- a/.tinyfactory/owner-guide.md\n+++ b/.tinyfactory/owner-guide.md\n@@ -22,9 +22,9 @@ The `ready` label starts a build. Dragging a card starts nothing: GitHub starts\n 1. **Hand a whole backlog to a session.** It follows the `operate` skill, keeps the state in one issue, and never approves a pull request, pushes to `main` or edits a protected file.\n 1. **Share a user interview** in a session: the `intake` skill files tickets only where the evidence is strong.\n 1. **When an agent run fails with no clear error,** run the `agent-check` workflow: it prints the API error.\n-1. **Move the agents to another model,** for example while a model's usage limit holds them: `gh variable set AGENT_MODEL --body claude-opus-5-5` and `gh variable set AGENT_EFFORT --body xhigh`, with your own login, or in the repo's Settings → Secrets and variables → Actions → Variables. Every agent that starts afterwards uses them, and no pull request is needed. Then run the `resume` workflow, which lifts a usage limit's hold and restarts what waited. `gh variable delete AGENT_MODEL` and `gh variable delete AGENT_EFFORT` restore `claude-fable-5-2` and `medium`.\n+1. **Move the agents to another model,** for example while a model's usage limit holds them: `gh variable set AGENT_MODEL --body claude-sonnet-5-5` and `gh variable set AGENT_EFFORT --body xhigh`, with your own login, or in the repo's Settings → Secrets and variables → Actions → Variables. Every agent that starts afterwards uses them, and no pull request is needed. Then run the `resume` workflow, which lifts a usage limit's hold and restarts what waited. `gh variable delete AGENT_MODEL` and `gh variable delete AGENT_EFFORT` restore `claude-opus-5-5` and `high` ([A344](decisions/344.md)).\n 1. **Give the reviews and the retros their own effort,** since they need less than a build: `gh variable set AGENT_EFFORT_REVIEW --body medium` sets Adam's and Ryan's, and `gh variable set AGENT_EFFORT_RETRO --body medium` the retro's. Each takes `AGENT_EFFORT` while it is unset.\n-1. **Change the second model,** which the agents start on while the first model's usage limit holds them: `gh variable set AGENT_MODEL_FALLBACK --body claude-sonnet-5-5`. With no variable it is `claude-opus-5-5`. A job that the first model's limit would hold starts on the second, and its ticket or pull request says which model runs. A run that the limit ended part-way still waits for its own model's reset. Naming the first model as the second holds every job while a limit holds.\n+1. **Change the second model,** which the agents start on while the first model's usage limit holds them: `gh variable set AGENT_MODEL_FALLBACK --body claude-sonnet-5-5`. With no variable it is `claude-fable-5-2`. A job that the first model's limit would hold starts on the second, and its ticket or pull request says which model runs. A run that the limit ended part-way still waits for its own model's reset. Naming the first model as the second holds every job while a limit holds.\n 1. **Run the agent jobs on your own machine,** where GitHub bills them nothing, with `pnpm runner`: [`runner/README.md`](runner/README.md) says what it needs, what a job there can reach, and how to stop it.\n 1. **Report a defect you meet using the product:** file it as a Bug. A retro finds the tickets that let it through, and proposes what would have caught it.\n 1. **Ask for help** in a comment that holds `@claude`, on a ticket or pull request that an account with write access opened. An agent replies ([A372a](decisions/372.md)), and a retro proposes what would have made the request unneeded. A message to the operator in the console starts no retro: asking there is the normal way to work.\ndiff --git a/.tinyfactory/tests/agent-model.test.sh b/.tinyfactory/tests/agent-model.test.sh\nindex 76d7681..01cb36d 100755\n--- a/.tinyfactory/tests/agent-model.test.sh\n+++ b/.tinyfactory/tests/agent-model.test.sh\n@@ -5,14 +5,14 @@\n # shellcheck disable=SC2016\n model='--model ${{ env.MODEL || env.AGENT_MODEL }}'\n # shellcheck disable=SC2016\n-plain='--model ${{ vars.AGENT_MODEL || '\\''claude-fable-5-2'\\'' }}'\n-# An effort given through the owner's variables, a role's own first, and medium with none.\n+plain='--model ${{ vars.AGENT_MODEL || '\\''claude-opus-5-5'\\'' }}'\n+# An effort given through the owner's variables, a role's own first, and high with none.\n # shellcheck disable=SC2016\n-effort='--effort \\$\\{\\{ (vars\\.AGENT_EFFORT(_[A-Z]+)? \\|\\| )+'\\''medium'\\'' \\}\\}'\n+effort='--effort \\$\\{\\{ (vars\\.AGENT_EFFORT(_[A-Z]+)? \\|\\| )+'\\''high'\\'' \\}\\}'\n # shellcheck disable=SC2016\n-first='  AGENT_MODEL: ${{ vars.AGENT_MODEL || '\\''claude-fable-5-2'\\'' }}'\n+first='  AGENT_MODEL: ${{ vars.AGENT_MODEL || '\\''claude-opus-5-5'\\'' }}'\n # shellcheck disable=SC2016\n-second='  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || '\\''claude-opus-5-5'\\'' }}'\n+second='  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || '\\''claude-fable-5-2'\\'' }}'\n \n lines() { grep -n -v '^[[:space:]]*#' \"$root\"/.tinyfactory/workflows/*.yml | sed \"s|^$root/||\"; }\n agents() { grep -c -E 'uses: anthropics/claude-code-action@|^[[:space:]]*(claude -p|\\.tinyfactory/scripts/review\\.sh sessions) ' \"$1\" || true; }\n@@ -45,10 +45,10 @@ done\n scenario \"a review and a retro take their own effort when the owner set it, and every agent takes AGENT_EFFORT otherwise\"\n # Each context: the owner's variables, then the effort a review, a retro and any other agent then runs at.\n contexts=(\n-  '{\"vars\":{}} medium medium medium'\n+  '{\"vars\":{}} high high high'\n   '{\"vars\":{\"AGENT_EFFORT\":\"xhigh\"}} xhigh xhigh xhigh'\n-  '{\"vars\":{\"AGENT_EFFORT_REVIEW\":\"low\",\"AGENT_EFFORT_RETRO\":\"high\"}} low high medium'\n-  '{\"vars\":{\"AGENT_EFFORT\":\"xhigh\",\"AGENT_EFFORT_REVIEW\":\"low\",\"AGENT_EFFORT_RETRO\":\"high\"}} low high xhigh'\n+  '{\"vars\":{\"AGENT_EFFORT_REVIEW\":\"low\",\"AGENT_EFFORT_RETRO\":\"medium\"}} low medium high'\n+  '{\"vars\":{\"AGENT_EFFORT\":\"xhigh\",\"AGENT_EFFORT_REVIEW\":\"low\",\"AGENT_EFFORT_RETRO\":\"medium\"}} low medium xhigh'\n )\n for file in \"$root\"/.tinyfactory/workflows/*.yml; do\n   # ci.yml runs Adam and Ryan, and retro.yml only retros.\ndiff --git a/.tinyfactory/tests/usage-limit.test.sh b/.tinyfactory/tests/usage-limit.test.sh\nindex d60cce7..32298fe 100644\n--- a/.tinyfactory/tests/usage-limit.test.sh\n+++ b/.tinyfactory/tests/usage-limit.test.sh\n@@ -254,8 +254,8 @@ for file in $(grep -l '^  AGENT_MODEL_FALLBACK:' \"$root\"/.tinyfactory/workflows/\n   expect_written \"\"\n   limit start 7 \"a fix round\"\n   expect_status 0\n-  [ \"$(cat \"$T/env\")\" = \"MODEL=claude-opus-5-5\" ] || fail \"expected the agents of ${file##*/} to be given claude-opus-5-5, got: $(cat \"$T/env\")\"\n-  expect_posted \"#7: Nothing to do: a fix round runs on \\`claude-opus-5-5\\`, the second model, because the Claude usage limit of \\`claude-fable-5-2\\` is reached\"\n+  [ \"$(cat \"$T/env\")\" = \"MODEL=claude-fable-5-2\" ] || fail \"expected the agents of ${file##*/} to be given claude-fable-5-2, got: $(cat \"$T/env\")\"\n+  expect_posted \"#7: Nothing to do: a fix round runs on \\`claude-fable-5-2\\`, the second model, because the Claude usage limit of \\`claude-opus-5-5\\` is reached\"\n done\n unset AGENT_MODEL AGENT_MODEL_FALLBACK GITHUB_ENV\n \ndiff --git a/.tinyfactory/workflows/agent-check.yml b/.tinyfactory/workflows/agent-check.yml\nindex 75820aa..216cd56 100644\n--- a/.tinyfactory/workflows/agent-check.yml\n+++ b/.tinyfactory/workflows/agent-check.yml\n@@ -22,6 +22,6 @@ jobs:\n           echo \"token length: ${#CLAUDE_CODE_OAUTH_TOKEN} characters, whitespace inside: $(printf %s \"$CLAUDE_CODE_OAUTH_TOKEN\" | grep -c '[[:space:]]' || true)\"\n           claude --version\n           claude -p \"Reply with the single word: ok\" \\\n-            --model ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 1 --tools \"\" --output-format json \\\n+            --model ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 1 --tools \"\" --output-format json \\\n             | tail -1 | jq '{is_error, result}' | tee result.json\n           jq -e '.is_error == false' result.json >/dev/null\ndiff --git a/.tinyfactory/workflows/ci.yml b/.tinyfactory/workflows/ci.yml\nindex c3f6c74..0ad78bb 100644\n--- a/.tinyfactory/workflows/ci.yml\n+++ b/.tinyfactory/workflows/ci.yml\n@@ -18,8 +18,8 @@ env:\n   IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}\n   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's\n   # first step writes MODEL, the one its agents run on. The defaults are here, as a new project sets neither variable.\n-  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}\n-  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}\n+  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }}\n+  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-fable-5-2' }}\n   PR: ${{ github.event.pull_request.number }}\n   # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.\n   AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\",\"CLAUDE_CODE_DISABLE_AUTO_MEMORY\":\"1\"}}'\n@@ -658,7 +658,7 @@ jobs:\n             ${{ steps.scope-ryan.outputs.brief }}\n         run: |\n           .tinyfactory/scripts/review.sh sessions \"$PR\" \"$HEAD_SHA\" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }} -- \\\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_REVIEW || vars.AGENT_EFFORT || 'medium' }} --max-turns ${{ steps.carry-adam.outputs.carried != 'true' && steps.ryan.outputs.reviews == 'true' && 80 || 40 }} \\\n+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_REVIEW || vars.AGENT_EFFORT || 'high' }} --max-turns ${{ steps.carry-adam.outputs.carried != 'true' && steps.ryan.outputs.reviews == 'true' && 80 || 40 }} \\\n             --tools \"Read,Glob,Grep,Bash,WebSearch,WebFetch\" \\\n             --allowedTools \"Read,Glob,Grep,WebSearch,WebFetch,Bash(git diff:*),Bash(git log:*)\" \\\n             --settings \"$AGENT_SETTINGS\"\ndiff --git a/.tinyfactory/workflows/claude.yml b/.tinyfactory/workflows/claude.yml\nindex 11d0971..b8dce2d 100644\n--- a/.tinyfactory/workflows/claude.yml\n+++ b/.tinyfactory/workflows/claude.yml\n@@ -12,8 +12,8 @@ env:\n   IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}\n   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's\n   # first step writes MODEL, the one its agents run on.\n-  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}\n-  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}\n+  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }}\n+  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-fable-5-2' }}\n   NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}\n \n jobs:\n@@ -96,7 +96,7 @@ jobs:\n           # No command that prints what a stranger opened, a fork's diff, or a fork run's title, check names or log, unfiltered (decisions A654a).\n           # `Edit(...)` is the rule a `Write` is checked against, and start-waiting.sh takes no argument (decisions A372c, A372f).\n           claude_args: |\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }}\n+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }}\n             --tools \"Read,Write,Edit,Glob,Grep,Bash\" --allowedTools \"Read,Edit(.reply/**),Glob,Grep,Bash(gh issue create:*),Bash(gh issue comment:*),Bash(gh issue edit:*),Bash(gh label list:*),Bash(gh label create:*),Bash(gh run rerun:*),Bash(gh workflow run fix.yml:*),Bash(${{ runner.temp }}/factory-scripts/thread.sh:*),Bash(${{ runner.temp }}/factory-scripts/check-ticket.sh:*),Bash(${{ runner.temp }}/factory-scripts/in-progress.sh:*),Bash(${{ runner.temp }}/factory-scripts/open-issues.sh:*),Bash(${{ runner.temp }}/factory-scripts/start-waiting.sh)\"\n       # The reply is the session's own, so a session that fails leaves none.\n       # Nothing is said in a run an account that is not trusted started.\ndiff --git a/.tinyfactory/workflows/fix.yml b/.tinyfactory/workflows/fix.yml\nindex 3450cbb..f437492 100644\n--- a/.tinyfactory/workflows/fix.yml\n+++ b/.tinyfactory/workflows/fix.yml\n@@ -17,8 +17,8 @@ env:\n   IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}\n   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's\n   # first step writes MODEL, the one its agents run on.\n-  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}\n-  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}\n+  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }}\n+  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-fable-5-2' }}\n   PR: ${{ inputs.pr }}\n   OWNER: ${{ github.repository_owner }}\n   # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.\n@@ -144,7 +144,7 @@ jobs:\n             You are ${{ steps.round.outputs.name }}. Read ${{ steps.round.outputs.skill }} and follow its \"Fixing a pull request\" section for pull request #${{ inputs.pr }} in this repository. Its branch, ${{ steps.round.outputs.branch }}, is checked out.\n             What there is to fix is in ${{ runner.temp }}/failed-checks.txt: the tails of the failed job logs, a conflict with main if there is one, and what the repo's owner asked for if they sent the pull request back. Review findings are in the pull request's comments.\n           claude_args: |\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.budget.outputs.limit }}\n+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 200 ${{ steps.budget.outputs.limit }}\n             --tools \"${{ steps.round.outputs.available }}\" --allowedTools \"${{ steps.round.outputs.tools }}\"\n       # Nothing pushed: continued twice at most, with a wait first when the model's API failed.\n       - name: Check whether the session was interrupted (1 of 2)\n@@ -171,7 +171,7 @@ jobs:\n           prompt: ${{ steps.continue1.outputs.prompt }}\n           claude_args: |\n             --resume ${{ steps.continue1.outputs.session }}\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.continue1.outputs.limit }}\n+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 200 ${{ steps.continue1.outputs.limit }}\n             --tools \"${{ steps.round.outputs.available }}\" --allowedTools \"${{ steps.round.outputs.tools }}\"\n       # `again`: an engineer told once that nothing was pushed is not asked a second time.\n       - name: Check whether the session was interrupted (2 of 2)\n@@ -198,7 +198,7 @@ jobs:\n           prompt: ${{ steps.continue2.outputs.prompt }}\n           claude_args: |\n             --resume ${{ steps.continue2.outputs.session }}\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.continue2.outputs.limit }}\n+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 200 ${{ steps.continue2.outputs.limit }}\n             --tools \"${{ steps.round.outputs.available }}\" --allowedTools \"${{ steps.round.outputs.tools }}\"\n       # Every run of the action writes the same file, so only the last session that began names it: one the time\n       # limit killed names none, and its session file is saved, not the earlier result again.\ndiff --git a/.tinyfactory/workflows/implement.yml b/.tinyfactory/workflows/implement.yml\nindex ea8f647..a686276 100644\n--- a/.tinyfactory/workflows/implement.yml\n+++ b/.tinyfactory/workflows/implement.yml\n@@ -19,8 +19,8 @@ env:\n   IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}\n   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's\n   # first step writes MODEL, the one its agents run on.\n-  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}\n-  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}\n+  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }}\n+  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-fable-5-2' }}\n   ISSUE: ${{ github.event.issue.number || inputs.issue }}\n   # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.\n   # One command may run 15 minutes, which a run of every factory test file needs (#945).\n@@ -226,7 +226,7 @@ jobs:\n \n             ${{ steps.files.outputs.files }}\n           claude_args: |\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.budget.outputs.limit }}\n.sessions:\napps\nbenchmark\nbenchmark.jsonl\nfacts.json\nissue-564\nissue-567\nissue-592\nissue-626\nissue-627\nissue-680\nissue-718\nissue-721\nissue-722\nissue-723\nissue-724\nissue-735\nissue-737\nissue-738\nissue-740\nissue-741\nissue-758\nissue-763\nissue-766\nissue-767\nissue-768\nissue-769\nissue-784\nissue-789\nissue-790\nissue-797\nissue-799\nissue-801\nissue-803\nissue-804\nissue-805\nissue-806\nissue-807\nissue-808\nissue-809\nissue-810\nissue-811\nissue-813\nissue-814\nissue-815\nissue-816\nissue-817\nissue-824\nissue-834\nissue-838",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "82f39c98-2c1e-4377-a1ad-0d2860a35820",
+    "timestamp": "2026-12-03T10:52:26.065Z",
+    "tool_use_result": {
+      "stdout": "diff --git a/.tinyfactory/decisions/344.md b/.tinyfactory/decisions/344.md\nindex e3eed29..ad67988 100644\n--- a/.tinyfactory/decisions/344.md\n+++ b/.tinyfactory/decisions/344.md\n@@ -1,3 +1,3 @@\n | ID | Decision | Why | Tradeoffs | Rejected | Source |\n |---|---|---|---|---|---|\n-| A344 | Every agent runs on Fable 5.2 at medium effort by default, though Opus 5.5 costs about half as much a review. | On 17 November 2026 Adam and Ryan reviewed six pull requests again on each model, and Fable 5.2 found 6 of 7 known problems at $1.21 a review. | Each review costs about $0.64 more than on Opus 5.5 at medium effort. In that test the reviewers found three times as many known problems, which would otherwise reach `main`. | Opus 5.5: at medium effort it found 2 of 7 for $0.57 a review, and at high effort 5 of 7 for $0.50. | #344 |\n+| A344 | Every agent runs on Opus 5.5 at high effort by default, and starts on Fable 5.2 while Opus's usage limit holds it. | On the seeded benchmark of 1 December 2026, Opus 5.5 at high effort found the same 16 of 16 planted problems as Fable 5.2, for $7.11 against $25.02. | A review costs under a third as much. Builds and fixes move to Opus too, unmeasured on a build until the engineer's benchmark (#904) runs. | Fable 5.2 at medium effort, the default before #948: it found 6 of 7 known problems at $1.21 a review, and Opus at high 5 of 7 for $0.50. | #344, #948 |\ndiff --git a/.tinyfactory/owner-guide.md b/.tinyfactory/owner-guide.md\nindex b661947..9aaea61 100644\n--- a/.tinyfactory/owner-guide.md\n+++ b/.tinyfactory/owner-guide.md\n@@ -22,9 +22,9 @@ The `ready` label starts a build. Dragging a card starts nothing: GitHub starts\n 1. **Hand a whole backlog to a session.** It follows the `operate` skill, keeps the state in one issue, and never approves a pull request, pushes to `main` or edits a protected file.\n 1. **Share a user interview** in a session: the `intake` skill files tickets only where the evidence is strong.\n 1. **When an agent run fails with no clear error,** run the `agent-check` workflow: it prints the API error.\n-1. **Move the agents to another model,** for example while a model's usage limit holds them: `gh variable set AGENT_MODEL --body claude-opus-5-5` and `gh variable set AGENT_EFFORT --body xhigh`, with your own login, or in the repo's Settings → Secrets and variables → Actions → Variables. Every agent that starts afterwards uses them, and no pull request is needed. Then run the `resume` workflow, which lifts a usage limit's hold and restarts what waited. `gh variable delete AGENT_MODEL` and `gh variable delete AGENT_EFFORT` restore `claude-fable-5-2` and `medium`.\n+1. **Move the agents to another model,** for example while a model's usage limit holds them: `gh variable set AGENT_MODEL --body claude-sonnet-5-5` and `gh variable set AGENT_EFFORT --body xhigh`, with your own login, or in the repo's Settings → Secrets and variables → Actions → Variables. Every agent that starts afterwards uses them, and no pull request is needed. Then run the `resume` workflow, which lifts a usage limit's hold and restarts what waited. `gh variable delete AGENT_MODEL` and `gh variable delete AGENT_EFFORT` restore `claude-opus-5-5` and `high` ([A344](decisions/344.md)).\n 1. **Give the reviews and the retros their own effort,** since they need less than a build: `gh variable set AGENT_EFFORT_REVIEW --body medium` sets Adam's and Ryan's, and `gh variable set AGENT_EFFORT_RETRO --body medium` the retro's. Each takes `AGENT_EFFORT` while it is unset.\n-1. **Change the second model,** which the agents start on while the first model's usage limit holds them: `gh variable set AGENT_MODEL_FALLBACK --body claude-sonnet-5-5`. With no variable it is `claude-opus-5-5`. A job that the first model's limit would hold starts on the second, and its ticket or pull request says which model runs. A run that the limit ended part-way still waits for its own model's reset. Naming the first model as the second holds every job while a limit holds.\n+1. **Change the second model,** which the agents start on while the first model's usage limit holds them: `gh variable set AGENT_MODEL_FALLBACK --body claude-sonnet-5-5`. With no variable it is `claude-fable-5-2`. A job that the first model's limit would hold starts on the second, and its ticket or pull request says which model runs. A run that the limit ended part-way still waits for its own model's reset. Naming the first model as the second holds every job while a limit holds.\n 1. **Run the agent jobs on your own machine,** where GitHub bills them nothing, with `pnpm runner`: [`runner/README.md`](runner/README.md) says what it needs, what a job there can reach, and how to stop it.\n 1. **Report a defect you meet using the product:** file it as a Bug. A retro finds the tickets that let it through, and proposes what would have caught it.\n 1. **Ask for help** in a comment that holds `@claude`, on a ticket or pull request that an account with write access opened. An agent replies ([A372a](decisions/372.md)), and a retro proposes what would have made the request unneeded. A message to the operator in the console starts no retro: asking there is the normal way to work.\ndiff --git a/.tinyfactory/tests/agent-model.test.sh b/.tinyfactory/tests/agent-model.test.sh\nindex 76d7681..01cb36d 100755\n--- a/.tinyfactory/tests/agent-model.test.sh\n+++ b/.tinyfactory/tests/agent-model.test.sh\n@@ -5,14 +5,14 @@\n # shellcheck disable=SC2016\n model='--model ${{ env.MODEL || env.AGENT_MODEL }}'\n # shellcheck disable=SC2016\n-plain='--model ${{ vars.AGENT_MODEL || '\\''claude-fable-5-2'\\'' }}'\n-# An effort given through the owner's variables, a role's own first, and medium with none.\n+plain='--model ${{ vars.AGENT_MODEL || '\\''claude-opus-5-5'\\'' }}'\n+# An effort given through the owner's variables, a role's own first, and high with none.\n # shellcheck disable=SC2016\n-effort='--effort \\$\\{\\{ (vars\\.AGENT_EFFORT(_[A-Z]+)? \\|\\| )+'\\''medium'\\'' \\}\\}'\n+effort='--effort \\$\\{\\{ (vars\\.AGENT_EFFORT(_[A-Z]+)? \\|\\| )+'\\''high'\\'' \\}\\}'\n # shellcheck disable=SC2016\n-first='  AGENT_MODEL: ${{ vars.AGENT_MODEL || '\\''claude-fable-5-2'\\'' }}'\n+first='  AGENT_MODEL: ${{ vars.AGENT_MODEL || '\\''claude-opus-5-5'\\'' }}'\n # shellcheck disable=SC2016\n-second='  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || '\\''claude-opus-5-5'\\'' }}'\n+second='  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || '\\''claude-fable-5-2'\\'' }}'\n \n lines() { grep -n -v '^[[:space:]]*#' \"$root\"/.tinyfactory/workflows/*.yml | sed \"s|^$root/||\"; }\n agents() { grep -c -E 'uses: anthropics/claude-code-action@|^[[:space:]]*(claude -p|\\.tinyfactory/scripts/review\\.sh sessions) ' \"$1\" || true; }\n@@ -45,10 +45,10 @@ done\n scenario \"a review and a retro take their own effort when the owner set it, and every agent takes AGENT_EFFORT otherwise\"\n # Each context: the owner's variables, then the effort a review, a retro and any other agent then runs at.\n contexts=(\n-  '{\"vars\":{}} medium medium medium'\n+  '{\"vars\":{}} high high high'\n   '{\"vars\":{\"AGENT_EFFORT\":\"xhigh\"}} xhigh xhigh xhigh'\n-  '{\"vars\":{\"AGENT_EFFORT_REVIEW\":\"low\",\"AGENT_EFFORT_RETRO\":\"high\"}} low high medium'\n-  '{\"vars\":{\"AGENT_EFFORT\":\"xhigh\",\"AGENT_EFFORT_REVIEW\":\"low\",\"AGENT_EFFORT_RETRO\":\"high\"}} low high xhigh'\n+  '{\"vars\":{\"AGENT_EFFORT_REVIEW\":\"low\",\"AGENT_EFFORT_RETRO\":\"medium\"}} low medium high'\n+  '{\"vars\":{\"AGENT_EFFORT\":\"xhigh\",\"AGENT_EFFORT_REVIEW\":\"low\",\"AGENT_EFFORT_RETRO\":\"medium\"}} low medium xhigh'\n )\n for file in \"$root\"/.tinyfactory/workflows/*.yml; do\n   # ci.yml runs Adam and Ryan, and retro.yml only retros.\ndiff --git a/.tinyfactory/tests/usage-limit.test.sh b/.tinyfactory/tests/usage-limit.test.sh\nindex d60cce7..32298fe 100644\n--- a/.tinyfactory/tests/usage-limit.test.sh\n+++ b/.tinyfactory/tests/usage-limit.test.sh\n@@ -254,8 +254,8 @@ for file in $(grep -l '^  AGENT_MODEL_FALLBACK:' \"$root\"/.tinyfactory/workflows/\n   expect_written \"\"\n   limit start 7 \"a fix round\"\n   expect_status 0\n-  [ \"$(cat \"$T/env\")\" = \"MODEL=claude-opus-5-5\" ] || fail \"expected the agents of ${file##*/} to be given claude-opus-5-5, got: $(cat \"$T/env\")\"\n-  expect_posted \"#7: Nothing to do: a fix round runs on \\`claude-opus-5-5\\`, the second model, because the Claude usage limit of \\`claude-fable-5-2\\` is reached\"\n+  [ \"$(cat \"$T/env\")\" = \"MODEL=claude-fable-5-2\" ] || fail \"expected the agents of ${file##*/} to be given claude-fable-5-2, got: $(cat \"$T/env\")\"\n+  expect_posted \"#7: Nothing to do: a fix round runs on \\`claude-fable-5-2\\`, the second model, because the Claude usage limit of \\`claude-opus-5-5\\` is reached\"\n done\n unset AGENT_MODEL AGENT_MODEL_FALLBACK GITHUB_ENV\n \ndiff --git a/.tinyfactory/workflows/agent-check.yml b/.tinyfactory/workflows/agent-check.yml\nindex 75820aa..216cd56 100644\n--- a/.tinyfactory/workflows/agent-check.yml\n+++ b/.tinyfactory/workflows/agent-check.yml\n@@ -22,6 +22,6 @@ jobs:\n           echo \"token length: ${#CLAUDE_CODE_OAUTH_TOKEN} characters, whitespace inside: $(printf %s \"$CLAUDE_CODE_OAUTH_TOKEN\" | grep -c '[[:space:]]' || true)\"\n           claude --version\n           claude -p \"Reply with the single word: ok\" \\\n-            --model ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 1 --tools \"\" --output-format json \\\n+            --model ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 1 --tools \"\" --output-format json \\\n             | tail -1 | jq '{is_error, result}' | tee result.json\n           jq -e '.is_error == false' result.json >/dev/null\ndiff --git a/.tinyfactory/workflows/ci.yml b/.tinyfactory/workflows/ci.yml\nindex c3f6c74..0ad78bb 100644\n--- a/.tinyfactory/workflows/ci.yml\n+++ b/.tinyfactory/workflows/ci.yml\n@@ -18,8 +18,8 @@ env:\n   IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}\n   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's\n   # first step writes MODEL, the one its agents run on. The defaults are here, as a new project sets neither variable.\n-  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}\n-  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}\n+  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }}\n+  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-fable-5-2' }}\n   PR: ${{ github.event.pull_request.number }}\n   # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.\n   AGENT_SETTINGS: '{\"env\":{\"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS\":\"1\",\"CLAUDE_CODE_DISABLE_AUTO_MEMORY\":\"1\"}}'\n@@ -658,7 +658,7 @@ jobs:\n             ${{ steps.scope-ryan.outputs.brief }}\n         run: |\n           .tinyfactory/scripts/review.sh sessions \"$PR\" \"$HEAD_SHA\" ${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} ${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }} -- \\\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_REVIEW || vars.AGENT_EFFORT || 'medium' }} --max-turns ${{ steps.carry-adam.outputs.carried != 'true' && steps.ryan.outputs.reviews == 'true' && 80 || 40 }} \\\n+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT_REVIEW || vars.AGENT_EFFORT || 'high' }} --max-turns ${{ steps.carry-adam.outputs.carried != 'true' && steps.ryan.outputs.reviews == 'true' && 80 || 40 }} \\\n             --tools \"Read,Glob,Grep,Bash,WebSearch,WebFetch\" \\\n             --allowedTools \"Read,Glob,Grep,WebSearch,WebFetch,Bash(git diff:*),Bash(git log:*)\" \\\n             --settings \"$AGENT_SETTINGS\"\ndiff --git a/.tinyfactory/workflows/claude.yml b/.tinyfactory/workflows/claude.yml\nindex 11d0971..b8dce2d 100644\n--- a/.tinyfactory/workflows/claude.yml\n+++ b/.tinyfactory/workflows/claude.yml\n@@ -12,8 +12,8 @@ env:\n   IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}\n   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's\n   # first step writes MODEL, the one its agents run on.\n-  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}\n-  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}\n+  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }}\n+  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-fable-5-2' }}\n   NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}\n \n jobs:\n@@ -96,7 +96,7 @@ jobs:\n           # No command that prints what a stranger opened, a fork's diff, or a fork run's title, check names or log, unfiltered (decisions A654a).\n           # `Edit(...)` is the rule a `Write` is checked against, and start-waiting.sh takes no argument (decisions A372c, A372f).\n           claude_args: |\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }}\n+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }}\n             --tools \"Read,Write,Edit,Glob,Grep,Bash\" --allowedTools \"Read,Edit(.reply/**),Glob,Grep,Bash(gh issue create:*),Bash(gh issue comment:*),Bash(gh issue edit:*),Bash(gh label list:*),Bash(gh label create:*),Bash(gh run rerun:*),Bash(gh workflow run fix.yml:*),Bash(${{ runner.temp }}/factory-scripts/thread.sh:*),Bash(${{ runner.temp }}/factory-scripts/check-ticket.sh:*),Bash(${{ runner.temp }}/factory-scripts/in-progress.sh:*),Bash(${{ runner.temp }}/factory-scripts/open-issues.sh:*),Bash(${{ runner.temp }}/factory-scripts/start-waiting.sh)\"\n       # The reply is the session's own, so a session that fails leaves none.\n       # Nothing is said in a run an account that is not trusted started.\ndiff --git a/.tinyfactory/workflows/fix.yml b/.tinyfactory/workflows/fix.yml\nindex 3450cbb..f437492 100644\n--- a/.tinyfactory/workflows/fix.yml\n+++ b/.tinyfactory/workflows/fix.yml\n@@ -17,8 +17,8 @@ env:\n   IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}\n   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's\n   # first step writes MODEL, the one its agents run on.\n-  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}\n-  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}\n+  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }}\n+  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-fable-5-2' }}\n   PR: ${{ inputs.pr }}\n   OWNER: ${{ github.repository_owner }}\n   # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.\n@@ -144,7 +144,7 @@ jobs:\n             You are ${{ steps.round.outputs.name }}. Read ${{ steps.round.outputs.skill }} and follow its \"Fixing a pull request\" section for pull request #${{ inputs.pr }} in this repository. Its branch, ${{ steps.round.outputs.branch }}, is checked out.\n             What there is to fix is in ${{ runner.temp }}/failed-checks.txt: the tails of the failed job logs, a conflict with main if there is one, and what the repo's owner asked for if they sent the pull request back. Review findings are in the pull request's comments.\n           claude_args: |\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.budget.outputs.limit }}\n+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 200 ${{ steps.budget.outputs.limit }}\n             --tools \"${{ steps.round.outputs.available }}\" --allowedTools \"${{ steps.round.outputs.tools }}\"\n       # Nothing pushed: continued twice at most, with a wait first when the model's API failed.\n       - name: Check whether the session was interrupted (1 of 2)\n@@ -171,7 +171,7 @@ jobs:\n           prompt: ${{ steps.continue1.outputs.prompt }}\n           claude_args: |\n             --resume ${{ steps.continue1.outputs.session }}\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.continue1.outputs.limit }}\n+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 200 ${{ steps.continue1.outputs.limit }}\n             --tools \"${{ steps.round.outputs.available }}\" --allowedTools \"${{ steps.round.outputs.tools }}\"\n       # `again`: an engineer told once that nothing was pushed is not asked a second time.\n       - name: Check whether the session was interrupted (2 of 2)\n@@ -198,7 +198,7 @@ jobs:\n           prompt: ${{ steps.continue2.outputs.prompt }}\n           claude_args: |\n             --resume ${{ steps.continue2.outputs.session }}\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.continue2.outputs.limit }}\n+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 200 ${{ steps.continue2.outputs.limit }}\n             --tools \"${{ steps.round.outputs.available }}\" --allowedTools \"${{ steps.round.outputs.tools }}\"\n       # Every run of the action writes the same file, so only the last session that began names it: one the time\n       # limit killed names none, and its session file is saved, not the earlier result again.\ndiff --git a/.tinyfactory/workflows/implement.yml b/.tinyfactory/workflows/implement.yml\nindex ea8f647..a686276 100644\n--- a/.tinyfactory/workflows/implement.yml\n+++ b/.tinyfactory/workflows/implement.yml\n@@ -19,8 +19,8 @@ env:\n   IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}\n   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's\n   # first step writes MODEL, the one its agents run on.\n-  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}\n-  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}\n+  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }}\n+  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-fable-5-2' }}\n   ISSUE: ${{ github.event.issue.number || inputs.issue }}\n   # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.\n   # One command may run 15 minutes, which a run of every factory test file needs (#945).\n@@ -226,7 +226,7 @@ jobs:\n \n             ${{ steps.files.outputs.files }}\n           claude_args: |\n-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.budget.outputs.limit }}\n.sessions:\napps\nbenchmark\nbenchmark.jsonl\nfacts.json\nissue-564\nissue-567\nissue-592\nissue-626\nissue-627\nissue-680\nissue-718\nissue-721\nissue-722\nissue-723\nissue-724\nissue-735\nissue-737\nissue-738\nissue-740\nissue-741\nissue-758\nissue-763\nissue-766\nissue-767\nissue-768\nissue-769\nissue-784\nissue-789\nissue-790\nissue-797\nissue-799\nissue-801\nissue-803\nissue-804\nissue-805\nissue-806\nissue-807\nissue-808\nissue-809\nissue-810\nissue-811\nissue-813\nissue-814\nissue-815\nissue-816\nissue-817\nissue-824\nissue-834\nissue-838",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_017A82eND5VCwKMc96fPKhvQ",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "21ebf6e7-1f04-49be-a69f-d62c9aeb627a"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 240,
+    "estimated_tokens_delta": 190,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "6445384f-06d9-473a-bdcc-2d7b5800ad3b"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChefbShA5kaCBzm7FXUR6",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQStQcKEAgUGAI4AUIIdGhpbmtpbmcSDHwMKCrRmhcr2gJZMBoMsBzvv3Ngyc5d7tn0IjAwigQAoDyG6U8rXXZcmOC+L2JWWsGckKbBK7sEChlLJ5aQ25FE0KurPZ8jS3vzYTsq0gZ3G1Wdp2Vp/d4f5ZK1fdbh5Ew2FxIRxnlvJpOa0WatDvMO5d78do/naQ1DxHIQ0IH/cc9oFq9ulC4dyPlKVWYmueh9ws31ui6PGnM60K+Id33ObvjFCL8loKFtiMieCfKd/Y2DYDBWWh0VWUmhk3QvT3Wb3O82IPqe9xKsfRlBKM9W1chjlQ+SP6gxQtXS9sv16Xezae56xFYghOB9ukWPh+zCdhT8hTikIzOOkhHKvlyBAsV1d3ygIXXbvRsgq+1y4Oxji33AcC8CMH+VY64RTAho4JQvwOF3Gr77OKW3oxNbrO/aSavWC5Hm+smb9Yu4ooL8Ay7IGVwea7Nuq5RklThqih1pyqhfF5iQAwxysgfyjPdE3ojpVf1SpIcgDr6LvFxCK8hS5p7m4HdLie1ReztSk5BdfmUxjhFGAeoBH2pYZZaYcCL7oSY9cKj0ZSIXCHpP4jt6PvZw/9n+Ins+4OtYGxYbFGdXV/aH4P2ofEYk1V5znM2EyHtYUD/SFQLrgGlhJXtkOahKXPlDNyE9XbHycWPTqGk0VTXTcHVkwtJj4DbAkBtQFxQ45Za7suVRO4QkVDeQNfLLc8hP/J7XSQHLFQBtrvtk6Rn3VpxHBJBreD35b9vFg+DJ4DrBsypU7KBPKUSkPKOT0WZqY9N8GYzQmk+WVgAKv7qrvkrfQXBjHFmmYBYbT4kprZ4WfVZKUjAs254M5/mnfd3SA/fK+SYWMOr+1a695+GdQyXAOVadivJtKI3nZ8ebCoapyIvUB9X4+rb12PBsCJQS65/oY45xx/fY0E9yRgEVZax/q7r/rlAqJXVUr7ibDsAVr7Bfi/MesMgHVuryxyAfQwrEFenXpgR1dHO+8MYGnIIl2hsdvvb0sNFoOhHwxVAvgbgQrQurSwmFZ6usB34QIif4Rqi8IKhpVvH+95cohp0PXEF7WxEii/XkpU1HbccVf/TCtJJ2B2EA0/rBebFyuAUbRvMTHyMWB6It0QIT9JYehDLdrYc4fl2XFNY4olA97bc4ykXNmK/NNgIsOGzhojuUtt2OEgFxaoHX7tnc8DyvKn28sKGEj2UMkmfW+oe5AFMtu5VEOevdhBbeXLcvwlOgDf3l5Le+BX71iuYzeYnsjjsVGAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 9341,
+        "cache_read_input_tokens": 17601,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 9341
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "bb3f3bd6-56db-418a-8779-9dff9301c310",
+    "timestamp": "2026-12-03T10:52:28.741Z",
+    "request_id": "req_011ChefbSchKu5avnZBFkVFx",
+    "thinking_duration_ms": 783,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChefbShA5kaCBzm7FXUR6",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01P27AbCAzG8ThLTD8H8hAD7",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory; f=.sessions/pr-951/20261203T104305Z-fred-fix-run47087335852.json; ls -la $f; grep -o '\"effort[^,]*' $f | sort | uniq -c | head; grep -o '\"model\":\"[^\"]*\"' $f | sort | uniq -c; gh variable list 2>&1 | head",
+            "description": "Check model and effort the fix session used"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 9341,
+        "cache_read_input_tokens": 17601,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 9341
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "c278068f-fc72-4f30-8fe5-d01240a3b9b3",
+    "timestamp": "2026-12-03T10:52:30.148Z",
+    "request_id": "req_011ChefbSchKu5avnZBFkVFx",
+    "wire_tool_inputs": {
+      "toolu_01P27AbCAzG8ThLTD8H8hAD7": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory; f=.sessions/pr-951/20261203T104305Z-fred-fix-run47087335852.json; ls -la $f; grep -o '\"effort[^,]*' $f | sort | uniq -c | head; grep -o '\"model\":\"[^\"]*\"' $f | sort | uniq -c; gh variable list 2>&1 | head",
+        "description": "Check model and effort the fix session used"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01P27AbCAzG8ThLTD8H8hAD7",
+    "decision_reason_type": "other",
+    "decision_reason": "A variable in this command can't be checked before it runs",
+    "message": "A variable in this command can't be checked before it runs",
+    "uuid": "89cd90b2-fab4-48ac-86af-d58bdc61ef82",
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "A variable in this command can't be checked before it runs",
+          "is_error": true,
+          "tool_use_id": "toolu_01P27AbCAzG8ThLTD8H8hAD7"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "027db514-32c5-4de7-a0ef-9d03a568958b",
+    "timestamp": "2026-12-03T10:52:30.160Z",
+    "tool_use_result": "Error: A variable in this command can't be checked before it runs",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01P27AbCAzG8ThLTD8H8hAD7",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChefbkEbJh7q3mNNrysDk",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01GKmmFzUwacWzgXUnptARRN",
+          "name": "Grep",
+          "input": {
+            "pattern": "effort|\"model\":\"[^\"]*\"",
+            "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-951/20261203T104305Z-fred-fix-run47087335852.json",
+            "output_mode": "content",
+            "-o": true,
+            "head_limit": 20
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 364,
+        "cache_read_input_tokens": 26942,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 364
+        },
+        "output_tokens": 21,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "8e9023a2-862e-4902-bbd7-3bf4b6baf2b1",
+    "timestamp": "2026-12-03T10:52:32.469Z",
+    "request_id": "req_011ChefbkA8YtexeR7VfUiFX",
+    "wire_tool_inputs": {
+      "toolu_01GKmmFzUwacWzgXUnptARRN": {
+        "pattern": "effort|\"model\":\"[^\"]*\"",
+        "path": "/home/runner/work/tinyfactory/tinyfactory/.sessions/pr-951/20261203T104305Z-fred-fix-run47087335852.json",
+        "output_mode": "content",
+        "-o": true,
+        "head_limit": 20
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01GKmmFzUwacWzgXUnptARRN",
+          "type": "tool_result",
+          "content": "65:effort\n200:effort\n861:effort\n871:effort"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "ce5172aa-175a-4ae6-aa9f-598d44ce8b57",
+    "timestamp": "2026-12-03T10:52:32.491Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "65:effort\n200:effort\n861:effort\n871:effort",
+      "numLines": 4,
+      "totalLines": 4
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01GKmmFzUwacWzgXUnptARRN",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChefbkEbJh7q3mNNrysDk",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01CDxSqxByF11sHmBRGbpLfe",
+          "name": "Bash",
+          "input": {
+            "command": "cd /home/runner/work/tinyfactory/tinyfactory; gh variable list 2>&1 | head; gh run view 47087335852 --log 2>/dev/null | grep -iE -- '--effort|--model' | head",
+            "description": "List repo variables and model flags in the run log"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 364,
+        "cache_read_input_tokens": 26942,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 364
+        },
+        "output_tokens": 21,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "7ac0c8be-af0f-42a1-a056-d4e8ad8c3f62",
+    "timestamp": "2026-12-03T10:52:33.472Z",
+    "request_id": "req_011ChefbkA8YtexeR7VfUiFX",
+    "wire_tool_inputs": {
+      "toolu_01CDxSqxByF11sHmBRGbpLfe": {
+        "command": "cd /home/runner/work/tinyfactory/tinyfactory; gh variable list 2>&1 | head; gh run view 47087335852 --log 2>/dev/null | grep -iE -- '--effort|--model' | head",
+        "description": "List repo variables and model flags in the run log"
+      }
+    }
+  },
+  {
+    "type": "system",
+    "subtype": "permission_denied",
+    "tool_name": "Bash",
+    "tool_use_id": "toolu_01CDxSqxByF11sHmBRGbpLfe",
+    "decision_reason_type": "subcommandResults",
+    "message": "This Bash command contains multiple operations. The following part requires approval: cd /home/runner/work/tinyfactory/tinyfactory; gh variable list 2>&1",
+    "uuid": "3792379d-dd47-41b5-95e2-9b8ab6faeda8",
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "type": "tool_result",
+          "content": "This Bash command contains multiple operations. The following part requires approval: cd /home/runner/work/tinyfactory/tinyfactory; gh variable list 2>&1",
+          "is_error": true,
+          "tool_use_id": "toolu_01CDxSqxByF11sHmBRGbpLfe"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "960d27ae-0e3c-4c58-8988-bc29957011a3",
+    "timestamp": "2026-12-03T10:52:33.485Z",
+    "tool_use_result": "Error: This Bash command contains multiple operations. The following part requires approval: cd /home/runner/work/tinyfactory/tinyfactory; gh variable list 2>&1",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01CDxSqxByF11sHmBRGbpLfe",
+        "non_execution_kind": "user-rejected",
+        "permission_decision": {
+          "decision": "reject",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChefbzS86HWZvSudQgqqL",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_014VaDsQFRucA5yY9u2e2vZM",
+          "name": "Bash",
+          "input": {
+            "command": "gh run view 47087335852 --repo edmulraney/tinyfactory --log 2>&1 | grep -iE -- '--effort|--model ' | head",
+            "description": "Find model and effort flags in the run log"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 518,
+        "cache_read_input_tokens": 27306,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 518
+        },
+        "output_tokens": 16,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "6f66c64c-449d-49b9-acd4-8554b61d604f",
+    "timestamp": "2026-12-03T10:52:35.107Z",
+    "request_id": "req_011ChefbzLfi1AmNpNFXWa4T",
+    "wire_tool_inputs": {
+      "toolu_014VaDsQFRucA5yY9u2e2vZM": {
+        "command": "gh run view 47087335852 --repo edmulraney/tinyfactory --log 2>&1 | grep -iE -- '--effort|--model ' | head",
+        "description": "Find model and effort flags in the run log"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_014VaDsQFRucA5yY9u2e2vZM",
+          "type": "tool_result",
+          "content": "fix\tThe engineer fixes the pull request\t2026-12-03T10:34:50.4039794Z   claude_args: --model claude-opus-5-5 --effort high --max-turns 200 --max-budget-usd 8.99\nfix\tThe engineer fixes the pull request\t2026-12-03T10:34:53.2737960Z   CLAUDE_ARGS: --model claude-opus-5-5 --effort high --max-turns 200 --max-budget-usd 8.99\nfix\tThe engineer fixes the pull request\t  \"claude_args\": \"--model claude-opus-5-5 --effort high --max-turns 200 --max-budget-usd 8.99\\n--tools \\\"Read,Write,Edit,Glob,Grep,Bash\\\" --allowedTools \\\"Read,Write,Edit,Glob,Grep,Bash\\\"\\n\",",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "7650337f-b99c-43ba-b213-7c0b544d9f28",
+    "timestamp": "2026-12-03T10:52:37.054Z",
+    "tool_use_result": {
+      "stdout": "fix\tThe engineer fixes the pull request\t2026-12-03T10:34:50.4039794Z   claude_args: --model claude-opus-5-5 --effort high --max-turns 200 --max-budget-usd 8.99\nfix\tThe engineer fixes the pull request\t2026-12-03T10:34:53.2737960Z   CLAUDE_ARGS: --model claude-opus-5-5 --effort high --max-turns 200 --max-budget-usd 8.99\nfix\tThe engineer fixes the pull request\t  \"claude_args\": \"--model claude-opus-5-5 --effort high --max-turns 200 --max-budget-usd 8.99\\n--tools \\\"Read,Write,Edit,Glob,Grep,Bash\\\" --allowedTools \\\"Read,Write,Edit,Glob,Grep,Bash\\\"\\n\",",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_014VaDsQFRucA5yY9u2e2vZM",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "a085d766-c5bb-4a2f-9644-cd13e696cc6a"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 251,
+    "estimated_tokens_delta": 201,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "94701217-54df-494b-a770-82c751379a69"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChefcFfAo1cLVKDMruWrZ",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS4gcKEAgUGAI4AUIIdGhpbmtpbmcSDEaMMKbn6/Yw88+MjhoMx6xRZ5nPqkudhRA5IjDDj9ALAuKuAwch5rFgDnjsrdlY6txxt4q9M9J+s9cdbLvjl0uxvZdg14Edu5lNrmsq/wZWDEKQNNcHpwqeD1vt3faM323QAmgRKbA16vkSWXYEX77vQ5jFkWs8TAqndBhzxpUjzA60MAUgs/oaCVnyJFUb9EOcmK2P4olICIREgL0Sfgaljwaz+9Y0EH4ScQjIDkoV3gcqsc9b300v/TmLHECqggNmxhN/aHap3UEFEqzVcaet5SGly2XuUqAvj/kpT0d4F3gliUz9vyRmKN0NMEIuBTmkIxbgSMZpEZmN6083QJZw04iXHtqDzrBB6bpLfc8z0KFDyxGp2X7hopHs1wJdf1MkbG9ZjrHdPKNLjRhbjREB6zazffQUcEYReqO0um4bKBpLudO+eRwIKd2nVxf4DP87MSEn/fBr/WYWhfxBHlxgHoiAbJBkng0wW36G1aOlR03Lr4YDeVHthK3BniUwwrCaeoMQxg5NDavt0I2Tr6ATeWmfSH+9Yn2mpUGKBDYohDDiOmoqhaOA2A+rHRXJYgsLYwvvT+F2NyddEOPEy1yKygtaMy9z5HCfEVGSvn+wbuAzmfFeycs515wVh2lmmd4xhDQDSIfqNYg/HjyRkCH301T1HbWZhS+aXBRSf5/FAMXCX3Y1+n/CiIlUAl0BTw3B+ys8Q4eciY9jvR/bBQpnFCPIUjqRXH3pwhEa08qHsgsB1WTBnnAl9M4lozM4zz1xw2VEVaYnjLr0HyGWX72WsSiPZs0S5thT1roZEtNypElI9Wfotxclh1D8zHc2mobZ7bmsZZLktw0a/9/EQ9yjKetzK65v2NJdZLL4fjS52pqh2ITNbPn/0IPFahBptDrJ6xrdKWGCaE6sj5tG/7t+WlFCvkvRje/3S7G7Uy7j+NthlGMiMYhMLZcRYsfyPWUKnL8szNQoI4AmDLUwBR7XoSZMupWPF8Q3mkdu6djmgwHtaTKKqTnfn1CGa7e9blXofv99iGwUcmqewAEJsCCmf29se7F9JWyJP1XxswBKyViDRA0FyJ4rHVA+npIEhU0ao3X8/GV5LO1NTiMo62qKf0TuULSZP1yK1/Y3U5Od7oLeNQ6ASgjLEh6dmv4sdtkU1B8orkuRCv1AUnAJmnqFdzlPCWT9w547XGrWYrYqU6ZGXlE4y0xU2XEkZYuAQcIv8el8cLxFkbbmDs1ZWeB5B25wyYohTIzsvc0qCweBVaqhFCp6h8lJg+WdUrc7C/iZjKsgxpf/phLRjQZSGAE="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 417,
+        "cache_read_input_tokens": 27824,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 417
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "122739b5-d150-47a2-899d-8ceefd868694",
+    "timestamp": "2026-12-03T10:52:39.037Z",
+    "request_id": "req_011ChefcFbCBJ8gfVPCUBHHB",
+    "thinking_duration_ms": 744,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChefcFfAo1cLVKDMruWrZ",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "I've confirmed the run used the new defaults. I'm recording the retro now."
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 417,
+        "cache_read_input_tokens": 27824,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 417
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "b80f023a-8ea6-4b37-83f4-e569733586ac",
+    "timestamp": "2026-12-03T10:52:39.039Z",
+    "request_id": "req_011ChefcFbCBJ8gfVPCUBHHB"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChefcFfAo1cLVKDMruWrZ",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01RcsZSXXiQbfDrKiAGXGSCa",
+          "name": "StructuredOutput",
+          "input": {
+            "summary": "The first fix run after #950 did what the pull request claimed: Fred's fix session ran on claude-opus-5-5 at high effort, with claude-fable-5-2 as the fallback model, so nothing needs changing.",
+            "title": "",
+            "cause": "one-off",
+            "detail": "PR #950 changed the defaults in fix.yml. AGENT_MODEL became claude-opus-5-5, AGENT_MODEL_FALLBACK became claude-fable-5-2, and every claude_args effort became 'high'. In run 47087335852, the step \"The engineer fixes the pull request\" logged `--model claude-opus-5-5 --effort high --max-turns 200 --max-budget-usd 8.99`, and its env showed AGENT_MODEL_FALLBACK set to claude-fable-5-2. The session completed in 13 turns for $0.35 and pushed its work. The two \"Continue the session\" steps were skipped because nothing had interrupted the session. Their changed effort flag is the same edit as the step that did run.",
+            "evidence": [
+              "https://github.com/edmulraney/tinyfactory/actions/runs/47087335852",
+              "https://github.com/edmulraney/tinyfactory/pull/950",
+              "https://github.com/edmulraney/tinyfactory/pull/951"
+            ],
+            "change": {
+              "kind": "none",
+              "target": "",
+              "proposal": "",
+              "removes": ""
+            },
+            "cost": {
+              "amount": "No fault: the one fix session cost $0.35 over 477 seconds and completed as intended.",
+              "minutes": 0,
+              "kind": []
+            },
+            "saves": "Nothing: the run had no fault to prevent.",
+            "repeats": [],
+            "handling": [],
+            "retry": "not-applicable",
+            "propose": false,
+            "held_by": 0
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 417,
+        "cache_read_input_tokens": 27824,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 417
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "c8b274c3-84ee-404a-bb69-382699ef74ce",
+    "timestamp": "2026-12-03T10:52:44.855Z",
+    "request_id": "req_011ChefcFbCBJ8gfVPCUBHHB",
+    "wire_tool_inputs": {
+      "toolu_01RcsZSXXiQbfDrKiAGXGSCa": {
+        "summary": "The first fix run after #950 did what the pull request claimed: Fred's fix session ran on claude-opus-5-5 at high effort, with claude-fable-5-2 as the fallback model, so nothing needs changing.",
+        "title": "",
+        "cause": "one-off",
+        "detail": "PR #950 changed the defaults in fix.yml. AGENT_MODEL became claude-opus-5-5, AGENT_MODEL_FALLBACK became claude-fable-5-2, and every claude_args effort became 'high'. In run 47087335852, the step \"The engineer fixes the pull request\" logged `--model claude-opus-5-5 --effort high --max-turns 200 --max-budget-usd 8.99`, and its env showed AGENT_MODEL_FALLBACK set to claude-fable-5-2. The session completed in 13 turns for $0.35 and pushed its work. The two \"Continue the session\" steps were skipped because nothing had interrupted the session. Their changed effort flag is the same edit as the step that did run.",
+        "evidence": [
+          "https://github.com/edmulraney/tinyfactory/actions/runs/47087335852",
+          "https://github.com/edmulraney/tinyfactory/pull/950",
+          "https://github.com/edmulraney/tinyfactory/pull/951"
+        ],
+        "change": {
+          "kind": "none",
+          "target": "",
+          "proposal": "",
+          "removes": ""
+        },
+        "cost": {
+          "amount": "No fault: the one fix session cost $0.35 over 477 seconds and completed as intended.",
+          "minutes": 0,
+          "kind": []
+        },
+        "saves": "Nothing: the run had no fault to prevent.",
+        "repeats": [],
+        "handling": [],
+        "retry": "not-applicable",
+        "propose": false,
+        "held_by": 0
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01RcsZSXXiQbfDrKiAGXGSCa",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "uuid": "e807d079-e876-4ad2-af27-645b3a71e0bf",
+    "timestamp": "2026-12-03T10:52:44.861Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01RcsZSXXiQbfDrKiAGXGSCa",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 23967,
+    "stop_reason": "tool_use",
+    "session_id": "024a37bb-5981-4078-8fe4-4e9e433abf71",
+    "total_cost_usd": 0.244795,
+    "usage": {
+      "input_tokens": 14,
+      "cache_creation_input_tokens": 21968,
+      "cache_read_input_tokens": 137628,
+      "output_tokens": 2044,
+      "output_tokens_details": {
+        "thinking_tokens": 195
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 21968,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 907,
+          "cache_read_input_tokens": 27824,
+          "cache_creation_input_tokens": 417,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 417
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-opus-5-5": {
+        "inputTokens": 14,
+        "outputTokens": 2044,
+        "cacheReadInputTokens": 137628,
+        "cacheCreationInputTokens": 21968,
+        "webSearchRequests": 0,
+        "costUSD": 0.24420560000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 195,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 21968,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-haiku-5-5": {
+        "inputTokens": 3869,
+        "outputTokens": 405,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0005894,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 383,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01P27AbCAzG8ThLTD8H8hAD7",
+        "tool_input": {
+          "command": "cd /home/runner/work/tinyfactory/tinyfactory; f=.sessions/pr-951/20261203T104305Z-fred-fix-run47087335852.json; ls -la $f; grep -o '\"effort[^,]*' $f | sort | uniq -c | head; grep -o '\"model\":\"[^\"]*\"' $f | sort | uniq -c; gh variable list 2>&1 | head",
+          "description": "Check model and effort the fix session used"
+        }
+      },
+      {
+        "tool_name": "Bash",
+        "tool_use_id": "toolu_01CDxSqxByF11sHmBRGbpLfe",
+        "tool_input": {
+          "command": "cd /home/runner/work/tinyfactory/tinyfactory; gh variable list 2>&1 | head; gh run view 47087335852 --log 2>/dev/null | grep -iE -- '--effort|--model' | head",
+          "description": "List repo variables and model flags in the run log"
+        }
+      }
+    ],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 9,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"summary\":\"The first fix run after #950 did what the pull request claimed: Fred's fix session ran on claude-opus-5-5 at high effort, with claude-fable-5-2 as the fallback model, so nothing needs changing.\",\"title\":\"\",\"cause\":\"one-off\",\"detail\":\"PR #950 changed the defaults in fix.yml. AGENT_MODEL became claude-opus-5-5, AGENT_MODEL_FALLBACK became claude-fable-5-2, and every claude_args effort became 'high'. In run 47087335852, the step \\\"The engineer fixes the pull request\\\" logged `--model claude-opus-5-5 --effort high --max-turns 200 --max-budget-usd 8.99`, and its env showed AGENT_MODEL_FALLBACK set to claude-fable-5-2. The session completed in 13 turns for $0.35 and pushed its work. The two \\\"Continue the session\\\" steps were skipped because nothing had interrupted the session. Their changed effort flag is the same edit as the step that did run.\",\"evidence\":[\"https://github.com/edmulraney/tinyfactory/actions/runs/47087335852\",\"https://github.com/edmulraney/tinyfactory/pull/950\",\"https://github.com/edmulraney/tinyfactory/pull/951\"],\"change\":{\"kind\":\"none\",\"target\":\"\",\"proposal\":\"\",\"removes\":\"\"},\"cost\":{\"amount\":\"No fault: the one fix session cost $0.35 over 477 seconds and completed as intended.\",\"minutes\":0,\"kind\":[]},\"saves\":\"Nothing: the run had no fault to prevent.\",\"repeats\":[],\"handling\":[],\"retry\":\"not-applicable\",\"propose\":false,\"held_by\":0}",
+    "structured_output": {
+      "summary": "The first fix run after #950 did what the pull request claimed: Fred's fix session ran on claude-opus-5-5 at high effort, with claude-fable-5-2 as the fallback model, so nothing needs changing.",
+      "title": "",
+      "cause": "one-off",
+      "detail": "PR #950 changed the defaults in fix.yml. AGENT_MODEL became claude-opus-5-5, AGENT_MODEL_FALLBACK became claude-fable-5-2, and every claude_args effort became 'high'. In run 47087335852, the step \"The engineer fixes the pull request\" logged `--model claude-opus-5-5 --effort high --max-turns 200 --max-budget-usd 8.99`, and its env showed AGENT_MODEL_FALLBACK set to claude-fable-5-2. The session completed in 13 turns for $0.35 and pushed its work. The two \"Continue the session\" steps were skipped because nothing had interrupted the session. Their changed effort flag is the same edit as the step that did run.",
+      "evidence": [
+        "https://github.com/edmulraney/tinyfactory/actions/runs/47087335852",
+        "https://github.com/edmulraney/tinyfactory/pull/950",
+        "https://github.com/edmulraney/tinyfactory/pull/951"
+      ],
+      "change": {
+        "kind": "none",
+        "target": "",
+        "proposal": "",
+        "removes": ""
+      },
+      "cost": {
+        "amount": "No fault: the one fix session cost $0.35 over 477 seconds and completed as intended.",
+        "minutes": 0,
+        "kind": []
+      },
+      "saves": "Nothing: the run had no fault to prevent.",
+      "repeats": [],
+      "handling": [],
+      "retry": "not-applicable",
+      "propose": false,
+      "held_by": 0
+    },
+    "ttft_ms": 1949,
+    "type": "result",
+    "duration_ms": 24819,
+    "uuid": "9994ddbd-e62a-4f82-b156-487569d033f9",
+    "ttft_stream_ms": 1276,
+    "time_to_request_ms": 204,
+    "first_content_frame_ms": 1276,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-opus-5-5": {
+        "inputTokens": 14,
+        "outputTokens": 2044,
+        "cacheReadInputTokens": 137628,
+        "cacheCreationInputTokens": 21968,
+        "webSearchRequests": 0,
+        "costUSD": 0.24420560000000002,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 195,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 21968,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      },
+      "claude-haiku-5-5": {
+        "inputTokens": 3869,
+        "outputTokens": 405,
+        "cacheReadInputTokens": 0,
+        "cacheCreationInputTokens": 0,
+        "webSearchRequests": 0,
+        "costUSD": 0.0005894,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 383,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 0,
+        "canonicalModel": "claude-haiku-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
