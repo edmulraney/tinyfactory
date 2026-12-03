@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the shape of the free-tier log: its own file and each file of the folder beside it.
+# Checks the free-tier log's shape, and that a job added to a workflow comes with an entry giving its minutes.
 # Usage: check-free-tier.sh [file]   (from the repo root; default: .tinyfactory/free-tier.md)
 set -euo pipefail
 
@@ -10,8 +10,9 @@ if [ ! -f "$file" ]; then
 fi
 folder="${file%.md}"
 
-# main says which numbered entries are new; it is fetched, as a pull request's `checks` job holds none. When main cannot be
-# read, as in a new project before its first push, that one rule is skipped with a note, so scaffold.sh's lint passes (#105).
+# main says which numbered entries and jobs are new; it is fetched, as a pull request's `checks` job holds none. When main
+# cannot be read, as in a new project before its first push, those two rules are skipped with a note, so scaffold.sh's lint
+# passes (#105).
 branch="${GITHUB_BASE_REF:-main}"
 tip=""
 if git rev-parse --git-dir >/dev/null 2>&1 \
@@ -26,10 +27,49 @@ held=""
 if [ -n "$tip" ]; then
   held=$(git grep -h -o -E '^### [1-9][0-9]*\. ' "$tip" -- "$file" "$folder" 2>/dev/null | tr -cd '0-9\n' || true)
 else
-  echo "origin/$branch could not be read, so the numbered entries were not checked for a new one"
+  echo "origin/$branch could not be read, so neither a new numbered entry nor a job added to a workflow was checked"
 fi
 
 failed=0
+
+# A job added to a workflow needs an entry this change adds giving the Actions minutes before and after: #946 added three
+# jobs to every `ci` run, quadrupling what a push bills a private repository, and both reviews passed it (#952).
+job_ids() {
+  awk '{ sub(/\r$/, "") }
+    /^jobs:/ { in_jobs = 1; next }
+    /^[^ #]/ { in_jobs = 0 }
+    in_jobs && /^ +[A-Za-z0-9_-]+:/ {
+      match($0, /^ +/)
+      if (!indent) indent = RLENGTH
+      if (RLENGTH == indent) { sub(/^ +/, ""); sub(/:.*/, ""); print }
+    }'
+}
+workflows=.tinyfactory/workflows
+if [ -n "$tip" ] && [ -d "$workflows" ]; then
+  added=""
+  for workflow in "$workflows"/*.yml; do
+    [ -f "$workflow" ] || continue
+    before=$(git show "$tip:./$workflow" 2>/dev/null | job_ids || true)
+    for job in $(job_ids < "$workflow"); do
+      grep -qxF -- "$job" <<<"$before" || added="$added $workflow:$job"
+    done
+  done
+  if [ -n "$added" ]; then
+    priced=""
+    for entry in "$folder"/*.md; do
+      [ -f "$entry" ] && ! git cat-file -e "$tip:./$entry" 2>/dev/null || continue
+      if grep -qE '^- \*\*Numbers, Actions minutes:\*\*.*[0-9]( minutes?)? before.*[0-9]( minutes?)? after' "$entry"; then
+        priced=1
+      fi
+    done
+    if [ -z "$priced" ]; then
+      for job in $added; do
+        echo "${job%:*}: the job \"${job##*:}\" is added, and no entry this change adds in $folder/ gives the Actions minutes a private repository is billed before and after, as $file says"
+      done
+      failed=1
+    fi
+  fi
+fi
 # Tracked by git or not: a file an engineer has just written is checked before it is committed.
 set -- "$file"
 if [ -d "$folder" ]; then

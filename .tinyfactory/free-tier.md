@@ -8,6 +8,8 @@ Each entry in the log is a setting or design choice made to stretch a free limit
 
 **A change that adds a recurring draw on a free plan's allowance** (a schedule, a job on every run) names in its entry the event-driven alternative, and says why that alternative will not do.
 
+**A change to a workflow's jobs** gives in its entry, for each kind of run it touches, the minutes a private repository is billed before and after, each job rounded up to a whole minute: `- **Numbers, Actions minutes:** a push that changes no factory file: 1 before, 4 after.` A kind of run that bills more is a defect unless the ticket names the increase. `check-free-tier.sh` fails a change that adds a job when no entry it adds gives both numbers.
+
 ## The limits
 
 ## Log

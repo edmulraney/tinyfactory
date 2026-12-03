@@ -15,6 +15,7 @@ Read the pull request's text, its ticket's (`Closes #<n>`) and its diff: what yo
 - **Unhandled cases:** empty, missing, huge or malformed input; failures from the network or database; things happening twice or out of order.
 - **Security and data:** input trusted without validation, secrets or personal data exposed, queries built from user input, destructive operations without a guard.
 - **Personal data:** name each piece the change writes to a table, log or file. One nothing reads or needs is a `bug` (#636).
+- **Actions minutes:** a kind of run that bills more, which the ticket does not name, is a `bug` (`.tinyfactory/free-tier.md`).
 - **A provider's number:** the rule in `TASTE.md`, which a finding may cite.
 - **Tests:** a test that would pass without the behaviour it names: an acceptance test that asserts less than its criterion, a test in `.tinyfactory/tests/` that passes when its script is wrong. Ask for no other test.
 - **A browser test a Vitest test could replace:** a new test under `apps/web/e2e/` that proves none of the ticket's key behaviours, opens only pages that a browser test kept in the suite also opens, and checks a rule with other inputs or a screen's detail, is a `bug`: it lengthens every later `e2e` job. The fix moves it to a Vitest test of its use case or component.
