@@ -36,7 +36,7 @@ for file in "$root"/.tinyfactory/workflows/*.yml; do
   done < <(steps "$file")
 done
 
-# A fix session lost a run of `pnpm test` at Claude Code's limit of 10 minutes, where every test file takes 12 (#945).
+# A fix session lost a run of `pnpm test` at the command time limit, which a run of every test file outlasts (#945).
 scenario "each engineer's session lets one command run 15 minutes"
 for workflow in implement fix; do
   limit=$(sed -n -E "s/^  AGENT_SETTINGS: '(.*)'$/\1/p" "$root/.tinyfactory/workflows/$workflow.yml" | jq -r '.env.BASH_MAX_TIMEOUT_MS') \
