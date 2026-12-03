@@ -338,13 +338,180 @@ log 1 2 3
 GITHUB_BASE_REF=trunk run "$scripts/check-free-tier.sh" free-tier.md
 rejects "entry 3 $is_new"
 
+# workflow <name> <job...>: .tinyfactory/workflows/<name>.yml, with these jobs and a top-level key after them.
+workflow() {
+  local name="$1" job
+  shift
+  mkdir -p .tinyfactory/workflows
+  { printf 'name: %s\non: push\njobs:\n' "$name"
+    for job in "$@"; do printf '  %s:\n    # a step\n    runs-on: ubuntu-latest\n    steps:\n      - run: echo %s\n' "$job" "$job"; done
+    printf 'concurrency: one\n'; } > ".tinyfactory/workflows/$name.yml"
+}
+minutes='- **Numbers, Actions minutes:** a push that changes no factory file: 1 before, 4 after.'
+unpriced='the job "tests" is added, and no entry this change adds in free-tier/ gives the Actions minutes a private repository is billed before and after, as free-tier.md says'
+
+scenario "rejects a job added to a workflow, or a new workflow, when no entry the change adds gives the minutes before and after"
+workflow ci checks
+on_main 1
+workflow ci checks tests
+check
+rejects ".tinyfactory/workflows/ci.yml: $unpriced"
+expect_no_output '"checks"'
+expect_no_output "free-tier log ok"
+part 952 "$(named 952)"
+workflow notify send
+mv .tinyfactory/workflows/notify.yml .tinyfactory/workflows/notify.yaml
+check
+rejects ".tinyfactory/workflows/ci.yml: $unpriced"
+expect_output '.tinyfactory/workflows/notify.yaml: the job "send" is added'
+
+scenario "passes a job added with an entry the change adds that gives both numbers, also when the run bills more"
+workflow ci checks
+on_main 1
+workflow ci checks tests
+part 952 "$(named 952 "$minutes
+- **Automated:** yes.")"
+check
+expect_status 0
+expect_output "free-tier log ok: 2 entries"
+part 952 "$(named 952 "- **Numbers, Actions minutes:** a push: 1 minute before, 4 minutes after.
+- **Automated:** yes.")"
+check
+expect_status 0
+
+scenario "rejects a job added when the change's entry gives only one number, or only an entry main already holds gives both"
+workflow ci checks
+mkdir -p free-tier
+on_main 1
+part 900 "$(named 900 "$minutes
+- **Automated:** yes.")"
+git add --all
+git commit --quiet --message main
+git update-ref refs/remotes/origin/main HEAD
+workflow ci checks tests
+check
+rejects ".tinyfactory/workflows/ci.yml: $unpriced"
+part 952 "$(named 952 "- **Numbers, Actions minutes:** a push that changes no factory file: 4 after.
+- **Automated:** yes.")"
+check
+rejects ".tinyfactory/workflows/ci.yml: $unpriced"
+part 952 "$(named 952 "- **Numbers, function time:** 1 before, 4 after.
+- **Automated:** yes.")"
+check
+rejects ".tinyfactory/workflows/ci.yml: $unpriced"
+
+scenario "passes a job added with a second entry, giving both numbers, in a ticket's file that main holds"
+workflow ci checks
+on_main 1
+part 900 "$(named 900a)"
+git add --all
+git commit --quiet --message main
+git update-ref refs/remotes/origin/main HEAD
+workflow ci checks tests
+part 900 "$(named 900a)
+
+$(named 900b "$minutes
+- **Automated:** yes.")"
+check
+expect_status 0
+git commit --quiet --all --message branch
+check
+expect_status 0
+expect_output "free-tier log ok: 3 entries"
+
+scenario "stops with a message when git cannot list what the change adds to the log, and passes nothing"
+workflow ci checks
+on_main 1
+workflow ci checks tests
+part 952 "$(named 952 "$minutes
+- **Automated:** yes.")"
+printf '#!/bin/sh\n[ "$1" = diff ] && { echo "fatal: bad object" >&2; exit 128; }\nexec "%s" "$@"\n' "$(PATH="$_path" type -P git)" > "$T/bin/git"
+chmod +x "$T/bin/git"
+check
+rejects "free-tier: git could not list what this change adds to it, so the changes to a workflow's runs were not checked"
+expect_no_output "free-tier log ok"
+
+scenario "rejects a workflow, with no entry giving the minutes, whose job loses its if:, gains a matrix entry, or that gains a trigger"
+workflow ci checks tests
+sed -i.bak -e 's/^  checks:$/&\n    if: github.event.pull_request.draft == false/' \
+  -e 's/^  tests:$/&\n    strategy:\n      matrix:\n        node: [20]/' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+on_main 1
+sed -i.bak '/^    if: /d' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+check
+rejects '.tinyfactory/workflows/ci.yml: the if: of the job "checks" changes, and no entry'
+expect_no_output '"tests"'
+git checkout --quiet .tinyfactory/workflows/ci.yml
+sed -i.bak 's/node: \[20\]/node: [20, 22]/' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+check
+rejects '.tinyfactory/workflows/ci.yml: the strategy: of the job "tests" changes, and no entry'
+expect_no_output '"checks"'
+git checkout --quiet .tinyfactory/workflows/ci.yml
+sed -i.bak 's/^on: push$/on:\n  push:\n  schedule:\n    - cron: "0 * * * *"/' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+check
+rejects '.tinyfactory/workflows/ci.yml: what starts it changes, and no entry'
+expect_no_output '"checks"'
+part 952 "$(named 952 "$minutes
+- **Automated:** yes.")"
+check
+expect_status 0
+
+scenario "rejects a workflow, with no entry giving the minutes, that loses a paths: filter, or whose matrix loses an exclude:"
+workflow ci checks tests
+sed -i.bak -e 's/^on: push$/on:\n  push:\n    paths:\n      - "apps\/**"/' \
+  -e 's/^  tests:$/&\n    strategy:\n      matrix:\n        node: [20, 22]\n        exclude:\n          - node: 22/' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+on_main 1
+sed -i.bak -e '/^    paths:$/d' -e '/"apps\/\*\*"/d' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+check
+rejects '.tinyfactory/workflows/ci.yml: what starts it changes, and no entry'
+expect_no_output '"tests"'
+git checkout --quiet .tinyfactory/workflows/ci.yml
+sed -i.bak -e '/^        exclude:$/d' -e '/^          - node: 22$/d' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+check
+rejects '.tinyfactory/workflows/ci.yml: the strategy: of the job "tests" changes, and no entry'
+expect_no_output 'what starts it'
+
+scenario "passes a branch, with no entry, whose workflow main has changed since the branch left it"
+workflow ci checks
+on_main 1
+git checkout --quiet -b branch
+workflow ci checks tests
+sed -i.bak 's/^on: push$/on: pull_request/' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+git commit --quiet --all --message main-moves
+git update-ref refs/remotes/origin/main HEAD
+git checkout --quiet main
+git checkout --quiet -b feature
+check
+expect_status 0
+
+scenario "passes a workflow whose jobs change without one added, or lose one, with no entry"
+workflow ci checks tests
+on_main 1
+sed -i.bak 's/runs-on: ubuntu-latest/timeout-minutes: 5/' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+printf 'env:\n  LEVEL: one\n' >> .tinyfactory/workflows/ci.yml
+check
+expect_status 0
+workflow ci checks
+check
+expect_status 0
+expect_output "free-tier log ok: 1 entries"
+
 scenario "skips the rule, and says so, when main cannot be fetched or there is no repository, and still checks the rest"
 checkout_without_main 1 2
 rm -rf "$T/origin"
 log 1 2 3
+workflow ci checks
 check
 expect_status 0
-expect_output "origin/main could not be read, so the numbered entries were not checked for a new one"
+expect_output "origin/main could not be read, so neither a new numbered entry nor a change to a workflow's runs was checked"
 expect_output "free-tier log ok: 3 entries"
 part entry-3 "$(entry 3 "")"
 check
@@ -353,7 +520,7 @@ rm -rf .git
 log 1 2
 check
 expect_status 0
-expect_output "origin/main could not be read, so the numbered entries were not checked for a new one"
+expect_output "origin/main could not be read, so neither a new numbered entry nor a change to a workflow's runs was checked"
 
 scenario "the factory's own log keeps the shape, and is the one checked when none is named"
 cd "$root" || exit 1
