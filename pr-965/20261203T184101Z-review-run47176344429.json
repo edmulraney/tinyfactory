@@ -1,0 +1,857 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "tools": [
+      "Bash",
+      "Glob",
+      "Grep",
+      "Read",
+      "StructuredOutput",
+      "WebFetch",
+      "WebSearch"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "9eda45aa-366f-4912-8d1a-72147f4b000f",
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/3356.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChfHHbyD8nonapFU3wYjL",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQS9AUKEAgUGAI4AUIIdGhpbmtpbmcSDEEqZmNjBnqJ6kEmcRoM2OeTrGnCkZvzrNdZIjCUW62XT6Kl4p5I92kvRIYe+HzR+7k/eCYMazCXujalSk7n36ZR89nTeD4Qb06Di1gqkQV4SDLUMJgA3Eo+x0jJyP9xRMwpoAOWtDvLokIOalhJO7D7mszlPrXZrE7PYsB0uOU4N1lOd85l66gZ4d1pkENDl513pPll3AcFKgqx/TLhSgcvKxq+rKQH7w6UqC90LCjdBS4oLu+0BoJYRBsFvMH1Dp66xWQEtqihC6uxtf1d7Anbyb/GNcmPuTeiwU/Y45hbw4BhX84Ixi45xYhBrIzqUI5GgiCE/TT6QI0a2rQgkPzT/ttSlx/F+e+bsYbbfWfmJqXucepURI72tM456vVeHnoFrZFl/WPwsw2nYWFPwc0iNXamUCLFB+Igvd241CjWaLmdm4ABJi2Bp2a4NE9ka52crTCdPwgGVAoI25htObkNVt0Os6R27o2l+6indSLnzShZrFamF3Xyo9z7hxDe/1csZ45jCw8pzLfkZ7MehUxycFQRYGhsRG5QA8sYkxlFFzOnUyZHAjjnY0GH1jTQc+FcCddDAVeO8NwOez/PTmN9U7BzmWKkKjUYUy8r84a1TydOh1X9+cfI4Ee1Hp92XW8Fqewr8SLJTngAUQB1qlpL2xEFmLZ2B08WUhh25hB28lJJ54eUAACYiOJQEnW+ZzJLO7MfzmSrKC+ml0CacniFdqFZp/rnfqCbL3IJm3Pa7EuBaN89QurhJ4Ir6Ei2rcEKuVjEa14o8lk+/dEa+7YWkCbbpOtgTeK3T5iaGhzI+pXuPfKs9/rnDO0ZB/hNrKnRyz1glLPaBvjgnwgk2t9sEMiaFcQEtBJglC5cqM7PwCB2tXot7XL4SMIbfn53aRpnIMCh31X0b+ejmCoOhuci2ez5srUOyknBiFoZQXnrwzpDWvFgDjtLLr0o4tionKla5RH/JUEibjvA5km5KKgYAQ=="
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 37535,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 37535
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "f72debd6-2aa0-4fbf-8bee-1e1a723ae225",
+    "timestamp": "2026-12-03T18:40:31.887Z",
+    "request_id": "req_011ChfHHbnYQE61qNYJwMr79",
+    "thinking_duration_ms": 657,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChfHHbyD8nonapFU3wYjL",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01QCHzZ5jGKSbongS1AebPxu",
+          "name": "Grep",
+          "input": {
+            "pattern": "test-factory\\.sh|--shard",
+            "path": "/home/runner/work/_temp/pull-request",
+            "output_mode": "content",
+            "glob": "!**/decisions/**"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 37535,
+        "cache_read_input_tokens": 0,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 37535
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "b0473282-0ef7-4705-b077-58264c6dc245",
+    "timestamp": "2026-12-03T18:40:32.640Z",
+    "request_id": "req_011ChfHHbnYQE61qNYJwMr79",
+    "wire_tool_inputs": {
+      "toolu_01QCHzZ5jGKSbongS1AebPxu": {
+        "pattern": "test-factory\\.sh|--shard",
+        "path": "/home/runner/work/_temp/pull-request",
+        "output_mode": "content",
+        "glob": "!**/decisions/**"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed_warning",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.77,
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "surpassedThreshold": 0.75,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.77,
+          "resetsAt": 1796641200,
+          "status": "allowed_warning",
+          "surpassedThreshold": 0.75
+        }
+      }
+    },
+    "uuid": "9bc129e8-2fbb-4f77-93d4-0f16dea2a220",
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01QCHzZ5jGKSbongS1AebPxu",
+          "type": "tool_result",
+          "content": "/home/runner/work/_temp/pull-request/.claude/skills/bootstrap/scripts/scaffold.sh:141:    \"test\": \".tinyfactory/scripts/test-factory.sh && pnpm -r test\",\n/home/runner/work/_temp/pull-request/.github/actions/setup/action.yml:17:    # The awk a Mac ships, which test-factory.sh runs the factory's tests with (decisions H926).\n/home/runner/work/_temp/pull-request/.github/workflows/ci.yml:185:        run: .tinyfactory/scripts/test-factory.sh HEAD^1\n/home/runner/work/_temp/pull-request/.github/workflows/scaffold.yml:77:          .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/benchmark/832.json:5:[Omitted long matching line]\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/249.md:3:- **Set:** `test-factory.sh` runs the files in `.tinyfactory/tests/` as many at once as the machine has processors, where it ran them one after another (ticket #249). No workflow changed.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/429.md:3:- **Set:** in the `checks` job of `ci.yml` and in a group's test, `test-factory.sh` is given the commit of `main` and runs only the test files that name a changed file, directly or through the shell files that name it (ticket #429). A change to `test-factory.sh`, to `helpers.sh`, to a workflow, under `.github/` or to the root's `pnpm-workspace.yaml` runs every file, and one to the root's `package.json` as [entry #713b](713.md) says; `pnpm test` selects as [entry #596](596.md) says.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/429.md:7:[Omitted long matching line]\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/596.md:3:- **Set:** given no commit, as in `pnpm test`, `test-factory.sh` compares the working tree with the commit where the branch left `origin/main`, and runs only the test files that change can affect, as [entry #429](429.md) has `ci` do (ticket #596). A change to `pnpm-lock.yaml` no longer runs every file.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/713.md:3:- **Set:** `test-factory.sh` takes the names it selects test files by only from changed files under `.tinyfactory/` and `.claude/`, where it took them from every changed file (ticket #713). A change to a workflow, under `.github/` or to the root's `pnpm-workspace.yaml` still runs every file, as [entry #429](429.md) says.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/713.md:7:- **Numbers, after:** for the same 22 files, `test-factory.sh` chose 0 of the 134 test files, counted on 24 November 2026.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/713.md:13:- **Set:** `test-factory.sh` runs every test file for a change to the root's `package.json` only when its `test` script differs from `main`'s or cannot be read; otherwise that change runs the test files that read `$root/package.json` (ticket #713).\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/960.md:3:- **Set:** `checks` runs every test file `test-factory.sh` chooses in one step, and uploads the record of which `main` it passed with on every passing run (ticket #960). This undoes ticket #944, which ran 20 files or more in four `factory-tests` jobs and the record in `tested-with-main`; [entry 9](entry-9.md) holds again.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/entry-9.md:3:- **Set:** `test-factory.sh`, the first part of `pnpm test`, runs every test in `.tinyfactory/tests/` (tickets #56 and #61). The `checks` job already runs `pnpm test`, so no workflow step or job was added.\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:3:# Usage: test-factory.sh [<commit-of-main>]   (from the repo root)\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:9:  echo \"Usage: test-factory.sh [<commit-of-main>]\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:23:  echo \"test-factory.sh must be run inside a git repository: it could not list the test files with git ls-files, so no test was run.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:63:  echo \"test-factory.sh found no commit that this branch shares with origin/main, so every test file runs.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:67:  echo \"test-factory.sh could not work out which test files the change since $main can affect, so every test file runs.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:75:  echo \"test-factory.sh could not work out which test files the change since $main can affect, so every test file runs.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:79:  echo \"test-factory.sh could not read how many processors the machine has with getconf, so no test was run.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:83:  echo \"test-factory.sh could not make a folder for the test files' output with mktemp, so no test was run.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:92:    echo \"test-factory.sh could not put original-awk before the machine's awk with ln, so no test was run.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:109:  echo \"test-factory.sh could not run the test files with xargs, so their tests are not counted as passed.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:118:    echo \"FAILED $file: test-factory.sh could not read what it printed, so its tests are not counted as passed.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-group.sh:64:      && { grep -qx 'factory=false' <<<\"$needed\" || .tinyfactory/scripts/test-factory.sh \"$main\"; } \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:178:  [ \"$(condition \"$asking\" \".tinyfactory/scripts/test-factory.sh HEAD^1\")\" = \"steps.needed.outputs.factory != 'false'\" ] \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:181:  for check in \"pnpm typecheck\" \".tinyfactory/scripts/test-factory.sh HEAD^1\" \"pnpm -r test\" \"pnpm build\"; do\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:192:# With no commit test-factory.sh compares with origin/main, which this checkout does not hold.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:193:job checks | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1' \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:200:[ \"$(jq -r .scripts.test \"$root/package.json\")\" = \".tinyfactory/scripts/test-factory.sh && pnpm -r test\" ] \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:201:  || fail \"pnpm test is no longer test-factory.sh and pnpm -r test, the two steps ci.yml runs in its place\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/group-on-github.sh:27:    printf '#!/usr/bin/env bash\\necho \"test-factory.sh $*\" >> \"$T/calls\"\\n' > .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/group-on-github.sh:28:    chmod +x .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/helpers.sh:10:#        A file prints `ok - <n> scenarios passed` when every scenario passes, which test-factory.sh counts, and\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:2:# Tests for test-factory.sh: each scenario makes a repo with test files of its own, so the runner never runs itself.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:18:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:24:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:31:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:40:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:46:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:54:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:60:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:68:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:75:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:84:PATH=\"$T/bin:$_base/tools\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:92:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:94:expect_output \"test-factory.sh could not put original-awk before the machine's awk with ln, so no test was run.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:102:run env GIT_CEILING_DIRECTORIES=\"$T\" \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:104:expect_output \"test-factory.sh must be run inside a git repository\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:114:MEET=\"$T/meet\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:125:MEET=\"$T/meet\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:133:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:146:PROGRESS=\"$T/progress\" \"$scripts/test-factory.sh\" > \"$T/report\" 2> \"$T/progress\" || status=$?\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:156:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:163:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:172:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:180:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:190:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:192:expect_output \"FAILED .tinyfactory/tests/two.test.sh: test-factory.sh could not read what it printed\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:212:    echo 'echo each file' > .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:235:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:242:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:247:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:256:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:261:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:265:scenario \"a change to test-factory.sh starts every test file\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:266:changed .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:267:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:272:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:277:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:282:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:301:package_json '\".tinyfactory/scripts/test-factory.sh && pnpm -r test\"'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:302:echo '{\"scripts\":{\"test\":\".tinyfactory/scripts/test-factory.sh && pnpm -r test\",\"benchmark\":\"pnpm --filter web benchmark\"}}' > package.json\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:304:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:310:package_json '\".tinyfactory/scripts/test-factory.sh && pnpm -r test\"'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:313:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:318:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:323:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:331:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:341:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:347:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:352:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:357:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:369:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:381:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:386:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:397:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:411:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:417:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:429:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:438:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:448:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:454:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:460:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:469:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:475:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" 0000000000000000000000000000000000000000\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:483:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:504:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:508:scenario \"stops with its usage, running nothing, for an option, such as the --shards and --shard it no longer has\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:510:for arguments in \"HEAD^ --shards\" \"HEAD^ --shard 1/4\" \"--shards\" \"--shard 1/4\"; do\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:512:  RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" $arguments\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:514:  expect_output \"Usage: test-factory.sh [<commit-of-main>]\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-group.test.sh:44:expect_no_call \"test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-group.test.sh:52:expect_call \"test-factory.sh $main\"\n/home/runner/work/_temp/pull-request/.tinyfactory/workflows/ci.yml:185:        run: .tinyfactory/scripts/test-factory.sh HEAD^1\n/home/runner/work/_temp/pull-request/.tinyfactory/workflows/scaffold.yml:77:          .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/ARCHITECTURE.md:33:So a change to a file in the manifest changes every project set up afterwards. `scaffold.sh` leaves out by name what only this repository needs: the workflow `scaffold.yml`, and `release.sh` and `release-notes.sh`, which publish tinyfactory, with their tests. They sit among the factory's own files so that `pnpm test` and `pnpm lint` run and check them as they do the rest; a folder at the root would need `test-factory.sh` and `check-factory.sh`, which every project gets, to name it.\n/home/runner/work/_temp/pull-request/CLAUDE.md:20:- `pnpm test`: every script's tests (`.tinyfactory/scripts/test-factory.sh`).\n/home/runner/work/_temp/pull-request/package.json:17:    \"test\": \".tinyfactory/scripts/test-factory.sh && pnpm -r test\","
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "8e800a56-970e-40c9-8a68-e3f83efe6e62",
+    "timestamp": "2026-12-03T18:40:32.697Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "/home/runner/work/_temp/pull-request/.claude/skills/bootstrap/scripts/scaffold.sh:141:    \"test\": \".tinyfactory/scripts/test-factory.sh && pnpm -r test\",\n/home/runner/work/_temp/pull-request/.github/actions/setup/action.yml:17:    # The awk a Mac ships, which test-factory.sh runs the factory's tests with (decisions H926).\n/home/runner/work/_temp/pull-request/.github/workflows/ci.yml:185:        run: .tinyfactory/scripts/test-factory.sh HEAD^1\n/home/runner/work/_temp/pull-request/.github/workflows/scaffold.yml:77:          .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/benchmark/832.json:5:[Omitted long matching line]\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/249.md:3:- **Set:** `test-factory.sh` runs the files in `.tinyfactory/tests/` as many at once as the machine has processors, where it ran them one after another (ticket #249). No workflow changed.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/429.md:3:- **Set:** in the `checks` job of `ci.yml` and in a group's test, `test-factory.sh` is given the commit of `main` and runs only the test files that name a changed file, directly or through the shell files that name it (ticket #429). A change to `test-factory.sh`, to `helpers.sh`, to a workflow, under `.github/` or to the root's `pnpm-workspace.yaml` runs every file, and one to the root's `package.json` as [entry #713b](713.md) says; `pnpm test` selects as [entry #596](596.md) says.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/429.md:7:[Omitted long matching line]\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/596.md:3:- **Set:** given no commit, as in `pnpm test`, `test-factory.sh` compares the working tree with the commit where the branch left `origin/main`, and runs only the test files that change can affect, as [entry #429](429.md) has `ci` do (ticket #596). A change to `pnpm-lock.yaml` no longer runs every file.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/713.md:3:- **Set:** `test-factory.sh` takes the names it selects test files by only from changed files under `.tinyfactory/` and `.claude/`, where it took them from every changed file (ticket #713). A change to a workflow, under `.github/` or to the root's `pnpm-workspace.yaml` still runs every file, as [entry #429](429.md) says.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/713.md:7:- **Numbers, after:** for the same 22 files, `test-factory.sh` chose 0 of the 134 test files, counted on 24 November 2026.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/713.md:13:- **Set:** `test-factory.sh` runs every test file for a change to the root's `package.json` only when its `test` script differs from `main`'s or cannot be read; otherwise that change runs the test files that read `$root/package.json` (ticket #713).\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/960.md:3:- **Set:** `checks` runs every test file `test-factory.sh` chooses in one step, and uploads the record of which `main` it passed with on every passing run (ticket #960). This undoes ticket #944, which ran 20 files or more in four `factory-tests` jobs and the record in `tested-with-main`; [entry 9](entry-9.md) holds again.\n/home/runner/work/_temp/pull-request/.tinyfactory/free-tier/entry-9.md:3:- **Set:** `test-factory.sh`, the first part of `pnpm test`, runs every test in `.tinyfactory/tests/` (tickets #56 and #61). The `checks` job already runs `pnpm test`, so no workflow step or job was added.\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:3:# Usage: test-factory.sh [<commit-of-main>]   (from the repo root)\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:9:  echo \"Usage: test-factory.sh [<commit-of-main>]\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:23:  echo \"test-factory.sh must be run inside a git repository: it could not list the test files with git ls-files, so no test was run.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:63:  echo \"test-factory.sh found no commit that this branch shares with origin/main, so every test file runs.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:67:  echo \"test-factory.sh could not work out which test files the change since $main can affect, so every test file runs.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:75:  echo \"test-factory.sh could not work out which test files the change since $main can affect, so every test file runs.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:79:  echo \"test-factory.sh could not read how many processors the machine has with getconf, so no test was run.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:83:  echo \"test-factory.sh could not make a folder for the test files' output with mktemp, so no test was run.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:92:    echo \"test-factory.sh could not put original-awk before the machine's awk with ln, so no test was run.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:109:  echo \"test-factory.sh could not run the test files with xargs, so their tests are not counted as passed.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh:118:    echo \"FAILED $file: test-factory.sh could not read what it printed, so its tests are not counted as passed.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-group.sh:64:      && { grep -qx 'factory=false' <<<\"$needed\" || .tinyfactory/scripts/test-factory.sh \"$main\"; } \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:178:  [ \"$(condition \"$asking\" \".tinyfactory/scripts/test-factory.sh HEAD^1\")\" = \"steps.needed.outputs.factory != 'false'\" ] \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:181:  for check in \"pnpm typecheck\" \".tinyfactory/scripts/test-factory.sh HEAD^1\" \"pnpm -r test\" \"pnpm build\"; do\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:192:# With no commit test-factory.sh compares with origin/main, which this checkout does not hold.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:193:job checks | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1' \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:200:[ \"$(jq -r .scripts.test \"$root/package.json\")\" = \".tinyfactory/scripts/test-factory.sh && pnpm -r test\" ] \\\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/checks-needed.test.sh:201:  || fail \"pnpm test is no longer test-factory.sh and pnpm -r test, the two steps ci.yml runs in its place\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/group-on-github.sh:27:    printf '#!/usr/bin/env bash\\necho \"test-factory.sh $*\" >> \"$T/calls\"\\n' > .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/group-on-github.sh:28:    chmod +x .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/helpers.sh:10:#        A file prints `ok - <n> scenarios passed` when every scenario passes, which test-factory.sh counts, and\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:2:# Tests for test-factory.sh: each scenario makes a repo with test files of its own, so the runner never runs itself.\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:18:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:24:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:31:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:40:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:46:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:54:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:60:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:68:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:75:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:84:PATH=\"$T/bin:$_base/tools\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:92:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:94:expect_output \"test-factory.sh could not put original-awk before the machine's awk with ln, so no test was run.\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:102:run env GIT_CEILING_DIRECTORIES=\"$T\" \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:104:expect_output \"test-factory.sh must be run inside a git repository\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:114:MEET=\"$T/meet\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:125:MEET=\"$T/meet\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:133:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:146:PROGRESS=\"$T/progress\" \"$scripts/test-factory.sh\" > \"$T/report\" 2> \"$T/progress\" || status=$?\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:156:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:163:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:172:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:180:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:190:run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:192:expect_output \"FAILED .tinyfactory/tests/two.test.sh: test-factory.sh could not read what it printed\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:212:    echo 'echo each file' > .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:235:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:242:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:247:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:256:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:261:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:265:scenario \"a change to test-factory.sh starts every test file\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:266:changed .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:267:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:272:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:277:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:282:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:301:package_json '\".tinyfactory/scripts/test-factory.sh && pnpm -r test\"'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:302:echo '{\"scripts\":{\"test\":\".tinyfactory/scripts/test-factory.sh && pnpm -r test\",\"benchmark\":\"pnpm --filter web benchmark\"}}' > package.json\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:304:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:310:package_json '\".tinyfactory/scripts/test-factory.sh && pnpm -r test\"'\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:313:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:318:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:323:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:331:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:341:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:347:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:352:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:357:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:369:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:381:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:386:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:397:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:411:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:417:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:429:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:438:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:448:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:454:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:460:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:469:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:475:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" 0000000000000000000000000000000000000000\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:483:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:504:RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" HEAD^\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:508:scenario \"stops with its usage, running nothing, for an option, such as the --shards and --shard it no longer has\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:510:for arguments in \"HEAD^ --shards\" \"HEAD^ --shard 1/4\" \"--shards\" \"--shard 1/4\"; do\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:512:  RAN=\"$T/ran\" run \"$scripts/test-factory.sh\" $arguments\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:514:  expect_output \"Usage: test-factory.sh [<commit-of-main>]\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-group.test.sh:44:expect_no_call \"test-factory.sh\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-group.test.sh:52:expect_call \"test-factory.sh $main\"\n/home/runner/work/_temp/pull-request/.tinyfactory/workflows/ci.yml:185:        run: .tinyfactory/scripts/test-factory.sh HEAD^1\n/home/runner/work/_temp/pull-request/.tinyfactory/workflows/scaffold.yml:77:          .tinyfactory/scripts/test-factory.sh\n/home/runner/work/_temp/pull-request/ARCHITECTURE.md:33:So a change to a file in the manifest changes every project set up afterwards. `scaffold.sh` leaves out by name what only this repository needs: the workflow `scaffold.yml`, and `release.sh` and `release-notes.sh`, which publish tinyfactory, with their tests. They sit among the factory's own files so that `pnpm test` and `pnpm lint` run and check them as they do the rest; a folder at the root would need `test-factory.sh` and `check-factory.sh`, which every project gets, to name it.\n/home/runner/work/_temp/pull-request/CLAUDE.md:20:- `pnpm test`: every script's tests (`.tinyfactory/scripts/test-factory.sh`).\n/home/runner/work/_temp/pull-request/package.json:17:    \"test\": \".tinyfactory/scripts/test-factory.sh && pnpm -r test\",",
+      "numLines": 110,
+      "totalLines": 110
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01QCHzZ5jGKSbongS1AebPxu",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "742713ed-eaba-480d-b25b-25244725948b"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "8a79f982-c3d0-46da-ae38-9c7a352615ed"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 300,
+    "estimated_tokens_delta": 150,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "af703a11-e904-4bc7-bb55-61d75ffe1e28"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 400,
+    "estimated_tokens_delta": 100,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "14171362-b574-4e28-96b1-d4585769e023"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 500,
+    "estimated_tokens_delta": 100,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "b0ba9af4-4323-4c1f-8bbc-1bad33ab9cbc"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 600,
+    "estimated_tokens_delta": 100,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "02142213-5111-41f3-8997-1a838f4fb35f"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 800,
+    "estimated_tokens_delta": 200,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "8702b732-200d-4732-8f3b-c77ec5833587"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChfHHqKtFvaNkv4peYHxX",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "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"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 8582,
+        "cache_read_input_tokens": 37535,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 8582
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "d6d6405d-ce20-45a6-9c92-c00a22b94054",
+    "timestamp": "2026-12-03T18:40:50.485Z",
+    "request_id": "req_011ChfHHq8j3WHnsqyGiPnzq",
+    "thinking_duration_ms": 8873,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChfHHqKtFvaNkv4peYHxX",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01PjzN7QyEE4QtzXoNYkbE35",
+          "name": "Grep",
+          "input": {
+            "pattern": "shard",
+            "path": "/home/runner/work/_temp/pull-request",
+            "output_mode": "content",
+            "-i": true
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 8582,
+        "cache_read_input_tokens": 37535,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 8582
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "1184bf16-4ac1-4afc-b94d-c1e2734b4e5e",
+    "timestamp": "2026-12-03T18:40:51.191Z",
+    "request_id": "req_011ChfHHq8j3WHnsqyGiPnzq",
+    "wire_tool_inputs": {
+      "toolu_01PjzN7QyEE4QtzXoNYkbE35": {
+        "pattern": "shard",
+        "path": "/home/runner/work/_temp/pull-request",
+        "output_mode": "content",
+        "-i": true
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01PjzN7QyEE4QtzXoNYkbE35",
+          "type": "tool_result",
+          "content": "/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:508:scenario \"stops with its usage, running nothing, for an option, such as the --shards and --shard it no longer has\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:510:for arguments in \"HEAD^ --shards\" \"HEAD^ --shard 1/4\" \"--shards\" \"--shard 1/4\"; do"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "523ebf99-8f3b-4253-9f0b-bf067e2fa08e",
+    "timestamp": "2026-12-03T18:40:51.227Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:508:scenario \"stops with its usage, running nothing, for an option, such as the --shards and --shard it no longer has\"\n/home/runner/work/_temp/pull-request/.tinyfactory/tests/test-factory.test.sh:510:for arguments in \"HEAD^ --shards\" \"HEAD^ --shard 1/4\" \"--shards\" \"--shard 1/4\"; do",
+      "numLines": 2,
+      "totalLines": 2
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01PjzN7QyEE4QtzXoNYkbE35",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "969d283b-cb28-4fac-a63c-c6729d7a2011"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "c788eae0-1269-4fc6-bf42-90440a9dd15f"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 300,
+    "estimated_tokens_delta": 150,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "eca5b708-a876-40da-88ce-39dd5039c4de"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 400,
+    "estimated_tokens_delta": 100,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "e494f96e-092e-42a8-8e86-3babf300ef7c"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 516,
+    "estimated_tokens_delta": 116,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "ae463534-80f0-48c7-842d-b4b212213b49"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChfHKCb5bNDftX3VRAXC4",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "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"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1226,
+        "cache_read_input_tokens": 46117,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1226
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "c2384d61-fe77-4afb-913c-3e60e71355f4",
+    "timestamp": "2026-12-03T18:40:57.589Z",
+    "request_id": "req_011ChfHKCGjSsA7vXeZ6kqrK",
+    "thinking_duration_ms": 5270,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChfHKCb5bNDftX3VRAXC4",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01K1waDx6fZXebxPz6uztiCy",
+          "name": "StructuredOutput",
+          "input": {
+            "adam": {
+              "findings": [],
+              "assumptions": []
+            },
+            "ryan": {
+              "findings": [],
+              "assumptions": []
+            }
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1226,
+        "cache_read_input_tokens": 46117,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1226
+        },
+        "output_tokens": 3,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "40e808fa-5476-4c0b-927d-6ed70c1c0d09",
+    "timestamp": "2026-12-03T18:40:58.140Z",
+    "request_id": "req_011ChfHKCGjSsA7vXeZ6kqrK",
+    "wire_tool_inputs": {
+      "toolu_01K1waDx6fZXebxPz6uztiCy": {
+        "adam": {
+          "findings": [],
+          "assumptions": []
+        },
+        "ryan": {
+          "findings": [],
+          "assumptions": []
+        }
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01K1waDx6fZXebxPz6uztiCy",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "uuid": "c83ff0a7-bd09-46cc-8880-6bcad4eac3a8",
+    "timestamp": "2026-12-03T18:40:58.146Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01K1waDx6fZXebxPz6uztiCy",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 28481,
+    "stop_reason": "tool_use",
+    "session_id": "8b25de5f-95c1-4238-8da8-8775bbfed819",
+    "total_cost_usd": 0.4329984,
+    "usage": {
+      "input_tokens": 6,
+      "cache_creation_input_tokens": 47343,
+      "cache_read_input_tokens": 83652,
+      "output_tokens": 1875,
+      "output_tokens_details": {
+        "thinking_tokens": 1488
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 47343,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 621,
+          "cache_read_input_tokens": 46117,
+          "cache_creation_input_tokens": 1226,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1226
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-opus-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1875,
+        "cacheReadInputTokens": 83652,
+        "cacheCreationInputTokens": 47343,
+        "webSearchRequests": 0,
+        "costUSD": 0.4329984,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 1488,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 47343,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 4,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"adam\":{\"findings\":[],\"assumptions\":[]},\"ryan\":{\"findings\":[],\"assumptions\":[]}}",
+    "structured_output": {
+      "adam": {
+        "findings": [],
+        "assumptions": []
+      },
+      "ryan": {
+        "findings": [],
+        "assumptions": []
+      }
+    },
+    "ttft_ms": 2525,
+    "type": "result",
+    "duration_ms": 28796,
+    "uuid": "dd83b353-171c-4828-8612-0f3751e95e84",
+    "ttft_stream_ms": 1867,
+    "time_to_request_ms": 239,
+    "first_content_frame_ms": 1868,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-opus-5-5": {
+        "inputTokens": 6,
+        "outputTokens": 1875,
+        "cacheReadInputTokens": 83652,
+        "cacheCreationInputTokens": 47343,
+        "webSearchRequests": 0,
+        "costUSD": 0.4329984,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 1488,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 47343,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
