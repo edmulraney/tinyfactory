@@ -70,9 +70,12 @@ if [ ! -d apps/web ]; then
   # create-next-app assumes a standalone app, so its workspace settings move to the root.
   # factory, .claude and .github hold nothing to build: each is a package, through the package.json the manifest gives
   # it, so that Vercel builds nothing for a change inside one.
+  # vitest and drizzle-kit bring in esbuild, whose build script pnpm 11 and later stop the install on until
+  # allowBuilds rules on it. create-next-app writes an allowBuilds map on those versions, so esbuild joins that map.
   {
-    printf 'packages:\n  - apps/*\n  - .tinyfactory\n  - .claude\n  - .github\n'
-    if [ -f apps/web/pnpm-workspace.yaml ]; then echo; cat apps/web/pnpm-workspace.yaml; fi
+    printf 'packages:\n  - apps/*\n  - .tinyfactory\n  - .claude\n  - .github\n\n'
+    { [ ! -f apps/web/pnpm-workspace.yaml ] || cat apps/web/pnpm-workspace.yaml; } \
+      | awk '{ print } /^allowBuilds:$/ { print "  esbuild: true"; found = 1 } END { if (!found) printf "allowBuilds:\n  esbuild: true\n" }'
   } > pnpm-workspace.yaml
   # The starter page is replaced by the factory's seed page, which uses the design tokens.
   rm -f apps/web/pnpm-workspace.yaml apps/web/README.md apps/web/src/app/page.tsx
