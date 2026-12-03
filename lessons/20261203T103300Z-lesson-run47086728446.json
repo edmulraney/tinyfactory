@@ -1,0 +1,62 @@
+{
+  "pr": 950,
+  "issue": 948,
+  "facts": {
+    "pr": 950,
+    "issue": 948,
+    "title": "feat: Run a new project's agents on Opus 5.5 at high effort",
+    "branch": "feat/948-default-agents-to-opus",
+    "outcome": "merged",
+    "merged_at": "2026-12-03T10:28:26Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 2.3,
+    "turns": 48
+  },
+  "lesson": {
+    "summary": "Add one sentence to the reviewer's prompt in review.sh saying Bash runs only a single `git diff` or `git log`, so a reviewer stops spending turns on refused Bash calls and redoing them with Grep and Read, as it did on #950 and #890.",
+    "title": "Tell a reviewer that Bash runs one git diff or git log",
+    "cause": "skill-missing",
+    "detail": "#950 merged with 0 fix rounds, $2.30 spent against a $12.00 budget, and 72 of 75 Actions minutes. The cost comment flagged the combined Adam-and-Ryan `review` session at 20 turns and $0.88, against a median of 9.5. That session's turn limit is 80, twice a single review's (A908). Most of the turns did the check the change needed: the ticket swapped the default model and effort, which many files name, so the reviewer grepped the workflows, decisions, skills, scripts and bootstrap templates for any line still naming Fable 5.2 or `medium`. It found none. Four turns bought nothing. Three Bash calls were refused: a `git diff; grep` chain using a `$P` variable (\"a variable can't be checked\") and two chains starting with `cd`. The review job allows only `Bash(git diff:*)` and `Bash(git log:*)`. A fourth call printed 25 KB, so its output was saved to a file and read again with Grep. Each refused call was redone at once with Grep or Read. The #890 lesson found the same thing: five of Ryan's 27 turns went on a refused `for` loop, a `cd` chain and a chained `grep`, about $0.14. The prompt review.sh writes says `git diff` and `git log` work from the checkout, but not that nothing else can run in Bash.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/950",
+      "https://github.com/edmulraney/tinyfactory/issues/948",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47084648024",
+      "https://github.com/edmulraney/tinyfactory/pull/890"
+    ],
+    "change": {
+      "kind": "script",
+      "target": ".tinyfactory/scripts/review.sh",
+      "proposal": "In the `where` text that `session` puts in each reviewer's prompt, after the sentence saying `git diff` and `git log` know the commit, add: \"Bash runs one `git diff` or `git log` command alone, with no `cd`, `;`, `|` or variable; search and read the files with Grep, Glob and Read.\" The standard fix is to state the tool contract in the prompt so the agent does not have to learn it from refusals. The tools stay the same, so nothing the owner decides changes. The sentence says nothing to Adam when he has no tools, because that branch replaces `where`.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "About 4 of the review session's 20 turns: roughly $0.18 of its $0.88 and 13 of its 67 seconds. #890 lost about $0.14 and 16 seconds the same way.",
+      "minutes": 0.2,
+      "kind": []
+    },
+    "saves": "About 4 turns and $0.15 to $0.18 in each review that would otherwise try a chained Bash command: $0.18 on #950 and $0.14 on #890.",
+    "repeats": [
+      "20261201T165820Z-lesson-run46697305859.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
