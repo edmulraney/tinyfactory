@@ -184,6 +184,13 @@ expect_status 0
 [ "$(cat pnpm-workspace.yaml)" = "$(printf 'packages:\n  - apps/*\nallowBuilds:\n  core-js: false')" ] \
   || fail "expected an allowBuilds map with core-js: false, got: $(cat pnpm-workspace.yaml)"
 
+scenario "rules on core-js's build when only another map, such as overrides, names core-js"
+a_product
+printf 'packages:\n  - apps/*\n\noverrides:\n  core-js: ^3\n\nallowBuilds:\n  esbuild: true\n' > pnpm-workspace.yaml
+run "$sign_in" myapp
+expect_status 0
+grep -qxF '  core-js: false' pnpm-workspace.yaml || fail "expected core-js: false in the allowBuilds map, got: $(cat pnpm-workspace.yaml)"
+
 scenario "keeps the project's own ruling on core-js's build"
 a_product
 printf 'packages:\n  - apps/*\n\nallowBuilds:\n  core-js: true\n' > pnpm-workspace.yaml
