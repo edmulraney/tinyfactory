@@ -459,6 +459,38 @@ part 952 "$(named 952 "$minutes
 check
 expect_status 0
 
+scenario "rejects a workflow, with no entry giving the minutes, that loses a paths: filter, or whose matrix loses an exclude:"
+workflow ci checks tests
+sed -i.bak -e 's/^on: push$/on:\n  push:\n    paths:\n      - "apps\/**"/' \
+  -e 's/^  tests:$/&\n    strategy:\n      matrix:\n        node: [20, 22]\n        exclude:\n          - node: 22/' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+on_main 1
+sed -i.bak -e '/^    paths:$/d' -e '/"apps\/\*\*"/d' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+check
+rejects '.tinyfactory/workflows/ci.yml: what starts it changes, and no entry'
+expect_no_output '"tests"'
+git checkout --quiet .tinyfactory/workflows/ci.yml
+sed -i.bak -e '/^        exclude:$/d' -e '/^          - node: 22$/d' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+check
+rejects '.tinyfactory/workflows/ci.yml: the strategy: of the job "tests" changes, and no entry'
+expect_no_output 'what starts it'
+
+scenario "passes a branch, with no entry, whose workflow main has changed since the branch left it"
+workflow ci checks
+on_main 1
+git checkout --quiet -b branch
+workflow ci checks tests
+sed -i.bak 's/^on: push$/on: pull_request/' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+git commit --quiet --all --message main-moves
+git update-ref refs/remotes/origin/main HEAD
+git checkout --quiet main
+git checkout --quiet -b feature
+check
+expect_status 0
+
 scenario "passes a workflow whose jobs change without one added, or lose one, with no entry"
 workflow ci checks tests
 on_main 1

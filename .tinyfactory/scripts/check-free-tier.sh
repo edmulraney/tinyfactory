@@ -35,42 +35,50 @@ failed=0
 # A workflow whose runs may bill more needs an entry this change adds giving the Actions minutes before and after: #946
 # added three jobs to every `ci` run, quadrupling what a push bills a private repository, and both reviews passed it (#952).
 # What decides how often a job runs, one line each: the workflow's `on:`, each job, and each job's `if:` and `strategy:`.
-# A job with no `if:` prints an empty one, so removing an `if:` is a new line.
+# Each block is joined into its one line, so a line removed from it, such as a `paths:` filter, makes a new line. A job with
+# no `if:` prints an empty one, so removing an `if:` is a new line.
 runs() {
-  awk 'function end_job() { if (job != "") print "if\t" job "\t" condition; job = "" }
+  awk 'function end_job() {
+      if (job != "") { print "if\t" job "\t" condition; if (strategy != "") print "strategy\t" job "\t" strategy }
+      job = ""
+    }
+    function end_on() { if (in_on) print "on\t" on; in_on = 0 }
     { sub(/\r$/, "") }
     /^[ \t]*(#.*)?$/ { next }
-    /^[^ ]/ { end_job(); in_jobs = 0; key = "" }
-    /^on:/ { key = "on"; value = substr($0, 4); gsub(/^[ \t]+|[ \t]+$/, "", value); if (value != "") print "on\t" value; next }
+    /^[^ ]/ { end_job(); end_on(); in_jobs = 0; key = "" }
+    /^on:/ { in_on = 1; on = substr($0, 4); gsub(/^[ \t]+|[ \t]+$/, "", on); next }
     /^jobs:/ { in_jobs = 1; next }
     /^[^ ]/ { next }
     { match($0, /^ +/); depth = RLENGTH; line = substr($0, depth + 1) }
-    key == "on" { print "on\t" line; next }
+    in_on { on = on " " line; next }
     !in_jobs { next }
     !job_depth { job_depth = depth }
     depth == job_depth {
       end_job(); job = line; sub(/:.*/, "", job); print "job\t" job
-      condition = ""; key = ""; property_depth = 0; next
+      condition = ""; strategy = ""; key = ""; property_depth = 0; next
     }
     !property_depth { property_depth = depth }
     depth == property_depth {
       key = line; sub(/:.*/, "", key)
       value = line; sub(/^[^:]*:[ \t]*/, "", value)
       if (key == "if") condition = value
-      else if (key == "strategy") { if (value != "") print "strategy\t" job "\t" value }
+      else if (key == "strategy") strategy = value
       else key = ""
       next
     }
     key == "if" { condition = condition " " line; next }
-    key == "strategy" { print "strategy\t" job "\t" line }
-    END { end_job() }'
+    key == "strategy" { strategy = strategy " " line }
+    END { end_job(); end_on() }'
 }
 workflows=.tinyfactory/workflows
 if [ -n "$tip" ] && [ -d "$workflows" ]; then
+  # Where the branch left main, so a workflow main changed since reads as no change of the branch's. A shallow checkout,
+  # as a pull request's merge commit, holds no merge base and compares with main itself.
+  base=$(git merge-base HEAD "$tip" 2>/dev/null) || base="$tip"
   changes=""
   for workflow in "$workflows"/*.yml "$workflows"/*.yaml; do
     [ -f "$workflow" ] || continue
-    before=$(git show "$tip:./$workflow" 2>/dev/null | runs || true)
+    before=$(git show "$base:./$workflow" 2>/dev/null | runs || true)
     while IFS= read -r line; do
       [ -n "$line" ] || continue
       grep -qxF -- "$line" <<<"$before" && continue
