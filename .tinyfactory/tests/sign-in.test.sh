@@ -24,7 +24,7 @@ a_product() {
   stub pnpm '
     if grep -qF -- "$(cat "$T/fail")" <<<"pnpm $*"; then echo "pnpm: could not connect" >&2; exit 1; fi
     [ "$*" = "--filter web add @neondatabase/auth@0.7.0-beta" ] || { echo "unexpected call: pnpm $*" >&2; exit 1; }
-    awk "/^allowBuilds:\$/ { map = 1; next } /^[^ ]/ { map = 0 } map && /^  core-js: /" pnpm-workspace.yaml | grep -q . \
+    awk "/^allowBuilds:\$/ { map = 1; next } /^[^ ]/ { map = 0 } map && /^  core-js: (true|false)\$/" pnpm-workspace.yaml | grep -q . \
       || { echo "ERR_PNPM_IGNORED_BUILDS: Ignored build scripts: core-js@3.51.0" >&2; exit 1; }
     jq ".dependencies[\"@neondatabase/auth\"] = \"0.7.0-beta\"" apps/web/package.json > "$T/package.json"
     mv "$T/package.json" apps/web/package.json
@@ -190,6 +190,14 @@ printf 'packages:\n  - apps/*\n\noverrides:\n  core-js: ^3\n\nallowBuilds:\n  es
 run "$sign_in" myapp
 expect_status 0
 grep -qxF '  core-js: false' pnpm-workspace.yaml || fail "expected core-js: false in the allowBuilds map, got: $(cat pnpm-workspace.yaml)"
+
+scenario "replaces the placeholder pnpm writes for core-js's build with a ruling"
+a_product
+printf 'packages:\n  - apps/*\n\nallowBuilds:\n  core-js: set this to true or false\n  esbuild: true\n' > pnpm-workspace.yaml
+run "$sign_in" myapp
+expect_status 0
+[ "$(cat pnpm-workspace.yaml)" = "$(printf 'packages:\n  - apps/*\n\nallowBuilds:\n  core-js: false\n  esbuild: true')" ] \
+  || fail "expected the placeholder replaced by core-js: false, got: $(cat pnpm-workspace.yaml)"
 
 scenario "keeps the project's own ruling on core-js's build"
 a_product

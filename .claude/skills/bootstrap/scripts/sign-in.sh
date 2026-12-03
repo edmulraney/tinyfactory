@@ -48,9 +48,11 @@ if ! has_package "$(cat apps/web/package.json)"; then
   done
   echo "copied the account module, the sign-in page and the end-to-end tests' sign-in into apps/web"
   # The package brings in core-js, whose build script pnpm 11 and later stop the install on until allowBuilds rules on
-  # it (#958). The script only prints a request for donations, so it is ruled out.
-  if ! awk '/^allowBuilds:$/ { map = 1; next } /^[^ ]/ { map = 0 } map && /^  core-js: /' pnpm-workspace.yaml | grep -q .; then
-    awk '{ print } /^allowBuilds:$/ { print "  core-js: false"; found = 1 } END { if (!found) printf "allowBuilds:\n  core-js: false\n" }' \
+  # it (#958). The script only prints a request for donations, so it is ruled out. The placeholder pnpm writes for a
+  # build it stopped on, `core-js: set this to true or false`, is no ruling and is replaced.
+  if ! awk '/^allowBuilds:$/ { map = 1; next } /^[^ ]/ { map = 0 } map && /^  core-js: (true|false)$/' pnpm-workspace.yaml | grep -q .; then
+    awk '/^allowBuilds:$/ { print; print "  core-js: false"; map = 1; found = 1; next } /^[^ ]/ { map = 0 }
+      map && /^  core-js:/ { next } { print } END { if (!found) printf "allowBuilds:\n  core-js: false\n" }' \
       pnpm-workspace.yaml > pnpm-workspace.yaml.new
     mv pnpm-workspace.yaml.new pnpm-workspace.yaml
   fi
