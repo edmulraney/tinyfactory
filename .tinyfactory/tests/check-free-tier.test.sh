@@ -360,9 +360,10 @@ expect_no_output '"checks"'
 expect_no_output "free-tier log ok"
 part 952 "$(named 952)"
 workflow notify send
+mv .tinyfactory/workflows/notify.yml .tinyfactory/workflows/notify.yaml
 check
 rejects ".tinyfactory/workflows/ci.yml: $unpriced"
-expect_output '.tinyfactory/workflows/notify.yml: the job "send" is added'
+expect_output '.tinyfactory/workflows/notify.yaml: the job "send" is added'
 
 scenario "passes a job added with an entry the change adds that gives both numbers, also when the run bills more"
 workflow ci checks
@@ -398,6 +399,37 @@ part 952 "$(named 952 "- **Numbers, function time:** 1 before, 4 after.
 - **Automated:** yes.")"
 check
 rejects ".tinyfactory/workflows/ci.yml: $unpriced"
+
+scenario "passes a job added with a second entry, giving both numbers, in a ticket's file that main holds"
+workflow ci checks
+on_main 1
+part 900 "$(named 900a)"
+git add --all
+git commit --quiet --message main
+git update-ref refs/remotes/origin/main HEAD
+workflow ci checks tests
+part 900 "$(named 900a)
+
+$(named 900b "$minutes
+- **Automated:** yes.")"
+check
+expect_status 0
+git commit --quiet --all --message branch
+check
+expect_status 0
+expect_output "free-tier log ok: 3 entries"
+
+scenario "stops with a message when git cannot list what the change adds to the log, and passes nothing"
+workflow ci checks
+on_main 1
+workflow ci checks tests
+part 952 "$(named 952 "$minutes
+- **Automated:** yes.")"
+printf '#!/bin/sh\n[ "$1" = diff ] && { echo "fatal: bad object" >&2; exit 128; }\nexec "%s" "$@"\n' "$(PATH="$_path" type -P git)" > "$T/bin/git"
+chmod +x "$T/bin/git"
+check
+rejects "free-tier: git could not list what this change adds to it, so the jobs added to a workflow were not checked"
+expect_no_output "free-tier log ok"
 
 scenario "passes a workflow whose jobs change without one added, or lose one, with no entry"
 workflow ci checks tests

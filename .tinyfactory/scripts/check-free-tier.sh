@@ -47,7 +47,7 @@ job_ids() {
 workflows=.tinyfactory/workflows
 if [ -n "$tip" ] && [ -d "$workflows" ]; then
   added=""
-  for workflow in "$workflows"/*.yml; do
+  for workflow in "$workflows"/*.yml "$workflows"/*.yaml; do
     [ -f "$workflow" ] || continue
     before=$(git show "$tip:./$workflow" 2>/dev/null | job_ids || true)
     for job in $(job_ids < "$workflow"); do
@@ -55,14 +55,16 @@ if [ -n "$tip" ] && [ -d "$workflows" ]; then
     done
   done
   if [ -n "$added" ]; then
-    priced=""
-    for entry in "$folder"/*.md; do
-      [ -f "$entry" ] && ! git cat-file -e "$tip:./$entry" 2>/dev/null || continue
-      if grep -qE '^- \*\*Numbers, Actions minutes:\*\*.*[0-9]( minutes?)? before.*[0-9]( minutes?)? after' "$entry"; then
-        priced=1
-      fi
-    done
-    if [ -z "$priced" ]; then
+    # The lines this change adds to the folder: a second entry (#62b) may go in a ticket's file that main holds.
+    if ! changed=$(git diff --no-color --unified=0 "$tip" -- "$folder") \
+      || ! untracked=$(git ls-files --others --exclude-standard -- "$folder"); then
+      echo "$folder: git could not list what this change adds to it, so the jobs added to a workflow were not checked"
+      exit 1
+    fi
+    while IFS= read -r entry; do
+      [ -z "$entry" ] || changed="$changed"$'\n'$(sed 's/^/+/' "$entry")
+    done <<<"$untracked"
+    if ! grep -qE '^\+- \*\*Numbers, Actions minutes:\*\*.*[0-9]( minutes?)? before.*[0-9]( minutes?)? after' <<<"$changed"; then
       for job in $added; do
         echo "${job%:*}: the job \"${job##*:}\" is added, and no entry this change adds in $folder/ gives the Actions minutes a private repository is billed before and after, as $file says"
       done
