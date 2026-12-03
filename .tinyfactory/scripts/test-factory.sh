@@ -1,11 +1,29 @@
 #!/usr/bin/env bash
 # Runs the factory scripts' own tests, in .tinyfactory/tests/*.test.sh, as the first part of `pnpm test`.
-# Usage: test-factory.sh [<commit-of-main>]   (from the repo root)
+# Usage: test-factory.sh [<commit-of-main> [--shards | --shard <k>/<n>]]   (from the repo root)
 #        Only the test files that the change since that commit can affect run. With no commit,
 #        the commit is where the branch left origin/main. Every file runs when that cannot be worked out.
+#        --shards runs nothing and prints `shards=`, the JSON list of shards for ci.yml's matrix, and `files=`, how
+#        many files run: four shards from 20 files, else one, as each job pays for its own setup.
+#        --shard <k>/<n> runs the k-th of n shards of those files; the n shards hold each file once.
 set -euo pipefail
 
+usage="Usage: test-factory.sh [<commit-of-main> [--shards | --shard <k>/<n>]]"
 given="${1:-}"
+mode="${2:-}"
+case "$mode" in
+  "") ;;
+  # Only the answer reaches standard output, which ci.yml writes to the step's outputs.
+  --shards) exec 3>&1 1>&2 ;;
+  --shard)
+    if ! [[ "${3:-}" =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || [ "${BASH_REMATCH[1]}" -gt "${BASH_REMATCH[2]}" ]; then
+      echo "$usage"
+      exit 1
+    fi
+    shard=${BASH_REMATCH[1]}
+    shards=${BASH_REMATCH[2]} ;;
+  *) echo "$usage"; exit 1 ;;
+esac
 main=$given
 [ -n "$given" ] || main=$(git merge-base origin/main HEAD 2>/dev/null) || main=""
 
@@ -69,6 +87,19 @@ elif chosen=$(affected); then
   tests=$chosen
 else
   echo "test-factory.sh could not work out which test files the change since $main can affect, so every test file runs."
+fi
+count=$(grep -c . <<<"$tests" || true)
+if [ "$mode" = --shards ]; then
+  if [ "$count" -lt 20 ]; then echo "shards=[1]" >&3; else echo "shards=[1,2,3,4]" >&3; fi
+  echo "files=$count" >&3
+  exit 0
+fi
+if [ "$mode" = --shard ]; then
+  if ! tests=$(awk -v shard="$shard" -v shards="$shards" 'NF && i++ % shards == shard - 1' <<<"$tests"); then
+    echo "test-factory.sh could not take shard $shard of $shards from the test files with awk, so no test was run."
+    exit 1
+  fi
+  echo "Shard $shard of $shards runs $(grep -c . <<<"$tests" || true) of those $count files."
 fi
 
 # As many files at once as the machine has processors, each writing to a file of its own.

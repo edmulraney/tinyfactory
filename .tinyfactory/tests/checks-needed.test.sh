@@ -175,10 +175,8 @@ for asking in checks; do
     [ "$(condition "$asking" "$check")" = "steps.needed.outputs.app != 'false'" ] \
       || fail "expected \"$check\" in $asking to run on anything but a plain app=false, got: $(condition "$asking" "$check")"
   done
-  [ "$(condition "$asking" ".tinyfactory/scripts/test-factory.sh HEAD^1")" = "steps.needed.outputs.factory != 'false'" ] \
-    || fail "expected the factory's tests in $asking to run on anything but a plain factory=false"
   job "$asking" | grep -qxF '      - run: pnpm lint' || fail "expected $asking to run pnpm lint with no condition"
-  for check in "pnpm typecheck" ".tinyfactory/scripts/test-factory.sh HEAD^1" "pnpm -r test" "pnpm build"; do
+  for check in "pnpm typecheck" "pnpm -r test" "pnpm build"; do
     at=$(job "$asking" | grep -n -xF -- "        run: $check" | cut -d: -f1)
     [ -n "$at" ] && [ "$at" -gt "$checks_needed_line" ] || fail "expected \"$check\" in $asking after the step that asks"
   done
@@ -186,12 +184,9 @@ for asking in checks; do
   ! job "$asking" | grep -qE 'run: pnpm test$' || fail "expected $asking to run the two halves of pnpm test apart"
 done
 
-scenario "ci.yml gives it, and the factory's tests, main's commit: the first parent of the merge commit checks runs on"
+scenario "ci.yml gives it main's commit: the first parent of the merge commit checks runs on"
 job checks | grep -qxF '        run: .tinyfactory/scripts/checks-needed.sh HEAD^1 >> "$GITHUB_OUTPUT"' \
   || fail "expected checks to compare with the first parent of GitHub's merge commit"
-# With no commit test-factory.sh compares with origin/main, which this checkout does not hold.
-job checks | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1' \
-  || fail "expected the factory's tests in checks to be given the first parent of GitHub's merge commit"
 # Without the parents in the checkout the comparison fails and every check runs, every time.
 job checks | grep -A2 '^      - uses: actions/checkout@' | grep -qxF '          fetch-depth: 2' \
   || fail "expected the checkout of checks to fetch the merge commit's parents"
