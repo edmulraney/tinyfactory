@@ -81,10 +81,14 @@ jobs:
           cd demo
           echo "# Purpose" > PURPOSE.md
           # Nothing is logged in on this runner, so the script stops at its first call to Vercel, with the module copied.
-          if "$RUNNER_TEMP/package/.claude/skills/bootstrap/scripts/sign-in.sh" demo; then
+          # A stop anywhere before it, such as the package's install, fails the step (#958).
+          if "$RUNNER_TEMP/package/.claude/skills/bootstrap/scripts/sign-in.sh" demo > "$RUNNER_TEMP/sign-in.log" 2>&1; then
+            cat "$RUNNER_TEMP/sign-in.log"
             echo "sign-in.sh passed on a runner where nothing is logged in"
             exit 1
           fi
+          cat "$RUNNER_TEMP/sign-in.log"
+          grep -qF "cannot read the environment variables of the Vercel project 'demo'" "$RUNNER_TEMP/sign-in.log"
           [ -f apps/web/src/domain/account/index.test.ts ]
           pnpm lint && pnpm typecheck && pnpm -r test && pnpm build
           # With no Neon Auth the proxy redirects each request it runs on, and its empty matcher must run it on none.
