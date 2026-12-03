@@ -12,16 +12,20 @@ secret="c2VjcmV0LW9mLXRoaXJ0eS10d28tY2hhcmFjdGVycw=="
 # Neon holds each branch's two settings as `<Magic Link on> <email and password on>` in $T/settings-<branch id>, and a
 # branch with no such file has Neon's own: no link, a password. $T/branches, when there, is the list of branches Neon
 # answers, and $T/no-auth holds the id of each branch that has no Neon Auth, one a line. $T/domains holds the addresses
-# production's branch trusts, one a line. The app is a scaffolded one's package.json and lockfile, and pnpm adds a
-# package to both.
+# production's branch trusts, one a line. The app is a scaffolded one's package.json, lockfile and workspace, and pnpm
+# adds a package to the first two. As pnpm 11 and later do, pnpm stops the install while the workspace's allowBuilds map
+# does not rule on core-js's build.
 a_product() {
   echo "# Purpose" > PURPOSE.md
   mkdir -p apps/web
   echo '{"dependencies":{}}' > apps/web/package.json
   : > pnpm-lock.yaml
+  printf 'packages:\n  - apps/*\n\nallowBuilds:\n  esbuild: true\n' > pnpm-workspace.yaml
   stub pnpm '
     if grep -qF -- "$(cat "$T/fail")" <<<"pnpm $*"; then echo "pnpm: could not connect" >&2; exit 1; fi
     [ "$*" = "--filter web add @neondatabase/auth@0.7.0-beta" ] || { echo "unexpected call: pnpm $*" >&2; exit 1; }
+    awk "/^allowBuilds:\$/ { map = 1; next } /^[^ ]/ { map = 0 } map && /^  core-js: /" pnpm-workspace.yaml | grep -q . \
+      || { echo "ERR_PNPM_IGNORED_BUILDS: Ignored build scripts: core-js@3.51.0" >&2; exit 1; }
     jq ".dependencies[\"@neondatabase/auth\"] = \"0.7.0-beta\"" apps/web/package.json > "$T/package.json"
     mv "$T/package.json" apps/web/package.json
     echo "@neondatabase/auth@0.7.0-beta" >> pnpm-lock.yaml'
@@ -150,6 +154,8 @@ run "$sign_in" myapp
 expect_failure
 [ -f "$module/index.ts" ] || fail "expected the account module"
 expect_call "pnpm --filter web add"
+# The scaffold workflow reads this message as the proof that the script got as far as Vercel.
+expect_output "cannot read the environment variables of the Vercel project 'myapp'"
 
 scenario "stops when the package cannot be added, and adds it on the next run"
 a_product
@@ -161,6 +167,29 @@ echo none > "$T/fail"
 run "$sign_in" myapp
 expect_status 0
 jq -e '.dependencies["@neondatabase/auth"]' apps/web/package.json >/dev/null || fail "expected the package in apps/web/package.json"
+[ "$(grep -c '^  core-js:' pnpm-workspace.yaml)" = 1 ] || fail "expected core-js ruled on once, got: $(cat pnpm-workspace.yaml)"
+
+scenario "rules core-js's build out in the workspace's allowBuilds map, beside what the map already rules on"
+a_product
+run "$sign_in" myapp
+expect_status 0
+[ "$(cat pnpm-workspace.yaml)" = "$(printf 'packages:\n  - apps/*\n\nallowBuilds:\n  core-js: false\n  esbuild: true')" ] \
+  || fail "expected core-js: false in the allowBuilds map, got: $(cat pnpm-workspace.yaml)"
+
+scenario "gives a workspace with no allowBuilds map one that rules core-js's build out"
+a_product
+printf 'packages:\n  - apps/*\n' > pnpm-workspace.yaml
+run "$sign_in" myapp
+expect_status 0
+[ "$(cat pnpm-workspace.yaml)" = "$(printf 'packages:\n  - apps/*\nallowBuilds:\n  core-js: false')" ] \
+  || fail "expected an allowBuilds map with core-js: false, got: $(cat pnpm-workspace.yaml)"
+
+scenario "keeps the project's own ruling on core-js's build"
+a_product
+printf 'packages:\n  - apps/*\n\nallowBuilds:\n  core-js: true\n' > pnpm-workspace.yaml
+run "$sign_in" myapp
+expect_status 0
+[ "$(grep '^  core-js:' pnpm-workspace.yaml)" = "  core-js: true" ] || fail "expected the project's ruling alone, got: $(cat pnpm-workspace.yaml)"
 
 scenario "leaves alone, on a second run, a file the project edited and one it deleted"
 a_product
@@ -192,7 +221,7 @@ expect_status 0
 [ "$(cat apps/web/src/proxy.ts)" = "// the project's own" ] || fail "expected the project's proxy to be kept"
 [ -f "$module/index.ts" ] || fail "expected the account module"
 
-scenario "commits the module, the page and the package to main and pushes it, once the project has its first commit"
+scenario "commits the module, the page, the package and the ruling on core-js's build to main and pushes it, once the project has its first commit"
 a_product
 with_first_commit
 echo "the owner's note" > notes.txt
@@ -205,6 +234,7 @@ on_origin cat-file -e main:apps/web/e2e/sign-in-link.ts 2>/dev/null || fail "exp
 on_origin cat-file -e main:apps/web/src/proxy.ts 2>/dev/null || fail "expected the proxy on origin's main"
 on_origin show main:apps/web/package.json | jq -e '.dependencies["@neondatabase/auth"]' >/dev/null || fail "expected the package on origin's main"
 [ -n "$(on_origin show main:pnpm-lock.yaml)" ] || fail "expected the lockfile pnpm changed on origin's main"
+on_origin show main:pnpm-workspace.yaml | grep -qxF '  core-js: false' || fail "expected the ruling on core-js's build on origin's main"
 ! on_origin cat-file -e main:notes.txt 2>/dev/null || fail "expected a file that is not the module's to stay out of the commit"
 
 scenario "makes no second commit on a second run"
