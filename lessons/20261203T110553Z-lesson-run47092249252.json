@@ -1,0 +1,69 @@
+{
+  "pr": 951,
+  "issue": 949,
+  "facts": {
+    "pr": 951,
+    "issue": 949,
+    "title": "fix: Fix setup stopping at scaffold on a newer pnpm",
+    "branch": "fix/949-scaffold-on-newer-pnpm",
+    "outcome": "merged",
+    "merged_at": "2026-12-03T11:01:21Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 3.64,
+    "turns": 75
+  },
+  "lesson": {
+    "summary": "Ticket #949 asked that setup stop on a pnpm \"the scaffold cannot support\", but no such version exists. Fred built an unneeded 10.26 floor that both reviewers failed. The ticket skill should only ask for a guard against a failure a run has shown, as #809's ticket also showed.",
+    "title": "Ask for a guard only against a failure a run has shown",
+    "cause": "ticket",
+    "detail": "Ticket #949's Change asked for two things: \"A pnpm version the scaffold cannot support stops setup before anything is made\", and a build check of the approval form for each major pnpm version. The owner's session wrote both lines without knowing whether any version fails. Fred read pnpm's docs: `allowBuilds` was added in 10.26, and `strictDepBuilds` defaults to false in pnpm 10, so older versions only warn. He still met the guard line by adding a floor at 10.26 to `preflight.sh`, with a test case and a README minimum. His draft reviewers checked that 10.26 adds `allowBuilds` and passed it. Both CI reviewers then failed `preflight.sh:24`. Adam cited TASTE's \"a check names the failure it prevents\", and Ryan reported that a working machine is refused. One fix round removed the floor, and both reviewers passed. Fred dropped the docs-check line under \"Differs from the ticket\" but treated the guard line as binding. The #809 lesson had the same cause: a ticket line asked for work the problem did not need, and Fred built it as written until a reviewer failed it.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/issues/949",
+      "https://github.com/edmulraney/tinyfactory/pull/951",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47081773772",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47085966445",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47087335852",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47088811069"
+    ],
+    "change": {
+      "kind": "skill",
+      "target": ".claude/skills/ticket/SKILL.md",
+      "proposal": "In step 6 (Body), after \"It says what must be true afterwards\", add: \"It asks for a guard, check or test only against a failure a run has shown, with a link to that run. It never asks for one against a case nobody has seen fail (#949, #809).\" Reason: the engineer builds exactly what the ticket says, so a guess in the ticket becomes code that a reviewer then fails. No standard engineering tool checks this. It is YAGNI applied when the ticket is written, and check-ticket.sh cannot tell a shown failure from a guessed one.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "One fix round cost $0.63 over 489 seconds: Fred's fix session cost $0.35 over 477 s and the second review $0.29 over 12 s. Part of Fred's $2.14, 1466-second build also went into the floor, its test case and the README minimum, which the fix removed.",
+      "minutes": 8,
+      "kind": []
+    },
+    "saves": "The fix round's $0.63 and about 8 minutes, plus the part of Fred's $2.14 build spent on the 10.26 floor. #809's round cost another $1.00 and 8 minutes for the same cause.",
+    "repeats": [
+      "20261201T035541Z-lesson-run46571820678.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 0
+  }
+}
