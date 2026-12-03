@@ -1,0 +1,70 @@
+{
+  "pr": 946,
+  "issue": 944,
+  "facts": {
+    "pr": 946,
+    "issue": 944,
+    "title": "feat: Run the factory's tests across four jobs in CI",
+    "branch": "feat/944-factory-tests-in-four-jobs",
+    "outcome": "merged",
+    "merged_at": "2026-12-03T10:51:24Z",
+    "fix_rounds": 1,
+    "owner_rounds": 1,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 9.41,
+    "turns": 151
+  },
+  "lesson": {
+    "summary": "Ticket #952 already holds the fix: a factory change that adds a CI job must give a private repository's billed minutes before and after, and check-free-tier.sh fails it if they are missing. On #946 that rule would have caught the extra 3 minutes per run before the owner had to.",
+    "title": "Fail a factory change that bills more Actions minutes",
+    "cause": "check-missing",
+    "detail": "The main friction was the owner's fix round. As first built, #946 added `factory-shards`, one `factory-tests` job and a `tested-with-main` job to every `ci` run. A push that changes no factory test file billed 4 minutes where it had billed 1. The free-tier entry Fred wrote says so, and both reviewers passed it. They passed it because `.tinyfactory/free-tier.md` asks only that a recurring draw names its alternative, and no check or review rule fails a run that bills more without the ticket asking for it. The owner requested changes. Fred's owner-round session then took 45 turns, $1.46 and 1176 s to fold the shards back into `checks` below 20 files and to rewrite the merge gate. The 22-turn review was mostly real checking of a large workflow change. 4 of its turns were refused Bash calls (a `cd` outside the working directory, `;` chains, a `$P` variable). The #950 lesson found the same thing and already proposes the fix in review.sh. Fix round 1 ($0.26 plus a $0.42 review) fixed two free-tier entries the change had made stale, a one-off.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/946",
+      "https://github.com/edmulraney/tinyfactory/pull/946#pullrequestreview-6167749929",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47084389832",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47072784237",
+      "https://github.com/edmulraney/tinyfactory/issues/944",
+      "https://github.com/edmulraney/tinyfactory/issues/952"
+    ],
+    "change": {
+      "kind": "check",
+      "target": ".tinyfactory/scripts/check-free-tier.sh",
+      "proposal": "As ticket #952 states it: `.tinyfactory/free-tier.md` requires a change to a workflow's jobs to give, for each kind of run it touches, the minutes a private repository is billed before and after. A run that bills more is a defect unless the ticket names the increase. `check-free-tier.sh` fails such a change whose entry lacks either number, and `review-code` makes an unasked increase a `bug`. Stating a measurable budget and checking it in CI is the standard fix. This repository is public, so its own runs never show what a private project pays.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "The owner's fix round: $1.46 and 1176 s for Fred's session plus $1.03 and 128 s for the re-review, which is $2.49 and about 22 minutes. Part of the $5.00 build session went on the factory-shards job and the skip logic that the round deleted. The PR also waited 48 minutes for the owner, and the ticket ended at 144 Actions minutes against a budget of 75.",
+      "minutes": 21.7,
+      "kind": [
+        "stopped",
+        "lost-money"
+      ]
+    },
+    "saves": "The owner's fix round: $2.49 and about 22 minutes of sessions, plus the owner's review. The check would have failed the first push, and Fred would have kept the extra jobs out of runs below 20 files in his build session.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": true,
+    "held_by": 952
+  }
+}
