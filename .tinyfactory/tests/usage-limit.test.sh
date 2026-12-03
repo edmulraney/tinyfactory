@@ -254,8 +254,8 @@ for file in $(grep -l '^  AGENT_MODEL_FALLBACK:' "$root"/.tinyfactory/workflows/
   expect_written ""
   limit start 7 "a fix round"
   expect_status 0
-  [ "$(cat "$T/env")" = "MODEL=claude-opus-5-5" ] || fail "expected the agents of ${file##*/} to be given claude-opus-5-5, got: $(cat "$T/env")"
-  expect_posted "#7: Nothing to do: a fix round runs on \`claude-opus-5-5\`, the second model, because the Claude usage limit of \`claude-fable-5-2\` is reached"
+  [ "$(cat "$T/env")" = "MODEL=claude-fable-5-2" ] || fail "expected the agents of ${file##*/} to be given claude-fable-5-2, got: $(cat "$T/env")"
+  expect_posted "#7: Nothing to do: a fix round runs on \`claude-fable-5-2\`, the second model, because the Claude usage limit of \`claude-opus-5-5\` is reached"
 done
 unset AGENT_MODEL AGENT_MODEL_FALLBACK GITHUB_ENV
 

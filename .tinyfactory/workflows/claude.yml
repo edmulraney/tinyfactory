@@ -12,8 +12,8 @@ env:
   IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}
   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's
   # first step writes MODEL, the one its agents run on.
-  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}
-  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
+  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }}
+  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-fable-5-2' }}
   NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
 
 jobs:
@@ -96,7 +96,7 @@ jobs:
           # No command that prints what a stranger opened, a fork's diff, or a fork run's title, check names or log, unfiltered (decisions A654a).
           # `Edit(...)` is the rule a `Write` is checked against, and start-waiting.sh takes no argument (decisions A372c, A372f).
           claude_args: |
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }}
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }}
             --tools "Read,Write,Edit,Glob,Grep,Bash" --allowedTools "Read,Edit(.reply/**),Glob,Grep,Bash(gh issue create:*),Bash(gh issue comment:*),Bash(gh issue edit:*),Bash(gh label list:*),Bash(gh label create:*),Bash(gh run rerun:*),Bash(gh workflow run fix.yml:*),Bash(${{ runner.temp }}/factory-scripts/thread.sh:*),Bash(${{ runner.temp }}/factory-scripts/check-ticket.sh:*),Bash(${{ runner.temp }}/factory-scripts/in-progress.sh:*),Bash(${{ runner.temp }}/factory-scripts/open-issues.sh:*),Bash(${{ runner.temp }}/factory-scripts/start-waiting.sh)"
       # The reply is the session's own, so a session that fails leaves none.
       # Nothing is said in a run an account that is not trusted started.

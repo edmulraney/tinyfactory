@@ -17,8 +17,8 @@ env:
   IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}
   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's
   # first step writes MODEL, the one its agents run on.
-  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}
-  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
+  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }}
+  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-fable-5-2' }}
   PR: ${{ inputs.pr }}
   OWNER: ${{ github.repository_owner }}
   # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends. The hook answers a write to a skill file (decisions A475b).
@@ -142,7 +142,7 @@ jobs:
             You are ${{ steps.round.outputs.name }}. Read ${{ steps.round.outputs.skill }} and follow its "Fixing a pull request" section for pull request #${{ inputs.pr }} in this repository. Its branch, ${{ steps.round.outputs.branch }}, is checked out.
             What there is to fix is in ${{ runner.temp }}/failed-checks.txt: the tails of the failed job logs, a conflict with main if there is one, and what the repo's owner asked for if they sent the pull request back. Review findings are in the pull request's comments.
           claude_args: |
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.budget.outputs.limit }}
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 200 ${{ steps.budget.outputs.limit }}
             --tools "${{ steps.round.outputs.available }}" --allowedTools "${{ steps.round.outputs.tools }}"
       # Nothing pushed: continued twice at most, with a wait first when the model's API failed.
       - name: Check whether the session was interrupted (1 of 2)
@@ -169,7 +169,7 @@ jobs:
           prompt: ${{ steps.continue1.outputs.prompt }}
           claude_args: |
             --resume ${{ steps.continue1.outputs.session }}
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.continue1.outputs.limit }}
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 200 ${{ steps.continue1.outputs.limit }}
             --tools "${{ steps.round.outputs.available }}" --allowedTools "${{ steps.round.outputs.tools }}"
       # `again`: an engineer told once that nothing was pushed is not asked a second time.
       - name: Check whether the session was interrupted (2 of 2)
@@ -196,7 +196,7 @@ jobs:
           prompt: ${{ steps.continue2.outputs.prompt }}
           claude_args: |
             --resume ${{ steps.continue2.outputs.session }}
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 200 ${{ steps.continue2.outputs.limit }}
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 200 ${{ steps.continue2.outputs.limit }}
             --tools "${{ steps.round.outputs.available }}" --allowedTools "${{ steps.round.outputs.tools }}"
       # Every run of the action writes the same file, so only the last session that began names it: one the time
       # limit killed names none, and its session file is saved, not the earlier result again.
