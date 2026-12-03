@@ -428,8 +428,36 @@ part 952 "$(named 952 "$minutes
 printf '#!/bin/sh\n[ "$1" = diff ] && { echo "fatal: bad object" >&2; exit 128; }\nexec "%s" "$@"\n' "$(PATH="$_path" type -P git)" > "$T/bin/git"
 chmod +x "$T/bin/git"
 check
-rejects "free-tier: git could not list what this change adds to it, so the jobs added to a workflow were not checked"
+rejects "free-tier: git could not list what this change adds to it, so the changes to a workflow's runs were not checked"
 expect_no_output "free-tier log ok"
+
+scenario "rejects a workflow, with no entry giving the minutes, whose job loses its if:, gains a matrix entry, or that gains a trigger"
+workflow ci checks tests
+sed -i.bak -e 's/^  checks:$/&\n    if: github.event.pull_request.draft == false/' \
+  -e 's/^  tests:$/&\n    strategy:\n      matrix:\n        node: [20]/' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+on_main 1
+sed -i.bak '/^    if: /d' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+check
+rejects '.tinyfactory/workflows/ci.yml: the if: of the job "checks" changes, and no entry'
+expect_no_output '"tests"'
+git checkout --quiet .tinyfactory/workflows/ci.yml
+sed -i.bak 's/node: \[20\]/node: [20, 22]/' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+check
+rejects '.tinyfactory/workflows/ci.yml: the strategy: of the job "tests" changes, and no entry'
+expect_no_output '"checks"'
+git checkout --quiet .tinyfactory/workflows/ci.yml
+sed -i.bak 's/^on: push$/on:\n  push:\n  schedule:\n    - cron: "0 * * * *"/' .tinyfactory/workflows/ci.yml
+rm .tinyfactory/workflows/ci.yml.bak
+check
+rejects '.tinyfactory/workflows/ci.yml: what starts it changes, and no entry'
+expect_no_output '"checks"'
+part 952 "$(named 952 "$minutes
+- **Automated:** yes.")"
+check
+expect_status 0
 
 scenario "passes a workflow whose jobs change without one added, or lose one, with no entry"
 workflow ci checks tests
@@ -451,7 +479,7 @@ log 1 2 3
 workflow ci checks
 check
 expect_status 0
-expect_output "origin/main could not be read, so neither a new numbered entry nor a job added to a workflow was checked"
+expect_output "origin/main could not be read, so neither a new numbered entry nor a change to a workflow's runs was checked"
 expect_output "free-tier log ok: 3 entries"
 part entry-3 "$(entry 3 "")"
 check
@@ -460,7 +488,7 @@ rm -rf .git
 log 1 2
 check
 expect_status 0
-expect_output "origin/main could not be read, so neither a new numbered entry nor a job added to a workflow was checked"
+expect_output "origin/main could not be read, so neither a new numbered entry nor a change to a workflow's runs was checked"
 
 scenario "the factory's own log keeps the shape, and is the one checked when none is named"
 cd "$root" || exit 1

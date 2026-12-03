@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks the free-tier log's shape, and that a job added to a workflow comes with an entry giving its minutes.
+# Checks the free-tier log's shape, and that a change to what a workflow runs comes with an entry giving its minutes.
 # Usage: check-free-tier.sh [file]   (from the repo root; default: .tinyfactory/free-tier.md)
 set -euo pipefail
 
@@ -27,47 +27,80 @@ held=""
 if [ -n "$tip" ]; then
   held=$(git grep -h -o -E '^### [1-9][0-9]*\. ' "$tip" -- "$file" "$folder" 2>/dev/null | tr -cd '0-9\n' || true)
 else
-  echo "origin/$branch could not be read, so neither a new numbered entry nor a job added to a workflow was checked"
+  echo "origin/$branch could not be read, so neither a new numbered entry nor a change to a workflow's runs was checked"
 fi
 
 failed=0
 
-# A job added to a workflow needs an entry this change adds giving the Actions minutes before and after: #946 added three
-# jobs to every `ci` run, quadrupling what a push bills a private repository, and both reviews passed it (#952).
-job_ids() {
-  awk '{ sub(/\r$/, "") }
+# A workflow whose runs may bill more needs an entry this change adds giving the Actions minutes before and after: #946
+# added three jobs to every `ci` run, quadrupling what a push bills a private repository, and both reviews passed it (#952).
+# What decides how often a job runs, one line each: the workflow's `on:`, each job, and each job's `if:` and `strategy:`.
+# A job with no `if:` prints an empty one, so removing an `if:` is a new line.
+runs() {
+  awk 'function end_job() { if (job != "") print "if\t" job "\t" condition; job = "" }
+    { sub(/\r$/, "") }
+    /^[ \t]*(#.*)?$/ { next }
+    /^[^ ]/ { end_job(); in_jobs = 0; key = "" }
+    /^on:/ { key = "on"; value = substr($0, 4); gsub(/^[ \t]+|[ \t]+$/, "", value); if (value != "") print "on\t" value; next }
     /^jobs:/ { in_jobs = 1; next }
-    /^[^ #]/ { in_jobs = 0 }
-    in_jobs && /^ +[A-Za-z0-9_-]+:/ {
-      match($0, /^ +/)
-      if (!indent) indent = RLENGTH
-      if (RLENGTH == indent) { sub(/^ +/, ""); sub(/:.*/, ""); print }
-    }'
+    /^[^ ]/ { next }
+    { match($0, /^ +/); depth = RLENGTH; line = substr($0, depth + 1) }
+    key == "on" { print "on\t" line; next }
+    !in_jobs { next }
+    !job_depth { job_depth = depth }
+    depth == job_depth {
+      end_job(); job = line; sub(/:.*/, "", job); print "job\t" job
+      condition = ""; key = ""; property_depth = 0; next
+    }
+    !property_depth { property_depth = depth }
+    depth == property_depth {
+      key = line; sub(/:.*/, "", key)
+      value = line; sub(/^[^:]*:[ \t]*/, "", value)
+      if (key == "if") condition = value
+      else if (key == "strategy") { if (value != "") print "strategy\t" job "\t" value }
+      else key = ""
+      next
+    }
+    key == "if" { condition = condition " " line; next }
+    key == "strategy" { print "strategy\t" job "\t" line }
+    END { end_job() }'
 }
 workflows=.tinyfactory/workflows
 if [ -n "$tip" ] && [ -d "$workflows" ]; then
-  added=""
+  changes=""
   for workflow in "$workflows"/*.yml "$workflows"/*.yaml; do
     [ -f "$workflow" ] || continue
-    before=$(git show "$tip:./$workflow" 2>/dev/null | job_ids || true)
-    for job in $(job_ids < "$workflow"); do
-      grep -qxF -- "$job" <<<"$before" || added="$added $workflow:$job"
-    done
+    before=$(git show "$tip:./$workflow" 2>/dev/null | runs || true)
+    while IFS= read -r line; do
+      [ -n "$line" ] || continue
+      grep -qxF -- "$line" <<<"$before" && continue
+      kind="${line%%$'\t'*}"
+      job="${line#*$'\t'}"
+      job="${job%%$'\t'*}"
+      case "$kind" in
+        on) change="what starts it changes" ;;
+        job) change="the job \"$job\" is added" ;;
+        # A new job's `if:` and `strategy:` are said by its being added.
+        *) grep -qxF -- "job"$'\t'"$job" <<<"$before" || continue
+          change="the $kind: of the job \"$job\" changes" ;;
+      esac
+      grep -qxF -- "$workflow: $change" <<<"$changes" || changes="$changes"$'\n'"$workflow: $change"
+    done < <(runs < "$workflow")
   done
-  if [ -n "$added" ]; then
+  if [ -n "$changes" ]; then
     # The lines this change adds to the folder: a second entry (#62b) may go in a ticket's file that main holds.
     if ! changed=$(git diff --no-color --unified=0 "$tip" -- "$folder") \
       || ! untracked=$(git ls-files --others --exclude-standard -- "$folder"); then
-      echo "$folder: git could not list what this change adds to it, so the jobs added to a workflow were not checked"
+      echo "$folder: git could not list what this change adds to it, so the changes to a workflow's runs were not checked"
       exit 1
     fi
     while IFS= read -r entry; do
       [ -z "$entry" ] || changed="$changed"$'\n'$(sed 's/^/+/' "$entry")
     done <<<"$untracked"
     if ! grep -qE '^\+- \*\*Numbers, Actions minutes:\*\*.*[0-9]( minutes?)? before.*[0-9]( minutes?)? after' <<<"$changed"; then
-      for job in $added; do
-        echo "${job%:*}: the job \"${job##*:}\" is added, and no entry this change adds in $folder/ gives the Actions minutes a private repository is billed before and after, as $file says"
-      done
+      while IFS= read -r change; do
+        [ -z "$change" ] || echo "$change, and no entry this change adds in $folder/ gives the Actions minutes a private repository is billed before and after, as $file says"
+      done <<<"$changes"
       failed=1
     fi
   fi
