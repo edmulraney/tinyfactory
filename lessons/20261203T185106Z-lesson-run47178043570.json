@@ -1,0 +1,62 @@
+{
+  "pr": 965,
+  "issue": 963,
+  "facts": {
+    "pr": 965,
+    "issue": 963,
+    "title": "chore: Remove the shard options from test-factory.sh",
+    "branch": "chore/963-drop-test-shard-options",
+    "outcome": "merged",
+    "merged_at": "2026-12-03T18:46:35Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 1.47,
+    "turns": 25
+  },
+  "lesson": {
+    "summary": "Nothing needs changing. #965 merged with no fix rounds and $1.47 of its $12.00 budget, but used 86 Actions minutes against 75: it edited `test-factory.sh`, so every one of the 150 test files ran, and Fred ran the full `pnpm test` a second time only to see its exit code (246 s).",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#965 merged with 0 fix rounds and 0 owner rounds. Both reviews passed on the first try. The only overrun was Actions minutes: 86 in 5 runs, against a budget of 75. Fred's build took 704 s, about 12 of those minutes. The pull request changes `test-factory.sh`, so the script chose every test file (3,823 tests in 150 files), both in Fred's local `pnpm test` and in `ci`. A change to the test runner has to run every test. Inside the 704 s, Fred ran `pnpm lint 2>&1 | tail -5 && pnpm test 2>&1 | tail -5`, from 18:29:43 to 18:34:24, and it printed `factory tests ok`. The pipe through `tail` hides the exit code, so Fred ran `pnpm test` again, from 18:34:27 to 18:38:33, only to read `exit $?`. That rerun appears once across the 55 sessions that pipe tests through `tail`, so it is a one-off and not a pattern. The 1 h 26 min from ready to merged was the planned wait for #962, which the ticket asked for. I could not list the workflow runs, so I could not say how the other minutes split by run, or whether the first `ci` run used the old four-shard `ci.yml`.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/965",
+      "https://github.com/edmulraney/tinyfactory/issues/963",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47173973496",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47176344429"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None. A change to the test runner has to run every test file, which is the standard practice. Open ticket #961 already holds the work of making the slowest test files faster. The duplicate `pnpm test` to read an exit code happened once in 55 sessions that pipe the tests through `tail`, so an instruction against it would cost more to carry than it saves.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "No fix round and no lost session. 86 Actions minutes against a budget of 75, so 11 over. About 4 of the 11 (246 s) were Fred's second, redundant full `pnpm test`, inside a 704 s session that cost $1.04.",
+      "minutes": 4,
+      "kind": []
+    },
+    "saves": "No change is proposed. Skipping the redundant rerun would have saved 246 s, about 4 of the 11 minutes over budget.",
+    "repeats": [
+      "20261203T183111Z-lesson-run47174335866.json"
+    ],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
