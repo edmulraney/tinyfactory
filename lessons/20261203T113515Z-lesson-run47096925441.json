@@ -1,0 +1,66 @@
+{
+  "pr": 957,
+  "issue": 956,
+  "facts": {
+    "pr": 957,
+    "issue": 956,
+    "title": "docs: Ask for a guard only against a failure a run has shown",
+    "branch": "docs/956-tickets-ask-only-shown-guards",
+    "outcome": "merged",
+    "merged_at": "2026-12-03T11:30:28Z",
+    "fix_rounds": 0,
+    "owner_rounds": 0,
+    "failed_jobs": [],
+    "reviews": {
+      "adam": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": [
+          {
+            "assumes": "The ticket templates or check-ticket.sh enforce the three rules cut from step 6: Change in 120 words at most, evidence as links to a run or pull request, and reusing an existing label.",
+            "if_wrong": "Those rules leave the factory with nothing reporting it. Tickets grow past 120 words or carry the story as evidence, and the engineer builds from text nobody bounded."
+          }
+        ]
+      },
+      "ryan": {
+        "pass": 0,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 1.7,
+    "turns": 27
+  },
+  "lesson": {
+    "summary": "Nothing to propose yet. #957 merged with no friction but used 119 Actions minutes against a budget of 75, and the likely cause is that test-factory.sh picks tests by a file's base name: an edit to one skill's SKILL.md selects every test that names any SKILL.md.",
+    "title": "Select factory tests by a changed file's path",
+    "cause": "process",
+    "detail": "#957 changed only `.claude/skills/ticket/SKILL.md`. It merged with 0 fix rounds, one passing review and $1.70 spent against a $12.00 budget. Its cost comment shows 119 Actions minutes in 6 runs, over the factory budget of 75. The two sessions account for about 15 of those minutes: Fred took 843 s and Adam 33 s. `test-factory.sh` `affected()` reduces each changed file to its base name, `SKILL.md`, and then picks every shell file that names that word. 27 test files and 11 scripts name some SKILL.md, but only 3 tests name the ticket skill (`stale-documents`, `check-citations`, `check-ticket`). So every ci run went past the 20-file threshold and ran the four `factory-tests` shards plus `tested-with-main`. Free-tier entry #944 puts such a run at about 10 billed minutes, where a few files run inside `checks` for 1 to 2. I could not read the per-run job list, so this split is worked out, not measured. Adam's one assumption holds: `check-ticket.sh` enforces the 120-word Change limit (with the \"evidence is a link\" message) and label reuse, and every issue template states the same limit. No earlier lesson has this cause, so nothing is proposed. #946 (144 minutes) and #953 (165) also went over 75, but their lessons blame fix rounds and an extra job.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/957",
+      "https://github.com/edmulraney/tinyfactory/issues/956#issuecomment-cost",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47092623069",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47095037093",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47090730484"
+    ],
+    "change": {
+      "kind": "script",
+      "target": ".tinyfactory/scripts/test-factory.sh",
+      "proposal": "In `affected()`, match a changed file under `.claude/` or `.tinyfactory/` by its path relative to the repo root (for example `skills/ticket/SKILL.md`) when its base name is not unique among tracked files. Keep the base name for the rest, which are mostly scripts. The standard fix is to select tests by a dependency key that names one file, as test runners do with paths. Here an edit to one skill selected 27 tests that each name some SKILL.md, where 3 read the ticket skill, and that pushed every ci run into four shards.",
+      "removes": "Matching a non-unique base name such as SKILL.md, README.md or decisions.md against every shell file."
+    },
+    "cost": {
+      "amount": "No session was wasted. The ticket used 119 Actions minutes against a budget of 75, which is 44 over. About 15 of the 119 were the two sessions (843 s and 33 s). Most of the rest are probably the four-shard ci runs, worked out at about 10 billed minutes each from free-tier entry #944.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "About 8 billed Actions minutes on each ci run of a pull request that edits one skill. That is roughly 10 minutes for a four-shard run against 1 to 2 for 3 tests run inside `checks` (entry #944). This is worked out, not measured, and it is probably about 24 of the 44 minutes over budget if #957 had three ci runs.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
