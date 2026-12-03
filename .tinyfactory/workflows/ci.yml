@@ -53,6 +53,9 @@ jobs:
       contents: read
       pull-requests: read
       issues: read
+    outputs:
+      main: ${{ steps.main.outputs.sha }}   # the commit of main these checks ran with
+      shards: ${{ steps.shards.outputs.shards }}   # the shards of the factory's tests from 20 files, else empty
     steps:
       # Before any checkout, and in no script, which an agent can change (decisions M15). Before the next step, which then sets
       # the sign-in link on the branch it resets as on a new one.
@@ -173,6 +176,11 @@ jobs:
       - name: Which checks can this change affect?
         id: needed
         run: .tinyfactory/scripts/checks-needed.sh HEAD^1 >> "$GITHUB_OUTPUT"
+      # From 20 test files the jobs of `factory-tests` run them, four at once; below, this job does, and bills no job more.
+      - name: Do the factory's tests need jobs of their own?
+        id: shards
+        if: steps.needed.outputs.factory != 'false'
+        run: .tinyfactory/scripts/test-factory.sh HEAD^1 --shards >> "$GITHUB_OUTPUT"
       # check-action-pins.sh runs zizmor, which asks GitHub where each pinned commit comes from.
       - name: Install zizmor
         run: pipx install zizmor==1.33.1
@@ -181,7 +189,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
       - if: steps.needed.outputs.app != 'false'
         run: pnpm typecheck
-      - if: steps.needed.outputs.factory != 'false'
+      - if: steps.needed.outputs.factory != 'false' && steps.shards.outputs.shards == ''
         run: .tinyfactory/scripts/test-factory.sh HEAD^1
       - if: steps.needed.outputs.app != 'false'
         run: pnpm -r test
@@ -207,12 +215,61 @@ jobs:
           [ -n "$main" ]
           echo "$main" > "$RUNNER_TEMP/tested-with-main"
           echo "sha=$main" >> "$GITHUB_OUTPUT"
-      # Last, so that the record exists only when everything above passed. An artifact, as a comment or a status would
-      # need a write token beside the pull request's code.
+      # Last, so that the record exists only when everything above passed; from 20 test files `tested-with-main` uploads it
+      # once every shard has passed. An artifact, as a comment or a status would need a write token beside the pull
+      # request's code (decisions M833).
       - name: Upload the record of which main this passed with
+        if: steps.shards.outputs.shards == ''
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tested-with-main-${{ steps.main.outputs.sha }}
+          path: ${{ runner.temp }}/tested-with-main
+          retention-days: 90
+          overwrite: true   # a job rerun with the same main records the same name
+
+  factory-tests:
+    # Only from 20 test files: below, `checks` runs them, and this job is skipped and bills nothing.
+    needs: checks
+    if: needs.checks.outputs.shards != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    strategy:
+      # Every shard runs to its end, so that one push shows every failed file.
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.checks.outputs.shards) }}
+    steps:
+      # Two deep, as in `checks`: test-factory.sh compares with the first parent of GitHub's merge commit.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 2
+      - uses: ./.github/actions/setup
+      # Each shard chooses the files again and splits them into as many shards as the matrix has, so no file is left out
+      # when its choice differs from the one counted.
+      - env:
+          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}
+        run: .tinyfactory/scripts/test-factory.sh HEAD^1 --shard "$SHARD"
+
+  tested-with-main:
+    # From 20 test files, in a job of its own, so that the record exists only when `checks` and every shard passed. Skipped
+    # with `factory-tests`, when `checks` uploads the record.
+    needs: [checks, factory-tests]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Write which commit of main this passed with
+        env:
+          MAIN: ${{ needs.checks.outputs.main }}
+        run: echo "$MAIN" > "$RUNNER_TEMP/tested-with-main"
+      - name: Upload the record of which main this passed with
+        # With no record, begin-group.sh and button-merge.sh test the pull request again, so a failed upload stops no merge.
+        continue-on-error: true
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: tested-with-main-${{ needs.checks.outputs.main }}
           path: ${{ runner.temp }}/tested-with-main
           retention-days: 90
           overwrite: true   # a job rerun with the same main records the same name
@@ -723,10 +780,16 @@ jobs:
           gh pr edit "$PR" --add-label needs-human >/dev/null
 
   merge:
-    # The merge gate. A human's pull request is theirs to merge; a job before it that failed or was skipped skips it.
-    # No status function: `!cancelled()` once passed a skipped job, and `always()` would merge in a cancelled run.
-    needs: [checks, e2e, review]
-    if: github.event.pull_request.user.login == 'claude[bot]'
+    # The merge gate. A human's pull request is theirs to merge; a job before it that failed or was skipped skips it, but
+    # for `factory-tests` and `tested-with-main` below 20 test files, when `checks` ran the tests and uploaded the record.
+    # So each job's result is named: `!cancelled()` alone once passed a skipped job, and `always()` would merge in a
+    # cancelled run. tested-with-main too, so that its record is uploaded before begin-group.sh looks for it.
+    needs: [checks, factory-tests, tested-with-main, e2e, review]
+    if: >-
+      !cancelled() && github.event.pull_request.user.login == 'claude[bot]' &&
+      needs.checks.result == 'success' && needs.e2e.result == 'success' && needs.review.result == 'success' &&
+      (needs.checks.outputs.shards == '' ||
+      (needs.factory-tests.result == 'success' && needs.tested-with-main.result == 'success'))
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -762,10 +825,10 @@ jobs:
   start-fix:
     # It only starts fix.yml, and not for a review that ended with no verdict, nor in a run a newer push cancelled: that
     # commit is no longer the one to fix.
-    needs: [checks, e2e, review]
+    needs: [checks, factory-tests, e2e, review]
     if: >-
       !cancelled() && github.event.pull_request.user.login == 'claude[bot]' &&
-      (needs.checks.result == 'failure' || needs.e2e.result == 'failure' ||
+      (needs.checks.result == 'failure' || needs.factory-tests.result == 'failure' || needs.e2e.result == 'failure' ||
       (needs.review.result == 'failure' && needs.review.outputs.incomplete != 'true'))
     runs-on: ubuntu-latest
     timeout-minutes: 5

@@ -175,8 +175,8 @@ for asking in checks; do
     [ "$(condition "$asking" "$check")" = "steps.needed.outputs.app != 'false'" ] \
       || fail "expected \"$check\" in $asking to run on anything but a plain app=false, got: $(condition "$asking" "$check")"
   done
-  [ "$(condition "$asking" ".tinyfactory/scripts/test-factory.sh HEAD^1")" = "steps.needed.outputs.factory != 'false'" ] \
-    || fail "expected the factory's tests in $asking to run on anything but a plain factory=false"
+  [ "$(condition "$asking" ".tinyfactory/scripts/test-factory.sh HEAD^1")" = "steps.needed.outputs.factory != 'false' && steps.shards.outputs.shards == ''" ] \
+    || fail "expected the factory's tests in $asking to run on anything but a plain factory=false, unless they have shards"
   job "$asking" | grep -qxF '      - run: pnpm lint' || fail "expected $asking to run pnpm lint with no condition"
   for check in "pnpm typecheck" ".tinyfactory/scripts/test-factory.sh HEAD^1" "pnpm -r test" "pnpm build"; do
     at=$(job "$asking" | grep -n -xF -- "        run: $check" | cut -d: -f1)

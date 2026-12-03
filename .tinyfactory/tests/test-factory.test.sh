@@ -483,3 +483,88 @@ stub git "case \" \$* \" in *' grep '*) exit 2 ;; *) exec \"$git\" \"\$@\" ;; es
 RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^
 expect_ran "approve-merge re-ship retro-lesson ship shipping test-factory watch"
 expect_output "so every test file runs."
+
+# shard_repo <n>: a repo whose n test files each mark that they ran, and a change to a workflow, which runs them all.
+shard_repo() {
+  local i
+  git init -q -b main .
+  mkdir -p .tinyfactory/tests .tinyfactory/workflows "$T/ran"
+  echo "on: push" > .tinyfactory/workflows/ci.yml
+  for i in $(seq -w 1 "$1"); do
+    # shellcheck disable=SC2016
+    printf '#!/usr/bin/env bash\ntouch "$RAN/%s"\necho "ok - 1 scenarios passed"\n' "$i" > ".tinyfactory/tests/$i.test.sh"
+  done
+  git add . && git commit -q -m main
+  echo "on: pull_request" > .tinyfactory/workflows/ci.yml
+  git add . && git commit -q -m "the change"
+}
+# shards_of <commit>: what --shards prints on standard output alone, which ci.yml writes to the step's outputs.
+shards_of() { run bash -c '"$0" "$1" --shards 2>/dev/null' "$scripts/test-factory.sh" "$1"; }
+
+scenario "20 test files to run make four shards, and only the answer reaches standard output"
+shard_repo 20
+shards_of HEAD^
+expect_status 0
+[ "$out" = 'shards=[1,2,3,4]' ] || fail "expected four shards of 20 files and nothing else on standard output, got: $out"
+[ -z "$(ls "$T/ran")" ] || fail "expected --shards to run no test file, and these ran: $(ls "$T/ran" | paste -sd ' ' -)"
+
+scenario "19 test files to run make no shards, as a job bills its own setup, and so does a change no test file can be affected by"
+shard_repo 19
+shards_of HEAD^
+expect_status 0
+[ -z "$out" ] || fail "expected nothing on standard output for 19 files, got: $out"
+changed apps/web/page.tsx
+shards_of HEAD^
+expect_status 0
+[ -z "$out" ] || fail "expected nothing on standard output for no files, got: $out"
+
+scenario "the four shards together run every chosen file once, a quarter each"
+shard_repo 22
+for shard in 1 2 3 4; do
+  mkdir "$T/ran-$shard"
+  RAN="$T/ran-$shard" run "$scripts/test-factory.sh" HEAD^ --shard "$shard/4"
+  expect_status 0
+  expect_output "Shard $shard of 4 runs $(ls "$T/ran-$shard" | wc -l | tr -d ' ') of those 22 files."
+  [ "$(ls "$T/ran-$shard" | wc -l | tr -d ' ')" -ge 5 ] || fail "expected shard $shard to run 5 or 6 of the 22 files"
+done
+all=$(ls "$T"/ran-1 "$T"/ran-2 "$T"/ran-3 "$T"/ran-4 | grep -E '^[0-9]+$' | sort)
+[ "$all" = "$(seq -w 1 22)" ] || fail "expected the four shards to run each of the 22 files once, and they ran: $(paste -sd ' ' - <<<"$all")"
+
+scenario "the shards split only the files the change can affect"
+changed .tinyfactory/scripts/watch.sh
+RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^ --shard 1/4
+expect_ran "watch"
+for shard in 2 3 4; do
+  RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^ --shard "$shard/4"
+  expect_output "Shard $shard of 4 runs 0 of those 1 files."
+  expect_output "factory tests ok: 0 passed in 0 files"
+done
+expect_ran "watch"
+
+scenario "a failed file fails its shard and is named, and the other shards pass"
+repo_with a.test.sh 'echo "ok - 1 scenarios passed"' b.test.sh 'echo "not ok - lets TASTE.md through"; exit 1'
+git commit -q -m main
+run "$scripts/test-factory.sh" "" --shard 2/2
+expect_status 1
+expect_output "FAILED .tinyfactory/tests/b.test.sh: lets TASTE.md through"
+run "$scripts/test-factory.sh" "" --shard 1/2
+expect_status 0
+expect_output "factory tests ok: 1 passed in 1 files"
+
+scenario "stops with its usage, running nothing, for a shard that is not one of those it names, or an unknown option"
+shard_repo 2
+for arguments in "--shard 5/4" "--shard 0/4" "--shard 1" "--shard" "--shards-of 4"; do
+  # shellcheck disable=SC2086
+  RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^ $arguments
+  expect_status 1
+  expect_output "Usage: test-factory.sh [<commit-of-main> [--shards | --shard <k>/<n>]]"
+done
+[ -z "$(ls "$T/ran")" ] || fail "expected no test file to run"
+
+scenario "stops with a message, running nothing, when its shard cannot be taken from the files"
+shard_repo 2
+stub awk 'exit 2'
+RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^ --shard 1/2
+expect_status 1
+expect_output "could not take shard 1 of 2 from the test files with awk, so no test was run."
+[ -z "$(ls "$T/ran")" ] || fail "expected no test file to run"

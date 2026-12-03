@@ -54,7 +54,7 @@ apply() {
     || die "Pull request #$1 could not be committed to the checkout, so the group was not tested."
 }
 
-# check: runs what the `checks` job of ci.yml runs on one pull request, and keeps what it printed in $log.
+# check: runs what the `checks` and `factory-tests` jobs of ci.yml run on one pull request, and keeps what it printed in $log.
 check() {
   local needed status=0
   needed=$("$script_dir/checks-needed.sh" "$main")

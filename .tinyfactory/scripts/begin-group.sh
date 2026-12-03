@@ -46,8 +46,8 @@ if ! installed; then
   exit 0
 fi
 
-# A group of one whose own `checks` job tested it with main as it is now needs no second test.
-# When that is not certain, the group is tested. `checks` says so by an artifact, not a comment or a status: it runs
+# A group of one whose own ci run tested it with main as it is now needs no second test.
+# When that is not certain, the group is tested. The run says so by an artifact, not a comment or a status: it runs
 # unmerged code, so it holds no write token (decisions M833).
 if [ "$(wc -l <<<"$waiting" | tr -d ' ')" = 1 ]; then
   read -r pr head <<<"$waiting"
