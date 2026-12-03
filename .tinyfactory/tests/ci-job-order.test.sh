@@ -19,7 +19,8 @@ scenario "ci.yml starts the reviews when e2e has passed, without waiting for che
 
 scenario "ci.yml lets a pull request merge only when every job passed, and starts a fix round when any failed"
 # merge needs factory-shards through factory-tests, which a failed count of shards skips.
-[ "$(needs merge)" = "[checks, factory-tests, e2e, review]" ] || fail "expected merge to need every job that checks, got: $(needs merge)"
+# merge-group.yml, which merge starts, looks for the record tested-with-main uploads.
+[ "$(needs merge)" = "[checks, factory-tests, tested-with-main, e2e, review]" ] || fail "expected merge to need every job that checks, and the record, got: $(needs merge)"
 [ "$(needs start-fix)" = "[checks, factory-shards, factory-tests, e2e, review]" ] \
   || fail "expected start-fix to need every job that can fail, got: $(needs start-fix)"
 # With a status function it would have to name each job's result, or run after one that failed, was skipped or was
@@ -30,6 +31,19 @@ fix=$(job start-fix | sed -n '/^    if: >-$/,/^    runs-on:/p')
 for failed in checks factory-shards factory-tests e2e review; do
   grep -qF "needs.$failed.result == 'failure'" <<<"$fix" || fail "expected start-fix to run when $failed failed"
 done
+
+scenario "ci.yml runs as many shards as --shards says, each job its shard of as many as the matrix has, and records which main passed once every shard has"
+job factory-shards | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1 --shards >> "$GITHUB_OUTPUT"' \
+  || fail "expected factory-shards to write test-factory.sh's shards, compared with main's commit, to its outputs"
+job factory-tests | grep -qxF '        shard: ${{ fromJSON(needs.factory-shards.outputs.shards) }}' \
+  || fail "expected factory-tests to make a job of each shard factory-shards chose"
+job factory-tests | grep -qxF '      fail-fast: false' || fail "expected a failed shard to stop no other shard"
+job factory-tests | grep -qxF '          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}' \
+  && job factory-tests | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1 --shard "$SHARD"' \
+  || fail "expected each job of factory-tests to run its shard of as many as the matrix has"
+[ "$(needs tested-with-main)" = "[checks, factory-tests]" ] || fail "expected the record to wait for checks and every shard, got: $(needs tested-with-main)"
+! job checks | grep -qF 'test-factory.sh' || fail "expected checks to leave the factory's tests to factory-tests"
+! job checks | grep -qF 'tested-with-main' || fail "expected the record of which main passed to come only from tested-with-main"
 
 # GitHub runs a job whose condition holds `always()` in a run that was cancelled.
 scenario "ci.yml starts no fix round in a run a newer push cancelled, though a job had failed before it"

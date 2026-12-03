@@ -93,4 +93,4 @@ grep -qxF '          BASE: ${{ github.base_ref }}' <<<"$ryan" || fail "expected 
 grep -qxF "        if: steps.ryan.outputs.reviews == 'true'" <<<"$(step_named "Find Ryan's last verdict and what was pushed since")" \
   || fail "expected Ryan's last verdict read only when he reviews"
 job review | grep -qF "\${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }} -- \\" || fail "expected Ryan's session started only when he reviews"
-[ "$(job merge | grep -xF '    needs: [checks, factory-tests, e2e, review]')" ] || fail "expected the merge gate to wait for the review job, whichever reviewers it ran"
+[ "$(job merge | grep -xF '    needs: [checks, factory-tests, tested-with-main, e2e, review]')" ] || fail "expected the merge gate to wait for the review job, whichever reviewers it ran"

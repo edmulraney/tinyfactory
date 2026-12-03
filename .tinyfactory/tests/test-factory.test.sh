@@ -570,18 +570,3 @@ RAN="$T/ran" run "$scripts/test-factory.sh" HEAD^ --shard 1/2
 expect_status 1
 expect_output "could not take shard 1 of 2 from the test files with awk, so no test was run."
 [ -z "$(ls "$T/ran")" ] || fail "expected no test file to run"
-
-job() { awk -v job="  $1:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/ci.yml"; }
-
-scenario "ci.yml runs as many shards as --shards says, each of all of them, and records which main passed only once every shard has"
-job factory-shards | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1 --shards >> "$GITHUB_OUTPUT"' \
-  || fail "expected factory-shards to write test-factory.sh's shards, compared with main's commit, to its outputs"
-job factory-tests | grep -qxF '        shard: ${{ fromJSON(needs.factory-shards.outputs.shards) }}' \
-  || fail "expected factory-tests to make a job of each shard factory-shards chose"
-job factory-tests | grep -qxF '      fail-fast: false' || fail "expected a failed shard to stop no other shard"
-job factory-tests | grep -qxF '          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}' \
-  && job factory-tests | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1 --shard "$SHARD"' \
-  || fail "expected each job of factory-tests to run its shard of as many as the matrix has"
-job tested-with-main | grep -qxF '    needs: [checks, factory-tests]' || fail "expected the record to wait for checks and every shard"
-! job checks | grep -qF 'test-factory.sh' || fail "expected checks to leave the factory's tests to factory-tests"
-! job checks | grep -qF 'tested-with-main' || fail "expected the record of which main passed to come only from tested-with-main"

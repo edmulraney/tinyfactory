@@ -239,7 +239,7 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.factory-shards.outputs.shards) }}
     steps:
-      # A change no test file can be affected by sets nothing up, and passes the job `merge` waits for.
+      # A change no test file can be affected by sets nothing up, and the job, which `merge` waits for, passes.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         if: needs.factory-shards.outputs.files != '0'
         with:
@@ -266,6 +266,8 @@ jobs:
           MAIN: ${{ needs.checks.outputs.main }}
         run: echo "$MAIN" > "$RUNNER_TEMP/tested-with-main"
       - name: Upload the record of which main this passed with
+        # With no record, begin-group.sh and button-merge.sh test the pull request again, so a failed upload stops no merge.
+        continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tested-with-main-${{ needs.checks.outputs.main }}
@@ -781,7 +783,8 @@ jobs:
   merge:
     # The merge gate. A human's pull request is theirs to merge; a job before it that failed or was skipped skips it.
     # No status function: `!cancelled()` once passed a skipped job, and `always()` would merge in a cancelled run.
-    needs: [checks, factory-tests, e2e, review]
+    # tested-with-main too, so that its record is uploaded before begin-group.sh looks for it.
+    needs: [checks, factory-tests, tested-with-main, e2e, review]
     if: github.event.pull_request.user.login == 'claude[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
