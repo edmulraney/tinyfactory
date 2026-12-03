@@ -21,8 +21,10 @@ env:
   AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
   PR: ${{ inputs.pr }}
   OWNER: ${{ github.repository_owner }}
-  # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends. The hook answers a write to a skill file (decisions A475b).
-  AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1","CLAUDE_CODE_DISABLE_AUTO_MEMORY":"1"},"hooks":{"PermissionRequest":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\" --owner-review \"$RUNNER_TEMP/owner-review.txt\""}]}]}}'
+  # No background commands in a session with nobody in it, and no auto memory, which a runner loses when its job ends.
+  # One command may run 15 minutes, where Claude Code stops it at 10: the factory's tests take 12 when every file runs.
+  # The hook answers a write to a skill file (decisions A475b).
+  AGENT_SETTINGS: '{"env":{"CLAUDE_CODE_DISABLE_BACKGROUND_TASKS":"1","CLAUDE_CODE_DISABLE_AUTO_MEMORY":"1","BASH_MAX_TIMEOUT_MS":"900000"},"hooks":{"PermissionRequest":[{"matcher":"Edit|Write","hooks":[{"type":"command","command":"\"$RUNNER_TEMP/factory-scripts/allow-skill-write.sh\" --owner-review \"$RUNNER_TEMP/owner-review.txt\""}]}]}}'
 
 jobs:
   # Runs as `fix` does, and only in a private repository with AGENT_RUNNER set, so a project with no runner pays no
