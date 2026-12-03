@@ -12,8 +12,8 @@ env:
   IN_PROGRESS_LIMIT: ${{ vars.IN_PROGRESS_LIMIT }}
   # The model each agent runs on, and the second one a job starts on while the first's usage limit holds it; the job's
   # first step writes MODEL, the one its agents run on.
-  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-fable-5-2' }}
-  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-opus-5-5' }}
+  AGENT_MODEL: ${{ vars.AGENT_MODEL || 'claude-opus-5-5' }}
+  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || 'claude-fable-5-2' }}
   ISSUE: ${{ github.event.issue.number }}
 
 jobs:
@@ -108,7 +108,7 @@ jobs:
           # She comments on this idea alone, files tickets only through file-slice.sh, and writes only in .refine/.
           # The mode denies what the list does not cover: the action's own default lets a review pass it (decisions A353e).
           claude_args: |
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 60 --permission-mode default
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 60 --permission-mode default
             --tools "Read,Write,Edit,Glob,Grep,Bash" --allowedTools "Read,Edit(.refine/**),Glob,Grep,Bash(.tinyfactory/scripts/file-slice.sh ${{ env.ISSUE }}:*),Bash(.tinyfactory/scripts/propose.sh ${{ env.ISSUE }}:*)"
 
       # Before Dara's session, which writes its result to the same file.
@@ -147,7 +147,7 @@ jobs:
             The slices to design are in .refine/screens.md. Write your own files in .design/.
           # She writes only in .design/, and her one command shows her designs on this idea alone (decisions A571b).
           claude_args: |
-            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'medium' }} --max-turns 60 --permission-mode default
+            --model ${{ env.MODEL || env.AGENT_MODEL }} --effort ${{ vars.AGENT_EFFORT || 'high' }} --max-turns 60 --permission-mode default
             --tools "Read,Write,Edit,Glob,Grep,Bash" --allowedTools "Read,Edit(.design/**),Glob,Grep,Bash(.tinyfactory/scripts/post-designs.sh ${{ env.ISSUE }})"
 
       # A session can end well with every design rejected, and the idea would hear nothing.

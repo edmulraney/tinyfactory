@@ -5,14 +5,14 @@
 # shellcheck disable=SC2016
 model='--model ${{ env.MODEL || env.AGENT_MODEL }}'
 # shellcheck disable=SC2016
-plain='--model ${{ vars.AGENT_MODEL || '\''claude-fable-5-2'\'' }}'
-# An effort given through the owner's variables, a role's own first, and medium with none.
+plain='--model ${{ vars.AGENT_MODEL || '\''claude-opus-5-5'\'' }}'
+# An effort given through the owner's variables, a role's own first, and high with none.
 # shellcheck disable=SC2016
-effort='--effort \$\{\{ (vars\.AGENT_EFFORT(_[A-Z]+)? \|\| )+'\''medium'\'' \}\}'
+effort='--effort \$\{\{ (vars\.AGENT_EFFORT(_[A-Z]+)? \|\| )+'\''high'\'' \}\}'
 # shellcheck disable=SC2016
-first='  AGENT_MODEL: ${{ vars.AGENT_MODEL || '\''claude-fable-5-2'\'' }}'
+first='  AGENT_MODEL: ${{ vars.AGENT_MODEL || '\''claude-opus-5-5'\'' }}'
 # shellcheck disable=SC2016
-second='  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || '\''claude-opus-5-5'\'' }}'
+second='  AGENT_MODEL_FALLBACK: ${{ vars.AGENT_MODEL_FALLBACK || '\''claude-fable-5-2'\'' }}'
 
 lines() { grep -n -v '^[[:space:]]*#' "$root"/.tinyfactory/workflows/*.yml | sed "s|^$root/||"; }
 agents() { grep -c -E 'uses: anthropics/claude-code-action@|^[[:space:]]*(claude -p|\.tinyfactory/scripts/review\.sh sessions) ' "$1" || true; }
@@ -45,10 +45,10 @@ done
 scenario "a review and a retro take their own effort when the owner set it, and every agent takes AGENT_EFFORT otherwise"
 # Each context: the owner's variables, then the effort a review, a retro and any other agent then runs at.
 contexts=(
-  '{"vars":{}} medium medium medium'
+  '{"vars":{}} high high high'
   '{"vars":{"AGENT_EFFORT":"xhigh"}} xhigh xhigh xhigh'
-  '{"vars":{"AGENT_EFFORT_REVIEW":"low","AGENT_EFFORT_RETRO":"high"}} low high medium'
-  '{"vars":{"AGENT_EFFORT":"xhigh","AGENT_EFFORT_REVIEW":"low","AGENT_EFFORT_RETRO":"high"}} low high xhigh'
+  '{"vars":{"AGENT_EFFORT_REVIEW":"low","AGENT_EFFORT_RETRO":"medium"}} low medium high'
+  '{"vars":{"AGENT_EFFORT":"xhigh","AGENT_EFFORT_REVIEW":"low","AGENT_EFFORT_RETRO":"medium"}} low medium xhigh'
 )
 for file in "$root"/.tinyfactory/workflows/*.yml; do
   # ci.yml runs Adam and Ryan, and retro.yml only retros.
