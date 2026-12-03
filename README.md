@@ -106,7 +106,7 @@ The factory improves itself while it builds your product. After a run that went 
 
 - **Accounts:** GitHub (a personal account), Vercel (the free Hobby plan is enough), and a Claude subscription, which the agents run on. The database is created through Vercel's marketplace, so you need no separate Neon account. Before setup creates the database, it shows the links to Neon's marketplace terms and asks you to agree to them.
 - **The Claude and Vercel GitHub Apps** installed on your GitHub account, with access to all repositories: <https://github.com/apps/claude> and <https://github.com/apps/vercel>. Where an app can see selected repositories only, setup stops and asks you to add the new one.
-- **On your machine:** macOS or Linux, Node 22.18 or later, pnpm 10.26 or later, git, jq, python3, Claude Code, the GitHub CLI (`gh`) logged in with the `repo`, `workflow` and `project` scopes, an SSH key on that GitHub account, and a Vercel login (`npx vercel login`).
+- **On your machine:** macOS or Linux, Node 22.18 or later, pnpm, git, jq, python3, Claude Code, the GitHub CLI (`gh`) logged in with the `repo`, `workflow` and `project` scopes, an SSH key on that GitHub account, and a Vercel login (`npx vercel login`).
 
 ## Getting started
 

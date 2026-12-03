@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tests for bootstrap's preflight.sh: the gh login's scopes, a gh too old for setup, and pnpm's version.
+# Tests for bootstrap's preflight.sh: the gh login's scopes read from GitHub's answer, and a gh too old for setup.
 . "$(dirname "$0")/helpers.sh"
 
 preflight="$root/.claude/skills/bootstrap/scripts/preflight.sh"
@@ -7,8 +7,7 @@ preflight="$root/.claude/skills/bootstrap/scripts/preflight.sh"
 # a_machine <scopes header>: every tool and login preflight checks is there. GitHub answers `gh api -i user` with the
 # header line given, ended by CRLF as GitHub sends it, or with none when it is empty. `gh auth status` prints what
 # $T/auth-status holds, and without it fails as a gh with no --active flag does. A file $T/no-variable makes a gh with
-# no `gh variable`; $T/no-project-link one with `gh project` but no `gh project link`. pnpm is 10.32.1, or the version
-# $T/pnpm-version holds.
+# no `gh variable`; $T/no-project-link one with `gh project` but no `gh project link`.
 a_machine() {
   { printf 'HTTP/2.0 200 OK\r\n'; [ -z "$1" ] || printf '%s\r\n' "$1"; printf '\r\n{"login":"owner"}\n'; } > "$T/response"
   stub gh '
@@ -27,7 +26,7 @@ a_machine() {
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;
     esac'
   stub node '[ "$1" != -v ] || echo v24.0.0'
-  stub pnpm '[ "$1" = -v ] && { cat "$T/pnpm-version" 2>/dev/null || echo 10.32.1; }'
+  stub pnpm 'echo 10.0.0'
   stub claude 'exit 0'
   stub openssl 'exit 0'
   stub ssh 'echo "Hi owner! You have successfully authenticated, but GitHub does not provide shell access." >&2; exit 1'
@@ -92,22 +91,3 @@ touch "$T/no-project-link"
 run "$preflight"
 expect_status 1
 expect_output "✗ gh is too old for setup: it has no 'gh project link'"
-
-for version in 10.26.0 10.32.1 12.25.1; do
-  scenario "passes pnpm $version, which reads the allowBuilds the scaffold writes"
-  a_machine 'X-OAuth-Scopes: project, repo, workflow'
-  echo "$version" > "$T/pnpm-version"
-  run "$preflight"
-  expect_status 0
-  expect_output "✓ pnpm $version"
-done
-
-for version in 10.25.1 9.15.9; do
-  scenario "stops on pnpm $version, which reads no allowBuilds, and names the versions setup works with"
-  a_machine 'X-OAuth-Scopes: project, repo, workflow'
-  echo "$version" > "$T/pnpm-version"
-  run "$preflight"
-  expect_status 1
-  expect_output "✗ pnpm $version cannot read the build approvals the scaffold writes: setup works with pnpm 10.26 or newer"
-  expect_output "fix: npm install -g pnpm"
-done

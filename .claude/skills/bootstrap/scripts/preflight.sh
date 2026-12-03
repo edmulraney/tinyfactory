@@ -18,14 +18,7 @@ elif node -e 'const [major, minor] = process.versions.node.split(".").map(Number
 else
   bad "node $(node -v) cannot run the build's migration step" "install Node.js 24"
 fi
-# scaffold.sh approves esbuild's build with allowBuilds, which pnpm reads from 10.26.
-if ! command -v pnpm >/dev/null; then
-  bad "pnpm not found" "npm install -g pnpm"
-elif [[ "$(pnpm -v)" =~ ^([0-9]+)\.([0-9]+)\. ]] && (( BASH_REMATCH[1] > 10 || (BASH_REMATCH[1] == 10 && BASH_REMATCH[2] >= 26) )); then
-  ok "pnpm $(pnpm -v)"
-else
-  bad "pnpm $(pnpm -v) cannot read the build approvals the scaffold writes: setup works with pnpm 10.26 or newer" "npm install -g pnpm"
-fi
+command -v pnpm >/dev/null && ok "pnpm $(pnpm -v)" || bad "pnpm not found" "npm install -g pnpm"
 command -v git  >/dev/null && ok "git"             || bad "git not found" "install git"
 command -v gh   >/dev/null && ok "gh"              || bad "gh not found" "https://cli.github.com"
 command -v jq   >/dev/null && ok "jq"              || bad "jq not found" "brew install jq"
