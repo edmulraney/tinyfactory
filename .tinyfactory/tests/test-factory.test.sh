@@ -505,20 +505,18 @@ scenario "20 test files to run make four shards, and only the answer reaches sta
 shard_repo 20
 shards_of HEAD^
 expect_status 0
-[ "$out" = $'shards=[1,2,3,4]\nfiles=20' ] || fail "expected four shards of 20 files and nothing else on standard output"
+[ "$out" = 'shards=[1,2,3,4]' ] || fail "expected four shards of 20 files and nothing else on standard output, got: $out"
 [ -z "$(ls "$T/ran")" ] || fail "expected --shards to run no test file, and these ran: $(ls "$T/ran" | paste -sd ' ' -)"
 
-scenario "19 test files to run make one shard: a job costs its own setup"
+scenario "19 test files to run make no shards, as a job bills its own setup, and so does a change no test file can be affected by"
 shard_repo 19
 shards_of HEAD^
 expect_status 0
-[ "$out" = $'shards=[1]\nfiles=19' ] || fail "expected one shard of 19 files"
-
-scenario "a change no test file can be affected by makes one shard of no files"
+[ -z "$out" ] || fail "expected nothing on standard output for 19 files, got: $out"
 changed apps/web/page.tsx
 shards_of HEAD^
 expect_status 0
-[ "$out" = $'shards=[1]\nfiles=0' ] || fail "expected one shard of no files"
+[ -z "$out" ] || fail "expected nothing on standard output for no files, got: $out"
 
 scenario "the four shards together run every chosen file once, a quarter each"
 shard_repo 22

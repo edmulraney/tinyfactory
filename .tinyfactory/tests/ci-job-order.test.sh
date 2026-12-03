@@ -18,32 +18,42 @@ scenario "ci.yml starts the reviews when e2e has passed, without waiting for che
   || fail "expected the review job to carry no status function, so that a failed or skipped e2e skips it"
 
 scenario "ci.yml lets a pull request merge only when every job passed, and starts a fix round when any failed"
-# merge needs factory-shards through factory-tests, which a failed count of shards skips.
 # merge-group.yml, which merge starts, looks for the record tested-with-main uploads.
 [ "$(needs merge)" = "[checks, factory-tests, tested-with-main, e2e, review]" ] || fail "expected merge to need every job that checks, and the record, got: $(needs merge)"
-[ "$(needs start-fix)" = "[checks, factory-shards, factory-tests, e2e, review]" ] \
-  || fail "expected start-fix to need every job that can fail, got: $(needs start-fix)"
-# With a status function it would have to name each job's result, or run after one that failed, was skipped or was
-# cancelled by a newer push.
-! job merge | grep '^    if:' | grep -qE 'always\(|cancelled\(|failure\(|success\(' \
-  || fail "expected merge to carry no status function, so that a job that failed, was skipped or was cancelled skips it"
+[ "$(needs start-fix)" = "[checks, factory-tests, e2e, review]" ] || fail "expected start-fix to need every job that can fail, got: $(needs start-fix)"
+gate=$(job merge | sed -n '/^    if: >-$/,/^    runs-on:/p')
+# Without `!cancelled()` a skipped factory-tests skips it; `always()` would merge in a cancelled run.
+grep -q '^      !cancelled() && ' <<<"$gate" || fail "expected merge to begin its condition with !cancelled(), got: $gate"
+! grep -qE 'always\(|failure\(|success\(' <<<"$gate" || fail "expected merge to name each job's result, not a status function"
+for passed in checks e2e review; do
+  grep -qF "needs.$passed.result == 'success'" <<<"$gate" || fail "expected merge to wait for $passed to pass"
+done
+# Only below 20 test files, when checks ran them and uploaded the record, may the shards and the record be skipped.
+grep -qF "(needs.checks.outputs.shards == '' ||" <<<"$gate" \
+  && grep -qF "(needs.factory-tests.result == 'success' && needs.tested-with-main.result == 'success'))" <<<"$gate" \
+  || fail "expected merge to need every shard and the record to pass whenever checks made shards, got: $gate"
 fix=$(job start-fix | sed -n '/^    if: >-$/,/^    runs-on:/p')
-for failed in checks factory-shards factory-tests e2e review; do
+for failed in checks factory-tests e2e review; do
   grep -qF "needs.$failed.result == 'failure'" <<<"$fix" || fail "expected start-fix to run when $failed failed"
 done
 
-scenario "ci.yml runs as many shards as --shards says, each job its shard of as many as the matrix has, and records which main passed once every shard has"
-job factory-shards | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1 --shards >> "$GITHUB_OUTPUT"' \
-  || fail "expected factory-shards to write test-factory.sh's shards, compared with main's commit, to its outputs"
-job factory-tests | grep -qxF '        shard: ${{ fromJSON(needs.factory-shards.outputs.shards) }}' \
-  || fail "expected factory-tests to make a job of each shard factory-shards chose"
+scenario "ci.yml runs the factory's tests in checks below 20 files, and from 20 in as many shards as --shards says"
+job checks | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1 --shards >> "$GITHUB_OUTPUT"' \
+  || fail "expected checks to write test-factory.sh's shards, compared with main's commit, to its outputs"
+job checks | grep -qxF "      shards: \${{ steps.shards.outputs.shards }}   # the shards of the factory's tests from 20 files, else empty" \
+  || fail "expected checks to pass the shards on to factory-tests"
+job checks | grep -A1 -xF "      - name: Upload the record of which main this passed with" | grep -qxF "        if: steps.shards.outputs.shards == ''" \
+  || fail "expected checks to upload the record only when it ran the factory's tests"
+[ "$(needs factory-tests)" = checks ] && job factory-tests | grep -qxF "    if: needs.checks.outputs.shards != ''" \
+  || fail "expected factory-tests to run only when checks made shards"
+job factory-tests | grep -qxF '        shard: ${{ fromJSON(needs.checks.outputs.shards) }}' \
+  || fail "expected factory-tests to make a job of each shard checks chose"
 job factory-tests | grep -qxF '      fail-fast: false' || fail "expected a failed shard to stop no other shard"
 job factory-tests | grep -qxF '          SHARD: ${{ matrix.shard }}/${{ strategy.job-total }}' \
   && job factory-tests | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1 --shard "$SHARD"' \
   || fail "expected each job of factory-tests to run its shard of as many as the matrix has"
 [ "$(needs tested-with-main)" = "[checks, factory-tests]" ] || fail "expected the record to wait for checks and every shard, got: $(needs tested-with-main)"
-! job checks | grep -qF 'test-factory.sh' || fail "expected checks to leave the factory's tests to factory-tests"
-! job checks | grep -qF 'tested-with-main' || fail "expected the record of which main passed to come only from tested-with-main"
+! job tested-with-main | grep -q '^    if:' || fail "expected tested-with-main to be skipped with factory-tests, by the default condition"
 
 # GitHub runs a job whose condition holds `always()` in a run that was cancelled.
 scenario "ci.yml starts no fix round in a run a newer push cancelled, though a job had failed before it"

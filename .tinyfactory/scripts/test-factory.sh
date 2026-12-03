@@ -3,8 +3,8 @@
 # Usage: test-factory.sh [<commit-of-main> [--shards | --shard <k>/<n>]]   (from the repo root)
 #        Only the test files that the change since that commit can affect run. With no commit,
 #        the commit is where the branch left origin/main. Every file runs when that cannot be worked out.
-#        --shards runs nothing and prints `shards=`, the JSON list of shards for ci.yml's matrix, and `files=`, how
-#        many files run: four shards from 20 files, else one, as each job pays for its own setup.
+#        --shards runs nothing. From 20 files it prints `shards=[1,2,3,4]`, the list for ci.yml's matrix; below 20 it
+#        prints nothing, and the files run in one job, as each job bills its own setup and at least a minute.
 #        --shard <k>/<n> runs the k-th of n shards of those files; the n shards hold each file once.
 set -euo pipefail
 
@@ -90,8 +90,7 @@ else
 fi
 count=$(grep -c . <<<"$tests" || true)
 if [ "$mode" = --shards ]; then
-  if [ "$count" -lt 20 ]; then echo "shards=[1]" >&3; else echo "shards=[1,2,3,4]" >&3; fi
-  echo "files=$count" >&3
+  [ "$count" -lt 20 ] || echo "shards=[1,2,3,4]" >&3
   exit 0
 fi
 if [ "$mode" = --shard ]; then
