@@ -1,0 +1,67 @@
+{
+  "pr": 953,
+  "issue": 952,
+  "facts": {
+    "pr": 953,
+    "issue": 952,
+    "title": "feat: Fail a factory change that bills more Actions minutes",
+    "branch": "feat/952-fail-unnamed-minutes-increase",
+    "outcome": "merged",
+    "merged_at": "2026-12-03T11:21:52Z",
+    "fix_rounds": 2,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 2
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 2,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 5.56,
+    "turns": 110
+  },
+  "lesson": {
+    "summary": "Nothing needs changing. Ticket #952's Change asked the check to cover \"a change to a workflow's jobs\", but its only criterion tested a job being added. Fred built to the criterion, so Ryan's CI review cost one fix round. Round 2 caught a gap in Fred's own rework, which is the job the CI review does.",
+    "title": "",
+    "cause": "ticket",
+    "detail": "Ticket #952's Change said the check fails \"a change to a workflow's jobs\" whose entry lacks the minutes before and after. Its \"How we will know it works\" tested only \"a pull request that adds a job\". factory-engineer says the criteria define done, so Fred checked only new job ids. His draft reviewer reported \"the change stays within the ticket\". Ryan read the Change and failed the PR: removing an `if:` or adding an `on:` trigger bills more and still passed. In fix round 1 Fred widened the check, but he counted only the lines a change adds. Ryan then failed a deleted `paths:` filter. Fred's second fix printed each block as one joined line, and both reviews passed. The unusual 20-turn review ($0.81) was the first review. It spent its extra turns tracing how a project gets the new check (manifest.txt, github.sh, lint.sh) and found both real gaps. No earlier lesson has a ticket whose criteria are narrower than its Change. Earlier lessons where CI caught gaps in Fred's own rework (#854, #934) settled on changing nothing. A draft review inside each fix round would cost about what the CI review costs, so it would save nothing.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/953",
+      "https://github.com/edmulraney/tinyfactory/issues/952",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47088258347",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47088904971",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47090730484",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47091358303"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None. The standard fix for a gap between a ticket's Change and its criteria is a review against the ticket, and Ryan's CI review caught this one for $1.16. It is the first time this has happened, so no check is justified. Round 2 was the CI review doing its job on a fix round's rework.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Two fix rounds cost $2.30 and 1,766 s. Round 1, caused by the ticket, was $0.67 and 618 s for Fred plus $0.49 and 53 s for the re-review. Round 2 was $0.67 and 1,042 s plus $0.47 and 53 s. The ticket used 165 Actions minutes against a budget of 75.",
+      "minutes": 29.4,
+      "kind": []
+    },
+    "saves": "Making the criteria match the Change would have saved round 1: $1.16 and about 11 minutes. No factory change would have saved round 2 for less than its $1.14.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
