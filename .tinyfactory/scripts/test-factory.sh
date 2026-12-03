@@ -1,29 +1,15 @@
 #!/usr/bin/env bash
 # Runs the factory scripts' own tests, in .tinyfactory/tests/*.test.sh, as the first part of `pnpm test`.
-# Usage: test-factory.sh [<commit-of-main> [--shards | --shard <k>/<n>]]   (from the repo root)
+# Usage: test-factory.sh [<commit-of-main>]   (from the repo root)
 #        Only the test files that the change since that commit can affect run. With no commit,
 #        the commit is where the branch left origin/main. Every file runs when that cannot be worked out.
-#        --shards runs nothing. From 20 files it prints `shards=[1,2,3,4]`, the list for ci.yml's matrix; below 20 it
-#        prints nothing, and the files run in one job, as each job bills its own setup and at least a minute.
-#        --shard <k>/<n> runs the k-th of n shards of those files; the n shards hold each file once.
 set -euo pipefail
 
-usage="Usage: test-factory.sh [<commit-of-main> [--shards | --shard <k>/<n>]]"
+if [ $# -gt 1 ] || [[ "${1:-}" == -* ]]; then
+  echo "Usage: test-factory.sh [<commit-of-main>]"
+  exit 1
+fi
 given="${1:-}"
-mode="${2:-}"
-case "$mode" in
-  "") ;;
-  # Only the answer reaches standard output, which ci.yml writes to the step's outputs.
-  --shards) exec 3>&1 1>&2 ;;
-  --shard)
-    if ! [[ "${3:-}" =~ ^([1-9][0-9]*)/([1-9][0-9]*)$ ]] || [ "${BASH_REMATCH[1]}" -gt "${BASH_REMATCH[2]}" ]; then
-      echo "$usage"
-      exit 1
-    fi
-    shard=${BASH_REMATCH[1]}
-    shards=${BASH_REMATCH[2]} ;;
-  *) echo "$usage"; exit 1 ;;
-esac
 main=$given
 [ -n "$given" ] || main=$(git merge-base origin/main HEAD 2>/dev/null) || main=""
 
@@ -88,19 +74,6 @@ elif chosen=$(affected); then
 else
   echo "test-factory.sh could not work out which test files the change since $main can affect, so every test file runs."
 fi
-count=$(grep -c . <<<"$tests" || true)
-if [ "$mode" = --shards ]; then
-  [ "$count" -lt 20 ] || echo "shards=[1,2,3,4]" >&3
-  exit 0
-fi
-if [ "$mode" = --shard ]; then
-  if ! tests=$(awk -v shard="$shard" -v shards="$shards" 'NF && i++ % shards == shard - 1' <<<"$tests"); then
-    echo "test-factory.sh could not take shard $shard of $shards from the test files with awk, so no test was run."
-    exit 1
-  fi
-  echo "Shard $shard of $shards runs $(grep -c . <<<"$tests" || true) of those $count files."
-fi
-
 # As many files at once as the machine has processors, each writing to a file of its own.
 if ! processors=$(getconf _NPROCESSORS_ONLN); then
   echo "test-factory.sh could not read how many processors the machine has with getconf, so no test was run."
