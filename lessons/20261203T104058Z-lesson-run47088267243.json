@@ -1,0 +1,77 @@
+{
+  "pr": 950,
+  "issue": 948,
+  "facts": {
+    "run": 47086728446,
+    "workflow": "retro",
+    "event": "workflow_dispatch",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/47086728446",
+    "conclusion": "success",
+    "pr": 950,
+    "issue": 948,
+    "failed": [],
+    "factory_failure": false,
+    "cost_usd": 0.66,
+    "turns": 30,
+    "changed_by": {
+      "pr": 950,
+      "issue": 948,
+      "title": "feat: Run a new project's agents on Opus 5.5 at high effort",
+      "assumptions": {
+        "adam": [],
+        "ryan": []
+      }
+    },
+    "changed_steps": [
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson",
+        "conclusion": "success"
+      },
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson, second try",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "retro",
+        "step": "Find the cause and write the lesson, third try",
+        "conclusion": "skipped"
+      },
+      {
+        "job": "retro",
+        "step": "Rewrite a proposal the ticket template rejects",
+        "conclusion": "skipped"
+      }
+    ]
+  },
+  "lesson": {
+    "summary": "The retro workflow's first run after #950 did what the change claimed: the first try of \"Find the cause and write the lesson\" ran on claude-opus-5-5, with claude-fable-5-2 as its fallback, and wrote a valid lesson, so the second and third tries were skipped.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "#950 changed retro.yml so that AGENT_MODEL defaults to claude-opus-5-5 and AGENT_MODEL_FALLBACK to claude-fable-5-2, and so that each retro session's --effort defaults to high in place of medium. In run 47086728446 the step's env shows AGENT_MODEL claude-opus-5-5, AGENT_MODEL_FALLBACK claude-fable-5-2 and MODEL claude-opus-5-5. The transcript names claude-opus-5-5 on every turn. The session ended `completed` in 30 of its 40 turns, at $0.66 over 112 seconds, with no API error or retry. Its structured output passed retro-lesson.sh, so the second try, the third try and the proposal rewrite were all skipped. The log does not show the effort, because it is a command-line argument. The diff sets the default to 'high' in all four retro sessions, and agent-model.test.sh checks it. Neither reviewer recorded an assumption.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47086728446",
+      "https://github.com/edmulraney/tinyfactory/pull/950",
+      "https://github.com/edmulraney/tinyfactory/issues/948"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Nothing: the changed step succeeded on its first try, using 30 of its 40 turns, $0.66 and 112 seconds.",
+      "minutes": 0,
+      "kind": []
+    },
+    "saves": "Nothing to save: the run used no retry and no fix.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
