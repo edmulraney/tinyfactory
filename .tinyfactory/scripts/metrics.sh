@@ -147,7 +147,7 @@ write_page() {
     for file in "$clone/$folder"/*.json; do
       [ -f "$file" ] || continue
       # A turn is one request to the model in its session. A transcript nothing can read gave no turn to count.
-      more=$(jq -r -L "$script_dir" --arg file "$file" 'include "transcript"; transcript($file) | "\(.session) \(.requests[].id)"' \
+      more=$(jq -r --arg file "$file" "$(<"$script_dir/transcript.jq")"' transcript($file) | "\(.session) \(.requests[].id)"' \
         "$file" 2>/dev/null) && ids+="$more"$'\n'
     done
     turns+="$folder"$'\t'"$(sort -u <<<"$ids" | grep -c . || true)"$'\n'

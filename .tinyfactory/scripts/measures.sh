@@ -162,7 +162,7 @@ for folder in $(jq -r '"pr-\(.pr)", "issue-\(.issue)"' <<<"$lines" | sort -u); d
     [ -f "$file" ] || continue
     agent=$(basename "$file" | sed -E 's/^[0-9TZ]+-(.*)-run[0-9a-z]+\.json$/\1/')
     # A line for the session, then one for each request to the model.
-    more=$(jq -c -L "$script_dir" --arg agent "$agent" --arg file "$file" 'include "transcript";
+    more=$(jq -c --arg agent "$agent" --arg file "$file" "$(<"$script_dir/transcript.jq")"'
       transcript($file) | {agent: $agent, session}, (.session as $session | .requests[] | {agent: $agent, session: $session} + .)' \
       "$file" 2>/dev/null) && [ -n "$more" ] || { unread=$((unread + 1)); continue; }
     requests+="$more"$'\n'
