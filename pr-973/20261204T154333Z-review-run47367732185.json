@@ -1,0 +1,1587 @@
+[
+  {
+    "type": "system",
+    "subtype": "init",
+    "cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "tools": [
+      "Bash",
+      "Glob",
+      "Grep",
+      "Read",
+      "StructuredOutput",
+      "WebFetch",
+      "WebSearch"
+    ],
+    "mcp_servers": [],
+    "model": "claude-opus-5-5",
+    "permissionMode": "default",
+    "slash_commands": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring",
+      "advisor",
+      "agents",
+      "auto-mode-setup",
+      "autocompact",
+      "clear",
+      "color",
+      "compact",
+      "config",
+      "output-style",
+      "context",
+      "effort",
+      "fast",
+      "focus",
+      "heapdump",
+      "init",
+      "mcp",
+      "import",
+      "model",
+      "__remote-workflow",
+      "workflow-launch-exec",
+      "reload-plugins",
+      "reload-skills",
+      "rename",
+      "ultrareview",
+      "security-review",
+      "usage",
+      "insights",
+      "recap",
+      "skill-doctor",
+      "goal",
+      "design-consent",
+      "design-revoke",
+      "list-agents",
+      "team-onboarding"
+    ],
+    "terminal_slash_commands": [
+      "doctor",
+      "color",
+      "focus",
+      "reload-plugins"
+    ],
+    "apiKeySource": "none",
+    "claude_code_version": "2.1.330",
+    "output_style": "default",
+    "agents": [
+      "claude",
+      "Explore",
+      "general-purpose",
+      "Plan",
+      "statusline-setup"
+    ],
+    "skills": [
+      "bootstrap",
+      "design",
+      "factory-engineer",
+      "implement",
+      "intake",
+      "operate",
+      "promote",
+      "publicize-repo",
+      "purpose",
+      "refine",
+      "research",
+      "retro",
+      "review-architecture",
+      "review-code",
+      "ticket",
+      "write",
+      "deep-research",
+      "design-sync",
+      "dataviz",
+      "update-config",
+      "verify",
+      "debug",
+      "code-review",
+      "simplify",
+      "batch",
+      "fewer-permission-prompts",
+      "doctor",
+      "loop",
+      "schedule",
+      "claude-api",
+      "workflow-authoring",
+      "run",
+      "run-skill-generator",
+      "plugin-authoring"
+    ],
+    "plugins": [
+      {
+        "name": "cc-plugin-agents-md",
+        "path": "builtin",
+        "source": "cc-plugin-agents-md@builtin"
+      },
+      {
+        "name": "cc-plugin-telemetry",
+        "path": "builtin",
+        "source": "cc-plugin-telemetry@builtin"
+      },
+      {
+        "name": "cc-plugin-privacy",
+        "path": "builtin",
+        "source": "cc-plugin-privacy@builtin"
+      },
+      {
+        "name": "cc-plugin-plugin-authoring",
+        "path": "builtin",
+        "source": "cc-plugin-plugin-authoring@builtin"
+      }
+    ],
+    "capabilities": [
+      "interrupt_receipt_v1",
+      "interrupt_cancel_queued_v1",
+      "interrupt_send_now_v1",
+      "interrupt_requeue_taken_v1",
+      "msg_lifecycle_v1",
+      "request_marker_lists_v1",
+      "ask_user_question_unanswered_v1",
+      "lifecycle_wakeup_source_v1",
+      "sdk_mcp_tools_list_changed",
+      "sdk_mcp_manifests",
+      "mcp_read_resource_v1",
+      "mcp_tool_ui_meta_v1",
+      "ui_surface_v1",
+      "mcp_call_result_not_for_model_v1",
+      "mcp_call_check_permissions_v1",
+      "voice_call_talk_line_v1",
+      "withdrawn_files_note_v2",
+      "withdrawn_tools_v1",
+      "ui_pane_widget_v1",
+      "reload_plugins_refuse_if_busy_v1",
+      "get_usage_detached_v1",
+      "silent_resend_files_v1"
+    ],
+    "analytics_disabled": false,
+    "product_feedback_disabled": false,
+    "served_by_anthropic": true,
+    "uuid": "dba96a48-fdc6-4844-bdf3-0960f407f484",
+    "original_cwd": "/home/runner/work/tinyfactory/tinyfactory",
+    "additional_directories": [],
+    "messaging_socket_path": "/run/user/1001/cc-socks/2736.sock",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "per_turn_effort_active": true,
+    "ultrathink_available": false,
+    "ultrathink_typed_raises": false,
+    "view_mode": "default"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwYoaZJMEhNHHX7ETiT",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "CAQSpQUKEAgUGAI4AUIIdGhpbmtpbmcSDOFV+mmHPL7IN+EcghoMQnIkj664ByYVfuXsIjAsNzXvFtUoe7o0eMouQuGm9N6Tq2VydVYJuvPsIkJGCvSIiNZah7akw/vYkmntGikqwgTMWlultMVTYBLvp0B633MPfvkmTv/w4KtlTO+MSe8WQahsdVWNwJUIm6JYXLXlb/eHkpY8pK6AuphE4A/sE2BomqmXydw1lp96pZJ5b4K3pnDXKCesmGoXSy3G8x4tSet1m6fQF6ardueDslF8pykmN/1/Kl/hJUo2Y8k6XdkVz46WnZvSiOlr1mi/kYwimJ0UADdwCPNfA9qWXX1pCqFhyS8xE8iegYxijXMZaJXFuPTD3Moy6eSGjTG3zekbZi8Wxp00lXJ3z75ZZnpTC+QqTJVaVRZIKfZZuo4VYWBMj5eyra9pShH48imvtTsFCxCZssnF2Y/6RReSfdIghY8bk0jDwvPC+ibo8iiMcaMbNNGDyKukeLrQRN4J7vAHa/WBCm8TWyRxZKt4cZ43yWpm36cY+AlVXh45U+fBVIl3DndFdHcchbeorlBd+Gu8PLw/BZgHGD3393PJAWxUF09mrUTcSe8R1C0QsodGFL8VehAW4sC8sqfmP9eAStlGTcCcRhH4ePi15svj6JZSm6PgkZ0yPR/vPsMB0e6xp8E7CRBBTZgcP5lHCiRWt+XypqZu266gGohmp+DzmCI32oTzWVp6ebB2lJkIG4vhshscM5NIXvmdHO6dZAL3iow31cbLwc4iY/ZJrMp4TRX/Lh/5dPaT0knN6+IfrHWYEcp2GiA9a0ZfUhKNzVHktVyEx4PLGfp+/anWI97MGfo7v78LbLRzDF1enhKqq/SCZIxj24ZC8JstYyti6C65tfdQf6RrHBgB"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 46456,
+        "cache_read_input_tokens": 10237,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 46456
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "d272640b-c2c2-4aa9-b6cd-5ca00df2b725",
+    "timestamp": "2026-12-04T15:42:53.115Z",
+    "request_id": "req_011ChgwYoFCzQDhCYipYyD8G",
+    "thinking_duration_ms": 426,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwYoaZJMEhNHHX7ETiT",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01E3XUS4UzTCpjjVj18Vchh7",
+          "name": "Bash",
+          "input": {
+            "command": "git diff a7b26059ce5b32d0010e1e4614e7fef5894b9de3 9564e4e5e0fc9a48c45919daa760e4237ee9127b",
+            "description": "Show changes pushed since the last review"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 46456,
+        "cache_read_input_tokens": 10237,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 46456
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "af0f060e-fb75-4dbb-ab29-da7dddb4298f",
+    "timestamp": "2026-12-04T15:42:54.298Z",
+    "request_id": "req_011ChgwYoFCzQDhCYipYyD8G",
+    "wire_tool_inputs": {
+      "toolu_01E3XUS4UzTCpjjVj18Vchh7": {
+        "command": "git diff a7b26059ce5b32d0010e1e4614e7fef5894b9de3 9564e4e5e0fc9a48c45919daa760e4237ee9127b",
+        "description": "Show changes pushed since the last review"
+      }
+    }
+  },
+  {
+    "type": "rate_limit_event",
+    "rate_limit_info": {
+      "status": "allowed_warning",
+      "resetsAt": 1796641200,
+      "rateLimitType": "seven_day",
+      "utilization": 0.79,
+      "overageStatus": "allowed",
+      "overageResetsAt": 1798761600,
+      "isUsingOverage": false,
+      "surpassedThreshold": 0.75,
+      "unifiedWindows": {
+        "seven_day": {
+          "utilization": 0.79,
+          "resetsAt": 1796641200,
+          "status": "allowed_warning",
+          "surpassedThreshold": 0.75
+        }
+      }
+    },
+    "uuid": "74b279d8-dca2-43fb-945a-c5ecb8a72449",
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50"
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01E3XUS4UzTCpjjVj18Vchh7",
+          "type": "tool_result",
+          "content": "diff --git a/.tinyfactory/scripts/first-runs.sh b/.tinyfactory/scripts/first-runs.sh\nindex 232237e..afd3ff2 100755\n--- a/.tinyfactory/scripts/first-runs.sh\n+++ b/.tinyfactory/scripts/first-runs.sh\n@@ -93,7 +93,7 @@ for pr in $waiting; do\n       if ! steps=$(\"$script_dir/run-facts.sh\" --changed-steps \"$pr\" \"$id\" 2>\"$errors\"); then\n         cat \"$errors\" >&2\n         if ! grep -q 'exceeded the maximum number' \"$errors\"; then\n-          echo \"Which steps pull request #$pr changed in $file, and what run $id did with them, could not be read: the next merge looks again.\" >&2\n+          failed \"Which steps pull request #$pr changed in $file, and what run $id did with them, could not be read: the next merge looks again.\"\n           pending=1\n           continue\n         fi\ndiff --git a/.tinyfactory/scripts/measures.sh b/.tinyfactory/scripts/measures.sh\nindex b2917c1..ecc3497 100755\n--- a/.tinyfactory/scripts/measures.sh\n+++ b/.tinyfactory/scripts/measures.sh\n@@ -161,16 +161,9 @@ for folder in $(jq -r '\"pr-\\(.pr)\", \"issue-\\(.issue)\"' <<<\"$lines\" | sort -u); d\n   for file in \"$sessions/$folder\"/*.json; do\n     [ -f \"$file\" ] || continue\n     agent=$(basename \"$file\" | sed -E 's/^[0-9TZ]+-(.*)-run[0-9a-z]+\\.json$/\\1/')\n-    # A line for the session, then one for each request to the model. Claude Code prints a message for each block of a\n-    # reply, each with that request's usage, so a request is counted once by its message id. A transcript that continues\n-    # an earlier session holds the same session id.\n-    more=$(jq -c --arg agent \"$agent\" --arg file \"$file\" '\n-      (if type == \"array\" then . else [.] end) as $all\n-      | (first($all[] | select(.type == \"system\" and .subtype == \"init\") | .session_id) // $file) as $session\n-      | {agent: $agent, session: $session},\n-        ($all[] | select(.type == \"assistant\" and .message.usage != null)\n-         | {agent: $agent, session: $session, id: .message.id,\n-            read: (.message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0))})' \\\n+    # A line for the session, then one for each request to the model.\n+    more=$(jq -c -L \"$script_dir\" --arg agent \"$agent\" --arg file \"$file\" 'include \"transcript\";\n+      transcript($file) | {agent: $agent, session}, (.session as $session | .requests[] | {agent: $agent, session: $session} + .)' \\\n       \"$file\" 2>/dev/null) && [ -n \"$more\" ] || { unread=$((unread + 1)); continue; }\n     requests+=\"$more\"$'\\n'\n   done\ndiff --git a/.tinyfactory/scripts/metrics.sh b/.tinyfactory/scripts/metrics.sh\nindex 633f08f..e8187a1 100755\n--- a/.tinyfactory/scripts/metrics.sh\n+++ b/.tinyfactory/scripts/metrics.sh\n@@ -146,13 +146,9 @@ write_page() {\n     ids=\"\"\n     for file in \"$clone/$folder\"/*.json; do\n       [ -f \"$file\" ] || continue\n-      # A turn is one request to the model, counted once by its message id in its session, as measures.sh counts it.\n-      # A transcript nothing can read gave no turn to count.\n-      more=$(jq -r --arg file \"$file\" '\n-        (if type == \"array\" then . else [.] end) as $all\n-        | (first($all[] | select(.type == \"system\" and .subtype == \"init\") | .session_id) // $file) as $session\n-        | $all[] | select(.type == \"assistant\" and .message.usage != null) | \"\\($session) \\(.message.id)\"' \"$file\" 2>/dev/null) \\\n-        && ids+=\"$more\"$'\\n'\n+      # A turn is one request to the model in its session. A transcript nothing can read gave no turn to count.\n+      more=$(jq -r -L \"$script_dir\" --arg file \"$file\" 'include \"transcript\"; transcript($file) | \"\\(.session) \\(.requests[].id)\"' \\\n+        \"$file\" 2>/dev/null) && ids+=\"$more\"$'\\n'\n     done\n     turns+=\"$folder\"$'\\t'\"$(sort -u <<<\"$ids\" | grep -c . || true)\"$'\\n'\n   done\ndiff --git a/.tinyfactory/scripts/transcript.jq b/.tinyfactory/scripts/transcript.jq\nnew file mode 100644\nindex 0000000..4449994\n--- /dev/null\n+++ b/.tinyfactory/scripts/transcript.jq\n@@ -0,0 +1,9 @@\n+# transcript($file): a saved session's id and its requests to the model, for measures.sh and metrics.sh to count the\n+# same turns (#869). Claude Code prints a message for each block of a reply, each with that request's usage, so a request\n+# is counted once by its message id. A transcript that continues an earlier session holds the same session id.\n+def transcript($file):\n+  (if type == \"array\" then . else [.] end) as $all\n+  | {session: (first($all[] | select(.type == \"system\" and .subtype == \"init\") | .session_id) // $file),\n+     requests: [$all[] | select(.type == \"assistant\" and .message.usage != null and .message.id != null)\n+                | {id: .message.id,\n+                   read: (.message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0))}]};\ndiff --git a/.tinyfactory/tests/first-runs.test.sh b/.tinyfactory/tests/first-runs.test.sh\nindex 715e02a..40d518f 100644\n--- a/.tinyfactory/tests/first-runs.test.sh\n+++ b/.tinyfactory/tests/first-runs.test.sh\n@@ -138,13 +138,13 @@ expect_call \"gh pr edit 40 --remove-label proof\"\n [ -z \"$(ls -A \"$TMPDIR\")\" ] || fail \"expected no temporary file left behind, found: $(ls -A \"$TMPDIR\")\"\n \n for failing in \"pr diff 40\" \"api repos/{owner}/{repo}/actions/runs/901/jobs\"; do\n-  scenario \"a first run that succeeded, whose changed steps cannot be read for another reason ($failing), is looked at again by the next merge\"\n+  scenario \"a first run that succeeded, whose changed steps cannot be read for another reason ($failing), fails and is looked at again by the next merge\"\n   github; waits 40 \"$(installed ci.yml)\"\n   runs_of ci.yml \"$(a_run 901 10:05 success)\"\n   changes_steps\n   echo \"$failing\" > \"$T/fail\"\n   first_runs\n-  expect_status 0\n+  expect_failure\n   expect_output \"gh: failed: $failing\"\n   expect_output \"Which steps pull request #40 changed in ci.yml, and what run 901 did with them, could not be read: the next merge looks again.\"\n   expect_no_call \"gh workflow run\"\ndiff --git a/.tinyfactory/tests/metrics.test.sh b/.tinyfactory/tests/metrics.test.sh\nindex 0d66bec..e1e6c4e 100644\n--- a/.tinyfactory/tests/metrics.test.sh\n+++ b/.tinyfactory/tests/metrics.test.sh\n@@ -186,9 +186,9 @@ on_sessions measures.jsonl \"$(a_line 1 10 \"2026-01-05T00:00:00Z\" 2.5 10 1 1 3; a\n on_sessions pr-1/20260105T000000Z-adam-run5.json \"$(transcript 40)\"\n on_sessions issue-10/20260105T000000Z-esme-run4.json \"$(transcript 9)\"\n on_sessions issue-10/20260105T000000Z-esme-run9.json '{\"type\":\"assistant\",\"message\":{\"id\":\"m1\",\"usage\":{\"input_tokens\":1}}}'\n-# One nothing can read, a message with no usage, Claude Code's count alone, and one of another ticket give no turn to these.\n+# One nothing can read, a message with no usage or no id, Claude Code's count alone, and one of another ticket give no turn to these.\n on_sessions pr-1/20260105T000000Z-ryan-run5.json 'not json'\n-on_sessions pr-2/20260106T000000Z-adam-run6.json '[{\"type\":\"assistant\"}]'\n+on_sessions pr-2/20260106T000000Z-adam-run6.json '[{\"type\":\"assistant\"},{\"type\":\"assistant\",\"message\":{\"usage\":{\"input_tokens\":1}}}]'\n on_sessions pr-2/20260106T000000Z-ryan-run6.json '[{\"type\":\"result\",\"num_turns\":30}]'\n on_sessions issue-99/20260106T000000Z-esme-run7.json \"$(transcript 500)\"\n on_sessions pr-3/20260112T000000Z-adam-run8.json \"$(transcript 7)\"",
+          "is_error": false
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "a08bd06f-7359-467d-9575-969b3226b8ab",
+    "timestamp": "2026-12-04T15:42:54.561Z",
+    "tool_use_result": {
+      "stdout": "diff --git a/.tinyfactory/scripts/first-runs.sh b/.tinyfactory/scripts/first-runs.sh\nindex 232237e..afd3ff2 100755\n--- a/.tinyfactory/scripts/first-runs.sh\n+++ b/.tinyfactory/scripts/first-runs.sh\n@@ -93,7 +93,7 @@ for pr in $waiting; do\n       if ! steps=$(\"$script_dir/run-facts.sh\" --changed-steps \"$pr\" \"$id\" 2>\"$errors\"); then\n         cat \"$errors\" >&2\n         if ! grep -q 'exceeded the maximum number' \"$errors\"; then\n-          echo \"Which steps pull request #$pr changed in $file, and what run $id did with them, could not be read: the next merge looks again.\" >&2\n+          failed \"Which steps pull request #$pr changed in $file, and what run $id did with them, could not be read: the next merge looks again.\"\n           pending=1\n           continue\n         fi\ndiff --git a/.tinyfactory/scripts/measures.sh b/.tinyfactory/scripts/measures.sh\nindex b2917c1..ecc3497 100755\n--- a/.tinyfactory/scripts/measures.sh\n+++ b/.tinyfactory/scripts/measures.sh\n@@ -161,16 +161,9 @@ for folder in $(jq -r '\"pr-\\(.pr)\", \"issue-\\(.issue)\"' <<<\"$lines\" | sort -u); d\n   for file in \"$sessions/$folder\"/*.json; do\n     [ -f \"$file\" ] || continue\n     agent=$(basename \"$file\" | sed -E 's/^[0-9TZ]+-(.*)-run[0-9a-z]+\\.json$/\\1/')\n-    # A line for the session, then one for each request to the model. Claude Code prints a message for each block of a\n-    # reply, each with that request's usage, so a request is counted once by its message id. A transcript that continues\n-    # an earlier session holds the same session id.\n-    more=$(jq -c --arg agent \"$agent\" --arg file \"$file\" '\n-      (if type == \"array\" then . else [.] end) as $all\n-      | (first($all[] | select(.type == \"system\" and .subtype == \"init\") | .session_id) // $file) as $session\n-      | {agent: $agent, session: $session},\n-        ($all[] | select(.type == \"assistant\" and .message.usage != null)\n-         | {agent: $agent, session: $session, id: .message.id,\n-            read: (.message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0))})' \\\n+    # A line for the session, then one for each request to the model.\n+    more=$(jq -c -L \"$script_dir\" --arg agent \"$agent\" --arg file \"$file\" 'include \"transcript\";\n+      transcript($file) | {agent: $agent, session}, (.session as $session | .requests[] | {agent: $agent, session: $session} + .)' \\\n       \"$file\" 2>/dev/null) && [ -n \"$more\" ] || { unread=$((unread + 1)); continue; }\n     requests+=\"$more\"$'\\n'\n   done\ndiff --git a/.tinyfactory/scripts/metrics.sh b/.tinyfactory/scripts/metrics.sh\nindex 633f08f..e8187a1 100755\n--- a/.tinyfactory/scripts/metrics.sh\n+++ b/.tinyfactory/scripts/metrics.sh\n@@ -146,13 +146,9 @@ write_page() {\n     ids=\"\"\n     for file in \"$clone/$folder\"/*.json; do\n       [ -f \"$file\" ] || continue\n-      # A turn is one request to the model, counted once by its message id in its session, as measures.sh counts it.\n-      # A transcript nothing can read gave no turn to count.\n-      more=$(jq -r --arg file \"$file\" '\n-        (if type == \"array\" then . else [.] end) as $all\n-        | (first($all[] | select(.type == \"system\" and .subtype == \"init\") | .session_id) // $file) as $session\n-        | $all[] | select(.type == \"assistant\" and .message.usage != null) | \"\\($session) \\(.message.id)\"' \"$file\" 2>/dev/null) \\\n-        && ids+=\"$more\"$'\\n'\n+      # A turn is one request to the model in its session. A transcript nothing can read gave no turn to count.\n+      more=$(jq -r -L \"$script_dir\" --arg file \"$file\" 'include \"transcript\"; transcript($file) | \"\\(.session) \\(.requests[].id)\"' \\\n+        \"$file\" 2>/dev/null) && ids+=\"$more\"$'\\n'\n     done\n     turns+=\"$folder\"$'\\t'\"$(sort -u <<<\"$ids\" | grep -c . || true)\"$'\\n'\n   done\ndiff --git a/.tinyfactory/scripts/transcript.jq b/.tinyfactory/scripts/transcript.jq\nnew file mode 100644\nindex 0000000..4449994\n--- /dev/null\n+++ b/.tinyfactory/scripts/transcript.jq\n@@ -0,0 +1,9 @@\n+# transcript($file): a saved session's id and its requests to the model, for measures.sh and metrics.sh to count the\n+# same turns (#869). Claude Code prints a message for each block of a reply, each with that request's usage, so a request\n+# is counted once by its message id. A transcript that continues an earlier session holds the same session id.\n+def transcript($file):\n+  (if type == \"array\" then . else [.] end) as $all\n+  | {session: (first($all[] | select(.type == \"system\" and .subtype == \"init\") | .session_id) // $file),\n+     requests: [$all[] | select(.type == \"assistant\" and .message.usage != null and .message.id != null)\n+                | {id: .message.id,\n+                   read: (.message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0))}]};\ndiff --git a/.tinyfactory/tests/first-runs.test.sh b/.tinyfactory/tests/first-runs.test.sh\nindex 715e02a..40d518f 100644\n--- a/.tinyfactory/tests/first-runs.test.sh\n+++ b/.tinyfactory/tests/first-runs.test.sh\n@@ -138,13 +138,13 @@ expect_call \"gh pr edit 40 --remove-label proof\"\n [ -z \"$(ls -A \"$TMPDIR\")\" ] || fail \"expected no temporary file left behind, found: $(ls -A \"$TMPDIR\")\"\n \n for failing in \"pr diff 40\" \"api repos/{owner}/{repo}/actions/runs/901/jobs\"; do\n-  scenario \"a first run that succeeded, whose changed steps cannot be read for another reason ($failing), is looked at again by the next merge\"\n+  scenario \"a first run that succeeded, whose changed steps cannot be read for another reason ($failing), fails and is looked at again by the next merge\"\n   github; waits 40 \"$(installed ci.yml)\"\n   runs_of ci.yml \"$(a_run 901 10:05 success)\"\n   changes_steps\n   echo \"$failing\" > \"$T/fail\"\n   first_runs\n-  expect_status 0\n+  expect_failure\n   expect_output \"gh: failed: $failing\"\n   expect_output \"Which steps pull request #40 changed in ci.yml, and what run 901 did with them, could not be read: the next merge looks again.\"\n   expect_no_call \"gh workflow run\"\ndiff --git a/.tinyfactory/tests/metrics.test.sh b/.tinyfactory/tests/metrics.test.sh\nindex 0d66bec..e1e6c4e 100644\n--- a/.tinyfactory/tests/metrics.test.sh\n+++ b/.tinyfactory/tests/metrics.test.sh\n@@ -186,9 +186,9 @@ on_sessions measures.jsonl \"$(a_line 1 10 \"2026-01-05T00:00:00Z\" 2.5 10 1 1 3; a\n on_sessions pr-1/20260105T000000Z-adam-run5.json \"$(transcript 40)\"\n on_sessions issue-10/20260105T000000Z-esme-run4.json \"$(transcript 9)\"\n on_sessions issue-10/20260105T000000Z-esme-run9.json '{\"type\":\"assistant\",\"message\":{\"id\":\"m1\",\"usage\":{\"input_tokens\":1}}}'\n-# One nothing can read, a message with no usage, Claude Code's count alone, and one of another ticket give no turn to these.\n+# One nothing can read, a message with no usage or no id, Claude Code's count alone, and one of another ticket give no turn to these.\n on_sessions pr-1/20260105T000000Z-ryan-run5.json 'not json'\n-on_sessions pr-2/20260106T000000Z-adam-run6.json '[{\"type\":\"assistant\"}]'\n+on_sessions pr-2/20260106T000000Z-adam-run6.json '[{\"type\":\"assistant\"},{\"type\":\"assistant\",\"message\":{\"usage\":{\"input_tokens\":1}}}]'\n on_sessions pr-2/20260106T000000Z-ryan-run6.json '[{\"type\":\"result\",\"num_turns\":30}]'\n on_sessions issue-99/20260106T000000Z-esme-run7.json \"$(transcript 500)\"\n on_sessions pr-3/20260112T000000Z-adam-run8.json \"$(transcript 7)\"",
+      "stderr": "",
+      "interrupted": false,
+      "isImage": false,
+      "noOutputExpected": false
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01E3XUS4UzTCpjjVj18Vchh7",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "subcommandResults"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "33b99438-6ec0-4d61-80bd-1476f23d9c4e"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 100,
+    "estimated_tokens_delta": 50,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "ba37781e-70ea-44a8-af2e-c4e2348a2e55"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 200,
+    "estimated_tokens_delta": 100,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "0b1ab3ff-3adc-440f-b0ef-8810109f580d"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 350,
+    "estimated_tokens_delta": 150,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "0de5e250-cfff-42a2-812a-eb43a21d7866"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 450,
+    "estimated_tokens_delta": 100,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "45dcf7b1-b992-498c-8bf7-90de9edba097"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 521,
+    "estimated_tokens_delta": 71,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "6073395e-7812-45d1-85bf-5bc0740d9577"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwZ6LMsJn7SfQEDN6Yj",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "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"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3406,
+        "cache_read_input_tokens": 56693,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3406
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "df7c7642-021c-4bf5-9127-94b33208cece",
+    "timestamp": "2026-12-04T15:43:01.064Z",
+    "request_id": "req_011ChgwZ67UfTSEAqr1wbqpz",
+    "thinking_duration_ms": 5547,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwZ6LMsJn7SfQEDN6Yj",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01Lvaq1BueYmMQLzM7geq5fm",
+          "name": "Grep",
+          "input": {
+            "pattern": "failed\\(\\)|status=|exit|pending",
+            "path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/first-runs.sh",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3406,
+        "cache_read_input_tokens": 56693,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3406
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "39e997ae-479b-4970-9ceb-148098daf521",
+    "timestamp": "2026-12-04T15:43:02.066Z",
+    "request_id": "req_011ChgwZ67UfTSEAqr1wbqpz",
+    "wire_tool_inputs": {
+      "toolu_01Lvaq1BueYmMQLzM7geq5fm": {
+        "pattern": "failed\\(\\)|status=|exit|pending",
+        "path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/first-runs.sh",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01Lvaq1BueYmMQLzM7geq5fm",
+          "type": "tool_result",
+          "content": "10:status=0\n11:failed() { echo \"$1\" >&2; status=1; }\n17:  || { echo \"Could not list the merged pull requests labelled \\`proof\\`, so no first run of a changed workflow was looked for.\" >&2; exit 1; }\n18:[ -n \"$waiting\" ] || exit 0\n22:  || { echo \"Could not list the installed workflows, so no first run of a changed workflow was looked for.\" >&2; exit 1; }\n40:  pending=0\n54:        -f status=completed -f created=\">=$at\" -f per_page=100 --paginate \\\n58:      pending=1\n63:      pending=1\n81:      pending=1\n86:      pending=1\n97:          pending=1\n110:          pending=1\n121:      pending=1\n126:      pending=1\n132:  [ \"$pending\" -eq 0 ] || continue\n136:exit \"$status\""
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "8040658f-7c11-42a4-b212-07ba7988f96f",
+    "timestamp": "2026-12-04T15:43:02.093Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "10:status=0\n11:failed() { echo \"$1\" >&2; status=1; }\n17:  || { echo \"Could not list the merged pull requests labelled \\`proof\\`, so no first run of a changed workflow was looked for.\" >&2; exit 1; }\n18:[ -n \"$waiting\" ] || exit 0\n22:  || { echo \"Could not list the installed workflows, so no first run of a changed workflow was looked for.\" >&2; exit 1; }\n40:  pending=0\n54:        -f status=completed -f created=\">=$at\" -f per_page=100 --paginate \\\n58:      pending=1\n63:      pending=1\n81:      pending=1\n86:      pending=1\n97:          pending=1\n110:          pending=1\n121:      pending=1\n126:      pending=1\n132:  [ \"$pending\" -eq 0 ] || continue\n136:exit \"$status\"",
+      "numLines": 17,
+      "totalLines": 17
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01Lvaq1BueYmMQLzM7geq5fm",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwZ6LMsJn7SfQEDN6Yj",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01T9w5hTb6suXonXrdZtfz93",
+          "name": "Grep",
+          "input": {
+            "pattern": "script_dir=|\\.id|null",
+            "path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/measures.sh",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3406,
+        "cache_read_input_tokens": 56693,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3406
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "c2ba111f-c71a-4ac5-abc4-837b227394d3",
+    "timestamp": "2026-12-04T15:43:02.969Z",
+    "request_id": "req_011ChgwZ67UfTSEAqr1wbqpz",
+    "wire_tool_inputs": {
+      "toolu_01T9w5hTb6suXonXrdZtfz93": {
+        "pattern": "script_dir=|\\.id|null",
+        "path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/measures.sh",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01T9w5hTb6suXonXrdZtfz93",
+          "type": "tool_result",
+          "content": "15:script_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n22:    --jq '.[] | select(.pull_request == null)\n40:    line=$(jq -ce 'select((.pr | type) == \"number\" and (.issue | type) == \"number\" and (.merged_at | type) == \"string\")' 2>/dev/null) \\\n65:    line=$(jq -ce 'select((.pr | type) == \"number\" and (.agents | type) == \"array\")' 2>/dev/null) \\\n131:  | ($all | map(select(.seconds != null))) as $timed\n167:      \"$file\" 2>/dev/null) && [ -n \"$more\" ] || { unread=$((unread + 1)); continue; }\n181:        | (map(select(.id != null)) | unique_by([.session, .id])) as $turns"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "9629e1b1-4108-47fd-842d-1dffed0dc01f",
+    "timestamp": "2026-12-04T15:43:02.987Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "15:script_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"\n22:    --jq '.[] | select(.pull_request == null)\n40:    line=$(jq -ce 'select((.pr | type) == \"number\" and (.issue | type) == \"number\" and (.merged_at | type) == \"string\")' 2>/dev/null) \\\n65:    line=$(jq -ce 'select((.pr | type) == \"number\" and (.agents | type) == \"array\")' 2>/dev/null) \\\n131:  | ($all | map(select(.seconds != null))) as $timed\n167:      \"$file\" 2>/dev/null) && [ -n \"$more\" ] || { unread=$((unread + 1)); continue; }\n181:        | (map(select(.id != null)) | unique_by([.session, .id])) as $turns",
+      "numLines": 7,
+      "totalLines": 7
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01T9w5hTb6suXonXrdZtfz93",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwZ6LMsJn7SfQEDN6Yj",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01UAbu62DSgNaJRj2HAqRiNJ",
+          "name": "Grep",
+          "input": {
+            "pattern": "script_dir=",
+            "path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/metrics.sh",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3406,
+        "cache_read_input_tokens": 56693,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3406
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "a1d4bcf9-cc32-4f1b-826f-312bad4e1155",
+    "timestamp": "2026-12-04T15:43:03.826Z",
+    "request_id": "req_011ChgwZ67UfTSEAqr1wbqpz",
+    "wire_tool_inputs": {
+      "toolu_01UAbu62DSgNaJRj2HAqRiNJ": {
+        "pattern": "script_dir=",
+        "path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/metrics.sh",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01UAbu62DSgNaJRj2HAqRiNJ",
+          "type": "tool_result",
+          "content": "9:script_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\""
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "6d4b8a0b-c652-48ce-b974-16197856759e",
+    "timestamp": "2026-12-04T15:43:03.844Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "9:script_dir=\"$(cd \"$(dirname \"$0\")\" && pwd)\"",
+      "numLines": 1,
+      "totalLines": 1
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01UAbu62DSgNaJRj2HAqRiNJ",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwZ6LMsJn7SfQEDN6Yj",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01D91yhHPrKLFHVhiZAQAq8U",
+          "name": "Grep",
+          "input": {
+            "pattern": "tinyfactory/scripts|\\.jq",
+            "path": "/home/runner/work/_temp/pull-request/.claude/skills/bootstrap/manifest.txt",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 3406,
+        "cache_read_input_tokens": 56693,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 3406
+        },
+        "output_tokens": 5,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "b635a43b-ef2f-4c69-88d8-d34f8d563e9a",
+    "timestamp": "2026-12-04T15:43:04.623Z",
+    "request_id": "req_011ChgwZ67UfTSEAqr1wbqpz",
+    "wire_tool_inputs": {
+      "toolu_01D91yhHPrKLFHVhiZAQAq8U": {
+        "pattern": "tinyfactory/scripts|\\.jq",
+        "path": "/home/runner/work/_temp/pull-request/.claude/skills/bootstrap/manifest.txt",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01D91yhHPrKLFHVhiZAQAq8U",
+          "type": "tool_result",
+          "content": "19:.tinyfactory/scripts"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "a8297809-9643-47e5-a915-bc76d56a7254",
+    "timestamp": "2026-12-04T15:43:04.639Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "19:.tinyfactory/scripts",
+      "numLines": 1,
+      "totalLines": 1
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01D91yhHPrKLFHVhiZAQAq8U",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "7ffd0afa-f528-433f-a5b5-5c2d6fb33775"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 200,
+    "estimated_tokens_delta": 150,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "2ef13e90-3f37-4810-b743-1b0dc2c3be4a"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 300,
+    "estimated_tokens_delta": 100,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "47f2f8f8-1aeb-4b22-893f-167ddc3582c7"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 450,
+    "estimated_tokens_delta": 150,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "37aac5aa-c5cf-457e-b865-792400e40c26"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 559,
+    "estimated_tokens_delta": 109,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "d4dc4143-cf1c-4e50-8ff5-2f85f5803c09"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwZqNUv38hsoc6RUzhU",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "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"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1768,
+        "cache_read_input_tokens": 60099,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1768
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "a5a2ef39-b343-4e37-ac67-b6b91e1d0721",
+    "timestamp": "2026-12-04T15:43:11.096Z",
+    "request_id": "req_011ChgwZqDoLfXsbrWBKDeqV",
+    "thinking_duration_ms": 5472,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwZqNUv38hsoc6RUzhU",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_019E7skgc7a2d64AbgLaTv1N",
+          "name": "Grep",
+          "input": {
+            "pattern": "basename|grep -l|name",
+            "path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1768,
+        "cache_read_input_tokens": 60099,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1768
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "e7fe1a4a-619b-4c75-b1a1-0e9b016e0331",
+    "timestamp": "2026-12-04T15:43:11.948Z",
+    "request_id": "req_011ChgwZqDoLfXsbrWBKDeqV",
+    "wire_tool_inputs": {
+      "toolu_019E7skgc7a2d64AbgLaTv1N": {
+        "pattern": "basename|grep -l|name",
+        "path": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/test-factory.sh",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_019E7skgc7a2d64AbgLaTv1N",
+          "type": "tool_result",
+          "content": "29:  local names found before now boundary='A-Za-z0-9_-'\n41:  # Each changed factory file's name, and the test file named after each changed script.\n42:  names=$(sed -n -E '/^(\\.tinyfactory|\\.claude)\\//s|.*/||p' <<<\"$changed\"; sed -n -E 's|^\\.tinyfactory/scripts/(.*)\\.sh$|\\1.test.sh|p' <<<\"$changed\")\n45:    found=$(git -c core.quotePath=false grep -l -E -e '^[[:space:]]*([^#[:space:]].*)?\\$root/package\\.json' -- '*.sh') || [ $? -eq 1 ] || return 1\n46:    names+=$'\\n'$(sed -E 's|.*/||' <<<\"$found\")\n49:    names=$(sort -u <<<\"$names\" | sed '/^$/d')\n50:    [ -n \"$names\" ] || return 0\n52:    names_pattern=\"($(sed -E 's/[][(){}.*+?^$|\\]/\\\\&/g' <<<\"$names\" | paste -sd '|' -))\"\n53:    # The shell files that hold one of the names as a whole word, on a line that is not a comment.\n54:    found=$(git -c core.quotePath=false grep -l -E -e \"^[[:space:]]*([^#[:space:]].*[^$boundary]|[^#[:space:]$boundary])?$names_pattern(\\$|[^$boundary])\" -- '*.sh') \\\n56:    found=$(sed -E 's|.*/||' <<<\"$found\"$'\\n'\"$names\" | sort -u | sed '/^$/d')\n57:    [ \"$found\" != \"$names\" ] || break\n58:    names=$found\n60:  grep -E \"^\\.tinyfactory/tests/$names_pattern\\$\" <<<\"$tests\" || true\n65:elif ! changed=$(git -c core.quotePath=false diff --name-only --no-renames \"$main\" \\\n87:# The awk a Mac ships, under Ubuntu's name, is the tests' awk where the machine has it, so a test that needs GNU awk\n103:# Each file's result goes to standard error as it finishes, so a run that is cut off names what failed."
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "2a551262-3622-484a-a59d-31fc10911b96",
+    "timestamp": "2026-12-04T15:43:11.966Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "29:  local names found before now boundary='A-Za-z0-9_-'\n41:  # Each changed factory file's name, and the test file named after each changed script.\n42:  names=$(sed -n -E '/^(\\.tinyfactory|\\.claude)\\//s|.*/||p' <<<\"$changed\"; sed -n -E 's|^\\.tinyfactory/scripts/(.*)\\.sh$|\\1.test.sh|p' <<<\"$changed\")\n45:    found=$(git -c core.quotePath=false grep -l -E -e '^[[:space:]]*([^#[:space:]].*)?\\$root/package\\.json' -- '*.sh') || [ $? -eq 1 ] || return 1\n46:    names+=$'\\n'$(sed -E 's|.*/||' <<<\"$found\")\n49:    names=$(sort -u <<<\"$names\" | sed '/^$/d')\n50:    [ -n \"$names\" ] || return 0\n52:    names_pattern=\"($(sed -E 's/[][(){}.*+?^$|\\]/\\\\&/g' <<<\"$names\" | paste -sd '|' -))\"\n53:    # The shell files that hold one of the names as a whole word, on a line that is not a comment.\n54:    found=$(git -c core.quotePath=false grep -l -E -e \"^[[:space:]]*([^#[:space:]].*[^$boundary]|[^#[:space:]$boundary])?$names_pattern(\\$|[^$boundary])\" -- '*.sh') \\\n56:    found=$(sed -E 's|.*/||' <<<\"$found\"$'\\n'\"$names\" | sort -u | sed '/^$/d')\n57:    [ \"$found\" != \"$names\" ] || break\n58:    names=$found\n60:  grep -E \"^\\.tinyfactory/tests/$names_pattern\\$\" <<<\"$tests\" || true\n65:elif ! changed=$(git -c core.quotePath=false diff --name-only --no-renames \"$main\" \\\n87:# The awk a Mac ships, under Ubuntu's name, is the tests' awk where the machine has it, so a test that needs GNU awk\n103:# Each file's result goes to standard error as it finishes, so a run that is cut off names what failed.",
+      "numLines": 17,
+      "totalLines": 17
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_019E7skgc7a2d64AbgLaTv1N",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "02eb4d47-2a26-4de8-8c85-9bfa854e1bad"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "44ecf8cb-6914-40ef-8e28-dd359bd0b704"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 250,
+    "estimated_tokens_delta": 100,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "9e73829d-e592-4b2c-9ac4-63752dc9962f"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 415,
+    "estimated_tokens_delta": 165,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "2b051fa3-a3e4-4c03-a3ad-d4d23f4704d1"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwaNhtN83AfXv2dhdP1",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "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"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1446,
+        "cache_read_input_tokens": 61867,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1446
+        },
+        "output_tokens": 4,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "4733c438-a753-4682-840c-29de04791792",
+    "timestamp": "2026-12-04T15:43:16.696Z",
+    "request_id": "req_011ChgwaNYTnmREghHxnmXUK",
+    "thinking_duration_ms": 3710,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwaNhtN83AfXv2dhdP1",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01BbqeqmyDHHw3xbVkZicCpL",
+          "name": "Grep",
+          "input": {
+            "pattern": "transcript\\.jq",
+            "path": "/home/runner/work/_temp/pull-request",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1446,
+        "cache_read_input_tokens": 61867,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1446
+        },
+        "output_tokens": 4,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "7bf29d12-fa60-4421-a2ba-a32ba108bf49",
+    "timestamp": "2026-12-04T15:43:17.399Z",
+    "request_id": "req_011ChgwaNYTnmREghHxnmXUK",
+    "wire_tool_inputs": {
+      "toolu_01BbqeqmyDHHw3xbVkZicCpL": {
+        "pattern": "transcript\\.jq",
+        "path": "/home/runner/work/_temp/pull-request",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01BbqeqmyDHHw3xbVkZicCpL",
+          "type": "tool_result",
+          "content": "No matches found"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "dfefd8af-c646-43fe-882a-9b024ea2ee03",
+    "timestamp": "2026-12-04T15:43:17.423Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "",
+      "numLines": 0,
+      "totalLines": 0
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01BbqeqmyDHHw3xbVkZicCpL",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011ChgwaNhtN83AfXv2dhdP1",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01CRyhUU1xwBz3LP3rB3vVBt",
+          "name": "Grep",
+          "input": {
+            "pattern": "\\.jq|-L |include \"",
+            "path": "/home/runner/work/_temp/pull-request/.tinyfactory",
+            "output_mode": "content"
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1446,
+        "cache_read_input_tokens": 61867,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1446
+        },
+        "output_tokens": 4,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "fbe348be-0a6a-4199-bed7-c38385fe7ce4",
+    "timestamp": "2026-12-04T15:43:18.102Z",
+    "request_id": "req_011ChgwaNYTnmREghHxnmXUK",
+    "wire_tool_inputs": {
+      "toolu_01CRyhUU1xwBz3LP3rB3vVBt": {
+        "pattern": "\\.jq|-L |include \"",
+        "path": "/home/runner/work/_temp/pull-request/.tinyfactory",
+        "output_mode": "content"
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01CRyhUU1xwBz3LP3rB3vVBt",
+          "type": "tool_result",
+          "content": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/benchmark.sh:262:    [ \"$added\" != - ] && [ -f \"$work/tree/$path\" ] && [ ! -L \"$work/tree/$path\" ] || continue\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/measures.sh:165:    more=$(jq -c -L \"$script_dir\" --arg agent \"$agent\" --arg file \"$file\" 'include \"transcript\";\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/metrics.sh:150:      more=$(jq -r -L \"$script_dir\" --arg file \"$file\" 'include \"transcript\"; transcript($file) | \"\\(.session) \\(.requests[].id)\"' \\\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/post-screenshots.sh:58:  [ -f \"$dir/test-results/$rel\" ] && [ ! -L \"$dir/test-results/$rel\" ] \\\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh:178:      elif [ \"$added\" = - ] || [ -L \"$files/$path\" ] || [ ! -f \"$files/$path\" ]; then"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "3ca5a683-3a93-4073-9ce3-c56e64c0c259",
+    "timestamp": "2026-12-04T15:43:18.122Z",
+    "tool_use_result": {
+      "mode": "content",
+      "numFiles": 0,
+      "filenames": [],
+      "content": "/home/runner/work/_temp/pull-request/.tinyfactory/scripts/benchmark.sh:262:    [ \"$added\" != - ] && [ -f \"$work/tree/$path\" ] && [ ! -L \"$work/tree/$path\" ] || continue\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/measures.sh:165:    more=$(jq -c -L \"$script_dir\" --arg agent \"$agent\" --arg file \"$file\" 'include \"transcript\";\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/metrics.sh:150:      more=$(jq -r -L \"$script_dir\" --arg file \"$file\" 'include \"transcript\"; transcript($file) | \"\\(.session) \\(.requests[].id)\"' \\\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/post-screenshots.sh:58:  [ -f \"$dir/test-results/$rel\" ] && [ ! -L \"$dir/test-results/$rel\" ] \\\n/home/runner/work/_temp/pull-request/.tinyfactory/scripts/review.sh:178:      elif [ \"$added\" = - ] || [ -L \"$files/$path\" ] || [ ! -f \"$files/$path\" ]; then",
+      "numLines": 5,
+      "totalLines": 5
+    },
+    "tool_result_meta": [
+      {
+        "id": "toolu_01CRyhUU1xwBz3LP3rB3vVBt",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config",
+          "reason_type": "rule"
+        }
+      }
+    ]
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 50,
+    "estimated_tokens_delta": 50,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "953e188a-a426-4186-88ce-04e61afe4b30"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 150,
+    "estimated_tokens_delta": 100,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "74a2f4c4-0a77-4f7f-9e5f-a07f60ac4936"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 300,
+    "estimated_tokens_delta": 150,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "95e91100-0185-4b9e-86b4-828493773c74"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 450,
+    "estimated_tokens_delta": 150,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "12b2d223-eb18-49a8-86ed-72258eb5bd8a"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 600,
+    "estimated_tokens_delta": 150,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "5956cd3f-65bd-4213-8108-e4a2a3b9c6a8"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 700,
+    "estimated_tokens_delta": 100,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "4ff81d9e-0dde-47af-b406-e4635236c50f"
+  },
+  {
+    "type": "system",
+    "subtype": "thinking_tokens",
+    "estimated_tokens": 800,
+    "estimated_tokens_delta": 100,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "bf48c79a-d6c5-4891-9e44-f68ea710cd7b"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chgwaq1g7QFt8QhWYVujs",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "",
+          "signature": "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"
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1096,
+        "cache_read_input_tokens": 63313,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1096
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "d84f3f24-1eb8-4f71-b6b5-a26afd875953",
+    "timestamp": "2026-12-04T15:43:27.431Z",
+    "request_id": "req_011ChgwapqGc7xYtT43w9w2K",
+    "thinking_duration_ms": 8424,
+    "thinking_display": "updates"
+  },
+  {
+    "type": "assistant",
+    "message": {
+      "model": "claude-opus-5-5",
+      "id": "msg_011Chgwaq1g7QFt8QhWYVujs",
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_01DsBH4ssopnaGxGkcqPngBJ",
+          "name": "StructuredOutput",
+          "input": {
+            "adam": {
+              "findings": [],
+              "assumptions": []
+            },
+            "ryan": {
+              "findings": [
+                {
+                  "file": ".tinyfactory/scripts/transcript.jq",
+                  "line": 4,
+                  "kind": "bug",
+                  "problem": "test-factory.sh picks tests by a changed file's whole name. No shell file names \"transcript.jq\": measures.sh and metrics.sh say `include \"transcript\"`. So a later change to transcript.jq alone runs neither measures.test.sh nor metrics.test.sh in `checks`.",
+                  "fix": "Name transcript.jq on a code line of each caller, for example by putting `$(<\"$script_dir/transcript.jq\")` in front of the filter instead of `include`. Or have test-factory.sh also match a `.jq` file's name without its extension."
+                }
+              ],
+              "assumptions": []
+            }
+          },
+          "caller": {
+            "type": "direct"
+          }
+        }
+      ],
+      "container": null,
+      "stop_reason": null,
+      "stop_sequence": null,
+      "stop_details": null,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1096,
+        "cache_read_input_tokens": 63313,
+        "cache_creation": {
+          "ephemeral_5m_input_tokens": 0,
+          "ephemeral_1h_input_tokens": 1096
+        },
+        "output_tokens": 8,
+        "service_tier": "standard",
+        "inference_geo": "global",
+        "speed": "standard"
+      },
+      "input_transformations": [],
+      "diagnostics": null,
+      "context_management": null
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "6c0c21b0-dcb8-4c9b-add6-a2f39591d224",
+    "timestamp": "2026-12-04T15:43:29.738Z",
+    "request_id": "req_011ChgwapqGc7xYtT43w9w2K",
+    "wire_tool_inputs": {
+      "toolu_01DsBH4ssopnaGxGkcqPngBJ": {
+        "adam": {
+          "findings": [],
+          "assumptions": []
+        },
+        "ryan": {
+          "findings": [
+            {
+              "file": ".tinyfactory/scripts/transcript.jq",
+              "line": 4,
+              "kind": "bug",
+              "problem": "test-factory.sh picks tests by a changed file's whole name. No shell file names \"transcript.jq\": measures.sh and metrics.sh say `include \"transcript\"`. So a later change to transcript.jq alone runs neither measures.test.sh nor metrics.test.sh in `checks`.",
+              "fix": "Name transcript.jq on a code line of each caller, for example by putting `$(<\"$script_dir/transcript.jq\")` in front of the filter instead of `include`. Or have test-factory.sh also match a `.jq` file's name without its extension."
+            }
+          ],
+          "assumptions": []
+        }
+      }
+    }
+  },
+  {
+    "type": "user",
+    "message": {
+      "role": "user",
+      "content": [
+        {
+          "tool_use_id": "toolu_01DsBH4ssopnaGxGkcqPngBJ",
+          "type": "tool_result",
+          "content": "Structured output provided successfully"
+        }
+      ]
+    },
+    "parent_tool_use_id": null,
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "uuid": "d2ba9359-4b2e-4757-8d1b-c17fc1fc2da3",
+    "timestamp": "2026-12-04T15:43:29.743Z",
+    "tool_use_result": "Structured output provided successfully",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01DsBH4ssopnaGxGkcqPngBJ",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "config"
+        }
+      }
+    ]
+  },
+  {
+    "duration_api_ms": 38837,
+    "stop_reason": "tool_use",
+    "session_id": "1027a585-cf3b-4173-bdd8-2bd3134b6f50",
+    "total_cost_usd": 0.5587177999999999,
+    "usage": {
+      "input_tokens": 10,
+      "cache_creation_input_tokens": 54172,
+      "cache_read_input_tokens": 252209,
+      "output_tokens": 3743,
+      "output_tokens_details": {
+        "thinking_tokens": 2346
+      },
+      "server_tool_use": {
+        "web_search_requests": 0,
+        "web_fetch_requests": 0
+      },
+      "service_tier": "standard",
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 54172,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "inference_geo": "global",
+      "iterations": [
+        {
+          "input_tokens": 2,
+          "output_tokens": 1225,
+          "cache_read_input_tokens": 63313,
+          "cache_creation_input_tokens": 1096,
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 1096
+          },
+          "type": "message"
+        }
+      ],
+      "speed": "standard",
+      "fallback_credit": null
+    },
+    "modelUsage": {
+      "claude-opus-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 3743,
+        "cacheReadInputTokens": 252209,
+        "cacheCreationInputTokens": 54172,
+        "webSearchRequests": 0,
+        "costUSD": 0.5587177999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 2346,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 54172,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    },
+    "permission_denials": [],
+    "terminal_reason": "completed",
+    "fast_mode_state": "off",
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "subagent_stats": {
+      "spawned": 0,
+      "requested": {
+        "background": 0,
+        "foreground": 0,
+        "unset": 0
+      },
+      "started_in_background": 0,
+      "max_depth": 0,
+      "spawned_by_subagents": 0,
+      "completed": 0,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "user": 0,
+        "system": 0
+      },
+      "refused": {
+        "depth_limit": 0,
+        "concurrency_limit": 0,
+        "budget": 0
+      },
+      "by_type": {}
+    },
+    "safety_stops": 0,
+    "is_error": false,
+    "num_turns": 10,
+    "subtype": "success",
+    "api_error_status": null,
+    "result": "{\"adam\":{\"findings\":[],\"assumptions\":[]},\"ryan\":{\"findings\":[{\"file\":\".tinyfactory/scripts/transcript.jq\",\"line\":4,\"kind\":\"bug\",\"problem\":\"test-factory.sh picks tests by a changed file's whole name. No shell file names \\\"transcript.jq\\\": measures.sh and metrics.sh say `include \\\"transcript\\\"`. So a later change to transcript.jq alone runs neither measures.test.sh nor metrics.test.sh in `checks`.\",\"fix\":\"Name transcript.jq on a code line of each caller, for example by putting `$(<\\\"$script_dir/transcript.jq\\\")` in front of the filter instead of `include`. Or have test-factory.sh also match a `.jq` file's name without its extension.\"}],\"assumptions\":[]}}",
+    "structured_output": {
+      "adam": {
+        "findings": [],
+        "assumptions": []
+      },
+      "ryan": {
+        "findings": [
+          {
+            "file": ".tinyfactory/scripts/transcript.jq",
+            "line": 4,
+            "kind": "bug",
+            "problem": "test-factory.sh picks tests by a changed file's whole name. No shell file names \"transcript.jq\": measures.sh and metrics.sh say `include \"transcript\"`. So a later change to transcript.jq alone runs neither measures.test.sh nor metrics.test.sh in `checks`.",
+            "fix": "Name transcript.jq on a code line of each caller, for example by putting `$(<\"$script_dir/transcript.jq\")` in front of the filter instead of `include`. Or have test-factory.sh also match a `.jq` file's name without its extension."
+          }
+        ],
+        "assumptions": []
+      }
+    },
+    "ttft_ms": 2703,
+    "type": "result",
+    "duration_ms": 39340,
+    "uuid": "2c9755a8-c7e3-4d30-9ee7-db9c63f77d7b",
+    "ttft_stream_ms": 2276,
+    "time_to_request_ms": 211,
+    "first_content_frame_ms": 2277,
+    "queued_turn_count": 0,
+    "result_index": 0,
+    "model_usage_since_last_result": {
+      "claude-opus-5-5": {
+        "inputTokens": 10,
+        "outputTokens": 3743,
+        "cacheReadInputTokens": 252209,
+        "cacheCreationInputTokens": 54172,
+        "webSearchRequests": 0,
+        "costUSD": 0.5587177999999999,
+        "contextWindow": 1000000,
+        "maxOutputTokens": 128000,
+        "thinkingTokens": 2346,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationEphemeral1hInputTokens": 54172,
+        "canonicalModel": "claude-opus-5-5",
+        "provider": "firstParty",
+        "costBasis": "list"
+      }
+    }
+  }
+]
