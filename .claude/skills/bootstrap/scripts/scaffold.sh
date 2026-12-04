@@ -12,10 +12,17 @@ templates="$here/../templates"
 manifest="$here/../manifest.txt"
 factory_root="$(cd "$here/../../../.." && pwd)"   # the repo this skill lives in is the factory's source
 
+# copy_files <from> <paths>: copies each path, one per line, from the folder <from> to the same path here.
+# One tar for every file: a cp for each, with its dirname and mkdir, made a scaffold start 2,400 processes.
+copy_files() {
+  [ -n "$2" ] || return 0
+  printf '%s' "$2" | (cd "$1" && tar -cf - -T -) | tar -xf -
+}
+
 # install_factory_files [overwrite]: copies the files manifest.txt lists from the factory's repo into this project.
 # "overwrite" replaces files a generator just wrote; the default keeps whatever already exists.
 install_factory_files() {
-  local mode="${1:-keep}" path file from
+  local mode="${1:-keep}" path file from from_root="" from_templates=""
   [ "$factory_root" != "$PWD" ] || return 0
   while IFS= read -r path; do
     case "$path" in '' | '#'*) continue ;; esac
@@ -31,27 +38,30 @@ install_factory_files() {
       echo "scaffold: manifest.txt lists '$path', which is not in $from. Correct or remove the line." >&2
       exit 1
     fi
-    (cd "$from" && find "$path" -type f 2>/dev/null) | while IFS= read -r file; do
+    while IFS= read -r file; do
       # What only tinyfactory's own repository uses: scaffold.yml tests the published package, and release.sh publishes it.
       case "$file" in
         .tinyfactory/workflows/scaffold.yml | .tinyfactory/scripts/release.sh | .tinyfactory/scripts/release-notes.sh \
           | .tinyfactory/tests/release.test.sh | .tinyfactory/tests/release-notes.test.sh) continue ;;
       esac
       if [ "$mode" = overwrite ] || [ ! -e "$file" ]; then
-        mkdir -p "$(dirname "$file")"
-        cp "$from/$file" "$file"
+        if [ "$from" = "$factory_root" ]; then from_root+="$file"$'\n'; else from_templates+="$file"$'\n'; fi
       fi
-    done
+    done < <(cd "$from" && find "$path" -type f 2>/dev/null)
   done < "$manifest"
+  copy_files "$factory_root" "$from_root"
+  copy_files "$templates" "$from_templates"
   # .github/workflows holds copies of the sources just installed. They are copied here, not listed in the manifest, so
   # each workflow lives once in the factory's repo and a new project starts with the two folders matching, as
   # check-inventory.sh requires. Afterwards only install-workflows.yml changes them, after a change to a source merges.
+  local workflows=()
   mkdir -p .github/workflows
   for file in .tinyfactory/workflows/*; do
-    if [ "$mode" = overwrite ] || [ ! -e ".github/workflows/$(basename "$file")" ]; then
-      cp "$file" ".github/workflows/$(basename "$file")"
+    if [ "$mode" = overwrite ] || [ ! -e ".github/workflows/${file##*/}" ]; then
+      workflows+=("$file")
     fi
   done
+  [ "${#workflows[@]}" -eq 0 ] || cp "${workflows[@]}" .github/workflows/
 }
 
 # This file exists while a run makes the app; a run that finds it deletes the half-made app and makes it again.
@@ -159,7 +169,7 @@ fi
     accounts/*) continue ;;
   esac
   if [ ! -e "$seed" ]; then
-    mkdir -p "$(dirname "$seed")"
+    case "$seed" in */*) [ -d "${seed%/*}" ] || mkdir -p "${seed%/*}" ;; esac
     sed "s/{{name}}/$name/g" "$templates/$seed" > "$seed"
   fi
 done

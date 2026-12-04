@@ -78,29 +78,9 @@ for folder in os.environ["PATH"].split(":"):
                 os.symlink(file if name in tools else os.path.join(base, "block"), link)
 ' "$_base" "$_tools" || { echo "helpers.sh could not list the machine's commands with python3, so no test was run."; exit 1; }
 
-# The stubs of gh, curl and npx reject every call and record it, so that a test shows a call it gave no answer for.
-scenario() {
-  _close
-  _name="$1"; _problems=""; out=""; status=""
-  _count=$((_count + 1))
-  T="$_base/$_count"
-  mkdir -p "$T/bin" "$T/work" "$T/tmp" "$T/home"
-  : > "$T/calls"
-  # An empty HOME, so that no command reads a real login or key.
-  export T TMPDIR="$T/tmp" HOME="$T/home" PATH="$T/bin:$_base/tools:$_base/blocked"
-  cd "$T/work" || exit 1
-  local command
-  for command in gh curl npx; do
-    stub "$command" "echo \"no stub was given for: $command \$*\" >&2; exit 97"
-  done
-}
 
-# stub <command> <bash>: records the call in $T/calls, then runs the bash; `json '<data>' "$@"` answers as gh does.
-stub() {
-  {
-    printf '#!/usr/bin/env bash\n'
-    printf 'printf "%%s\\n" "%s $*" >> "$T/calls"\n' "$1"
-    cat <<'EOF'
+# What every stub defines: `json '<data>' "$@"` answers as gh does.
+_stub_functions=$(cat <<'EOF'
 json() {
   local data="$1" filter=""
   shift
@@ -119,12 +99,39 @@ ci_runs() {
     run_attempt: .attempt, repository: {full_name: "owner/repo"}, head_repository: {full_name: (.repository // "owner/repo")}})}' <<<"$data")" "$@"
 }
 EOF
-    printf '%s\n' "$2"
+)
+# stub <command> <bash>: records the call in $T/calls, then runs the bash with the functions above.
+# Its first line is the path of bash: through env, each call of a stub would start one process more.
+stub() {
+  {
+    printf '#!%s\n' "$_base/tools/bash"
+    printf 'printf "%%s\\n" "%s $*" >> "$T/calls"\n' "$1"
+    printf '%s\n%s\n' "$_stub_functions" "$2"
   } > "$T/bin/$1"
   chmod +x "$T/bin/$1"
   # A stub that does not parse fails every call, so a failure scenario would pass whatever the script does.
   local error
   error=$(bash -n "$T/bin/$1" 2>&1) || fail "the stub for $1 does not parse: $error"
+}
+
+# Each scenario starts from a copy of this folder, one process in place of the ten that would make it. Its stubs of gh,
+# curl and npx reject every call and record it, so that a test shows a call it gave no answer for.
+T="$_base/scenario"
+mkdir -p "$T/bin" "$T/work" "$T/tmp" "$T/home"
+: > "$T/calls"
+for _command in gh curl npx; do
+  stub "$_command" "echo \"no stub was given for: $_command \$*\" >&2; exit 97"
+done
+
+scenario() {
+  _close
+  _name="$1"; _problems=""; out=""; status=""
+  _count=$((_count + 1))
+  T="$_base/$_count"
+  cp -R "$_base/scenario" "$T"
+  # An empty HOME, so that no command reads a real login or key.
+  export T TMPDIR="$T/tmp" HOME="$T/home" PATH="$T/bin:$_base/tools:$_base/blocked"
+  cd "$T/work" || exit 1
 }
 
 # sessions_on_github "$@": answers a gh stub's git/trees and git/blobs calls from the folders of $T/sessions.
