@@ -138,13 +138,13 @@ expect_call "gh pr edit 40 --remove-label proof"
 [ -z "$(ls -A "$TMPDIR")" ] || fail "expected no temporary file left behind, found: $(ls -A "$TMPDIR")"
 
 for failing in "pr diff 40" "api repos/{owner}/{repo}/actions/runs/901/jobs"; do
-  scenario "a first run that succeeded, whose changed steps cannot be read for another reason ($failing), is looked at again by the next merge"
+  scenario "a first run that succeeded, whose changed steps cannot be read for another reason ($failing), fails and is looked at again by the next merge"
   github; waits 40 "$(installed ci.yml)"
   runs_of ci.yml "$(a_run 901 10:05 success)"
   changes_steps
   echo "$failing" > "$T/fail"
   first_runs
-  expect_status 0
+  expect_failure
   expect_output "gh: failed: $failing"
   expect_output "Which steps pull request #40 changed in ci.yml, and what run 901 did with them, could not be read: the next merge looks again."
   expect_no_call "gh workflow run"

@@ -146,13 +146,9 @@ write_page() {
     ids=""
     for file in "$clone/$folder"/*.json; do
       [ -f "$file" ] || continue
-      # A turn is one request to the model, counted once by its message id in its session, as measures.sh counts it.
-      # A transcript nothing can read gave no turn to count.
-      more=$(jq -r --arg file "$file" '
-        (if type == "array" then . else [.] end) as $all
-        | (first($all[] | select(.type == "system" and .subtype == "init") | .session_id) // $file) as $session
-        | $all[] | select(.type == "assistant" and .message.usage != null) | "\($session) \(.message.id)"' "$file" 2>/dev/null) \
-        && ids+="$more"$'\n'
+      # A turn is one request to the model in its session. A transcript nothing can read gave no turn to count.
+      more=$(jq -r -L "$script_dir" --arg file "$file" 'include "transcript"; transcript($file) | "\(.session) \(.requests[].id)"' \
+        "$file" 2>/dev/null) && ids+="$more"$'\n'
     done
     turns+="$folder"$'\t'"$(sort -u <<<"$ids" | grep -c . || true)"$'\n'
   done

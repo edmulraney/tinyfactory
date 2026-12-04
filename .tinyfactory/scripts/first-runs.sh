@@ -93,7 +93,7 @@ for pr in $waiting; do
       if ! steps=$("$script_dir/run-facts.sh" --changed-steps "$pr" "$id" 2>"$errors"); then
         cat "$errors" >&2
         if ! grep -q 'exceeded the maximum number' "$errors"; then
-          echo "Which steps pull request #$pr changed in $file, and what run $id did with them, could not be read: the next merge looks again." >&2
+          failed "Which steps pull request #$pr changed in $file, and what run $id did with them, could not be read: the next merge looks again."
           pending=1
           continue
         fi

@@ -186,9 +186,9 @@ on_sessions measures.jsonl "$(a_line 1 10 "2026-01-05T00:00:00Z" 2.5 10 1 1 3; a
 on_sessions pr-1/20260105T000000Z-adam-run5.json "$(transcript 40)"
 on_sessions issue-10/20260105T000000Z-esme-run4.json "$(transcript 9)"
 on_sessions issue-10/20260105T000000Z-esme-run9.json '{"type":"assistant","message":{"id":"m1","usage":{"input_tokens":1}}}'
-# One nothing can read, a message with no usage, Claude Code's count alone, and one of another ticket give no turn to these.
+# One nothing can read, a message with no usage or no id, Claude Code's count alone, and one of another ticket give no turn to these.
 on_sessions pr-1/20260105T000000Z-ryan-run5.json 'not json'
-on_sessions pr-2/20260106T000000Z-adam-run6.json '[{"type":"assistant"}]'
+on_sessions pr-2/20260106T000000Z-adam-run6.json '[{"type":"assistant"},{"type":"assistant","message":{"usage":{"input_tokens":1}}}]'
 on_sessions pr-2/20260106T000000Z-ryan-run6.json '[{"type":"result","num_turns":30}]'
 on_sessions issue-99/20260106T000000Z-esme-run7.json "$(transcript 500)"
 on_sessions pr-3/20260112T000000Z-adam-run8.json "$(transcript 7)"
