@@ -18,6 +18,8 @@ scripts="$root/.tinyfactory/scripts"
 # Its real path, which is what git prints for a repo inside it: a Mac's temporary folder is reached through a link.
 _base=$(cd "$(mktemp -d)" && pwd -P)
 _path="$PATH"
+# A stub starts this bash, the first on the machine's PATH, by its path: through env, every call started one more process.
+_bash=$(type -P bash)
 _home="$HOME"
 _count=0
 _failed=0
@@ -95,12 +97,9 @@ scenario() {
   done
 }
 
-# stub <command> <bash>: records the call in $T/calls, then runs the bash; `json '<data>' "$@"` answers as gh does.
-stub() {
-  {
-    printf '#!/usr/bin/env bash\n'
-    printf 'printf "%%s\\n" "%s $*" >> "$T/calls"\n' "$1"
-    cat <<'EOF'
+# What every stub defines: `json '<data>' "$@"` answers as gh does, and `json_jq '<program>' [jq option]... -- "$@"`
+# answers so with what the program makes, in one jq.
+read -r -d '' _stub_functions <<'EOF' || true
 json() {
   local data="$1" filter=""
   shift
@@ -109,6 +108,17 @@ json() {
     shift
   done
   if [ -n "$filter" ]; then jq -r "$filter" <<<"$data"; else printf '%s\n' "$data"; fi
+}
+json_jq() {
+  local program="$1" options=() filter="."
+  shift
+  while [ "$1" != -- ]; do options+=("$1"); shift; done
+  shift
+  while [ $# -gt 0 ]; do
+    if [ "$1" = --jq ] || [ "$1" = -q ]; then filter="$2"; fi
+    shift
+  done
+  jq -rn "${options[@]}" "($program) | $filter"
 }
 # ci_runs '<runs>' "$@": answers as GitHub lists a workflow's runs. Each run is written with ci-run.sh's field names,
 # and with "repository" naming the fork it came from, if it came from one.
@@ -119,12 +129,23 @@ ci_runs() {
     run_attempt: .attempt, repository: {full_name: "owner/repo"}, head_repository: {full_name: (.repository // "owner/repo")}})}' <<<"$data")" "$@"
 }
 EOF
-    printf '%s\n' "$2"
-  } > "$T/bin/$1"
+# Each stub bash has parsed, between two of $_separator: a test file writes most of its stubs again in each scenario.
+_separator=$'\n#parsed#\n'
+_parsed=""
+
+# stub <command> <bash>: records the call in $T/calls, then runs the bash, which can use the functions above.
+stub() {
+  local text error
+  text=$(printf '#!%s\nprintf "%%s\\n" "%s $*" >> "$T/calls"\n%s\n%s' "$_bash" "$1" "$_stub_functions" "$2")
+  printf '%s\n' "$text" > "$T/bin/$1"
   chmod +x "$T/bin/$1"
+  case "$_parsed" in *"$_separator$text$_separator"*) return 0 ;; esac
   # A stub that does not parse fails every call, so a failure scenario would pass whatever the script does.
-  local error
-  error=$(bash -n "$T/bin/$1" 2>&1) || fail "the stub for $1 does not parse: $error"
+  if error=$(bash -n "$T/bin/$1" 2>&1); then
+    _parsed+="$_separator$text$_separator"
+  else
+    fail "the stub for $1 does not parse: $error"
+  fi
 }
 
 # sessions_on_github "$@": answers a gh stub's git/trees and git/blobs calls from the folders of $T/sessions.
@@ -269,14 +290,14 @@ expect_no_output() {
   [[ "$out" != *"$1"* ]] || fail "expected the output not to hold: $1"
 }
 expect_call() {
-  [[ "$(cat "$T/calls")" == *"$1"* ]] || fail "expected the call: $1"
+  [[ "$(<"$T/calls")" == *"$1"* ]] || fail "expected the call: $1"
 }
 # expect_first_line <call> <line>: the comment the call posts starts with the line, on a line of its own.
 expect_first_line() {
-  [[ "$(cat "$T/calls")" == *"$1 $2"$'\n\n'* ]] || fail "expected the comment of \`$1\` to start with the line: $2"
+  [[ "$(<"$T/calls")" == *"$1 $2"$'\n\n'* ]] || fail "expected the comment of \`$1\` to start with the line: $2"
 }
 expect_no_call() {
-  [[ "$(cat "$T/calls")" != *"$1"* ]] || fail "expected no call like: $1"
+  [[ "$(<"$T/calls")" != *"$1"* ]] || fail "expected no call like: $1"
 }
 calls() { grep -cF -- "$1" "$T/calls" || true; }
 expect_calls() {
