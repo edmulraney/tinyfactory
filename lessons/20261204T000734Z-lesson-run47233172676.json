@@ -1,0 +1,52 @@
+{
+  "pr": null,
+  "issue": 961,
+  "facts": {
+    "run": 47223875744,
+    "workflow": "implement",
+    "event": "issues",
+    "attempt": 1,
+    "url": "https://github.com/edmulraney/tinyfactory/actions/runs/47223875744",
+    "conclusion": "cancelled",
+    "pr": null,
+    "issue": 961,
+    "failed": [
+      {
+        "job": "implement",
+        "step": "Push the WIP and flag the ticket if no pull request ready for review came out"
+      }
+    ],
+    "factory_failure": true,
+    "cost_usd": 0,
+    "turns": 0
+  },
+  "lesson": {
+    "summary": "Nothing to change now: #961's build used up its 60 minutes measuring and profiling before it reached its target, and the factory saved the work and will rebuild. If the next build also runs out of time, split the merge-group.test.sh speed-up into its own ticket.",
+    "title": "",
+    "cause": "ticket",
+    "detail": "What broke: Fred's second build of #961 ran from 23:05 to 00:05 and was killed at the job's 60-minute limit with no pull request ready for review. The ticket gives a number to hit (halve test-factory.sh's time) but does not name the change that gets there. The first build had already found the one change it could name: making scaffold.sh copy with tar. That build's comment also said that halving the suite would need a rewrite of the scripts that run after a merge. The second build spent about 45 of its 60 minutes measuring:\n- 7 minutes timing every test file on main again;\n- 15 minutes running strace on merge-group.test.sh and scaffold.test.sh, which the first build had already traced;\n- two 7-to-8-minute bpftrace runs of the whole suite;\n- a 5-minute timing of the branch.\n\nIt started editing only at 23:49. By then scaffold.test.sh had dropped from 105 s to 14 s and the suite from 415 s to 294 s, against a target of 207 s. merge-group.test.sh still took 169 s, and the build had no plan for cutting it.\n\nWhat the factory did: the time-limit step saw that the job had hit its limit. flag-unfinished.sh pushed the work in progress to chore/961-faster-slowest-test-files, kept draft #964, and commented that the next build carries on from that branch. The ticket keeps `ready`. Nothing was lost, left wrong or left unreported.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47223875744",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47173968168",
+      "https://github.com/edmulraney/tinyfactory/issues/961",
+      "https://github.com/edmulraney/tinyfactory/pull/964"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "None this time. There is no standard check for a ticket that sets a number to hit without naming the change that gets there, and the factory saved the work when the time ran out. If a later build of a ticket hits the time limit for the same reason, propose that the ticket skill require a Factory ticket with a performance target to name the change that reaches it. Work with no known path would go in a ticket of its own.",
+      "removes": "nothing"
+    },
+    "cost": {
+      "amount": "Fred's session ran 60 minutes (23:05:19 to 00:05) and ended with no pull request ready for review. The facts record no cost in dollars (cost_usd is null). About 22 of those minutes redid what the first build had already measured: 7 min 7 s timing every file on main and 15 min 19 s of strace. The next build has to time main and the branch again, about 12 minutes.",
+      "minutes": 22,
+      "kind": []
+    },
+    "saves": "A ticket that named the scaffold.sh change, with merge-group.test.sh split out, would have needed no profiling. The scaffold change and the two timings fit in about 20 minutes, so the 22 minutes of repeated measuring and the timed-out session would not have happened.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
