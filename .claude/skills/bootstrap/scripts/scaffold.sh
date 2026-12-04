@@ -15,15 +15,16 @@ factory_root="$(cd "$here/../../../.." && pwd)"   # the repo this skill lives in
 # copy_files <from> <paths>: copies each path, one on each line, from the folder <from> to the same path here.
 # One tar for them all: a cp for each file, with its mkdir and dirname, made each scaffold start 2,400 processes.
 # -o gives each copy to whoever runs the scaffold, as cp did, where tar run by root would keep the archive's owner.
+# -P lets macOS's bsdtar write through a folder that is a symlink, as cp did, where it would refuse.
 copy_files() {
   [ -n "$2" ] || return 0
-  printf '%s' "$2" | (cd "$1" && tar -cf - -T -) | tar -xof -
+  printf '%s' "$2" | (cd "$1" && tar -cf - -T -) | tar -xoPf -
 }
 
 # install_factory_files [overwrite]: copies the files manifest.txt lists from the factory's repo into this project.
 # "overwrite" replaces files a generator just wrote; the default keeps whatever already exists.
 install_factory_files() {
-  local mode="${1:-keep}" path file from from_root="" from_templates=""
+  local mode="${1:-keep}" path file files from from_root="" from_templates=""
   [ "$factory_root" != "$PWD" ] || return 0
   while IFS= read -r path; do
     case "$path" in '' | '#'*) continue ;; esac
@@ -39,16 +40,18 @@ install_factory_files() {
       echo "scaffold: manifest.txt lists '$path', which is not in $from. Correct or remove the line." >&2
       exit 1
     fi
+    # A command substitution, as set -e ignores a failed find inside a process substitution.
+    files="$(cd "$from" && find "$path" -type f 2>/dev/null)"
     while IFS= read -r file; do
       # What only tinyfactory's own repository uses: scaffold.yml tests the published package, and release.sh publishes it.
       case "$file" in
-        .tinyfactory/workflows/scaffold.yml | .tinyfactory/scripts/release.sh | .tinyfactory/scripts/release-notes.sh \
+        '' | .tinyfactory/workflows/scaffold.yml | .tinyfactory/scripts/release.sh | .tinyfactory/scripts/release-notes.sh \
           | .tinyfactory/tests/release.test.sh | .tinyfactory/tests/release-notes.test.sh) continue ;;
       esac
       if [ "$mode" = overwrite ] || [ ! -e "$file" ]; then
         if [ "$from" = "$factory_root" ]; then from_root+="$file"$'\n'; else from_templates+="$file"$'\n'; fi
       fi
-    done < <(cd "$from" && find "$path" -type f 2>/dev/null)
+    done <<< "$files"
   done < "$manifest"
   copy_files "$factory_root" "$from_root"
   copy_files "$templates" "$from_templates"
