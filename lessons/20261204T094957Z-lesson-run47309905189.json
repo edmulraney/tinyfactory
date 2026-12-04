@@ -1,0 +1,66 @@
+{
+  "pr": 971,
+  "issue": 966,
+  "facts": {
+    "pr": 971,
+    "issue": 966,
+    "title": "chore: Halve the time scaffold.test.sh takes to run",
+    "branch": "chore/966-faster-scaffold-tests",
+    "outcome": "merged",
+    "merged_at": "2026-12-04T09:46:02Z",
+    "fix_rounds": 1,
+    "owner_rounds": 0,
+    "failed_jobs": [
+      {
+        "job": "review",
+        "times": 1
+      }
+    ],
+    "reviews": {
+      "adam": {
+        "pass": 2,
+        "carried": 0,
+        "fail": 0,
+        "assumptions": []
+      },
+      "ryan": {
+        "pass": 1,
+        "carried": 0,
+        "fail": 1,
+        "assumptions": []
+      }
+    },
+    "cost_usd": 2.8,
+    "turns": 75
+  },
+  "lesson": {
+    "summary": "Nothing needs changing: #971's one fix round ($0.71 plus a $0.33 re-review, about 9 minutes) fixed two real defects in Fred's faster scaffold.sh that Ryan caught in ci, and the 40 turns went mostly to proving each fix with a test that fails without it.",
+    "title": "",
+    "cause": "one-off",
+    "detail": "Fred replaced scaffold.sh's per-file cp with one tar per source folder and moved find into a process substitution. His draft reviewers passed it. In ci, Ryan failed it for two defects. First, macOS bsdtar without -P refuses to extract through a symlinked .claude or .tinyfactory folder on a re-run. Second, set -e ignores a failing find inside `< <(...)`, which could leave a project with files missing. Both are platform and shell subtleties the ticket did not foresee: it asked only for tar options both platforms share. The fix session spent its 40 turns reading the findings, reproducing each one, proving each new test fails without the fix, and running the 25-second scaffold.test.sh three times. Only about 4 turns were overhead: a refused compound Bash call, `git diff main...HEAD` with no local main, and a PR body rejected for its attribution line. The re-review passed in 5 turns. No earlier lesson has the same cause. The lessons on #854, #865 and #870 were about code written after the draft review, and here the defects were present when the draft review ran.",
+    "evidence": [
+      "https://github.com/edmulraney/tinyfactory/pull/971",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47307136489",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47307655858",
+      "https://github.com/edmulraney/tinyfactory/actions/runs/47309013031",
+      "https://github.com/edmulraney/tinyfactory/issues/966"
+    ],
+    "change": {
+      "kind": "none",
+      "target": "",
+      "proposal": "",
+      "removes": ""
+    },
+    "cost": {
+      "amount": "One fix round: $0.71 and 486 seconds for fred-fix, plus a $0.33, 33-second re-review; $1.04 and about 9 minutes in all, which bought two real fixes.",
+      "minutes": 8.7,
+      "kind": []
+    },
+    "saves": "Nothing: no change is proposed. The round's $1.04 bought two fixes the merged code needed.",
+    "repeats": [],
+    "handling": [],
+    "retry": "not-applicable",
+    "propose": false,
+    "held_by": 0
+  }
+}
