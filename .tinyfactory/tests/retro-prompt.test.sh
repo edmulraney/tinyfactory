@@ -132,3 +132,6 @@ expect_status 0
 [ -f .sessions/measures.jsonl ] && [ -d .sessions/lessons ] || fail "expected the sessions branch in .sessions, with a folder for lessons"
 found=$(grep -rl workflow-token .sessions || true)
 [ -z "$found" ] || fail "expected no file of .sessions to hold the token, found it in: $found"
+# actions/checkout would otherwise keep the job's token in the checkout's own git config.
+job retro retro | grep -A2 '^      - uses: actions/checkout@' | grep -q '^          persist-credentials: false ' \
+  || fail "expected the retro job's checkout to keep no token"

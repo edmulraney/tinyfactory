@@ -3,9 +3,7 @@
 . "$(dirname "$0")/helpers.sh"
 
 name="Reset this preview's database branch from production's when it has had a migration this commit lacks"
-# The step's lines, read from the source, so a change there fails here.
-step() { job ci checks | awk -v first="      - name: $name" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
-commands() { sed -n '/^        run: |$/,$p' <<<"$(step)" | sed -e 1d -e 's/^          //'; }
+reset_step() { step ci checks "$name"; }
 sha() { printf '%s' "$1" | sha256sum | cut -d' ' -f1; }
 # The SQL that deletes the people, as the workflow sets it for every step.
 delete_people=$(awk '/^  DELETE_PEOPLE: \|$/ { on = 1; next } on && !/^    / { exit } on { sub(/^    /, ""); print }' \
@@ -51,7 +49,7 @@ preview_had() { { cat "$T/db/br-production"; printf '%s\n' "$@"; } > "$T/db/br-p
 # As GitHub runs a step that names no shell: bash -e, without pipefail.
 step_runs() {
   run env NEON_API_KEY=key NEON_PROJECT_ID=proj GH_TOKEN=token GITHUB_REPOSITORY=owner/myapp DELETE_PEOPLE="$delete_people" \
-    BRANCH=feat/598-race-label HEAD_SHA=head123 bash --noprofile --norc -e -c "$(commands)"
+    BRANCH=feat/598-race-label HEAD_SHA=head123 bash --noprofile --norc -e -c "$(commands "$(reset_step)")"
 }
 reset="curl -fsS -X POST -H Authorization: Bearer key -H Content-Type: application/json -d {\"source_branch_id\": \"br-production\"} https://console.neon.tech/api/v2/projects/proj/branches/br-preview/restore"
 
@@ -141,17 +139,16 @@ done
 
 scenario "ci.yml runs the step in checks before any checkout, and before the step that sets the sign-in link"
 line() { job ci checks | grep -n -F -- "$1" | head -n 1 | cut -d: -f1; }
-[ -n "$(step)" ] || fail "expected the step in the checks job"
+[ -n "$(reset_step)" ] || fail "expected the step in the checks job"
 [ "$(line "      - name: $name")" -lt "$(line "uses: actions/checkout@")" ] || fail "expected the step before any checkout: it holds the Neon key"
 [ "$(line "      - name: $name")" -lt "$(line "      - name: Switch the emailed sign-in link on")" ] \
   || fail "expected the step before the one that sets the sign-in link, which a reset replaces"
-! grep -q '.tinyfactory/scripts' <<<"$(step)" || fail "expected the step to hand the Neon key to no script"
-grep -qxF '        continue-on-error: true' <<<"$(step)" || fail "expected the step to fail no check"
+! grep -q '.tinyfactory/scripts' <<<"$(reset_step)" || fail "expected the step to hand the Neon key to no script"
+grep -qxF '        continue-on-error: true' <<<"$(reset_step)" || fail "expected the step to fail no check"
 
 # The step of `e2e` that deletes the people a preview's branch copied from production.
 deleting="Delete the people production holds from this preview's database branch"
-e2e_step() { job ci e2e | awk -v first="      - name: $deleting" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
-e2e_commands() { sed -n '/^        run: |$/,$p' <<<"$(e2e_step)" | sed -e 1d -e 's/^          //'; }
+e2e_step() { step ci e2e "$deleting"; }
 # preview_built <state>...: Vercel's newest status on the head, one answer for each time it is asked; the last repeats.
 # The preview's branch exists and has Neon Auth, which then holds no account.
 preview_built() {
@@ -178,7 +175,7 @@ preview_built() {
 }
 e2e_step_runs() {
   run env NEON_API_KEY=key NEON_PROJECT_ID=proj GH_TOKEN=token GITHUB_REPOSITORY=owner/myapp DELETE_PEOPLE="$delete_people" \
-    BRANCH=feat/598-race-label HEAD_SHA=head123 bash --noprofile --norc -e -c "$(e2e_commands)"
+    BRANCH=feat/598-race-label HEAD_SHA=head123 bash --noprofile --norc -e -c "$(commands "$(e2e_step)")"
 }
 
 scenario "once Vercel has built the commit, the people are deleted from the preview's branch, and from no other"

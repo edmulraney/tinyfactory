@@ -3,7 +3,6 @@
 . "$(dirname "$0")/helpers.sh"
 
 needs() { job ci "$1" | sed -n 's/^    needs: //p'; }
-# step <job> <name>: the step's lines, read from the source, so a change there fails here.
 # As GitHub runs a step: the first command that fails stops it.
 run_step() { run bash --noprofile --norc -eo pipefail -c "$(sed -n '/^        run: |$/,$p' <<<"$1" | sed '1d; s/^          //')"; }
 draft="github.event.pull_request.draft == false"

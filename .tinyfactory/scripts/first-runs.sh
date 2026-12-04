@@ -9,6 +9,8 @@ script_dir="$(cd "$(dirname "$0")" && pwd)"
 
 status=0
 failed() { echo "$1" >&2; status=1; }
+errors=$(mktemp)
+trap 'rm -f "$errors"' EXIT
 
 # Read on a line of its own, so that a failed read is never taken for "nothing waits" (decisions H7).
 waiting=$(retry gh pr list --state merged --label proof --limit 100 --json number --jq '.[].number') \
@@ -88,10 +90,15 @@ for pr in $waiting; do
     # A first run that passed is reported with no agent (decisions W803).
     if [ "$conclusion" = success ]; then
       results=""
-      # A diff over GitHub's size limit is never readable, so a run left waiting on it would fail every merge, and a retro
-      # would fail at the same diff with no agent (#840).
-      if ! steps=$("$script_dir/run-facts.sh" --changed-steps "$pr" "$id"); then
-        results="Which steps it changed could not be read from its diff."
+      if ! steps=$("$script_dir/run-facts.sh" --changed-steps "$pr" "$id" 2>"$errors"); then
+        cat "$errors" >&2
+        if ! grep -q 'exceeded the maximum number' "$errors"; then
+          echo "Which steps pull request #$pr changed in $file, and what run $id did with them, could not be read: the next merge looks again." >&2
+          pending=1
+          continue
+        fi
+        # A diff over GitHub's size limit is never readable, and a retro would fail at the same diff with no agent (#840).
+        results="Which steps it changed could not be read: GitHub gives no diff of a pull request that large."
       # A step no job of the run holds was never reached: a retro could only say so.
       elif ! jq -e 'any(.[]; .job != null and .conclusion != "success")' <<<"$steps" >/dev/null; then
         results=$(jq -r 'map("- `\(.step)`: \(if .job then "\(.conclusion) in `\(.job)`" else "not reached" end)") | join("\n")
