@@ -243,6 +243,11 @@ expect_call "----- begin diff -----
 diff --git a/change.txt b/change.txt"
 expect_call "+7
 ----- end diff -----"
+expect_call "The file change.txt, as the commit has it, is between the lines \`----- begin file -----\` and \`----- end file -----\`.
+
+----- begin file -----
+7
+----- end file -----"
 expect_no_call "too long"
 expect_call "# Connect the database"
 expect_call "The health check reports the database."
@@ -262,12 +267,13 @@ expect_no_call "nobody"
 expect_no_call "steps.scope"
 expect_no_call "max-turns 5"
 
-scenario "a diff that does not fit in the prompt beside the ticket: the prompt says how to print it instead"
+scenario "a diff that does not fit in the prompt beside the ticket: the prompt says how to print it instead, and gives each changed file that fits"
 repo
 rm .tinyfactory/benchmark/7.json
 git checkout -q --detach main
 head -c 100000 /dev/zero | tr '\0' a > big.txt
-git add big.txt && git commit -q -m "pull request 12"
+echo small > small.txt
+git add big.txt small.txt && git commit -q -m "pull request 12"
 commit=$(git rev-parse HEAD)
 git push -q origin "HEAD:refs/pull/12/head"
 git checkout -q main
@@ -276,6 +282,10 @@ benchmark
 expect_status 0
 expect_call "The diff is too long for this prompt: run \`git diff $base HEAD\`."
 expect_no_call "begin diff"
+expect_call "The file big.txt does not fit in this prompt: read it in the checkout."
+expect_call "----- begin file -----
+small
+----- end file -----"
 expect_call '--tools Read,Glob,Bash --allowedTools Read,Glob,Bash(git diff:*),Bash(git log:*) --disallowedTools Bash(gh:*) --append-system-prompt-file .claude/skills/review-architecture/SKILL.md'
 expect_no_call "--tools  "
 

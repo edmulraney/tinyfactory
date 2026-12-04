@@ -2,12 +2,6 @@
 # Tests for retro-prompt.sh, which writes a retro's prompt with the run's facts, and the step of retro.yml that runs it.
 . "$(dirname "$0")/helpers.sh"
 
-workflows="$root/.tinyfactory/workflows"
-job() { awk -v job="  $2:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$workflows/$1.yml"; }
-# step <workflow> <job> <name>: the step's lines, read from the source, so a change there fails here.
-step() { job "$1" "$2" | awk -v first="      - name: $3" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
-commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed '1d; s/^          //'; }
-
 # The facts of pull request #72: a build by fred of 91 turns, a review by adam of 12, a transcript that could not be
 # read, a review by adam that ended with no result, and a failed ci job.
 pr_facts() {
@@ -126,3 +120,15 @@ prompt
 expect_failure
 expect_output ".sessions/facts.json holds no facts that can be read, so the retro has no prompt."
 expect_no_output "Read .claude/skills/retro/SKILL.md"
+
+scenario "retro.yml fetches the transcripts into a clone whose files hold no token for the session to read"
+mkdir seed && git -C seed init -q -b sessions && echo '{}' > seed/measures.jsonl && git -C seed add measures.jsonl \
+  && git -C seed -c user.name=test -c user.email=test@example.com commit -qm seed && git clone -q --bare seed "$T/upstream/owner/myapp.git"
+# GitHub is stood in for by the bare repo, which git reaches in place of the address with the token.
+run env GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp GIT_CONFIG_COUNT=1 \
+  GIT_CONFIG_KEY_0="url.file://$T/upstream/.insteadOf" GIT_CONFIG_VALUE_0="https://x-access-token:workflow-token@github.com/" \
+  bash -e -o pipefail -c "$(commands "$(step retro retro "Fetch the transcripts and earlier lessons")")"
+expect_status 0
+[ -f .sessions/measures.jsonl ] && [ -d .sessions/lessons ] || fail "expected the sessions branch in .sessions, with a folder for lessons"
+found=$(grep -rl workflow-token .sessions || true)
+[ -z "$found" ] || fail "expected no file of .sessions to hold the token, found it in: $found"

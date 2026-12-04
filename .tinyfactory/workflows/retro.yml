@@ -104,6 +104,8 @@ jobs:
         run: |
           git clone --quiet --depth 1 --branch sessions \
             "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .sessions
+          # The session reads .sessions, and a log in its prompt could ask it to copy a token from there into its lesson.
+          git -C .sessions remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
           mkdir -p .sessions/lessons
 
       - name: Gather the run's facts

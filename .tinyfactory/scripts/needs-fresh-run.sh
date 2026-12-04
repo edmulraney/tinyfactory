@@ -38,7 +38,7 @@ workflow=$(gh api "repos/{owner}/{repo}/contents/.github/workflows/ci.yml" --jq 
   || die "Could not read the ci.yml main holds from GitHub, so whether pull request #$pr has had its fresh run for it is not known."
 [[ "$workflow" =~ ^[0-9a-f]{40,64}$ ]] \
   || die "GitHub gave no id for the ci.yml main holds, so whether pull request #$pr has had its fresh run for it is not known."
-before=$("$script_dir/fix-rounds.sh" "$pr" fresh-run "$workflow") \
+before=$("$script_dir/count-markers.sh" "$pr" fresh-run "$workflow") \
   || die "The fix rounds for a fresh run of pull request #$pr could not be counted, so whether it has had one for the ci.yml main holds is not known."
 # Once per ci.yml on main: a push gives a run with main's file, so a second failure is no install.
 if [ "$before" -eq 0 ]; then echo "true $workflow"; else echo false; fi

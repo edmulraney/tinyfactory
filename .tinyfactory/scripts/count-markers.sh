@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Prints how many fix rounds a pull request has used, so that everything that needs the count counts it one way.
-# Usage: fix-rounds.sh <pr-number> [owner [review-id] | conflict <head|all> | fresh-run <ci.yml-id> | start-checks <head> |
+# Counts the factory's marker comments of one kind on a pull request or issue, so that each count is made one way.
+# Usage: count-markers.sh <pr-number> [owner [review-id] | conflict <head|all> | fresh-run <ci.yml-id> | start-checks <head> |
 #        review-started <review-id> | conflict-started <head>]
 #        [review-id]  counts only the owner's rounds begun for that "Request changes" review.
 #        <head|all>   counts the rounds for a conflict begun at that commit, or at every commit.
@@ -11,7 +11,7 @@
 #        Needs GH_TOKEN (pull-requests: read).
 set -euo pipefail
 
-usage="Usage: fix-rounds.sh <pr-number> [owner [review-id] | conflict <head|all> | fresh-run <ci.yml-id> | start-checks <head> | review-started <review-id> | conflict-started <head>]"
+usage="Usage: count-markers.sh <pr-number> [owner [review-id] | conflict <head|all> | fresh-run <ci.yml-id> | start-checks <head> | review-started <review-id> | conflict-started <head>]"
 pr="${1:?$usage}"; whose="${2:-}"; head="${3:-}"
 case "$whose" in
   # A round is a comment record-fix-round.sh posted, starting with the marker, which reviews quote.

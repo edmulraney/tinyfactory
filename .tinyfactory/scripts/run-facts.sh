@@ -361,9 +361,9 @@ view=$(gh pr view "$pr" --json number,title,headRefName,state,mergedAt,labels,cr
   || die "Could not read pull request #$pr from GitHub, so its facts are not known."
 branch=$(jq -r .headRefName <<<"$view")
 issue=$("$script_dir/linked-issue.sh" "$pr")
-rounds=$("$script_dir/fix-rounds.sh" "$pr") \
+rounds=$("$script_dir/count-markers.sh" "$pr") \
   || die "Could not count the fix rounds of pull request #$pr, so its facts are not known."
-owner_rounds=$("$script_dir/fix-rounds.sh" "$pr" owner) \
+owner_rounds=$("$script_dir/count-markers.sh" "$pr" owner) \
   || die "Could not count the owner's fix rounds of pull request #$pr, so its facts are not known."
 # A verdict is the factory's own comment, and the REST list names its account in full (decisions U563l).
 bodies=$(gh api "repos/{owner}/{repo}/issues/$pr/comments?per_page=100" --paginate \

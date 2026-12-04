@@ -54,4 +54,28 @@ if [ -n "$found" ]; then
   echo "$found"
   exit 1
 fi
+# A new pin of claude-code-action brings the Claude Code it installs, and a workflow's own install left behind would give
+# builders and reviewers different releases (#850).
+# shellcheck disable=SC2086
+code=$(grep -vhE '^[[:space:]]*#' $files || true)
+pins=$(grep -oE 'anthropics/claude-code-action@[0-9a-f]{40}' <<<"$code" | sort -u || true)
+installs=$(grep -oE 'install\.sh \| bash -s -- [0-9]+\.[0-9]+\.[0-9]+|@anthropic-ai/claude-code@[0-9]+\.[0-9]+\.[0-9]+' <<<"$code" \
+  | grep -oE '[0-9]+\.[0-9]+\.[0-9]+$' | sort -u || true)
+for pin in $pins; do
+  [ -n "$installs" ] || break
+  commit=${pin#*@}
+  if ! source=$(GH_TOKEN="$token" gh api -H 'Accept: application/vnd.github.raw' "repos/anthropics/claude-code-action/contents/src/entrypoints/run.ts?ref=$commit"); then
+    echo "Could not read from GitHub which Claude Code claude-code-action@$commit installs, so the workflows' own installs of Claude Code were not checked against it."
+    exit 1
+  fi
+  version=$(sed -nE 's/.*claudeCodeVersion = "([0-9]+\.[0-9]+\.[0-9]+)".*/\1/p' <<<"$source" | head -n 1)
+  if [ -z "$version" ]; then
+    echo "src/entrypoints/run.ts of claude-code-action@$commit names no claudeCodeVersion, so the workflows' own installs of Claude Code were not checked against it. Read the version from where that commit names it."
+    exit 1
+  fi
+  if other=$(grep -vxF "$version" <<<"$installs"); then
+    echo "claude-code-action@$commit installs Claude Code $version, and a workflow installs $(paste -sd ' ' - <<<"$other") itself. Install $version, so that every session runs the same release."
+    exit 1
+  fi
+done
 echo "action pins ok: $(wc -w <<<"$files" | tr -d ' ') files checked"

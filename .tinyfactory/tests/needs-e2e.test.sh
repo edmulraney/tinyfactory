@@ -265,32 +265,31 @@ expect_status 0
 expect_output "changes app code"
 expect_call "gh api repos/owner/repo/pulls/7/files --paginate"
 
-job() { awk -v job="  $1:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/ci.yml"; }
-needs() { job "$1" | sed -n 's/^    needs: //p'; }
+needs() { job ci "$1" | sed -n 's/^    needs: //p'; }
 
 scenario "ci.yml asks it in the e2e job, which waits for no job and runs no test on a plain false"
-job e2e | grep -qF 'run: .tinyfactory/scripts/needs-e2e.sh "$PR" >> "$GITHUB_OUTPUT"' || fail "the e2e job of ci.yml does not write its answer to the step's outputs"
+job ci e2e | grep -qF 'run: .tinyfactory/scripts/needs-e2e.sh "$PR" >> "$GITHUB_OUTPUT"' || fail "the e2e job of ci.yml does not write its answer to the step's outputs"
 [ -z "$(needs e2e)" ] || fail "expected e2e to need no job, got: $(needs e2e)"
-job e2e | grep -qF 'run: ${{ steps.needed.outputs.run }}' || fail "the e2e job does not pass the answer on to the jobs that need it"
-job e2e | grep -A1 -F -- '- name: Report that the end-to-end tests were skipped' | grep -qxF "        if: steps.needed.outputs.run == 'false'" \
+job ci e2e | grep -qF 'run: ${{ steps.needed.outputs.run }}' || fail "the e2e job does not pass the answer on to the jobs that need it"
+job ci e2e | grep -A1 -F -- '- name: Report that the end-to-end tests were skipped' | grep -qxF "        if: steps.needed.outputs.run == 'false'" \
   || fail "expected the e2e job to say, on a plain false only, that its tests were skipped"
-job e2e | grep -qxF '          REASON: ${{ steps.needed.outputs.reason }}   # the sentence needs-e2e.sh printed' \
-  && job e2e | grep -F 'gh pr comment "$PR"' | grep -qF 'were skipped for $HEAD_SHA. $REASON .tinyfactory/scripts/needs-e2e.sh decides this."' \
+job ci e2e | grep -qxF '          REASON: ${{ steps.needed.outputs.reason }}   # the sentence needs-e2e.sh printed' \
+  && job ci e2e | grep -F 'gh pr comment "$PR"' | grep -qF 'were skipped for $HEAD_SHA. $REASON .tinyfactory/scripts/needs-e2e.sh decides this."' \
   || fail "expected the comment about skipped tests to carry the reason the script printed, and no sentence of the workflow's own"
-needs_e2e_line=$(job e2e | grep -n 'run: .tinyfactory/scripts/needs-e2e.sh' | cut -d: -f1)
+needs_e2e_line=$(job ci e2e | grep -n 'run: .tinyfactory/scripts/needs-e2e.sh' | cut -d: -f1)
 for step in 'uses: ./.github/actions/setup' 'name: Wait for the Vercel preview' 'name: Playwright against the preview'; do
-  at=$(job e2e | grep -n -F -- "- $step" | cut -d: -f1)
+  at=$(job ci e2e | grep -n -F -- "- $step" | cut -d: -f1)
   [ -n "$at" ] && [ "$at" -gt "$needs_e2e_line" ] || fail "expected the step \"$step\" after the one that asks"
-  job e2e | sed -n "$((at + 1)),$((at + 2))p" | grep -qxF "        if: steps.needed.outputs.run != 'false'" \
+  job ci e2e | sed -n "$((at + 1)),$((at + 2))p" | grep -qxF "        if: steps.needed.outputs.run != 'false'" \
     || fail "expected the step \"$step\" to run on anything but a plain false"
 done
 
 scenario "ci.yml gives it the commit to test, and names that commit in its comment only once Playwright passed"
-job e2e | sed -n '/^      - name: Do the end-to-end tests need to run?$/,/^      - /p' \
+job ci e2e | sed -n '/^      - name: Do the end-to-end tests need to run?$/,/^      - /p' \
   | grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' || fail "expected the step that asks to pass it the head commit"
-link=$(job e2e | awk '$0 == "      - name: Link the visual proof on the pull request" { on = 1; print; next } /^      (- |#)/ { on = 0 } on')
+link=$(job ci e2e | awk '$0 == "      - name: Link the visual proof on the pull request" { on = 1; print; next } /^      (- |#)/ { on = 0 } on')
 grep -qxF "          PASSED: \${{ steps.playwright.outcome == 'success' }}" <<<"$link" || fail "expected the comment to read Playwright's outcome"
-job e2e | grep -A1 -xF '      - name: Playwright against the preview' | grep -qxF '        id: playwright' \
+job ci e2e | grep -A1 -xF '      - name: Playwright against the preview' | grep -qxF '        id: playwright' \
   || fail "expected the Playwright step to have the id its outcome is read from"
 commands=$(sed -n '/^        run: |$/,/^      - /p' <<<"$link" | sed -e 1d -e '/^      - /d' -e 's/^          //')
 # The step runs from the checkout, which holds the script that writes the comment.

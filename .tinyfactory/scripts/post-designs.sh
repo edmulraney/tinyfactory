@@ -22,7 +22,7 @@ for file in .design/*.html; do
   name=${file#.design/}; name=${name%.html}
   # A name goes into a path, an address and the comment as it is written.
   [[ "$name" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] \
-    || die "$file: name a design in lower-case letters, digits and hyphens, as 2-race-card.html. Nothing was posted."
+    || die "$file: name a design in lower-case letters, digits and hyphens, as 2-saved-item-card.html. Nothing was posted."
   names+=("$name")
 done
 [ "${#names[@]}" -gt 0 ] || die "There is no design to show: .design/ holds no .html file."

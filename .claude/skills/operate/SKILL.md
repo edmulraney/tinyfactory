@@ -62,7 +62,7 @@ Read whether a row's fix is on `main` from its ticket, never from this table. Do
 | A pull request conflicts with `main` | `gh pr view <n> --json mergeable` | A merge to `main` starts its fix round, which is not one of the three. If none started: `gh workflow run fix.yml -f pr=<n>`, unless it waits to merge | #89, #124 |
 | A fix round ran for seconds and pushed nothing | Its log says "Skipping action due to workflow validation" | `gh workflow run fix.yml -f pr=<n>` | #89, #142 |
 | A fix round was announced and never ran | The pull request's next comment starts "Start the fix round again", and the `fix` run failed at its first step | `gh workflow run fix.yml -f pr=<n>` | #433 |
-| Fix rounds are counted that no engineer ran | `.tinyfactory/scripts/fix-rounds.sh <n>` against the pull request's comments | A hand step: delete only the announcement comments of the rounds with no session | #89 |
+| Fix rounds are counted that no engineer ran | `.tinyfactory/scripts/count-markers.sh <n>` against the pull request's comments | A hand step: delete only the announcement comments of the rounds with no session | #89 |
 | `checks` fails saying a workflow source differs from its installed copy on `main` | It ran between a workflow change merging and its install | If it stayed failed: `gh run rerun <id> --failed` | #102, #134 |
 | A pull request's reviewers skip their reviews, or `checks` says it is "an install behind" | Its `ci` run began before a workflow change was installed | As for a conflict | #134, #142 |
 | End-to-end tests all fail with `Invalid URL` | Vercel's status on the head commit reads "Skipped" | Push no empty commit; file a bug | #92 |

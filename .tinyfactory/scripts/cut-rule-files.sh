@@ -89,7 +89,7 @@ while read -r words budget file; do
 ## Change
 \`$file\` holds $words words on \`main\`, and its budget in \`.tinyfactory/rule-files.txt\` is $budget words. Two tickets opened in $month already cut it. A file cut this often has too small a budget, or too much is put into it. The owner chooses one:
 
-- a larger budget, with its decision row;
+- a larger budget;
 - a split of the file, so that what only some tasks need is in a document those tasks read.
 
 $proves"

@@ -353,12 +353,11 @@ expect_status 0
 git --git-dir="$T/origin.git" cat-file -e main:README.md 2>/dev/null || fail "expected main to keep the push that moved it"
 
 scenario "the job that runs the pull requests' code may read the repo and nothing else, and is given no token or secret"
-job() { awk -v job="  $1:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$workflow"; }
-[ "$(job test | sed -n '/^    permissions:/,/^    steps:/p' | grep -c '^      ')" = 1 ] || fail "expected the test job to hold one permission"
-job test | grep -qxF '      contents: read' || fail "expected the test job to read the repo and no more"
-! job test | grep -qE 'secrets\.|github\.token|GH_TOKEN' || fail "expected the test job to be given no token and no secret"
-job test | grep -qF 'cp -R .tinyfactory/scripts "$RUNNER_TEMP/scripts"' || fail "expected the test to run main's copy of the scripts, set aside before a pull request is applied"
+[ "$(job merge-group test | sed -n '/^    permissions:/,/^    steps:/p' | grep -c '^      ')" = 1 ] || fail "expected the test job to hold one permission"
+job merge-group test | grep -qxF '      contents: read' || fail "expected the test job to read the repo and no more"
+! job merge-group test | grep -qE 'secrets\.|github\.token|GH_TOKEN' || fail "expected the test job to be given no token and no secret"
+job merge-group test | grep -qF 'cp -R .tinyfactory/scripts "$RUNNER_TEMP/scripts"' || fail "expected the test to run main's copy of the scripts, set aside before a pull request is applied"
 # The job that merges runs nothing of a pull request's: its checkout is main's.
-job merge | grep -A3 '^      - uses: actions/checkout@' | grep -qxF '          ref: ${{ github.event.repository.default_branch }}' \
+job merge-group merge | grep -A3 '^      - uses: actions/checkout@' | grep -qxF '          ref: ${{ github.event.repository.default_branch }}' \
   || fail "expected the merge job to check out main"
-! job merge | grep -q 'pnpm' || fail "expected the merge job to run no check"
+! job merge-group merge | grep -q 'pnpm' || fail "expected the merge job to run no check"

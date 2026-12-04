@@ -228,8 +228,8 @@ for case in "$@"; do
     && git -C "$work/tree" checkout --quiet --detach FETCH_HEAD \
     && git -C "$work/tree" diff "$base" HEAD > "$work/diff" \
     || die "Could not check out the commit of $case, so it cannot be reviewed."
-  # What stands in for the pull request on GitHub: the ticket, and the diff while both fit in the 100000 bytes that
-  # review.sh gives the files in its prompt, without each changed file whole, which review.sh also gives.
+  # What stands in for the pull request on GitHub: the ticket, the diff and each changed file whole, while they fit in the
+  # 100000 bytes that review.sh gives the files in its prompt.
   adam_tools=("${tools_given[@]}")
   ticket="# $(jq -r .ticket.title "$case")
 
@@ -253,11 +253,27 @@ $(cat "$work/diff")
       continue
     fi
   fi
-  given="This pull request is a replay, so use no \`gh\`. The ticket's title and text follow, then the diff.
+  left=$((100000 - $(printf '%s\n\n%s' "$ticket" "$diff" | wc -c)))
+  given_files=""
+  git -C "$work/tree" diff --numstat -z --no-renames --diff-filter=d "$base" HEAD > "$work/changed" \
+    || die "Could not list the files the commit of $case changes, so it cannot be reviewed."
+  while IFS=$'\t' read -r -d '' added _ path; do
+    # As review.sh leaves out a file that is not text, or is a link.
+    [ "$added" != - ] && [ -f "$work/tree/$path" ] && [ ! -L "$work/tree/$path" ] || continue
+    part="The file $path, as the commit has it, is between the lines \`----- begin file -----\` and \`----- end file -----\`.
+
+----- begin file -----
+$(cat "$work/tree/$path")
+----- end file -----"
+    [ "$(printf '%s' "$part" | wc -c)" -lt "$left" ] || part="The file $path does not fit in this prompt: read it in the checkout."
+    left=$((left - $(printf '%s\n\n' "$part" | wc -c)))
+    given_files+=$'\n\n'"$part"
+  done < "$work/changed"
+  given="This pull request is a replay, so use no \`gh\`. The ticket's title and text follow, then the diff, then each file it changes whole.
 
 $ticket
 
-$diff"
+$diff$given_files"
   adam="${adam_opening//$number/$pr}"
   ryan="${ryan_opening//$number/$pr}"
   : > "$work/findings"

@@ -92,7 +92,7 @@ page='
      what: "The mean number of agent sessions whose transcript gave a cost.",
      rows: ($recorded | of_recorded(mean(.sessions) | tenth))},
     {title: "Turns for each pull request", unit: "Turns",
-     what: "The mean number of turns the agents took, over every transcript kept for the pull request and its ticket.",
+     what: "The mean number of turns the agents took, over every transcript kept for the pull request and its ticket. A turn is one request to the model, a subagent\u0027s included, so it is not Claude Code\u0027s `num_turns`.",
      rows: ($recorded | of_recorded(mean(.turns) | round))},
     {title: "Actions minutes for each pull request", unit: "Minutes",
      what: "The mean number of Actions minutes billed for the runs of the pull request and its ticket.",
@@ -134,7 +134,7 @@ problem=""
 # write_page <clone>: what push_to_sessions runs in each fresh clone. It reports an unreadable record in $problem,
 # because failing would look like a lost race and clone the branch again.
 write_page() {
-  local clone="$1" record="" folders folder file count turns="" text
+  local clone="$1" record="" folders folder file ids more turns="" text
   [ ! -f "$clone/measures.jsonl" ] || record=$(cat "$clone/measures.jsonl")
   # A ticket built twice is recorded under two pull requests, and its folder is read once.
   if ! folders=$(jq -r '"pr-\(.pr)", "issue-\(.issue)"' <<<"$record" 2>/dev/null | sort -u); then
@@ -143,12 +143,18 @@ write_page() {
   fi
   # The record holds no turns, and the transcripts hold those of every week.
   for folder in $folders; do
+    ids=""
     for file in "$clone/$folder"/*.json; do
       [ -f "$file" ] || continue
-      # A transcript nothing can read, or one that ended with no result, gave no turn to count, as run-facts.sh reads it.
-      count=$(jq -rs '(.[0] // {}) | (if type == "array" then .[-1] // {} else . end) | .num_turns // 0' "$file" 2>/dev/null) || count=0
-      turns+="$folder"$'\t'"$count"$'\n'
+      # A turn is one request to the model, counted once by its message id in its session, as measures.sh counts it.
+      # A transcript nothing can read gave no turn to count.
+      more=$(jq -r --arg file "$file" '
+        (if type == "array" then . else [.] end) as $all
+        | (first($all[] | select(.type == "system" and .subtype == "init") | .session_id) // $file) as $session
+        | $all[] | select(.type == "assistant" and .message.usage != null) | "\($session) \(.message.id)"' "$file" 2>/dev/null) \
+        && ids+="$more"$'\n'
     done
+    turns+="$folder"$'\t'"$(sort -u <<<"$ids" | grep -c . || true)"$'\n'
   done
   if ! text=$(jq -rn --slurpfile merged <(printf '%s\n' "$merged") --slurpfile record <(printf '%s\n' "$record") \
       --rawfile turns <(printf '%s' "$turns") "$page"); then

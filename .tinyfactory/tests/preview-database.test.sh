@@ -3,9 +3,8 @@
 . "$(dirname "$0")/helpers.sh"
 
 name="Reset this preview's database branch from production's when it has had a migration this commit lacks"
-job() { awk -v job="  $1:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/ci.yml"; }
 # The step's lines, read from the source, so a change there fails here.
-step() { job checks | awk -v first="      - name: $name" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
+step() { job ci checks | awk -v first="      - name: $name" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
 commands() { sed -n '/^        run: |$/,$p' <<<"$(step)" | sed -e 1d -e 's/^          //'; }
 sha() { printf '%s' "$1" | sha256sum | cut -d' ' -f1; }
 # The SQL that deletes the people, as the workflow sets it for every step.
@@ -141,7 +140,7 @@ for broken in "curl:*/projects/proj/branches" "curl:*/databases" "curl:*connecti
 done
 
 scenario "ci.yml runs the step in checks before any checkout, and before the step that sets the sign-in link"
-line() { job checks | grep -n -F -- "$1" | head -n 1 | cut -d: -f1; }
+line() { job ci checks | grep -n -F -- "$1" | head -n 1 | cut -d: -f1; }
 [ -n "$(step)" ] || fail "expected the step in the checks job"
 [ "$(line "      - name: $name")" -lt "$(line "uses: actions/checkout@")" ] || fail "expected the step before any checkout: it holds the Neon key"
 [ "$(line "      - name: $name")" -lt "$(line "      - name: Switch the emailed sign-in link on")" ] \
@@ -151,7 +150,7 @@ grep -qxF '        continue-on-error: true' <<<"$(step)" || fail "expected the s
 
 # The step of `e2e` that deletes the people a preview's branch copied from production.
 deleting="Delete the people production holds from this preview's database branch"
-e2e_step() { job e2e | awk -v first="      - name: $deleting" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
+e2e_step() { job ci e2e | awk -v first="      - name: $deleting" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
 e2e_commands() { sed -n '/^        run: |$/,$p' <<<"$(e2e_step)" | sed -e 1d -e 's/^          //'; }
 # preview_built <state>...: Vercel's newest status on the head, one answer for each time it is asked; the last repeats.
 # The preview's branch exists and has Neon Auth, which then holds no account.
@@ -240,7 +239,7 @@ for broken in "gh:*statuses*" "curl:*/projects/proj/branches" "curl:*/databases"
 done
 
 scenario "ci.yml runs the step in e2e before any checkout, with no script, and lets a failure fail the job"
-e2e_line() { job e2e | grep -n -F -- "$1" | head -n 1 | cut -d: -f1; }
+e2e_line() { job ci e2e | grep -n -F -- "$1" | head -n 1 | cut -d: -f1; }
 [ -n "$(e2e_step)" ] || fail "expected the step in the e2e job"
 [ "$(e2e_line "      - name: $deleting")" -lt "$(e2e_line "uses: actions/checkout@")" ] \
   || fail "expected the step before any checkout: it holds the Neon key, and the tests come after the checkout"

@@ -33,7 +33,7 @@ id="${run%% *}"; checks="${run#* }"
 # A draft is still being built, and a fix round runs only for a pull request the factory opened.
 if [ -z "$run" ] && [ "$(jq -r '"\(.isDraft) \(.author.login)"' <<<"$view")" = "false app/claude" ]; then
   unrun="no ci run of ${head:0:7} ran its jobs"
-  started=$(retry "$script_dir/fix-rounds.sh" "$pr" start-checks "$head") \
+  started=$(retry "$script_dir/count-markers.sh" "$pr" start-checks "$head") \
     || not_merged "GitHub did not return this pull request's comments, so whether the checks for ${head:0:7} were started before is not known"
   if [ "$started" -ne 0 ]; then
     # Once for a commit, then the owner's own click starts them.

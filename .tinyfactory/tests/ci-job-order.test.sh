@@ -2,10 +2,8 @@
 # Tests for ci.yml's jobs: which job each waits for, what each runs or skips on, and what e2e checks out and reports.
 . "$(dirname "$0")/helpers.sh"
 
-job() { awk -v job="  $1:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/ci.yml"; }
-needs() { job "$1" | sed -n 's/^    needs: //p'; }
+needs() { job ci "$1" | sed -n 's/^    needs: //p'; }
 # step <job> <name>: the step's lines, read from the source, so a change there fails here.
-step() { job "$1" | awk -v first="      - name: $2" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
 # As GitHub runs a step: the first command that fails stops it.
 run_step() { run bash --noprofile --norc -eo pipefail -c "$(sed -n '/^        run: |$/,$p' <<<"$1" | sed '1d; s/^          //')"; }
 draft="github.event.pull_request.draft == false"
@@ -14,7 +12,7 @@ draft="github.event.pull_request.draft == false"
 scenario "ci.yml starts the reviews when e2e has passed, without waiting for checks"
 [ "$(needs review)" = e2e ] || fail "expected the review job to need e2e alone, got: $(needs review)"
 # With a status function in its condition it would have to name e2e's result, or run after a failed e2e.
-! job review | grep '^    if:' | grep -qE 'always\(|cancelled\(|failure\(|success\(' \
+! job ci review | grep '^    if:' | grep -qE 'always\(|cancelled\(|failure\(|success\(' \
   || fail "expected the review job to carry no status function, so that a failed or skipped e2e skips it"
 
 scenario "ci.yml lets a pull request merge only when every job passed, and starts a fix round when any failed"
@@ -23,11 +21,11 @@ for last in merge start-fix; do
 done
 # With a status function it would have to name each job's result, or run after one that failed, was skipped or was
 # cancelled by a newer push.
-! job merge | grep '^    if:' | grep -qE 'always\(|cancelled\(|failure\(|success\(' \
+! job ci merge | grep '^    if:' | grep -qE 'always\(|cancelled\(|failure\(|success\(' \
   || fail "expected merge to carry no status function, so that a job that failed, was skipped or was cancelled skips it"
-[ "$(job merge | grep '^    if:')" = "    if: github.event.pull_request.user.login == 'claude[bot]'" ] \
-  || fail "expected merge to run only for the factory's pull requests, got: $(job merge | grep '^    if:')"
-fix=$(job start-fix | sed -n '/^    if: >-$/,/^    runs-on:/p')
+[ "$(job ci merge | grep '^    if:')" = "    if: github.event.pull_request.user.login == 'claude[bot]'" ] \
+  || fail "expected merge to run only for the factory's pull requests, got: $(job ci merge | grep '^    if:')"
+fix=$(job ci start-fix | sed -n '/^    if: >-$/,/^    runs-on:/p')
 for failed in checks e2e review; do
   grep -qF "needs.$failed.result == 'failure'" <<<"$fix" || fail "expected start-fix to run when $failed failed"
 done
@@ -35,9 +33,9 @@ done
 # Jobs of their own for the tests billed more minutes for a shorter wait (free-tier entry #960).
 scenario "ci.yml runs the factory's tests in checks, which uploads the record of which main it passed with on every passing run"
 for gone in factory-tests tested-with-main; do
-  [ -z "$(job "$gone")" ] || fail "expected no $gone job in ci.yml"
+  [ -z "$(job ci "$gone")" ] || fail "expected no $gone job in ci.yml"
 done
-upload=$(step checks "Upload the record of which main this passed with")
+upload=$(step ci checks "Upload the record of which main this passed with")
 [ -n "$upload" ] && ! grep -q '^        if:' <<<"$upload" || fail "expected checks to upload the record with no condition, got: $upload"
 
 # GitHub runs a job whose condition holds `always()` in a run that was cancelled.
@@ -55,7 +53,7 @@ grep -qxF "  cancel-in-progress: \${{ github.event.pull_request.draft == false &
   || fail "expected a first attempt that is no draft's to cancel the run in progress, and a draft's or a rerun to cancel none, got: $group"
 
 scenario "ci.yml posts no end-to-end comment in a run a newer push cancelled"
-proof=$(job e2e | sed -n '/^      - name: Link the visual proof on the pull request$/,/^      - /s/^        if: //p')
+proof=$(job ci e2e | sed -n '/^      - name: Link the visual proof on the pull request$/,/^      - /s/^        if: //p')
 grep -qF '!cancelled() && ' <<<"$proof" || fail "expected the visual proof's comment to wait on !cancelled(), got: $proof"
 ! grep -q 'always()' <<<"$proof" || fail "expected the visual proof's comment not to run on always(), which holds in a cancelled run"
 
@@ -75,12 +73,12 @@ reported() {
     esac'
   : > "$T/posted"
   PR=7 HEAD_SHA=abc1234567890 GITHUB_SERVER_URL=https://github.com GITHUB_REPOSITORY=owner/repo GITHUB_RUN_ID=900 \
-    run_step "$(step e2e "$report_step")"
+    run_step "$(step ci e2e "$report_step")"
 }
 
 scenario "ci.yml comments on a pull request whose e2e was stopped at its time limit"
-step e2e "$report_step" | grep -qx '        if: cancelled()' || fail "expected the report to run when the job was cancelled"
-step e2e "$report_step" | grep -qF 'GH_REPO: ${{ github.repository }}' \
+step ci e2e "$report_step" | grep -qx '        if: cancelled()' || fail "expected the report to run when the job was cancelled"
+step ci e2e "$report_step" | grep -qF 'GH_REPO: ${{ github.repository }}' \
   || fail "expected the report to name the repository to gh, since a job cancelled before its checkout has no .git"
 : > "$T/fail"; echo abc1234567890 > "$T/pr-head"
 reported
@@ -112,19 +110,19 @@ grep -qF "The e2e job was cancelled" "$T/posted" || fail "expected the cancel re
 scenario "ci.yml runs nothing on a draft: each job that needs no other carries the condition"
 for first in checks e2e; do
   [ -z "$(needs "$first")" ] || fail "expected $first to need no job, got: $(needs "$first")"
-  job "$first" | grep -q "^    if: $draft" || fail "expected $first to be skipped for a draft"
+  job ci "$first" | grep -q "^    if: $draft" || fail "expected $first to be skipped for a draft"
 done
 
 # Tests of GitHub's merge with main fail against a preview that lacks main's newer features.
 scenario "ci.yml runs the end-to-end tests of the commit whose preview it waits for"
-tested=$(job e2e | sed -n '/^      - uses: actions\/checkout@/,/^      - /s/^          ref: //p')
-deployed=$(job e2e | sed -n '/^      - name: Wait for the Vercel preview$/,/^      - name: /s/^          HEAD_SHA: //p')
+tested=$(job ci e2e | sed -n '/^      - uses: actions\/checkout@/,/^      - /s/^          ref: //p')
+deployed=$(job ci e2e | sed -n '/^      - name: Wait for the Vercel preview$/,/^      - name: /s/^          HEAD_SHA: //p')
 [ -n "$deployed" ] || fail "expected the step that waits for the preview to name the commit it waits for"
 [ "$tested" = "$deployed" ] || fail "expected e2e to check out the commit whose preview it waits for ($deployed), got: ${tested:-no ref, which is the merge with main}"
 
 # needs-e2e.sh answers that a change to one page runs the end-to-end tests; this is which of them run.
 scenario "ci.yml runs every end-to-end test for a change to one page, four files at a time"
-command=$(job e2e | sed -n '/^      - name: Playwright against the preview$/,/^      - /s/^        run: //p')
+command=$(job ci e2e | sed -n '/^      - name: Playwright against the preview$/,/^      - /s/^        run: //p')
 grep -qE -- '(^| )--workers=4( |$)' <<<"$command" || fail "expected the end-to-end tests to run on four workers, got: ${command:-no command}"
 # Playwright lists what the command would run, and needs no browser or preview to do it.
 # The repository the factory is published from has no app to list.

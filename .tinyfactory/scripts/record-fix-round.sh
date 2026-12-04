@@ -58,9 +58,9 @@ if [ -n "$file" ] && [ -s "$file" ]; then
     echo "the fix round for a fresh run ran on pull request #$pr: it is recorded, and not counted"
     exit 0
   fi
-  rounds=$("$script_dir/fix-rounds.sh" "$pr") \
+  rounds=$("$script_dir/count-markers.sh" "$pr") \
     || die "The fix round on pull request #$pr ran, but could not be counted: the rounds before it could not be read."
-  # The marker fix-rounds.sh counts, at the very start of the comment.
+  # The marker count-markers.sh counts, at the very start of the comment.
   gh pr comment "$pr" --body "<!-- factory:fix-round -->Fix round $((rounds + 1)) of 3: the engineer's session ran." >/dev/null \
     || die "The fix round on pull request #$pr ran, but could not be counted: the comment that counts it could not be posted."
   echo "counted fix round $((rounds + 1)) of 3 for pull request #$pr"

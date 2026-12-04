@@ -113,7 +113,7 @@ fi
 # Counted now, so a week recorded before the measure was added holds it too.
 conflict_rounds=0
 for pr in $(jq -r .pr <<<"$lines"); do
-  rounds=$("$script_dir/fix-rounds.sh" "$pr" conflict all) \
+  rounds=$("$script_dir/count-markers.sh" "$pr" conflict all) \
     || die "Could not count the fix rounds for a conflict of pull request #$pr, so the measures of $period are not printed."
   conflict_rounds=$((conflict_rounds + rounds))
 done
