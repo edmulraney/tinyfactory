@@ -94,7 +94,7 @@ while IFS= read -r line; do
   if [ -n "$conflict" ]; then
     pr=${conflict% *}
     # The factory starts the round for a commit once, and a person is asked only after it.
-    started=$("$script_dir/fix-rounds.sh" "$ticket" conflict-started "${conflict#* }") \
+    started=$("$script_dir/count-markers.sh" "$ticket" conflict-started "${conflict#* }") \
       || die "Whether a fix round was started before for the conflict of pull request #$pr could not be read"
     if [ "$started" -eq 0 ]; then
       page=$("$script_dir/workflow-page.sh" fix.yml pr="$pr") || die "The page that starts a fix round for pull request #$pr could not be named"

@@ -37,7 +37,7 @@ else
     echo "pull request #$pr is labelled waits-for-main, as what failed lies outside it: no fix round was started, and the next merge tests it again"
     exit 0
   fi
-  rounds=$("$script_dir/fix-rounds.sh" "$pr") \
+  rounds=$("$script_dir/count-markers.sh" "$pr") \
     || die "No fix round was started for pull request #$pr: its fix rounds could not be counted."
 
   if [ "$rounds" -ge 3 ]; then

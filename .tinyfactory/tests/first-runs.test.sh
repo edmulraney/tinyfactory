@@ -23,7 +23,7 @@ github() {
       "api repos/{owner}/{repo}/collaborators/"*) permission_on_github "$@" ;;
       "api repos/{owner}/{repo}/actions/runs/"*"/jobs --paginate "*) json "$(cat "$T/jobs" 2>/dev/null || echo "{\"jobs\":[]}")" "$@" ;;
       "api repos/{owner}/{repo}/actions/runs/"*) echo "{\"path\":\".github/workflows/ci.yml\"}" ;;
-      "pr diff "*) cat "$T/diff" 2>/dev/null || true ;;
+      "pr diff "*) [ ! -s "$T/diff-error" ] || { cat "$T/diff-error" >&2; exit 1; }; cat "$T/diff" 2>/dev/null || true ;;
       "api repos/{owner}/{repo}/contents/.tinyfactory/workflows/ci.yml?ref=refs/pull/"*) cat "$T/source" ;;
       "workflow run retro.yml "* | "pr comment "* | "pr edit "*) ;;
       *) echo "unexpected call: gh $*" >&2; exit 1 ;;
@@ -123,18 +123,34 @@ first_runs
 expect_call "gh workflow run retro.yml -f pr=40 -f run=901"
 expect_no_call "gh pr diff"
 
-scenario "starts a retro, as for a failed run, when the changed steps of a run that succeeded cannot be read: a diff too large never is"
+scenario "a first run that succeeded, whose diff is too large for GitHub to give, starts no retro, which would fail at the same diff, and says so"
 github; waits 40 "$(installed ci.yml)"
 runs_of ci.yml "$(a_run 901 10:05 success)"
 changes_steps
-echo "pr diff 40" > "$T/fail"
+echo "could not find pull request diff: HTTP 406: Sorry, the diff exceeded the maximum number of files (300)." > "$T/diff-error"
 first_runs
 expect_status 0
 expect_output "Could not read the diff of pull request #40"
-expect_output "Which steps pull request #40 changed in ci.yml, and what run 901 did with them, could not be read, so a retro looks at it."
-expect_call "gh workflow run retro.yml -f pr=40 -f run=901"
-expect_no_call "succeeded, so no retro was started"
+expect_no_call "gh workflow run"
+expect_call "gh pr comment 40 --body <!-- factory:first-run ci.yml -->The first run of \`ci.yml\` since this pull request changed it succeeded, so no retro was started: https://github.example/runs/901"
+expect_call "Which steps it changed could not be read: GitHub gives no diff of a pull request that large."
 expect_call "gh pr edit 40 --remove-label proof"
+[ -z "$(ls -A "$TMPDIR")" ] || fail "expected no temporary file left behind, found: $(ls -A "$TMPDIR")"
+
+for failing in "pr diff 40" "api repos/{owner}/{repo}/actions/runs/901/jobs"; do
+  scenario "a first run that succeeded, whose changed steps cannot be read for another reason ($failing), fails and is looked at again by the next merge"
+  github; waits 40 "$(installed ci.yml)"
+  runs_of ci.yml "$(a_run 901 10:05 success)"
+  changes_steps
+  echo "$failing" > "$T/fail"
+  first_runs
+  expect_failure
+  expect_output "gh: failed: $failing"
+  expect_output "Which steps pull request #40 changed in ci.yml, and what run 901 did with them, could not be read: the next merge looks again."
+  expect_no_call "gh workflow run"
+  expect_no_call "gh pr comment"
+  expect_no_call "gh pr edit"
+done
 
 scenario "fails and keeps the label when the comment on a first run that needs no retro cannot be posted"
 github; waits 40 "$(installed ci.yml)"

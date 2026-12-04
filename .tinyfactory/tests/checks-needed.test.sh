@@ -162,14 +162,13 @@ both=$(sed -n "s/^both='\(.*\)'$/\1/p" "$scripts/checks-needed.sh")
 [ -n "$e2e" ] && [ "$e2e" = "apps/|packages/|$both" ] || fail "expected needs-e2e.sh to list apps/, packages/ and \"$both\", got \"$e2e\""
 grep -qxF 'app="^(apps/|packages/|\.github/actions/|$both)"' "$scripts/checks-needed.sh" || fail "checks-needed.sh no longer lists apps/, packages/, the shared actions and the root's three files as the app"
 
-job() { awk -v job="  $1:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/ci.yml"; }
-condition() { job "$1" | grep -B1 -xF -- "        run: $2" | sed -n 's/^      - if: //p'; }
+condition() { job ci "$1" | grep -B1 -xF -- "        run: $2" | sed -n 's/^      - if: //p'; }
 
 scenario "ci.yml asks it in checks, before any check it decides, and lint runs whatever it says"
 for asking in checks; do
-  checks_needed_line=$(job "$asking" | grep -n 'run: .tinyfactory/scripts/checks-needed.sh' | cut -d: -f1)
+  checks_needed_line=$(job ci "$asking" | grep -n 'run: .tinyfactory/scripts/checks-needed.sh' | cut -d: -f1)
   [ -n "$checks_needed_line" ] || { fail "the $asking job does not ask checks-needed.sh"; continue; }
-  job "$asking" | grep -F 'run: .tinyfactory/scripts/checks-needed.sh' | grep -qF '>> "$GITHUB_OUTPUT"' \
+  job ci "$asking" | grep -F 'run: .tinyfactory/scripts/checks-needed.sh' | grep -qF '>> "$GITHUB_OUTPUT"' \
     || fail "the $asking job does not write the answer to the step's outputs"
   for check in "pnpm typecheck" "pnpm -r test" "pnpm build"; do
     [ "$(condition "$asking" "$check")" = "steps.needed.outputs.app != 'false'" ] \
@@ -177,23 +176,23 @@ for asking in checks; do
   done
   [ "$(condition "$asking" ".tinyfactory/scripts/test-factory.sh HEAD^1")" = "steps.needed.outputs.factory != 'false'" ] \
     || fail "expected the factory's tests in $asking to run on anything but a plain factory=false"
-  job "$asking" | grep -qxF '      - run: pnpm lint' || fail "expected $asking to run pnpm lint with no condition"
+  job ci "$asking" | grep -qxF '      - run: pnpm lint' || fail "expected $asking to run pnpm lint with no condition"
   for check in "pnpm typecheck" ".tinyfactory/scripts/test-factory.sh HEAD^1" "pnpm -r test" "pnpm build"; do
-    at=$(job "$asking" | grep -n -xF -- "        run: $check" | cut -d: -f1)
+    at=$(job ci "$asking" | grep -n -xF -- "        run: $check" | cut -d: -f1)
     [ -n "$at" ] && [ "$at" -gt "$checks_needed_line" ] || fail "expected \"$check\" in $asking after the step that asks"
   done
   # `pnpm test` whole would run both halves whatever the answer.
-  ! job "$asking" | grep -qE 'run: pnpm test$' || fail "expected $asking to run the two halves of pnpm test apart"
+  ! job ci "$asking" | grep -qE 'run: pnpm test$' || fail "expected $asking to run the two halves of pnpm test apart"
 done
 
 scenario "ci.yml gives it, and the factory's tests, main's commit: the first parent of the merge commit checks runs on"
-job checks | grep -qxF '        run: .tinyfactory/scripts/checks-needed.sh HEAD^1 >> "$GITHUB_OUTPUT"' \
+job ci checks | grep -qxF '        run: .tinyfactory/scripts/checks-needed.sh HEAD^1 >> "$GITHUB_OUTPUT"' \
   || fail "expected checks to compare with the first parent of GitHub's merge commit"
 # With no commit test-factory.sh compares with origin/main, which this checkout does not hold.
-job checks | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1' \
+job ci checks | grep -qxF '        run: .tinyfactory/scripts/test-factory.sh HEAD^1' \
   || fail "expected the factory's tests in checks to be given the first parent of GitHub's merge commit"
 # Without the parents in the checkout the comparison fails and every check runs, every time.
-job checks | grep -A2 '^      - uses: actions/checkout@' | grep -qxF '          fetch-depth: 2' \
+job ci checks | grep -A2 '^      - uses: actions/checkout@' | grep -qxF '          fetch-depth: 2' \
   || fail "expected the checkout of checks to fetch the merge commit's parents"
 
 scenario "the two halves ci.yml runs are the whole of pnpm test"

@@ -24,7 +24,7 @@ github() {
 }
 a_session() { echo '[{"type":"result","terminal_reason":"completed","session_id":"abc-123"}]' > "$T/execution.json"; }
 record() { run env GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp "$scripts/record-fix-round.sh" 7 "$@"; }
-count() { env GH_TOKEN=workflow-token "$scripts/fix-rounds.sh" 7 "$@"; }
+count() { env GH_TOKEN=workflow-token "$scripts/count-markers.sh" 7 "$@"; }
 expect_count() {
   local now
   now=$(count)

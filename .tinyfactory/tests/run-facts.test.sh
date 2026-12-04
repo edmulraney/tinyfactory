@@ -34,7 +34,7 @@ github() {
       "api repos/{owner}/{repo}/contents/.tinyfactory/workflows/"*"?ref=refs/pull/72/head -H Accept: application/vnd.github.raw+json")
         name=${2#*/workflows/}; cat "$T/source-${name%%\?*}" ;;
       "pr comment 72 --body-file "*) ;;
-      # One list on GitHub, asked for twice: $T/comments answers the read of the verdicts, and $T/rounds fix-rounds.sh.
+      # One list on GitHub, asked for twice: $T/comments answers the read of the verdicts, and $T/rounds count-markers.sh.
       "api repos/{owner}/{repo}/issues/72/comments?per_page=100 --paginate --jq "*"{body: "*) json "$(cat "$T/comments")" "$@" ;;
       "api repos/{owner}/{repo}/issues/72/comments?per_page=100 "*) json "$(cat "$T/rounds")" "$@" ;;
       "api --method GET repos/{owner}/{repo}/actions/workflows/ci.yml/runs -f branch=feat/57-test-with-current-main "*) json "$(cat "$T/ci-runs")" "$@" ;;

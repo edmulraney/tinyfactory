@@ -17,6 +17,7 @@ There is no app in this repository.
 | `.tinyfactory/workflows/` | The source of every workflow |
 | `.github/workflows/` | The copies GitHub runs, installed from the sources after a merge. Never edited |
 | `.tinyfactory/scripts/` | What the workflows run, and the scripts that release tinyfactory. Bash, each with its use in its first lines |
+| `.tinyfactory/runner/` | The image `pnpm runner` runs each agent job in, and the firewall script its containers start with |
 | `.tinyfactory/tests/` | A test file for each script; `helpers.sh` makes the stubs for outside commands |
 | `.tinyfactory/decisions/`, `.tinyfactory/free-tier/` | The records: one file for each ticket |
 | `product/` | What users of tinyfactory said, and product decisions |

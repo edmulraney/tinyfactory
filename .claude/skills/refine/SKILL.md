@@ -43,8 +43,8 @@ One line: who gets what.
 
 ## Journey
 onboarding
-- Home page, signed out: the race search, then the plan page (slice 1)
-- Home page, signed in with a race: unchanged
+- Home page, signed out: the sign-up form, then the list page (slice 1)
+- Home page, signed in with one item saved: unchanged
 
 ## Decided
 - The choice: its reason.

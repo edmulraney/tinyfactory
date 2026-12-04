@@ -4,7 +4,6 @@
 
 workflows="$root/.tinyfactory/workflows"
 jobs_of() { sed -n '/^jobs:$/,$p' "$workflows/$1.yml" | sed -n 's/^  \([a-z0-9-]*\):$/\1/p'; }
-job() { awk -v job="  $2:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$workflows/$1.yml"; }
 condition() { job "$1" "$2" | awk '/^    if:/ { on = 1; print; next } on && /^      / { print; next } { on = 0 }' | sed 's/^ *//; s/^if: *//; s/^>- *//' | paste -sd' ' -; }
 
 # swap <old> <new>: replaces every <old> in $found with <new>, as written.

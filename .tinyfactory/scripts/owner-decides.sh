@@ -58,6 +58,8 @@ exec awk '
       if (low ~ /(^|[^a-z_])ref:|owner|merge-gate|approve-merge|install-workflows/ ||
           low ~ /^[ \t]*needs:|needs\.[a-z0-9_-]+\.result|user\.login/)
         flag("this rule", entry)
+      # Who reviews a pull request is the owner\047s call (#824), and ci.yml names each reviewer it starts.
+      if (file == ".tinyfactory/workflows/ci.yml" && low ~ /(^|[^a-z])(adam|ryan)([^a-z]|$)/) flag("this rule", entry)
     }
     if (file == ".tinyfactory/scripts/in-progress.sh" && low ~ /limit/) flag("spend or limits", entry)
     # fix.yml hands its agent the tools this script prints.

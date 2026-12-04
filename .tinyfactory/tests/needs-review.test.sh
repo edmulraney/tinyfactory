@@ -81,19 +81,18 @@ expect_failure
 expect_output "Usage: needs-review.sh <base-branch> <head-sha>"
 expect_no_call "gh"
 
-job() { awk -v job="  $1:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/ci.yml"; }
 
 scenario "ci.yml asks it in the e2e job, about the commit the run began for, and passes the answer on"
-job e2e | grep -qF 'run: .tinyfactory/scripts/needs-review.sh "$BASE" "$HEAD_SHA" >> "$GITHUB_OUTPUT"' \
+job ci e2e | grep -qF 'run: .tinyfactory/scripts/needs-review.sh "$BASE" "$HEAD_SHA" >> "$GITHUB_OUTPUT"' \
   || fail "the e2e job of ci.yml does not write the answer to the step's outputs"
-asking=$(job e2e | grep -B6 -F 'run: .tinyfactory/scripts/needs-review.sh')
+asking=$(job ci e2e | grep -B6 -F 'run: .tinyfactory/scripts/needs-review.sh')
 grep -qxF '          BASE: ${{ github.base_ref }}' <<<"$asking" || fail "expected the step to be given the pull request's base branch"
 grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' <<<"$asking" || fail "expected the step to be given the commit the run began for"
 grep -qxF '        id: reviewable' <<<"$asking" || fail "expected the step to be called reviewable"
 ! grep -q 'if:' <<<"$asking" || fail "expected the step to carry no condition"
-job e2e | grep -qF 'review: ${{ steps.reviewable.outputs.review }}' || fail "the e2e job does not pass the answer on to the reviews"
+job ci e2e | grep -qF 'review: ${{ steps.reviewable.outputs.review }}' || fail "the e2e job does not pass the answer on to the reviews"
 
 # With a status function in it, a review would run after a failed e2e, or on a draft.
 scenario "ci.yml starts neither review on a plain false, and on any other answer only when e2e passed"
-[ "$(job review | grep '^    if:')" = "    if: needs.e2e.outputs.review != 'false'" ] \
+[ "$(job ci review | grep '^    if:')" = "    if: needs.e2e.outputs.review != 'false'" ] \
   || fail "expected the review job to carry the one condition, on e2e's answer, with no status function"

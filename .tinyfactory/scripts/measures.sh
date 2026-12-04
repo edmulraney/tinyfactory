@@ -113,7 +113,7 @@ fi
 # Counted now, so a week recorded before the measure was added holds it too.
 conflict_rounds=0
 for pr in $(jq -r .pr <<<"$lines"); do
-  rounds=$("$script_dir/fix-rounds.sh" "$pr" conflict all) \
+  rounds=$("$script_dir/count-markers.sh" "$pr" conflict all) \
     || die "Could not count the fix rounds for a conflict of pull request #$pr, so the measures of $period are not printed."
   conflict_rounds=$((conflict_rounds + rounds))
 done
@@ -161,16 +161,9 @@ for folder in $(jq -r '"pr-\(.pr)", "issue-\(.issue)"' <<<"$lines" | sort -u); d
   for file in "$sessions/$folder"/*.json; do
     [ -f "$file" ] || continue
     agent=$(basename "$file" | sed -E 's/^[0-9TZ]+-(.*)-run[0-9a-z]+\.json$/\1/')
-    # A line for the session, then one for each request to the model. Claude Code prints a message for each block of a
-    # reply, each with that request's usage, so a request is counted once by its message id. A transcript that continues
-    # an earlier session holds the same session id.
-    more=$(jq -c --arg agent "$agent" --arg file "$file" '
-      (if type == "array" then . else [.] end) as $all
-      | (first($all[] | select(.type == "system" and .subtype == "init") | .session_id) // $file) as $session
-      | {agent: $agent, session: $session},
-        ($all[] | select(.type == "assistant" and .message.usage != null)
-         | {agent: $agent, session: $session, id: .message.id,
-            read: (.message.usage | (.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0))})' \
+    # A line for the session, then one for each request to the model.
+    more=$(jq -c --arg agent "$agent" --arg file "$file" "$(<"$script_dir/transcript.jq")"'
+      transcript($file) | {agent: $agent, session}, (.session as $session | .requests[] | {agent: $agent, session: $session} + .)' \
       "$file" 2>/dev/null) && [ -n "$more" ] || { unread=$((unread + 1)); continue; }
     requests+="$more"$'\n'
   done

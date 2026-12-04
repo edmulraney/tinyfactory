@@ -3,9 +3,6 @@
 . "$(dirname "$0")/helpers.sh"
 
 # job <workflow> <job>: the job's lines; step <workflow> <job> <name>: the step's; commands: what it runs.
-job() { awk -v job="  $2:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/$1"; }
-step() { job "$1" "$2" | awk -v first="      - name: $3" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
-commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed -e 1d -e 's/^          //'; }
 after_e2e="Delete this preview's database branch once e2e has passed, unless the pull request changes a page"
 scheduled="Delete the preview database branches of pull requests that are closed"
 api=https://console.neon.tech/api/v2/projects/proj/branches
@@ -62,8 +59,8 @@ step_runs() {
   run env NEON_API_KEY=key NEON_PROJECT_ID=proj GH_TOKEN=token GITHUB_REPOSITORY=owner/myapp PR=7 \
     BRANCH=feat/598-race-label HEAD_SHA=head123 bash --noprofile --norc -e -c "$1"
 }
-tested=$(commands "$(step ci.yml delete-preview "$after_e2e")")
-swept=$(commands "$(step flag-idle.yml look "$scheduled")")
+tested=$(commands "$(step ci delete-preview "$after_e2e")")
+swept=$(commands "$(step flag-idle look "$scheduled")")
 
 scenario "once the end-to-end tests have run, the pull request's preview database branch is deleted, and no other"
 neon; github head123
@@ -197,7 +194,7 @@ for broken in 'gh:pulls/7/files' 'gh:pulls/7' 'curl:/projects/proj/branches' 'cu
 done
 
 scenario "ci.yml deletes the branch once e2e passed, whether its tests ran or were skipped, in a job with no checkout"
-deleting=$(job ci.yml delete-preview)
+deleting=$(job ci delete-preview)
 [ "$(sed -n 's/^    needs: //p' <<<"$deleting")" = e2e ] || fail "expected delete-preview to need e2e"
 condition=$(sed -n 's/^    if: //p' <<<"$deleting")
 # With a status function it would run after a failed, rejected or skipped e2e, whose fix round needs the database.
@@ -248,10 +245,10 @@ done
 
 scenario "flag-idle.yml runs the clean-up on its schedule, before any checkout, and a failure keeps the idle tickets flagged"
 grep -q '^  schedule:$' "$root/.tinyfactory/workflows/flag-idle.yml" || fail "expected flag-idle.yml to start on a schedule"
-look=$(job flag-idle.yml look)
+look=$(job flag-idle look)
 first=$(grep -n -F -- "- name: $scheduled" <<<"$look" | cut -d: -f1)
 checkout=$(grep -n -F -- "uses: actions/checkout" <<<"$look" | head -n 1 | cut -d: -f1)
 [ -n "$first" ] && [ "$first" -lt "${checkout:-0}" ] || fail "expected the clean-up before the checkout (decisions M15)"
-grep -q '^        continue-on-error: true$' <<<"$(step flag-idle.yml look "$scheduled")" \
+grep -q '^        continue-on-error: true$' <<<"$(step flag-idle look "$scheduled")" \
   || fail "expected a failed clean-up to let the rest of the job run"
 

@@ -253,8 +253,6 @@ expect_status 0
 expect_output "gh: HTTP 422"
 expect_call "gh api --method DELETE repos/owner/myapp/actions/runners/12"
 
-# job <workflow> <job>: the lines of one job of .tinyfactory/workflows/<workflow>.yml.
-job() { awk -v job="  $2:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/$1.yml"; }
 # step <name>: the lines of the step of that name in the job on standard input.
 step() { awk -v name="      - name: $1" '$0 == name { on = 1; print; next } /^      - / { on = 0 } on'; }
 # condition: the `if:` of the job on standard input, on one line and out of any ${{ }}.

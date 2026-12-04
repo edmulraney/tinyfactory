@@ -185,7 +185,7 @@ dequeue() {
   # Empty when the test passed it and GitHub rejected its merge.
   [ -n "$detail" ] || detail=$(of "$pr" detail)
   # gh names the app that opens the factory's pull requests `app/claude`.
-  if ! rounds=$(retry "$script_dir/fix-rounds.sh" "$pr") || ! before=$(retry "$script_dir/fix-rounds.sh" "$pr" conflict "$head") \
+  if ! rounds=$(retry "$script_dir/count-markers.sh" "$pr") || ! before=$(retry "$script_dir/count-markers.sh" "$pr" conflict "$head") \
     || ! author=$(retry gh pr view "$pr" --json author --jq .author.login); then
     retest "$((try + 1))" "pull request #$pr was left out, because $why, and its fix rounds and who opened it could not be read from GitHub" "$pr:$head"
     return
@@ -383,7 +383,7 @@ changed_workflows=""
 for pr in $merged; do
   issue=$(of "$pr" issue); commit=$(of "$pr" commit)
   # A retro only after two fix rounds or an owner's round; a conflict's are in neither count.
-  if rounds=$(retry "$script_dir/fix-rounds.sh" "$pr") && owner_rounds=$(retry "$script_dir/fix-rounds.sh" "$pr" owner); then
+  if rounds=$(retry "$script_dir/count-markers.sh" "$pr") && owner_rounds=$(retry "$script_dir/count-markers.sh" "$pr" owner); then
     if [ "$rounds" -ge 2 ] || [ "$owner_rounds" -gt 0 ]; then
       # Marks the retro started, so a pull request also over its budget gets no second one.
       : > "$state/$pr.retro"
@@ -444,7 +444,7 @@ fix_conflicting() {
           continue
         fi
         # With a conflict round already run at this head, a start would only be rejected.
-        if ! before=$("$script_dir/fix-rounds.sh" "$number" conflict "$head"); then
+        if ! before=$("$script_dir/count-markers.sh" "$number" conflict "$head"); then
           result=1
         elif [ "$before" -gt 0 ]; then
           echo "pull request #$number conflicts with $base, but a fix round for a conflict already ran for its head ${head:0:7} and it waits for a person; no fix round is started"

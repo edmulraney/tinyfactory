@@ -57,7 +57,7 @@ if [ -n "$owner" ]; then
 fi
 if [ -n "$requested" ]; then
   # A request gets one owner's round. A second is skipped here, because one started while the first ran waits queued behind it.
-  answered=$("$script_dir/fix-rounds.sh" "$pr" owner "$requested") \
+  answered=$("$script_dir/count-markers.sh" "$pr" owner "$requested") \
     || die "The owner's fix rounds of pull request #$pr could not be counted, so no fix round was begun."
   [ "$answered" -eq 0 ] || skip "the owner's fix round already ran for what $owner asked for on pull request #$pr, and pushed nothing: it waits for its owner"
 fi
@@ -99,7 +99,7 @@ if [ -z "$requested" ] && [ "$retest" = false ] && [ -z "$workflow" ] && [ "$unc
   # used them still gets its round (#815). Checks that failed when a merge tested it with the base are.
   if [ "$conflict" = false ] || ! grep -q '^===== conflict with ' "$failures"; then
     # After the check above: a pull request its third round got to green is not notified it stopped.
-    rounds=$("$script_dir/fix-rounds.sh" "$pr") \
+    rounds=$("$script_dir/count-markers.sh" "$pr") \
       || die "The fix rounds of pull request #$pr could not be counted, so no fix round was begun."
     if [ "$rounds" -ge 3 ]; then
       "$script_dir/stop-fix-rounds.sh" "$pr" || die "No fix round was begun for pull request #$pr."
@@ -108,7 +108,7 @@ if [ -z "$requested" ] && [ "$retest" = false ] && [ -z "$workflow" ] && [ "$unc
   fi
   if [ "$conflict" = true ]; then
     # Nothing else bounds these rounds, so a head gets one.
-    before=$("$script_dir/fix-rounds.sh" "$pr" conflict "$head") \
+    before=$("$script_dir/count-markers.sh" "$pr" conflict "$head") \
       || die "The fix rounds for a conflict of pull request #$pr could not be counted, so no fix round was begun."
     [ "$before" -eq 0 ] || skip "a fix round for a conflict already ran for pull request #$pr at ${head:0:7} and left it in conflict: it waits for a person"
   fi

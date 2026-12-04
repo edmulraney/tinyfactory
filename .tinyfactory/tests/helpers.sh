@@ -256,6 +256,14 @@ replace_first() {
   replaced="$before$3$after"
 }
 
+# job <workflow> <job>: the job's lines in .tinyfactory/workflows/<workflow>.yml, read from the source, so a change there
+# fails the test.
+job() { awk -v job="  $2:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/$1.yml"; }
+# step <workflow> <job> <name>: the lines of the job's step of that name.
+step() { job "$1" "$2" | awk -v first="      - name: $3" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
+# commands <step>: the bash of the step's `run: |`, as the runner is given it.
+commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed -e 1d -e 's/^          //'; }
+
 expect_status() {
   [ "$status" = "$1" ] || fail "expected exit $1, got $status"
 }

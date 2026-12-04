@@ -54,7 +54,7 @@ expect_saved() {
   expect_call "commit --quiet -m session: $1"
   [ -n "$(ls "$T/runner/interrupted-sessions" 2>/dev/null)" ] || fail "expected a copy of the transcript in interrupted-sessions"
 }
-# A review's job holds no token that writes: its transcript is kept for the job that saves it.
+# A review's session holds no GitHub token: its transcript is kept for the step that posts the verdict to save.
 expect_kept_unsaved() {
   expect_no_call "git "
   [ -n "$(ls "$T/runner/interrupted-sessions" 2>/dev/null)" ] || fail "expected a copy of the transcript in interrupted-sessions"

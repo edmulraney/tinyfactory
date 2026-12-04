@@ -6,10 +6,6 @@ workflows="$root/.tinyfactory/workflows"
 name="Start a retro of the request for help"
 link="https://github.example/owner/myapp/issues/12#issuecomment-5"
 
-job() { awk -v job="  $2:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$workflows/$1.yml"; }
-# step <workflow> <job> <name>: the step's lines, read from the source, so a change there fails here.
-step() { job "$1" "$2" | awk -v first="      - name: $3" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
-commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed '1d; s/^          //'; }
 
 # answered: runs the step's commands as run 900 of claude.yml would, its session's transcript in $T/transcript.json.
 answered() {

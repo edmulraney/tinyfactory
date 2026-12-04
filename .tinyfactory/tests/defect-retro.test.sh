@@ -5,10 +5,7 @@
 workflow="$root/.tinyfactory/workflows/retro.yml"
 
 # job [name]: the lines of one job, `retro` unless named.
-job() { awk -v job="  ${1:-retro}:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$workflow"; }
 # step <name>: the step's lines, read from the source, so a change there fails here.
-step() { job | awk -v first="      - name: $1" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
-commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed '1d; s/^          //'; }
 
 # starts <job> <event> <label> [sender]: whether the job's condition, as the workflow holds it, lets the job run for that
 # event in the private repository of `owner`, with the owner's runner set and no job before it cancelled. The sender is
@@ -16,7 +13,7 @@ commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed '1d; s/^          //';
 starts() {
   local condition event="'$2'" label="'$3'" sender="'${4:-owner}'" owner="'owner'" yes="'true'" runner="'agent-runner'"
   local open='${{ ' close=' }}' cancelled='!cancelled()'
-  condition=$(job "$1" | sed -n 's/^    if: //p')
+  condition=$(job retro "$1" | sed -n 's/^    if: //p')
   condition=${condition#"$open"}
   condition=${condition%"$close"}
   condition=${condition//$cancelled/$yes}
@@ -48,12 +45,12 @@ github() {
 labelled() {
   : > "$T/output"
   run env GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp GITHUB_RUN_ID="$1" GITHUB_OUTPUT="$T/output" \
-    DEFECT=574 PR="" RUN="" COMMENT="" bash -e -c "$(commands "$(step "Gather the run's facts")")"
+    DEFECT=574 PR="" RUN="" COMMENT="" bash -e -c "$(commands "$(step retro retro "Gather the run's facts")")"
 }
 learnt() {
   run env GH_TOKEN=workflow-token GITHUB_REPOSITORY=owner/myapp GITHUB_RUN_ID="$1" RUNNER_TEMP="$T/runner" KEY=issue-574 TRANSCRIPT="" \
     OUTPUT='{"summary":"Tickets #348 and #349 left a second race out of scope, and no step asked what a signed-in runner then sees.","cause":"ticket","repeats":[],"handling":[],"retry":"not-applicable","propose":true}' \
-    bash -e -c "$(commands "$(step "Save the lesson beside the transcripts")")"
+    bash -e -c "$(commands "$(step retro retro "Save the lesson beside the transcripts")")"
 }
 output() { grep -cxF -- "$1" "$T/output"; }
 
@@ -66,7 +63,7 @@ for name in $(sed -n '/^jobs:/,$s/^  \([a-z-]*\):$/\1/p' "$workflow"); do
     ! starts "$name" issues "$label" || fail "expected the label \"$label\" to start no job $name"
   done
   ! starts "$name" issues bug a-stranger || fail "expected the \`bug\` label to start no job $name when an account other than the owner added it"
-  [ "$(job "$name" | grep -c '^    if: ')" = 1 ] || fail "expected the job $name to hold one condition"
+  [ "$(job retro "$name" | grep -c '^    if: ')" = 1 ] || fail "expected the job $name to hold one condition"
 done
 grep -qxF '  DEFECT: ${{ github.event.issue.number }}' "$workflow" || fail "retro.yml does not take the number of the labelled ticket"
 
@@ -107,9 +104,9 @@ expect_status 0
 
 scenario "every step after the facts runs only for a retro that goes ahead"
 while IFS= read -r name; do
-  step "$name" | grep -qE "^        if: .*steps\.(facts\.outputs\.go == 'true'|(first|second|wait1|wait2)\.|propose\.outputs\.rewrite == 'true')" \
+  step retro retro "$name" | grep -qE "^        if: .*steps\.(facts\.outputs\.go == 'true'|(first|second|wait1|wait2)\.|propose\.outputs\.rewrite == 'true')" \
     || fail "the step \"$name\" runs for a ticket whose retro does not go ahead"
-done < <(job | sed -n "/- name: Gather the run's facts/,\$p" | sed -n 's/^      - name: //p' | sed 1d)
+done < <(job retro retro | sed -n "/- name: Gather the run's facts/,\$p" | sed -n 's/^      - name: //p' | sed 1d)
 
 scenario "the facts of a ticket that cannot be read stop the job, and no retro goes ahead"
 github

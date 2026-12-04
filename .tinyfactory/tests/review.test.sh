@@ -756,19 +756,16 @@ expect_status 1
 expect_output "review.sh: GH_TOKEN is set, so a session could read a GitHub token and send it out. No session started."
 expect_no_call "claude"
 
-job() { awk -v job="  $1:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$root/.tinyfactory/workflows/ci.yml"; }
-permissions() { job "$1" | sed -n '/^    permissions:$/,/^    [a-z-]*:\( .*\)\{0,1\}$/p' | grep -E '^      [a-z-]+: ' | sed 's/ *#.*//' | tr -s ' ' | tr '\n' ';'; }
+permissions() { job ci "$1" | sed -n '/^    permissions:$/,/^    [a-z-]*:\( .*\)\{0,1\}$/p' | grep -E '^      [a-z-]+: ' | sed 's/ *#.*//' | tr -s ' ' | tr '\n' ';'; }
 carried="\${{ steps.carry-adam.outputs.carried != 'true' && 'adam' || '' }} \${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }}"
-step_named() { job review | awk -v name="      - name: $1" '$0 == name { on = 1; print; next } on && /^      (- |#)/ { exit } on'; }
-commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed -e 1d -e 's/^          //'; }
 unless_no_session="        if: steps.carry-adam.outputs.carried != 'true' || steps.ryan.outputs.reviews == 'true'"
 
 # A change to either side must fail here: the workflow cannot run before it merges.
 scenario "ci.yml runs the sessions once, in a checkout of the base, with the reviewers needed whose pass does not stand, their prompts and formats"
-step=$(job review | sed -n '/^        id: reviews$/,/^      - name:/p')
+step=$(job ci review | sed -n '/^        id: reviews$/,/^      - name:/p')
 grep -qF ".tinyfactory/scripts/review.sh sessions \"\$PR\" \"\$HEAD_SHA\" $carried -- \\" <<<"$step" \
   || fail "expected the step to name each reviewer only when its pass does not stand"
-[ "$(job review | grep -c '.tinyfactory/scripts/review.sh sessions')" = 1 ] || fail "expected one step to run both reviews"
+[ "$(job ci review | grep -c '.tinyfactory/scripts/review.sh sessions')" = 1 ] || fail "expected one step to run both reviews"
 for name in ADAM RYAN; do
   grep -q "^          ${name}_SCHEMA: '{.*}'$" <<<"$step" || fail "expected the step to give ${name}_SCHEMA"
   grep -qxF "          ${name}_PROMPT: |" <<<"$step" || fail "expected the step to give ${name}_PROMPT"
@@ -777,54 +774,54 @@ grep -qxF "          ADAM_WHOLE_REVIEW: \${{ steps.scope-adam.outputs.brief == '
   || fail "expected the step to tell review.sh that Adam reviews the whole only when his brief names no diff since"
 grep -qxF '          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}' <<<"$step" || fail "expected the step to sign claude in"
 grep -qF -- '--settings "$AGENT_SETTINGS"' <<<"$step" || fail "expected each session to run with the settings every agent has"
-[ "$(job review | grep -A3 -F 'uses: actions/checkout@' | grep -F 'ref:')" = '          ref: ${{ github.base_ref }}' ] \
+[ "$(job ci review | grep -A3 -F 'uses: actions/checkout@' | grep -F 'ref:')" = '          ref: ${{ github.base_ref }}' ] \
   || fail "expected the job to check out the base: a session starts in its checkout"
-[ "$(job review | grep -c 'uses: actions/checkout@')" = 1 ] || fail "expected one checkout in the review job"
-! job review | grep -q 'id-token' || fail "expected the review job to ask for no token it does not use"
+[ "$(job ci review | grep -c 'uses: actions/checkout@')" = 1 ] || fail "expected one checkout in the review job"
+! job ci review | grep -q 'id-token' || fail "expected the review job to ask for no token it does not use"
 
 scenario "ci.yml puts no GitHub token within a session's reach: none in the checkout, in the sessions' step, or for the whole job or workflow"
-[ "$(job review | grep -A4 -F 'uses: actions/checkout@' | grep -F 'persist-credentials:' | sed 's/ *#.*//')" = '          persist-credentials: false' ] \
+[ "$(job ci review | grep -A4 -F 'uses: actions/checkout@' | grep -F 'persist-credentials:' | sed 's/ *#.*//')" = '          persist-credentials: false' ] \
   || fail "expected the checkout to leave no token in .git/config"
 ! grep -qE 'github\.token|secrets\.GITHUB_TOKEN|GH_TOKEN|GITHUB_TOKEN' <<<"$step" || fail "expected the sessions' step to be given no GitHub token, got: $(grep -E 'github\.token|GITHUB_TOKEN|GH_TOKEN' <<<"$step")"
 ! grep -qE 'Bash\(gh[ :]' <<<"$step" || fail "expected no \`gh\` in a reviewer's tools: it has no token to ask GitHub with"
-! job review | sed -n '/^    steps:$/q;p' | grep -qE 'github\.token|secrets\.' || fail "expected the review job to give no token to every step"
+! job ci review | sed -n '/^    steps:$/q;p' | grep -qE 'github\.token|secrets\.' || fail "expected the review job to give no token to every step"
 ! sed -n '/^jobs:$/q;p' "$root/.tinyfactory/workflows/ci.yml" | grep -qE 'github\.token|secrets\.' || fail "expected the workflow to give no token to every job"
-fetch=$(step_named "Fetch the pull request's commit, which a checkout of the base lacks")
+fetch=$(step ci review "Fetch the pull request's commit, which a checkout of the base lacks")
 grep -qxF '          GH_TOKEN: ${{ github.token }}' <<<"$fetch" || fail "expected the step that fetches the commit to be given the token"
 # shellcheck disable=SC2016
 grep -qxF "        run: git -c credential.helper= -c credential.helper='!f() { echo username=x-access-token; echo \"password=\$GH_TOKEN\"; }; f' fetch --quiet --unshallow origin \"\$HEAD_SHA\"" <<<"$fetch" \
   || fail "expected git to be given the token for the fetch alone, written nowhere"
-context=$(step_named "Write what a reviewer reads from GitHub beside the checkout")
+context=$(step ci review "Write what a reviewer reads from GitHub beside the checkout")
 grep -qxF '        run: .tinyfactory/scripts/review.sh context "$PR"' <<<"$context" || fail "expected a step to write what a reviewer reads from GitHub"
 grep -qxF '          GH_TOKEN: ${{ github.token }}' <<<"$context" || fail "expected that step to be given the token that reads"
 grep -qxF "$unless_no_session" <<<"$context" || fail "expected nothing written when no reviewer's session starts"
-[ "$(job review | grep -n -F 'review.sh context' | cut -d: -f1)" -lt "$(job review | grep -n -xF '        id: reviews' | cut -d: -f1)" ] \
+[ "$(job ci review | grep -n -F 'review.sh context' | cut -d: -f1)" -lt "$(job ci review | grep -n -xF '        id: reviews' | cut -d: -f1)" ] \
   || fail "expected it written before the sessions"
 
 scenario "ci.yml posts from the review job, in a step after the sessions that also runs when theirs failed: it holds the tokens that write, carries each pass that stands, and no job after it posts"
 [ "$(permissions review)" = " contents: write; pull-requests: write; issues: write; actions: read;" ] || fail "expected the review job to hold the tokens that write, and to read when it started, got: $(permissions review)"
-[ "$(job review | grep -c 'carry-review.sh ".*" "$PR" "$HEAD_SHA" "origin/$BASE"$')" = 2 ] || fail "expected the job to carry each pass that stands, posting it"
-[ "$(job review | grep -c 'post-screenshots.sh')" = 1 ] || fail "expected the job to publish the screenshots"
-[ -z "$(job verdicts)" ] || fail "expected no job after the reviews that is billed a minute to post what they found"
-posts=$(step_named "Post each verdict and save each transcript")
+[ "$(job ci review | grep -c 'carry-review.sh ".*" "$PR" "$HEAD_SHA" "origin/$BASE"$')" = 2 ] || fail "expected the job to carry each pass that stands, posting it"
+[ "$(job ci review | grep -c 'post-screenshots.sh')" = 1 ] || fail "expected the job to publish the screenshots"
+[ -z "$(job ci verdicts)" ] || fail "expected no job after the reviews that is billed a minute to post what they found"
+posts=$(step ci review "Post each verdict and save each transcript")
 grep -qxF "        run: .tinyfactory/scripts/review.sh verdicts \"\$PR\" $carried" <<<"$posts" || fail "expected the step to give a verdict to each reviewer whose pass does not stand"
 grep -qxF '        id: verdicts' <<<"$posts" || fail "expected the step to be the one the job's incomplete output reads"
 grep -qxF "        if: \${{ !cancelled() && steps.reviews.outcome != 'skipped' }}" <<<"$posts" \
   || fail "expected the verdicts posted after a sessions' step that failed, and not when it never ran or the job was cancelled"
 grep -qxF '          GH_TOKEN: ${{ github.token }}' <<<"$posts" || fail "expected the step to be given the token that posts each verdict"
 grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' <<<"$posts" || fail "expected the step to be given the commit under review, which each verdict names"
-[ "$(job review | grep -n -xF '        id: reviews' | cut -d: -f1)" -lt "$(job review | grep -n -xF '        id: verdicts' | cut -d: -f1)" ] \
+[ "$(job ci review | grep -n -xF '        id: reviews' | cut -d: -f1)" -lt "$(job ci review | grep -n -xF '        id: verdicts' | cut -d: -f1)" ] \
   || fail "expected the verdicts posted after the sessions"
 
 scenario "ci.yml starts no session while the usage limit is reached, and queues the run"
-limit=$(job review | grep -B2 -A8 -xF '        id: limit')
+limit=$(job ci review | grep -B2 -A8 -xF '        id: limit')
 grep -qxF '          .tinyfactory/scripts/usage-limit.sh wait "$PR" "the review" failed' <<<"$limit" || fail "expected the job to wait for the usage limit, failing so that it is rerun"
 grep -qxF "$unless_no_session" <<<"$limit" || fail "expected no wait when no reviewer's session starts"
-[ "$(job review | grep -n -xF '        id: limit' | cut -d: -f1)" -lt "$(job review | grep -n -xF '        id: reviews' | cut -d: -f1)" ] \
+[ "$(job ci review | grep -n -xF '        id: limit' | cut -d: -f1)" -lt "$(job ci review | grep -n -xF '        id: reviews' | cut -d: -f1)" ] \
   || fail "expected the wait before the sessions"
 
 scenario "ci.yml flags for a person when the wait for the usage limit failed and did not queue the run"
-asks=$(job review | awk -v name="      - name: Flag for a person when the reviews did not start and nothing starts them again" '$0 == name { on = 1; print; next } on && /^      (- |#)/ { exit } on')
+asks=$(job ci review | awk -v name="      - name: Flag for a person when the reviews did not start and nothing starts them again" '$0 == name { on = 1; print; next } on && /^      (- |#)/ { exit } on')
 grep -qxF "        if: failure() && steps.limit.outcome == 'failure' && steps.limit.outputs.queued != 'true'" <<<"$asks" \
   || fail "expected a person to be asked only when the wait failed with the run not queued"
 reviews
@@ -836,25 +833,25 @@ expect_posted "so no review started, no fix round starts, and this pull request 
 expect_call "gh pr edit 7 --add-label needs-human"
 
 scenario "ci.yml starts a fix round for a review that failed the pull request, and none for reviews only held or interrupted"
-job review | grep -qF 'incomplete: ${{ steps.limit.outputs.limited || steps.verdicts.outputs.incomplete }}' \
+job ci review | grep -qF 'incomplete: ${{ steps.limit.outputs.limited || steps.verdicts.outputs.incomplete }}' \
   || fail "expected the job to pass on that a review was held or interrupted"
-job start-fix | grep -qF "(needs.review.result == 'failure' && needs.review.outputs.incomplete != 'true')" \
+job ci start-fix | grep -qF "(needs.review.result == 'failure' && needs.review.outputs.incomplete != 'true')" \
   || fail "expected start-fix to start a round for a failed review, and none for reviews that were only interrupted"
 
 scenario "ci.yml keeps a second copy of the transcripts, also when the review failed its job"
-kept=$(job review | grep -B2 -A6 -F 'uses: actions/upload-artifact@')
+kept=$(job ci review | grep -B2 -A6 -F 'uses: actions/upload-artifact@')
 grep -qxF "        if: always() && steps.scrub.outcome == 'success'" <<<"$kept" || fail "expected the transcripts kept when a review failed its job, once their tokens were scrubbed"
 grep -qxF '          path: ${{ runner.temp }}/reviews' <<<"$kept" || fail "expected the folder review.sh keeps the transcripts in"
 grep -qxF '          name: session-review-${{ github.run_id }}-${{ github.run_attempt }}' <<<"$kept" || fail "expected a name of its own for each attempt, so that a job rerun keeps both"
 
 scenario "ci.yml flags for a person when the review job was stopped at its time limit, and not when a person stopped it"
-told=$(step_named "Check whether this job hit its time limit")
+told=$(step ci review "Check whether this job hit its time limit")
 grep -qx '        if: cancelled()' <<<"$told" || fail "expected the step to run only when the job was cancelled"
 limit=$(sed -n 's/^          LIMIT_MINUTES: \([0-9]*\) .*/\1/p' <<<"$told")
-job review | grep -qx "    timeout-minutes: $limit" || fail "expected the step's limit to be the job's timeout-minutes"
+job ci review | grep -qx "    timeout-minutes: $limit" || fail "expected the step's limit to be the job's timeout-minutes"
 [ "$(commands "$told")" = "$(awk '/name: Check whether this job hit its time limit/ { on = 1 } on && /^        run: \|$/ { run = 1; next } run && /^      (- |#)/ { exit } run' "$root/.tinyfactory/workflows/fix.yml" | sed 's/^          //')" ] \
   || fail "expected the step to tell it as fix.yml's does"
-asks=$(step_named "Flag for a person when the reviews were stopped at the time limit")
+asks=$(step ci review "Flag for a person when the reviews were stopped at the time limit")
 grep -qxF "        if: cancelled() && steps.time-limit.outputs.reached == 'true'" <<<"$asks" || fail "expected a person to be asked only for a job that ran its whole limit"
 grep -qx '        id: time-limit' <<<"$told" || fail "expected the step to be the one that condition reads"
 reviews
@@ -869,7 +866,7 @@ expect_failure
 expect_no_call "needs-human"
 
 scenario "ci.yml asks for no person when a newer push cancelled the review in its last minute"
-asks=$(step_named "Flag for a person when the reviews were stopped at the time limit")
+asks=$(step ci review "Flag for a person when the reviews were stopped at the time limit")
 grep -qxF '          HEAD_SHA: ${{ github.event.pull_request.head.sha }}' <<<"$asks" || fail "expected the step to be given the commit under review"
 reviews
 echo 6666666666666666666666666666666666666666 > "$T/pr-head"

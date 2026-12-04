@@ -288,9 +288,7 @@ done
 
 # A change to either side must fail here: nothing else tests main or takes a merge back when a person presses the button.
 scenario "approve-merge.yml tests main for the factory's own pull requests, with a token that only reads, and hands the result on"
-workflow="$root/.tinyfactory/workflows/approve-merge.yml"
-job() { awk -v job="  $1:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$workflow"; }
-test_main=$(job test-main); ship=$(job ship)
+test_main=$(job approve-merge test-main); ship=$(job approve-merge ship)
 grep -qF "github.event_name == 'pull_request_target' && github.event.pull_request.merged == true &&" <<<"$test_main" \
   && grep -qF "github.event.pull_request.user.login == 'claude[bot]'" <<<"$test_main" \
   || fail "the test-main job does not run for a merged pull request the factory opened, and then alone"

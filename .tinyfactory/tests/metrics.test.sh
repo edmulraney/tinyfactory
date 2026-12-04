@@ -58,6 +58,13 @@ on_sessions() {
   mkdir -p "$(dirname "$T/seed/$1")" && printf '%s\n' "$2" > "$T/seed/$1"
   git -C "$T/seed" add -A && git -C "$T/seed" commit --quiet -m "$1" && git -C "$T/seed" push --quiet "$T/remote.git" sessions
 }
+# transcript <requests> [session]: a session in which each request to the model gives two messages, as Claude Code prints
+# one for each block of a reply, and which ends saying it took one turn.
+transcript() {
+  jq -cn --argjson n "$1" --arg session "${2:-s$1}" \
+    '[{type: "system", subtype: "init", session_id: $session}] + [range($n) | {type: "assistant", message: {id: "m\(.)", usage: {input_tokens: 1}}} | ., .]
+     + [{type: "result", num_turns: 1}]'
+}
 # a_line <pr> <ticket> <merged at> <cost> <minutes> <fix rounds> <owner's rounds> <sessions>: as measures.sh records it.
 a_line() {
   jq -cn --argjson pr "$1" --argjson issue "$2" --arg at "$3" --argjson cost "$4" --argjson minutes "$5" --argjson rounds "$6" \
@@ -176,13 +183,15 @@ scenario "the five for each pull request: the means of what each merge recorded,
 github
 merge 1 "2026-01-05T00:00:00Z" "$(a_ticket 10)"; merge 2 "2026-01-06T00:00:00Z" "$(a_ticket 11)"; merge 3 "2026-01-12T00:00:00Z" "$(a_ticket 12)"
 on_sessions measures.jsonl "$(a_line 1 10 "2026-01-05T00:00:00Z" 2.5 10 1 1 3; a_line 2 11 "2026-01-06T00:00:00.000Z" 1 5 0 0 2; a_line 3 12 "2026-01-12T00:00:00Z" 0.333 1 0 0 1)"
-on_sessions pr-1/20260105T000000Z-adam-run5.json '[{"type":"system","subtype":"init"},{"type":"result","num_turns":40}]'
-on_sessions issue-10/20260105T000000Z-esme-run4.json '{"type":"result","num_turns":10}'
-# One nothing can read, one that ended with no result, and one of another ticket give no turn to these.
+on_sessions pr-1/20260105T000000Z-adam-run5.json "$(transcript 40)"
+on_sessions issue-10/20260105T000000Z-esme-run4.json "$(transcript 9)"
+on_sessions issue-10/20260105T000000Z-esme-run9.json '{"type":"assistant","message":{"id":"m1","usage":{"input_tokens":1}}}'
+# One nothing can read, a message with no usage or no id, Claude Code's count alone, and one of another ticket give no turn to these.
 on_sessions pr-1/20260105T000000Z-ryan-run5.json 'not json'
-on_sessions pr-2/20260106T000000Z-adam-run6.json '[{"type":"assistant"}]'
-on_sessions issue-99/20260106T000000Z-esme-run7.json '[{"type":"result","num_turns":500}]'
-on_sessions pr-3/20260112T000000Z-adam-run8.json '[{"type":"result","num_turns":7}]'
+on_sessions pr-2/20260106T000000Z-adam-run6.json '[{"type":"assistant"},{"type":"assistant","message":{"usage":{"input_tokens":1}}}]'
+on_sessions pr-2/20260106T000000Z-ryan-run6.json '[{"type":"result","num_turns":30}]'
+on_sessions issue-99/20260106T000000Z-esme-run7.json "$(transcript 500)"
+on_sessions pr-3/20260112T000000Z-adam-run8.json "$(transcript 7)"
 report
 expect_status 0
 expect_in "Fix rounds for each pull request" '  y-axis "Fix rounds" 0 --> 1
@@ -205,9 +214,11 @@ scenario "a ticket two recorded pull requests built: its transcripts are read on
 github
 merge 5 "2026-01-05T00:00:00Z" "$(a_ticket 14)"; merge 6 "2026-01-06T00:00:00Z" "$(a_ticket 14)"; merge 7 "2026-01-12T00:00:00Z"
 on_sessions measures.jsonl "$(a_line 5 14 "2026-01-05T00:00:00Z" 1 1 0 0 1; a_line 6 14 "2026-01-06T00:00:00Z" 1 1 0 0 1)"
-on_sessions issue-14/20260105T000000Z-esme-run4.json '[{"type":"result","num_turns":10}]'
-on_sessions pr-5/20260105T000000Z-adam-run5.json '[{"type":"result","num_turns":20}]'
-on_sessions pr-6/20260106T000000Z-adam-run6.json '[{"type":"result","num_turns":30}]'
+on_sessions issue-14/20260105T000000Z-esme-run4.json "$(transcript 10)"
+on_sessions pr-5/20260105T000000Z-adam-run5.json "$(transcript 20)"
+on_sessions pr-6/20260106T000000Z-adam-run6.json "$(transcript 30)"
+# A continued session holds the requests of the session it continues: each is counted once.
+on_sessions pr-6/20260106T000000Z-adam-run6b.json "$(transcript 30 s30)"
 report
 expect_status 0
 expect_in "Turns for each pull request" "| 2026-W02 | 35 | 2 recorded pull requests |"

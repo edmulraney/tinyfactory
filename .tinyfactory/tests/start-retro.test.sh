@@ -6,13 +6,10 @@ workflows="$root/.tinyfactory/workflows"
 name="Start a retro when this job failed"
 
 jobs_of() { sed -n '/^jobs:$/,$p' "$workflows/$1.yml" | sed -n 's/^  \([a-z0-9-]*\):$/\1/p'; }
-job() { awk -v job="  $2:" '$0 == job { on = 1; next } /^  [a-z0-9-]+:$/ { on = 0 } on' "$workflows/$1.yml"; }
 # step <workflow> <job> [name]: the step's lines, read from the source, so a change there fails here.
-step() { job "$1" "$2" | awk -v first="      - name: ${3:-$name}" '$0 == first { on = 1; print; next } /^      (- |#)/ { on = 0 } on'; }
-commands() { sed -n '/^        run: |$/,$p' <<<"$1" | sed '1d; s/^          //'; }
 
 fails() {
-  run env GH_TOKEN=workflow-token GH_REPO=owner/myapp GITHUB_RUN_ID=900 bash -c "$(commands "$(step "$1" "$2")")"
+  run env GH_TOKEN=workflow-token GH_REPO=owner/myapp GITHUB_RUN_ID=900 bash -c "$(commands "$(step "$1" "$2" "$name")")"
 }
 asked() { grep -c '^gh workflow run retro.yml -f run=900$' "$T/calls"; }
 
@@ -35,7 +32,7 @@ each_job() {
 
 while read -r workflow job; do
   scenario "a failed $job job of $workflow starts one retro, of its own run"
-  found=$(step "$workflow" "$job")
+  found=$(step "$workflow" "$job" "$name")
   [ "$(grep -cF -- "- name: $name" <<<"$found")" = 1 ] || fail "expected the job to hold the step once"
   case "$workflow" in
     ci) condition="failure()" ;;
@@ -126,7 +123,7 @@ grep -qx '  workflow_dispatch:' "$workflows/retro.yml" || fail "expected retro.y
 
 scenario "a failed retro starts no retro"
 for job in $(jobs_of retro); do
-  [ -z "$(step retro "$job")" ] || fail "expected the $job job of retro.yml not to start a retro"
+  [ -z "$(step retro "$job" "$name")" ] || fail "expected the $job job of retro.yml not to start a retro"
 done
 ! grep -q 'workflow run retro.yml' "$workflows/retro.yml" || fail "expected retro.yml not to start itself"
 
@@ -139,7 +136,7 @@ for field in "        id: limit" "        if: cancelled()" '          GH_TOKEN: 
   step probe-time-limit probe "Check whether this job hit its time limit" | grep -qxF -- "$field" \
     || fail "expected the probe's time-limit step to hold: $field"
 done
-grep -qxF "        if: failure() || (cancelled() && steps.limit.outputs.reached == 'true')" <<<"$(step probe-time-limit probe)" \
+grep -qxF "        if: failure() || (cancelled() && steps.limit.outputs.reached == 'true')" <<<"$(step probe-time-limit probe "$name")" \
   || fail "expected the probe's last-but-one step to run on the condition that starts a retro"
 limit=$(step probe-time-limit probe "Check whether this job hit its time limit" | sed -n 's/^          LIMIT_MINUTES: \([0-9]*\) .*/\1/p')
 job probe-time-limit probe | grep -qx "    timeout-minutes: $limit" || fail "expected the probe's step to hold the job's timeout-minutes"

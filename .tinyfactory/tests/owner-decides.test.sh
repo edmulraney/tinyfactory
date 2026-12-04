@@ -257,6 +257,18 @@ decides
 expect_flagged "this rule: .tinyfactory/workflows/ci.yml: needs: [checks, adam, ryan]
 this rule: .tinyfactory/workflows/ci.yml: needs: [checks, ryan]"
 
+scenario "flags a line of ci.yml that names a reviewer, such as the review step leaving Ryan out, and no other workflow's"
+review='      - name: Review
+        run: .tinyfactory/scripts/review.sh sessions "$PR" "$HEAD_SHA" adam ${{ steps.ryan.outputs.reviews == '"'true'"' && '"'ryan'"' || '"''"' }}'
+replace_first "$review" " \${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }}" ""
+change .tinyfactory/workflows/ci.yml "$review" "$replaced"
+decides
+expect_flagged "this rule: .tinyfactory/workflows/ci.yml: run: .tinyfactory/scripts/review.sh sessions \"\$PR\" \"\$HEAD_SHA\" adam \${{ steps.ryan.outputs.reviews == 'true' && 'ryan' || '' }}
+this rule: .tinyfactory/workflows/ci.yml: run: .tinyfactory/scripts/review.sh sessions \"\$PR\" \"\$HEAD_SHA\" adam"
+change .tinyfactory/workflows/benchmark.yml "$review" "$replaced"
+decides
+expect_clean
+
 scenario "flags a change to whose pull requests a job acts on"
 replace_first "$merge" "user.login == 'claude[bot]'" "user.login != ''"
 change .tinyfactory/workflows/ci.yml "$merge" "$replaced"

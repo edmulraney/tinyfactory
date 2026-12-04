@@ -36,7 +36,7 @@ github() {
       # What cut-rule-files.sh count reads: $T/cuts holds the tickets changed in the month.
       "api --method GET repos/{owner}/{repo}/issues -f state=all -f labels=factory -f since="*) json "$(jq -sc . "$T/cuts")" "$@" ;;
       "api --method GET repos/{owner}/{repo}/issues -f state=all -f since="*" -f per_page=100 --paginate "*) json "$(jq -sc . "$T/issues")" "$@" ;;
-      # What fix-rounds.sh reads: a pull request with no file has no comment.
+      # What count-markers.sh reads: a pull request with no file has no comment.
       "api repos/{owner}/{repo}/issues/"*"/comments?per_page=100 --paginate --jq "*)
         comments="$T/comments-$(cut -d/ -f5 <<<"$2")"
         json "$([ ! -f "$comments" ] || jq -sc . "$comments")" "$@" ;;

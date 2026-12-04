@@ -194,7 +194,7 @@ expect_status 0
 expect_calls 1 "gh issue create"
 expect_first_line 'gh issue create --title Cut `TASTE.md` to budget --label factory --label proposal --body' 'Choose one of the two below and edit "Change" to say which, then add the `ready` label: nothing is built until then.'
 expect_call "Two tickets opened in 2026-11 already cut it."
-expect_call "- a larger budget, with its decision row;"
+expect_call "- a larger budget;"
 expect_call "- a split of the file, so that what only some tasks need is in a document those tasks read."
 expect_no_call "--label ready"
 expect_output "TASTE.md holds 900 words and its budget is 800, for the third time in 2026-11: a proposal waits for the owner, https://github.com/owner/myapp/issues/30"

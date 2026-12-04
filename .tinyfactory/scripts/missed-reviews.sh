@@ -44,11 +44,11 @@ while read -r pr head; do
     || { missed "$pr" "whether GitHub ran approve-merge.yml for review $id could not be read"; continue; }
   [ "$ran" = 0 ] || continue
   # Acted on once: by this script, which records it first, or, for a request, by a round that ran for it.
-  started_before=$("$script_dir/fix-rounds.sh" "$pr" review-started "$id") \
+  started_before=$("$script_dir/count-markers.sh" "$pr" review-started "$id") \
     || { missed "$pr" "whether review $id was acted on before could not be read"; continue; }
   [ "$started_before" -eq 0 ] || continue
   if [ "$state" = CHANGES_REQUESTED ]; then
-    rounds=$("$script_dir/fix-rounds.sh" "$pr" owner "$id") \
+    rounds=$("$script_dir/count-markers.sh" "$pr" owner "$id") \
       || { missed "$pr" "whether the owner's fix round ran for review $id could not be read"; continue; }
     [ "$rounds" -eq 0 ] || continue
   fi
