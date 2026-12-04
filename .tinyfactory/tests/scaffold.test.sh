@@ -257,6 +257,15 @@ for file in .tinyfactory/workflows/scaffold.yml .github/workflows/scaffold.yml .
   [ ! -e "$file" ] || fail "expected a new project to have no $file"
 done
 
+scenario "stops, and copies no file, when listing a folder the manifest names fails partway"
+create_next_app_titled "Create Next App"
+real_find="$(command -v find)"
+stub find "\"$real_find\""' "$@"; [ "$1" != .claude/skills ] || exit 1'
+run "$scaffold" demo
+expect_failure
+expect_no_output "scaffold ok"
+[ ! -e .claude/skills ] || fail "expected no skill copied from a listing that failed"
+
 scenario "stops with a message when the registry cannot be read, and writes no package.json"
 create_next_app_titled "Create Next App"
 rm "$T/integrity"
